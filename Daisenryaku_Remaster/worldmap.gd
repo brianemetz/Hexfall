@@ -3,7 +3,7 @@ extends Node2D
 @onready var tilemap = $TileMapLayer
 @onready var highlights = $HighlightLayer
 
-
+var current_side = "USA"
 var terrain_types = {
 
 	0: "Plain",
@@ -78,6 +78,7 @@ var terrain_costs = {
 
 
 func _ready():
+	print("Current Turn: ", current_side)
 
 	var units = get_tree().get_nodes_in_group("units")
 
@@ -88,7 +89,6 @@ func _ready():
 		unit.hex_position = cell
 
 		print(unit.unit_name + " starting at " + str(cell))
-
 
 func _input(event):
 
@@ -104,7 +104,13 @@ func _input(event):
 
 				print("--------------------")
 				print("Cell:", cell)
+				var occupant = get_unit_at(cell)
 
+				if occupant:
+					print(
+						"Occupied by:",
+						occupant.unit_name
+					)
 				var terrain = get_terrain_name(cell)
 
 				print("Terrain:", terrain)
@@ -145,15 +151,21 @@ func check_unit_selection(mouse_pos):
 
 		if distance < 32:
 
-			deselect_all_units()
+			if unit.nation != current_side:
 
-			unit.toggle_selection()
+				print(unit.unit_name + " belongs to " + unit.nation)
 
-			show_movement_range(unit)
+				return
 
-			return
+		deselect_all_units()
 
+		unit.toggle_selection()
 
+		show_movement_range(unit)
+
+	return
+
+		
 func deselect_all_units():
 
 	var units = get_tree().get_nodes_in_group("units")
@@ -181,23 +193,42 @@ func get_selected_unit():
 
 func move_unit_to_clicked_hex(unit):
 
+	if unit.has_moved:
+
+		print("Unit Already Moved")
+		deselect_all_units()
+		return
+
 	var mouse_pos = tilemap.get_local_mouse_position()
 
 	var target_cell = tilemap.local_to_map(
 		mouse_pos
 	)
 
-	var distance = hex_distance(
-		unit.hex_position,
-		target_cell
-	)
+	if unit.reachable_cells.has(target_cell):
 
-	if distance <= unit.movement:
+		var occupant = get_unit_at(target_cell)
+
+		if occupant:
+
+			print("Attacker:", unit.nation)
+			print("Defender:", occupant.nation)
+
+			if occupant.nation != unit.nation:
+
+				attack_unit(unit, occupant)
+
+				return
+
+			print("Friendly Unit Occupies Hex")
+
+			return
 
 		unit.set_hex(
 			target_cell,
 			tilemap
 		)
+		unit.has_moved = true
 
 		deselect_all_units()
 
@@ -207,40 +238,22 @@ func move_unit_to_clicked_hex(unit):
 
 		print("Out of Range")
 
-
 func show_movement_range(unit):
 
 	highlights.clear()
 
-	var center = unit.hex_position
+	unit.reachable_cells = get_reachable_hexes(
+		unit.hex_position,
+		unit.movement
+	)
 
-	var move_range = unit.movement
+	for cell in unit.reachable_cells.keys():
 
-	for x in range(
-		center.x - move_range,
-		center.x + move_range + 1
-	):
-
-		for y in range(
-			center.y - move_range,
-			center.y + move_range + 1
-		):
-
-			var cell = Vector2i(x,y)
-
-			var distance = hex_distance(
-				center,
-				cell
-			)
-
-			if distance <= move_range:
-
-				highlights.set_cell(
-					cell,
-					0,
-					Vector2i(0,0)
-				)
-
+		highlights.set_cell(
+			cell,
+			0,
+			Vector2i(0,0)
+		)
 
 func get_terrain_name(cell):
 
@@ -252,7 +265,6 @@ func get_terrain_name(cell):
 
 	return "Unknown"
 
-
 func get_terrain_cost(cell):
 
 	var terrain = get_terrain_name(cell)
@@ -262,12 +274,58 @@ func get_terrain_cost(cell):
 		return terrain_costs[terrain]
 
 	return 99
+func get_neighbors(cell: Vector2i):
+		
+	return [
+		Vector2i(cell.x + 1, cell.y),
+		Vector2i(cell.x - 1, cell.y),
+		Vector2i(cell.x, cell.y + 1),
+		Vector2i(cell.x, cell.y - 1),
+		Vector2i(cell.x + 1, cell.y - 1),
+		Vector2i(cell.x - 1, cell.y + 1)
+	]
+func get_reachable_hexes(start_cell, movement_points):
 
+	var reachable = {}
 
-func hex_distance(
-	a: Vector2i,
-	b: Vector2i
-):
+	var frontier = []
+
+	frontier.append({
+		"cell": start_cell,
+		"cost": 0
+	})
+
+	reachable[start_cell] = 0
+
+	while frontier.size() > 0:
+
+		var current = frontier.pop_front()
+
+		var current_cell = current["cell"]
+
+		var current_cost = current["cost"]
+
+		for neighbor in get_neighbors(current_cell):
+
+			var terrain_cost = get_terrain_cost(neighbor)
+
+			var new_cost = current_cost + terrain_cost
+
+			if new_cost > movement_points:
+				continue
+
+			if !reachable.has(neighbor):
+
+				reachable[neighbor] = new_cost
+
+				frontier.append({
+					"cell": neighbor,
+					"cost": new_cost
+				})
+
+	return reachable
+
+func hex_distance(a: Vector2i, b: Vector2i):
 
 	var dq = a.x - b.x
 	var dr = a.y - b.y
@@ -278,3 +336,79 @@ func hex_distance(
 		+ abs(dq + dr))
 		/ 2
 	)
+
+func get_unit_at(cell):
+
+	var units = get_tree().get_nodes_in_group("units")
+
+	for unit in units:
+
+		if unit.hex_position == cell:
+
+			return unit
+
+	return null
+
+func attack_unit(attacker, defender):
+
+	if attacker.has_attacked:
+
+		print("Unit Already Attacked")
+
+		return
+	var damage = max(
+		1,
+		attacker.attack - defender.defense
+	)
+
+	defender.hp -= damage
+	attacker.has_attacked = true
+	print(
+		attacker.unit_name,
+		" attacks ",
+		defender.unit_name
+	)
+
+	print(
+		"Damage: ",
+		damage
+	)
+
+	print(
+		"Remaining HP: ",
+		defender.hp
+	)
+
+	if defender.hp <= 0:
+
+		print(
+			defender.unit_name,
+			" destroyed"
+		)
+
+		defender.queue_free()
+func end_turn():
+
+	if current_side == "USA":
+
+		current_side = "Russia"
+
+	else:
+
+		current_side = "USA"
+
+	var units = get_tree().get_nodes_in_group("units")
+
+	for unit in units:
+
+		unit.has_moved = false
+		unit.has_attacked = false
+
+	print("----------------")
+	print("Current Turn:")
+	print(current_side)
+func _process(_delta):
+
+	if Input.is_action_just_pressed("ui_accept"):
+
+		end_turn()

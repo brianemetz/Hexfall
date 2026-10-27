@@ -30,6 +30,7 @@
 [ext_resource type="Texture2D" uid="uid://37y3ilcdtel" path="res://Assets/Terrain/wasteland.png" id="26_7f6y6"]
 [ext_resource type="Texture2D" uid="uid://7r03xdd673qv" path="res://Assets/Terrain/wetland.png" id="27_20din"]
 [ext_resource type="Texture2D" uid="uid://i4o2v17p6pii" path="res://Assets/Terrain/airport.png" id="28_m1f3u"]
+[ext_resource type="Texture2D" uid="uid://qybawo4vq5ae" path="res://Assets/Units/tank_hostile.png" id="31_bslva"]
 
 [sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_mh2ms"]
 texture = ExtResource("2_124hm")
@@ -272,9 +273,11 @@ script = ExtResource("10_124hm")
 [node name="Sprite2D" type="Sprite2D" parent="M1A2 Abrams" unique_id=1644993405]
 texture = ExtResource("9_v45hq")
 
-[node name="M1A2 Abrams2" type="Node2D" parent="." unique_id=1777585156 groups=["units"]]
-position = Vector2(400, 300)
+[node name="T-80" type="Node2D" parent="." unique_id=1058424931 groups=["units"]]
+position = Vector2(32, 32)
 script = ExtResource("10_124hm")
+unit_name = "T-80"
+nation = "Russia"
 
-[node name="Sprite2D" type="Sprite2D" parent="M1A2 Abrams2" unique_id=1349727499]
-texture = ExtResource("9_v45hq")
+[node name="Sprite2D" type="Sprite2D" parent="T-80" unique_id=730980325]
+texture = ExtResource("31_bslva")

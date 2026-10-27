@@ -1,16 +1,25 @@
 extends Node2D
 
-@export var unit_name = "M1A2 Abrams"
-@export var movement = 6
-
 @onready var sprite = $Sprite2D
 
-var selected = false
+@export var unit_name = "M1A2 Abrams"
+@export var movement = 6
+@export var hp = 100
+@export var attack = 90
+@export var defense = 85
+@export var attack_range = 1
+@export var nation = "USA"
 
+var selected = false
 var hex_position = Vector2i.ZERO
+var reachable_cells = {}
+var has_moved = false
+var has_attacked = false
 
 func _ready():
+	print(unit_name)
 	print(unit_name + " ready")
+	print("nation: " + nation)
 
 func toggle_selection():
 
