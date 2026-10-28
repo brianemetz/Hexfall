@@ -2,7 +2,9 @@ extends Node2D
 
 @onready var tilemap = $TileMapLayer
 @onready var highlights = $HighlightLayer
-
+@onready var turn_label = $UI/TurnLabel
+@onready var unit_info = $UI/UnitInfo
+@onready var end_turn_button = $UI/EndTurnButton
 var current_side = "USA"
 var terrain_types = {
 
@@ -80,6 +82,8 @@ var terrain_costs = {
 func _ready():
 	print("Current Turn: ", current_side)
 
+	update_turn_display()
+
 	var units = get_tree().get_nodes_in_group("units")
 
 	for unit in units:
@@ -151,19 +155,23 @@ func check_unit_selection(mouse_pos):
 
 		if distance < 32:
 
+			print("Current Side:", current_side)
+			print("Unit nation:", unit.owner)
+
 			if unit.nation != current_side:
 
-				print(unit.unit_name + " belongs to " + unit.nation)
+				print("Wrong side")
 
 				return
 
-		deselect_all_units()
+			deselect_all_units()
 
-		unit.toggle_selection()
+			unit.toggle_selection()
+			update_unit_info(unit)
 
-		show_movement_range(unit)
+			show_movement_range(unit)
 
-	return
+			return
 
 		
 func deselect_all_units():
@@ -176,6 +184,7 @@ func deselect_all_units():
 
 	highlights.clear()
 
+	unit_info.text = "No Unit Selected"
 
 func get_selected_unit():
 
@@ -192,6 +201,9 @@ func get_selected_unit():
 
 
 func move_unit_to_clicked_hex(unit):
+
+	print(unit.unit_name)
+	print("has_moved =", unit.has_moved)
 
 	if unit.has_moved:
 
@@ -363,6 +375,7 @@ func attack_unit(attacker, defender):
 
 	defender.hp -= damage
 	attacker.has_attacked = true
+	attacker.has_moved = true
 	print(
 		attacker.unit_name,
 		" attacks ",
@@ -397,6 +410,8 @@ func end_turn():
 
 		current_side = "USA"
 
+	update_turn_display()
+
 	var units = get_tree().get_nodes_in_group("units")
 
 	for unit in units:
@@ -404,7 +419,9 @@ func end_turn():
 		unit.has_moved = false
 		unit.has_attacked = false
 
-	print("----------------")
+		print(unit.unit_name)
+		print("Moved:", unit.has_moved)
+
 	print("Current Turn:")
 	print(current_side)
 func _process(_delta):
@@ -412,3 +429,30 @@ func _process(_delta):
 	if Input.is_action_just_pressed("ui_accept"):
 
 		end_turn()
+
+func update_turn_display():
+
+	turn_label.text = (
+		"Current Turn: "
+		+ current_side
+	)
+
+
+func _on_end_turn_button_pressed() -> void:
+	end_turn()
+
+func update_unit_info(unit):
+
+	unit_info.text = (
+		unit.unit_name
+		+ "\nNation: "
+		+ unit.nation
+		+ "\nHP: "
+		+ str(unit.hp)
+		+ "\nATT: "
+		+ str(unit.attack)
+		+ "\nDEF: "
+		+ str(unit.defense)
+		+ "\nMOV: "
+		+ str(unit.movement)
+	)

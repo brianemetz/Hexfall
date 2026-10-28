@@ -64,3 +64,7 @@ func deselect():
 	sprite.scale = Vector2(1.0, 1.0)
 
 	sprite.modulate = Color.WHITE
+func finish_turn():
+
+	has_moved = true
+	has_attacked = true

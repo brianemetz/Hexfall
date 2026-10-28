@@ -266,18 +266,45 @@ tile_set = SubResource("TileSet_fp1n2")
 [node name="HighlightLayer" type="TileMapLayer" parent="." unique_id=110041099]
 tile_set = SubResource("TileSet_7sxda")
 
-[node name="M1A2 Abrams" type="Node2D" parent="." unique_id=1039812316 groups=["units"]]
+[node name="Units" type="Node2D" parent="." unique_id=1360177399]
+
+[node name="M1A2 Abrams" type="Node2D" parent="Units" unique_id=1039812316 groups=["units"]]
 position = Vector2(62, 81)
 script = ExtResource("10_124hm")
 
-[node name="Sprite2D" type="Sprite2D" parent="M1A2 Abrams" unique_id=1644993405]
+[node name="Sprite2D" type="Sprite2D" parent="Units/M1A2 Abrams" unique_id=1644993405]
 texture = ExtResource("9_v45hq")
 
-[node name="T-80" type="Node2D" parent="." unique_id=1058424931 groups=["units"]]
+[node name="T-80" type="Node2D" parent="Units" unique_id=1058424931 groups=["units"]]
 position = Vector2(32, 32)
 script = ExtResource("10_124hm")
 unit_name = "T-80"
 nation = "Russia"
 
-[node name="Sprite2D" type="Sprite2D" parent="T-80" unique_id=730980325]
+[node name="Sprite2D" type="Sprite2D" parent="Units/T-80" unique_id=730980325]
 texture = ExtResource("31_bslva")
+
+[node name="UI" type="CanvasLayer" parent="." unique_id=565539874]
+
+[node name="TurnLabel" type="Label" parent="UI" unique_id=516500545]
+offset_left = 20.0
+offset_top = 20.0
+offset_right = 60.0
+offset_bottom = 43.0
+text = "Current Turn USA"
+
+[node name="UnitInfo" type="Label" parent="UI" unique_id=1134214500]
+offset_left = 20.0
+offset_top = 60.0
+offset_right = 156.0
+offset_bottom = 83.0
+text = "No Unit Selected"
+
+[node name="EndTurnButton" type="Button" parent="UI" unique_id=175979684]
+offset_left = 20.0
+offset_top = 220.0
+offset_right = 98.0
+offset_bottom = 251.0
+text = "End Turn"
+
+[connection signal="pressed" from="UI/EndTurnButton" to="." method="_on_end_turn_button_pressed"]
