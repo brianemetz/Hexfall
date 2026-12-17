@@ -90,3 +90,17 @@ static func apply_choices(players: Array):
 # A nation-wide doctrine number such as income_mult or repair_add.
 static func get_modifier(nation: String, key: String, default_value: float) -> float:
 	return float(get_doctrine(nation).get(key, default_value))
+
+
+# Flag picture (Assets/Flags/<nation id>.png), or the neutral flag.
+static var _flags = {}
+
+static func get_flag(nation: String) -> Texture2D:
+	if _flags.has(nation):
+		return _flags[nation]
+	var path = "res://Assets/Flags/" + nation + ".png"
+	if not ResourceLoader.exists(path):
+		path = "res://Assets/Flags/Neutral.png"
+	var texture = load(path) if ResourceLoader.exists(path) else null
+	_flags[nation] = texture
+	return texture

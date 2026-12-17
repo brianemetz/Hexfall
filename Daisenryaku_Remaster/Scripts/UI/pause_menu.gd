@@ -74,6 +74,8 @@ func show_main_page(note := ""):
 		show_main_page("Saved." if path != "" else "Save failed."))
 	content.add_child(save)
 
+	content.add_child(GameSettings.make_volume_row())
+
 	var load = UIStyle.button("Load Game")
 	load.pressed.connect(show_load_page)
 	content.add_child(load)

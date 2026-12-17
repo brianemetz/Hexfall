@@ -10,9 +10,11 @@ const SUBTITLE = "Modern combined-arms hex strategy"
 var page: VBoxContainer
 var scenarios = []
 var selected_scenario = {}
+var players_box: VBoxContainer
 var slot_rows = []        # [{ nation: OptionButton, controller: OptionButton }]
 var fog_check: CheckBox
 var view_3d_check: CheckBox
+var battle_check: CheckBox
 var start_button: Button
 var warning: Label
 var description: Label
@@ -21,6 +23,7 @@ var description: Label
 func _ready():
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	Engine.time_scale = 1.0
+	GameSettings.load_and_apply()
 	GameSession.load_path = ""
 	scenarios = ScenarioLoader.list_scenarios()
 
@@ -60,6 +63,9 @@ func _ready():
 	var load_game = UIStyle.button("Load Game", false, 260)
 	load_game.pressed.connect(show_load)
 	left.add_child(load_game)
+	var settings = UIStyle.button("Settings", false, 260)
+	settings.pressed.connect(show_settings)
+	left.add_child(settings)
 	var quit = UIStyle.button("Quit", false, 260)
 	quit.pressed.connect(func(): get_tree().quit())
 	left.add_child(quit)
@@ -81,7 +87,10 @@ func _ready():
 
 
 func clear_page():
+	# Remove the old page right away (queue_free alone leaves it in the tree
+	# until the end of the frame, so a new "Players" box would clash with it).
 	for child in page.get_children():
+		page.remove_child(child)
 		child.queue_free()
 	slot_rows.clear()
 
@@ -112,7 +121,7 @@ func show_new_game():
 
 	var players_title = UIStyle.label("Players", 13, UIStyle.TEXT_DIM)
 	page.add_child(players_title)
-	var players_box = VBoxContainer.new()
+	players_box = VBoxContainer.new()
 	players_box.name = "Players"
 	players_box.add_theme_constant_override("separation", 6)
 	page.add_child(players_box)
@@ -129,6 +138,12 @@ func show_new_game():
 	view_3d_check.add_theme_color_override("font_color", UIStyle.TEXT)
 	page.add_child(view_3d_check)
 
+	battle_check = CheckBox.new()
+	battle_check.text = "Battle close-ups after each attack (3D only, click to skip)"
+	battle_check.button_pressed = GameSession.battle_scenes
+	battle_check.add_theme_color_override("font_color", UIStyle.TEXT)
+	page.add_child(battle_check)
+
 	warning = UIStyle.label("", 13, Color(1, 0.55, 0.45))
 	page.add_child(warning)
 
@@ -144,8 +159,8 @@ func select_scenario(data):
 	selected_scenario = data
 	description.text = data["name"] + "\n" + data.get("description", "")
 
-	var players_box = page.get_node("Players")
 	for child in players_box.get_children():
+		players_box.remove_child(child)
 		child.queue_free()
 	slot_rows.clear()
 
@@ -158,8 +173,10 @@ func select_scenario(data):
 
 		var nation = OptionButton.new()
 		nation.custom_minimum_size.x = 170
+		nation.add_theme_constant_override("icon_max_width", 24)
+		nation.get_popup().add_theme_constant_override("icon_max_width", 24)
 		for id in nation_ids:
-			nation.add_item(Nations.get_display_name(id))
+			nation.add_icon_item(Nations.get_flag(id), Nations.get_display_name(id))
 			nation.set_item_metadata(nation.item_count - 1, id)
 		nation.select(max(nation_ids.find(slot["default_nation"]), 0))
 		row.add_child(nation)
@@ -210,6 +227,8 @@ func select_scenario(data):
 func chosen_players() -> Array:
 	var players = []
 	for row in slot_rows:
+		if not is_instance_valid(row["nation"]):
+			continue
 		players.append({
 			"nation": row["nation"].get_item_metadata(row["nation"].selected),
 			"doctrine": max(row["doctrine"].selected, 0),
@@ -235,8 +254,23 @@ func start_game():
 	GameSession.players = chosen_players()
 	GameSession.fog_of_war = fog_check.button_pressed
 	GameSession.view_3d = view_3d_check.button_pressed
+	GameSession.battle_scenes = battle_check.button_pressed
 	GameSession.load_path = ""
 	get_tree().change_scene_to_file(WORLD_MAP)
+
+
+# ------------------------------------------------------------
+# SETTINGS
+# ------------------------------------------------------------
+
+func show_settings():
+	clear_page()
+	page.add_child(UIStyle.label("SETTINGS", 22, UIStyle.ACCENT))
+	var row = GameSettings.make_volume_row()
+	row.custom_minimum_size.x = 420
+	row.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
+	page.add_child(row)
+	page.add_child(UIStyle.label("Press M in game to mute or unmute quickly.", 13, UIStyle.TEXT_DIM))
 
 
 # ------------------------------------------------------------

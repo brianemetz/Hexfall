@@ -17,6 +17,9 @@ static var fog_of_war = false
 # Draw the battlefield in 3D (false = the original flat 2D map).
 static var view_3d = true
 
+# Show the battle close-up after each attack (3D view only).
+static var battle_scenes = true
+
 # Path of a save file to load when the map starts ("" = new game).
 static var load_path = ""
 

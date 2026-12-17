@@ -16,6 +16,7 @@ const AI_SCRIPT = preload("res://Scripts/Game/ai_player.gd")
 const PAUSE_MENU_SCRIPT = preload("res://Scripts/UI/pause_menu.gd")
 const SOUND_SCRIPT = preload("res://Scripts/Game/sound_manager.gd")
 const BOARD_SCRIPT = preload("res://Scripts/View3D/board_3d.gd")
+const COMBAT_SCENE_SCRIPT = preload("res://Scripts/View3D/combat_scene.gd")
 const CAMERA_3D_SCRIPT = preload("res://Scripts/View3D/camera_rig_3d.gd")
 const PROPERTY_SCENE = preload("res://property.tscn")
 const Property = preload("res://property.gd")
@@ -44,6 +45,7 @@ var ai_running = false       # true while the computer plays its turn
 var hud
 var camera                    # 2D camera, or the 3D camera rig
 var board = null              # Board3D when the 3D view is on
+var combat_scene = null       # battle close-up panel (3D view only)
 var use_3d = false
 var hex_cursor: Node2D
 var hovered_cell = null
@@ -61,10 +63,15 @@ var command_menu
 #   "attack" choosing what to attack
 var mode = "idle"
 var production_menu: PopupMenu
+var weapon_menu: PopupMenu
+var last_combat = {}
+
+signal combat_happened(info)
 var production_cell = null   # factory hex the open menu is building at
 
 
 func _ready():
+	GameSettings.load_and_apply()
 	scenario = ScenarioLoader.load_scenario(GameSession.scenario_id)
 	if scenario.is_empty():
 		GameSession.reset_defaults()
@@ -280,6 +287,11 @@ func create_extra_ui():
 	production_menu.id_pressed.connect(_on_production_chosen)
 	$UI.add_child(production_menu)
 
+	weapon_menu = PopupMenu.new()
+	weapon_menu.name = "WeaponMenu"
+	weapon_menu.id_pressed.connect(_on_weapon_chosen)
+	$UI.add_child(weapon_menu)
+
 
 # ------------------------------------------------------------
 # INPUT
@@ -291,6 +303,9 @@ func _unhandled_input(event):
 
 	if event is InputEventKey and event.pressed and not event.echo and event.keycode == KEY_ESCAPE:
 		pause_menu.toggle()
+		return
+
+	if combat_scene != null and combat_scene.playing:
 		return
 
 	if game_over or ai_running or pause_menu.visible:
@@ -356,7 +371,7 @@ func handle_cell_click(cell):
 
 		"attack":
 			if clicked_unit and can_attack(selected_unit, clicked_unit):
-				attack_unit(selected_unit, clicked_unit)
+				begin_attack(selected_unit, clicked_unit)
 			else:
 				open_command_menu(selected_unit)
 			return
@@ -376,7 +391,7 @@ func handle_cell_click(cell):
 	# Clicked an enemy: attack if it is in range.
 	if clicked_unit and clicked_unit.nation != selected_unit.nation:
 		if can_attack(selected_unit, clicked_unit):
-			attack_unit(selected_unit, clicked_unit)
+			begin_attack(selected_unit, clicked_unit)
 		else:
 			play_sound("error")
 			print("Target out of range or cannot attack now")
@@ -504,7 +519,7 @@ func do_capture(unit):
 		if prop.advance_capture(unit.nation):
 			captured = true
 			break
-	if captured:
+	if captured and can_hear_cells([prop.hex_position]):
 		play_sound("capture")
 		hud.log_message(unit.nation + " captured a " + prop.property_type + " at " + str(prop.hex_position), hud.nation_color(unit.nation))
 		check_victory()
@@ -515,6 +530,7 @@ func do_capture(unit):
 func do_supply(unit):
 	unit.fuel = unit.max_fuel
 	unit.ammo = unit.max_ammo
+	unit.refill_extra_ammo()
 	unit.hp = min(unit.hp + get_repair_amount(unit.nation), unit.max_hp)
 	unit.has_supplied = true
 	unit.spend_action()
@@ -555,6 +571,37 @@ func create_3d_view():
 	fog.visible = false
 	hex_cursor.self_modulate = Color(1, 1, 1, 0)
 	command_menu.screen_position_of = func(unit): return camera.screen_position(board.unit_anchor(unit))
+
+	combat_scene = COMBAT_SCENE_SCRIPT.new()
+	combat_scene.name = "CombatScene"
+	add_child(combat_scene)
+	combat_happened.connect(_on_combat_for_scene)
+
+
+# Battle close-up after an attack, when a human side is involved (or when
+# only computers are playing and you are watching).
+func _on_combat_for_scene(info):
+	if combat_scene == null or not GameSession.battle_scenes:
+		return
+	var attacker_nation = info.get("attacker_nation", "")
+	var defender_nation = info.get("defender_nation", "")
+	var any_human = nations.any(func(n): return not is_ai(n))
+	if any_human and is_ai(attacker_nation) and is_ai(defender_nation):
+		return
+	combat_scene.play(info)
+
+
+# The computer waits for the close-up to finish before its next move.
+func wait_for_combat_scene():
+	while combat_scene != null and combat_scene.playing:
+		await get_tree().process_frame
+
+
+func play_fire_role(role):
+	if sound and sound.has_method("play_fire"):
+		sound.play_fire(role)
+	else:
+		play_sound("fire")
 
 
 # The hex under the mouse, or null.
@@ -703,7 +750,8 @@ func move_unit_to_cell(unit, target_cell):
 		points.append(tilemap.map_to_local(cell))
 	unit.animate_along(points)
 
-	play_sound("move")
+	if can_hear_cells(path):
+		play_sound("move")
 	print(unit.unit_name, " moved to ", final_cell)
 
 	update_fog()
@@ -824,7 +872,7 @@ func get_unit_at(cell):
 
 func can_attack(attacker, defender):
 
-	if attacker.action_points <= 0 or attacker.has_attacked or attacker.ammo <= 0:
+	if attacker.action_points <= 0 or attacker.has_attacked:
 		return false
 
 	# Artillery-type units cannot fire after moving.
@@ -835,31 +883,49 @@ func can_attack(attacker, defender):
 	if not is_ai(attacker.nation) and not is_unit_visible_to(defender, attacker.nation):
 		return false
 
-	return in_attack_range(attacker, defender)
+	return not usable_weapons(attacker, defender).is_empty()
 
 
-# Range, side and weapon check only (also used for counterattacks).
+# Weapon numbers (0 = main, 1..4 = extras) that have ammo, can hurt the
+# defender's type and reach it from where the attacker stands.
+func usable_weapons(attacker, defender) -> Array:
+	var result = []
+	if defender.nation == attacker.nation:
+		return result
+	for weapon in attacker.get_weapon_count():
+		if attacker.get_weapon_ammo(weapon) <= 0:
+			continue
+		if in_weapon_range(attacker, defender, weapon):
+			result.append(weapon)
+	return result
+
+
+func in_weapon_range(attacker, defender, weapon: int) -> bool:
+	if attacker.get_weapon_attack(weapon, defender.target_class) <= 0:
+		return false
+	var reach = attacker.get_weapon_range(weapon)
+	var distance = hex_distance(attacker.hex_position, defender.hex_position)
+	return distance >= reach.x and distance <= reach.y
+
+
+# Range and side check with any weapon.
 func in_attack_range(attacker, defender):
-
 	if defender.nation == attacker.nation:
 		return false
-
-	if attacker.get_attack_vs(defender.target_class) <= 0:
-		return false
-
-	var distance = hex_distance(attacker.hex_position, defender.hex_position)
-	return distance >= attacker.min_range and distance <= attacker.max_range
+	return not usable_weapons(attacker, defender).is_empty()
 
 
-# Defender hits back if it survives, has ammo, can reach the attacker,
-# and is not an artillery-type unit.
+# Defender hits back if it survives, is not an artillery-type unit and has
+# a loaded weapon that reaches the attacker. It uses its best one.
+func counter_weapon(defender, attacker, defender_hp := -1) -> int:
+	var hp_now = defender.hp if defender_hp < 0 else defender_hp
+	if hp_now <= 0 or not defender.move_and_fire:
+		return -1
+	return best_weapon(defender, attacker, hp_now)
+
+
 func can_counter(defender, attacker):
-	return (
-		defender.hp > 0
-		and defender.ammo > 0
-		and defender.move_and_fire
-		and in_attack_range(defender, attacker)
-	)
+	return counter_weapon(defender, attacker) >= 0
 
 
 func has_targets(unit):
@@ -873,10 +939,11 @@ func has_targets(unit):
 
 # Damage = weapon vs target type, scaled by the attacker's health,
 # the defender's armor and the defender's terrain.
-func calculate_damage(attacker, defender):
+func calculate_damage(attacker, defender, weapon := 0, attacker_hp := -1):
 
-	var base = attacker.get_attack_vs(defender.target_class)
-	var health = float(attacker.hp) / float(attacker.max_hp)
+	var base = attacker.get_weapon_attack(weapon, defender.target_class)
+	var hp_now = attacker.hp if attacker_hp < 0 else attacker_hp
+	var health = float(hp_now) / float(attacker.max_hp)
 	var armor = 100.0 / (100.0 + defender.defense)
 
 	var terrain_bonus = 0
@@ -890,28 +957,117 @@ func calculate_damage(attacker, defender):
 	return max(1, int(round(damage)))
 
 
-func attack_unit(attacker, defender):
+# The weapon that does the most damage to this defender (-1 if none).
+# On a tie the weapon with more ammo left wins, so missiles are saved.
+func best_weapon(attacker, defender, attacker_hp := -1) -> int:
+	var best = -1
+	var best_score = -1.0
+	for weapon in usable_weapons(attacker, defender):
+		var score = calculate_damage(attacker, defender, weapon, attacker_hp) + attacker.get_weapon_ammo(weapon) * 0.001
+		if score > best_score:
+			best_score = score
+			best = weapon
+	return best
+
+
+# Expected result of an attack, for the weapon menu:
+# { damage, counter } (counter = 0 if the defender cannot hit back).
+func predict_attack(attacker, defender, weapon: int) -> Dictionary:
+	var damage = calculate_damage(attacker, defender, weapon)
+	var defender_hp_after = max(defender.hp - damage, 0)
+	var counter = 0
+	var reply = counter_weapon(defender, attacker, defender_hp_after)
+	if reply >= 0:
+		counter = calculate_damage(defender, attacker, reply, defender_hp_after)
+	return { "damage": damage, "counter": counter }
+
+
+# Human attack: if more than one weapon fits, ask which one.
+func begin_attack(attacker, defender):
+	var weapons = usable_weapons(attacker, defender)
+	if weapons.size() <= 1:
+		attack_unit(attacker, defender, weapons[0] if weapons.size() == 1 else -1)
+		return
+	weapon_menu.clear()
+	var best = best_weapon(attacker, defender)
+	for i in weapons.size():
+		var weapon = weapons[i]
+		var p = predict_attack(attacker, defender, weapon)
+		var text = attacker.get_weapon_name(weapon) + "   " + str(p["damage"]) + " dmg"
+		text += "   ammo " + str(attacker.get_weapon_ammo(weapon)) + "/" + str(attacker.get_weapon_max_ammo(weapon))
+		if p["counter"] > 0:
+			text += "   counter " + str(p["counter"])
+		if weapon == best:
+			text += "   *"
+		weapon_menu.add_item(text, i)
+		weapon_menu.set_item_metadata(i, weapon)
+	weapon_menu.set_meta("attacker", attacker)
+	weapon_menu.set_meta("defender", defender)
+	weapon_menu.position = Vector2i(get_viewport().get_mouse_position())
+	weapon_menu.popup()
+
+
+func _on_weapon_chosen(id):
+	var attacker = weapon_menu.get_meta("attacker")
+	var defender = weapon_menu.get_meta("defender")
+	if not is_instance_valid(attacker) or not is_instance_valid(defender):
+		return
+	var weapon = weapon_menu.get_item_metadata(weapon_menu.get_item_index(id))
+	if can_attack(attacker, defender):
+		attack_unit(attacker, defender, weapon)
+
+
+func attack_unit(attacker, defender, weapon := -1):
+
+	if weapon < 0:
+		weapon = best_weapon(attacker, defender)
+	if weapon < 0:
+		weapon = 0
 
 	attacker.has_attacked = true
 	attacker.attacked_this_turn = true
 	attacker.spend_action()
 
-	var damage = calculate_damage(attacker, defender)
-	attacker.ammo -= 1
-	play_fire_sound(attacker)
+	var attacker_hp_before = attacker.hp
+	var defender_hp_before = defender.hp
+	var damage = calculate_damage(attacker, defender, weapon)
+	attacker.spend_weapon(weapon)
+	var audible = can_hear_cells([attacker.hex_position, defender.hex_position])
+	if audible:
+		play_fire_sound(attacker)
 	defender.take_damage(damage)
 
-	print(attacker.unit_name, " attacks ", defender.unit_name, " for ", damage, ". HP left: ", defender.hp)
-	hud.log_message(attacker.unit_name + " hits " + defender.unit_name + " for " + str(damage) + " (HP " + str(defender.hp) + ")", hud.nation_color(attacker.nation))
+	var weapon_text = " (" + attacker.get_weapon_name(weapon) + ")"
+	print(attacker.unit_name, " attacks ", defender.unit_name, weapon_text, " for ", damage, ". HP left: ", defender.hp)
+	hud.log_message(attacker.unit_name + weapon_text + " hits " + defender.unit_name + " for " + str(damage) + " (HP " + str(defender.hp) + ")", hud.nation_color(attacker.nation))
+	var counter_damage = 0
+	var reply = counter_weapon(defender, attacker)
 
-	if can_counter(defender, attacker):
-		var counter = calculate_damage(defender, attacker)
-		defender.ammo -= 1
-		play_fire_sound(defender)
+	if reply >= 0:
+		var counter = calculate_damage(defender, attacker, reply)
+		counter_damage = counter
+		defender.spend_weapon(reply)
+		if audible:
+			play_fire_sound(defender)
 		attacker.take_damage(counter)
 
 		print(defender.unit_name, " counterattacks for ", counter, ". HP left: ", attacker.hp)
-		hud.log_message("  " + defender.unit_name + " returns fire: " + str(counter) + " (HP " + str(attacker.hp) + ")", hud.nation_color(defender.nation))
+		hud.log_message("  " + defender.unit_name + " returns fire (" + defender.get_weapon_name(reply) + "): " + str(counter) + " (HP " + str(attacker.hp) + ")", hud.nation_color(defender.nation))
+
+	last_combat = {
+		"attacker": attacker, "defender": defender, "weapon": weapon, "reply_weapon": reply,
+		"weapon_name": attacker.get_weapon_name(weapon),
+		"reply_name": defender.get_weapon_name(reply) if reply >= 0 else "",
+		"attacker_name": attacker.unit_name, "defender_name": defender.unit_name,
+		"attacker_nation": attacker.nation, "defender_nation": defender.nation,
+		"attacker_max_hp": attacker.max_hp, "defender_max_hp": defender.max_hp,
+		"attacker_role": UnitCatalog.get_role(attacker.unit_name), "defender_role": UnitCatalog.get_role(defender.unit_name),
+		"attacker_terrain": get_terrain_name(attacker.hex_position), "defender_terrain": get_terrain_name(defender.hex_position),
+		"attacker_hp_before": attacker_hp_before, "defender_hp_before": defender_hp_before,
+		"attacker_hp_after": attacker.hp, "defender_hp_after": defender.hp,
+		"damage": damage, "counter": counter_damage,
+	}
+	combat_happened.emit(last_combat)
 
 	for unit in [defender, attacker]:
 		if unit.hp <= 0:
@@ -923,7 +1079,8 @@ func attack_unit(attacker, defender):
 
 func destroy_unit(unit):
 	print(unit.unit_name, " destroyed")
-	play_sound("explosion")
+	if can_hear_cells([unit.hex_position]):
+		play_sound("explosion")
 	hud.log_message(unit.unit_name + " destroyed!", Color(1, 0.6, 0.3))
 
 	# Leave the group right away so the dead unit is not found
@@ -1139,7 +1296,8 @@ func build_unit(type_name, cell):
 
 	var unit = spawn_unit(type_name, cell)
 	update_fog()
-	play_sound("build")
+	if can_hear_cells([cell]):
+		play_sound("build")
 
 	# New units wait one turn before acting.
 	unit.finish_turn()
@@ -1244,6 +1402,19 @@ func get_fog_viewer():
 func update_fog():
 	if fog:
 		fog.recompute(get_fog_viewer())
+
+
+# On the computer's turn with fog of war on, you only hear what happens in
+# hexes you can see. On your own turn, or without fog, you hear everything.
+func can_hear_cells(cells: Array) -> bool:
+	if fog == null or not fog.enabled or not is_ai(current_side):
+		return true
+	if get_fog_viewer() == "":
+		return true
+	for cell in cells:
+		if fog.visible_cells.has(cell):
+			return true
+	return false
 
 
 func is_unit_visible_to(unit, nation) -> bool:

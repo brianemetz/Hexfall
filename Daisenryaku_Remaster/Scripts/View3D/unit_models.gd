@@ -195,11 +195,9 @@ static func destroy_view(view: Node3D, board):
 # ------------------------------------------------------------
 
 static func make_model(unit, role: String) -> Node3D:
-	var data = UnitCatalog.get_data(unit.unit_name) if UnitCatalog.has_type(unit.unit_name) else {}
-	if data.has("model") and ResourceLoader.exists(data["model"]):
-		var scene = load(data["model"])
-		if scene is PackedScene:
-			return scene.instantiate()
+	var imported = load_imported_model(unit.unit_name, unit.nation, role)
+	if imported != null:
+		return imported
 
 	var key = role + "|" + unit.nation
 	var root = Node3D.new()
@@ -235,6 +233,84 @@ static func make_model(unit, role: String) -> Node3D:
 		radar.position = Vector3(0, 0.25, 0.1)
 		root.add_child(radar)
 	return root
+
+
+# Real 3D models dropped into res://Assets/Models are used in this order:
+#   1. the unit's "model" path in Data/units.json
+#   2. Assets/Models/<unit name>.glb   (e.g. "M1A2 SEPv3 Abrams.glb")
+#   3. Assets/Models/<role>_<nation icon suffix>.glb  (e.g. "armor_germany.glb")
+#   4. Assets/Models/<role>.glb        (e.g. "armor.glb", used by every nation)
+# .gltf and .fbx files work too. Each model is scaled to fit a hex and
+# turned to face the same way as the built-in ones.
+static func model_candidates(unit_name: String, nation: String, role: String) -> Array:
+	var paths = []
+	var data = UnitCatalog.get_data(unit_name) if UnitCatalog.has_type(unit_name) else {}
+	if data.has("model"):
+		paths.append(str(data["model"]))
+	var suffix = Nations.get_icon_suffix(nation) if Nations.has(nation) else ""
+	var stems = [unit_name.replace("/", "-").replace(":", "")]
+	if suffix != "":
+		stems.append(role + "_" + suffix)
+	stems.append(role)
+	for stem in stems:
+		for ext in [".glb", ".gltf", ".fbx"]:
+			paths.append("res://Assets/Models/" + stem + ext)
+	return paths
+
+
+static func load_imported_model(unit_name: String, nation: String, role: String) -> Node3D:
+	for path in model_candidates(unit_name, nation, role):
+		if not ResourceLoader.exists(path):
+			continue
+		var scene = load(path)
+		if scene is PackedScene:
+			var fitted = fit_model(scene.instantiate(), role, path)
+			var data = UnitCatalog.get_data(unit_name) if UnitCatalog.has_type(unit_name) else {}
+			fitted.rotation.y += deg_to_rad(float(data.get("model_turn", 0.0)))
+			return fitted
+	return null
+
+
+# Scales a downloaded model to the size of the built-in ones and puts it on
+# the ground. Models usually face +Z or -Z; set "model_turn": 180 in
+# units.json (degrees) if one comes out backwards.
+static func fit_model(model: Node3D, role: String, path: String) -> Node3D:
+	var holder = Node3D.new()
+	holder.name = "Imported"
+	holder.add_child(model)
+	var box = mesh_bounds(model, Transform3D())
+	if box.size == Vector3.ZERO:
+		return holder
+	var target = { "infantry": 0.3, "rotary": 0.55, "fixed_wing": 0.6, "bomber": 0.7, "naval": 0.75 }.get(role, 0.52)
+	var longest = max(box.size.x, box.size.z)
+	var k = target / max(longest, 0.0001)
+	model.scale *= k
+	var center = box.get_center() * k
+	model.position = Vector3(-center.x, -box.position.y * k, -center.z)
+	# Long side along X: turn it so the length runs along Z.
+	if box.size.x > box.size.z * 1.2:
+		holder.rotation.y = PI / 2.0
+	holder.set_meta("source", path)
+	return holder
+
+
+static func mesh_bounds(node: Node, xform: Transform3D) -> AABB:
+	var result = AABB()
+	var first = true
+	var stack = [[node, xform]]
+	while not stack.is_empty():
+		var item = stack.pop_back()
+		var n = item[0]
+		var t = item[1]
+		if n is Node3D:
+			t = t * n.transform
+		if n is MeshInstance3D and n.mesh != null:
+			var box = t * n.mesh.get_aabb()
+			result = box if first else result.merge(box)
+			first = false
+		for child in n.get_children():
+			stack.append([child, t])
+	return result
 
 
 static func camo(base: Color, nation_color: Color, amount := 0.28) -> Color:

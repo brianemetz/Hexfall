@@ -70,6 +70,7 @@ func act(unit):
 	var target = best_target_from(unit, unit.hex_position)
 	if target and alive(unit):
 		world.attack_unit(unit, target)
+		await world.wait_for_combat_scene()
 		await wait(STEP_DELAY)
 		return
 
@@ -85,6 +86,7 @@ func act(unit):
 			await move(unit, plan["cell"])
 			if alive(unit) and alive(plan["target"]) and world.can_attack(unit, plan["target"]):
 				world.attack_unit(unit, plan["target"])
+				await world.wait_for_combat_scene()
 				await wait(STEP_DELAY)
 			return
 
@@ -110,6 +112,7 @@ func act(unit):
 		target = best_target_from(unit, unit.hex_position)
 		if target:
 			world.attack_unit(unit, target)
+			await world.wait_for_combat_scene()
 			await wait(STEP_DELAY)
 
 	if alive(unit):
@@ -156,20 +159,22 @@ func best_target_from(unit, cell):
 
 # Value of damage dealt minus value of damage taken back.
 func attack_score(unit, enemy) -> float:
-	var damage = world.calculate_damage(unit, enemy)
+	var weapon = world.best_weapon(unit, enemy)
+	if weapon < 0:
+		return 0.0
+	var outcome = world.predict_attack(unit, enemy, weapon)
+	var damage = outcome["damage"]
 	var enemy_value = UnitCatalog.get_cost(enemy.unit_name) if UnitCatalog.has_type(enemy.unit_name) else 500
 	var own_value = UnitCatalog.get_cost(unit.unit_name) if UnitCatalog.has_type(unit.unit_name) else 500
 
 	var score = min(damage, enemy.hp) * enemy_value / 100.0
 	if damage >= enemy.hp:
 		score += enemy_value * 0.5
-	elif world.can_counter(enemy, unit):
-		# Approximate the counterattack from the weakened enemy.
-		var saved_hp = enemy.hp
-		enemy.hp -= damage
-		var counter = world.calculate_damage(enemy, unit)
-		enemy.hp = saved_hp
-		score -= min(counter, unit.hp) * own_value / 100.0 * 0.8
+	else:
+		score -= min(outcome["counter"], unit.hp) * own_value / 100.0 * 0.8
+	# Missiles are limited: save them for targets worth the shot.
+	if weapon > 0 and unit.get_weapon_ammo(weapon) <= 1 and enemy_value < own_value * 0.4:
+		score *= 0.6
 	return score
 
 
@@ -240,7 +245,7 @@ func choose_goal(unit):
 
 	# Everyone else: enemies this unit can hurt, then enemy property.
 	for enemy in world.get_units():
-		if enemy.nation != unit.nation and unit.get_attack_vs(enemy.target_class) > 0:
+		if enemy.nation != unit.nation and unit.can_hurt(enemy.target_class):
 			candidates.append([enemy.hex_position, 1.0])
 	for prop in world.properties.values():
 		if prop.nation != unit.nation and prop.nation != Nations.NEUTRAL:

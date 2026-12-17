@@ -34,16 +34,18 @@ static func create_view(prop, board) -> Node3D:
 
 	var flag = MeshInstance3D.new()
 	flag.name = "Flag"
-	var flag_mesh = BoxMesh.new()
-	flag_mesh.size = Vector3(0.2, 0.12, 0.006)
+	var flag_mesh = QuadMesh.new()
+	flag_mesh.size = Vector2(0.24, 0.16) if prop.property_type == "Capital" else Vector2(0.2, 0.133)
 	flag.mesh = flag_mesh
 	var flag_material = StandardMaterial3D.new()
 	flag_material.roughness = 0.9
+	flag_material.cull_mode = BaseMaterial3D.CULL_DISABLED
+	flag_material.texture_filter = BaseMaterial3D.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
 	flag.material_override = flag_material
 	var flag_pivot = Node3D.new()
 	flag_pivot.name = "FlagPivot"
 	flag_pivot.position = pole.position + Vector3(0, pole_height - 0.07, 0)
-	flag.position = Vector3(0.1, 0, 0)
+	flag.position = Vector3(flag_mesh.size.x / 2.0, 0, 0)
 	flag_pivot.add_child(flag)
 	view.add_child(flag_pivot)
 
@@ -61,16 +63,17 @@ static func create_view(prop, board) -> Node3D:
 
 
 static func update_view(view: Node3D, prop, board):
-	var color = Nations.get_color(prop.nation)
 	var flag = view.get_node("FlagPivot/Flag")
-	flag.material_override.albedo_color = color
+	if view.get_meta("flag_owner", "") != prop.nation:
+		view.set_meta("flag_owner", prop.nation)
+		flag.material_override.albedo_texture = Nations.get_flag(prop.nation)
 	var t = Time.get_ticks_msec() / 1000.0
 	view.get_node("FlagPivot").rotation.y = sin(t * 2.2 + view.position.x) * 0.25
 
 	# Under fog of war the buildings are darkened like the ground around them.
 	var shade = Color.WHITE if board.is_cell_visible(prop.hex_position) else Color(0.32, 0.32, 0.32)
 	view.get_node("Buildings").material_override.albedo_color = shade
-	flag.material_override.albedo_color = color * shade
+	flag.material_override.albedo_color = shade
 
 	var label = view.get_node("Capture")
 	if prop.capturing_nation != "" and prop.capture_left > 0 and prop.capture_left < prop.capture_max:

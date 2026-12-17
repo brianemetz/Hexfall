@@ -50,6 +50,9 @@ var attacked_this_turn = false   # true only if the unit actually fought
 var has_captured = false
 var has_supplied = false
 var fortified = false             # Dig In: extra defense until its next turn
+var weapon_name = "Main gun"
+var extra_weapons = []            # up to 4 extra weapons: {name, attack, ammo, min_range, max_range}
+var extra_ammo = []               # ammo left for each extra weapon
 var targeted = false              # can be attacked by the selected unit (3D view marks it)
 
 var _catalog_applied = false
@@ -85,6 +88,9 @@ func apply_catalog(type_name: String):
 	max_action_points = int(data.get("actions", 2))
 	action_points = max_action_points
 	can_capture = data["can_capture"]
+	weapon_name = data.get("weapon", "Main gun")
+	extra_weapons = data.get("weapons", [])
+	refill_extra_ammo()
 
 	attack_vs = {}
 	attack = 0
@@ -99,6 +105,56 @@ func apply_catalog(type_name: String):
 
 func get_attack_vs(target_class_name: String) -> int:
 	return attack_vs.get(target_class_name, 0)
+
+
+# Weapons are numbered: 0 is the main weapon, 1..4 are the extra weapons.
+func can_hurt(target_class_name: String) -> bool:
+	for weapon in get_weapon_count():
+		if get_weapon_attack(weapon, target_class_name) > 0:
+			return true
+	return false
+
+
+func get_weapon_count() -> int:
+	return 1 + extra_weapons.size()
+
+
+func get_weapon_attack(weapon: int, target_class_name: String) -> int:
+	if weapon <= 0:
+		return get_attack_vs(target_class_name)
+	return int(extra_weapons[weapon - 1].get("attack", {}).get(target_class_name, 0))
+
+
+func get_weapon_range(weapon: int) -> Vector2i:
+	if weapon <= 0:
+		return Vector2i(min_range, max_range)
+	var w = extra_weapons[weapon - 1]
+	return Vector2i(int(w.get("min_range", 1)), int(w.get("max_range", 1)))
+
+
+func get_weapon_ammo(weapon: int) -> int:
+	return ammo if weapon <= 0 else int(extra_ammo[weapon - 1])
+
+
+func get_weapon_max_ammo(weapon: int) -> int:
+	return max_ammo if weapon <= 0 else int(extra_weapons[weapon - 1].get("ammo", 0))
+
+
+func get_weapon_name(weapon: int) -> String:
+	return weapon_name if weapon <= 0 else str(extra_weapons[weapon - 1].get("name", "Weapon"))
+
+
+func spend_weapon(weapon: int) -> void:
+	if weapon <= 0:
+		ammo = max(0, ammo - 1)
+	else:
+		extra_ammo[weapon - 1] = max(0, int(extra_ammo[weapon - 1]) - 1)
+
+
+func refill_extra_ammo() -> void:
+	extra_ammo = []
+	for w in extra_weapons:
+		extra_ammo.append(int(w.get("ammo", 0)))
 
 
 func toggle_selection():

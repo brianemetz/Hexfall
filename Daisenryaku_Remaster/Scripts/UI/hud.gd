@@ -23,6 +23,7 @@ signal menu_pressed
 const LOG_LINES = 7
 
 var turn_value: Label
+var side_flag: TextureRect
 var side_chip: PanelContainer
 var side_value: Label
 var funds_value: Label
@@ -30,6 +31,7 @@ var funds_value: Label
 var unit_header: PanelContainer
 var unit_name_label: Label
 var unit_icon: TextureRect
+var unit_picture: TextureRect
 var hp_bar: ProgressBar
 var hp_label: Label
 var unit_stats: GridContainer
@@ -86,6 +88,8 @@ func adopt_end_turn_button(button: Button):
 func set_turn(turn_number: int, side: String, funds: int):
 	turn_value.text = str(turn_number)
 	side_value.text = Nations.get_display_name(side).to_upper()
+	if side_flag:
+		side_flag.texture = Nations.get_flag(side)
 	side_chip.add_theme_stylebox_override("panel", make_box(nation_color(side), nation_color(side).lightened(0.3), 1, 3, 10, 2))
 	funds_value.text = "$ " + format_number(funds)
 
@@ -103,6 +107,9 @@ func show_unit(unit):
 			unit_name_label.text += "\n" + unit_class.to_upper()
 
 	unit_icon.texture = unit.get_node("Sprite2D").texture
+	var picture = UnitCatalog.get_portrait(unit.unit_name)
+	unit_picture.texture = picture
+	unit_picture.get_parent().visible = picture != null
 
 	var max_hp = unit.get("max_hp") if unit.get("max_hp") != null else 100
 	hp_bar.max_value = max_hp
@@ -131,6 +138,34 @@ func show_unit(unit):
 		stats.append(["FUEL", str(unit.fuel) + "/" + str(unit.max_fuel)])
 	if unit.get("ammo") != null:
 		stats.append(["AMMO", str(unit.ammo) + "/" + str(unit.max_ammo)])
+
+	# Weapons line under the stat grid.
+	var weapon_info = unit_stats.get_parent().get_node_or_null("WeaponInfo")
+	if weapon_info == null:
+		weapon_info = make_label("", 11, TEXT_DIM)
+		weapon_info.name = "WeaponInfo"
+		weapon_info.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		weapon_info.custom_minimum_size.x = 240
+		unit_stats.get_parent().add_child(weapon_info)
+		unit_stats.get_parent().move_child(weapon_info, unit_stats.get_index() + 1)
+	var weapon_text = ""
+	if unit.has_method("get_weapon_count"):
+		var labels = ["MAIN", "2ND", "3RD", "4TH", "5TH"]
+		var lines = []
+		for weapon in unit.get_weapon_count():
+			var parts = []
+			for target in ["soft", "hard", "air", "naval"]:
+				var value = unit.get_weapon_attack(weapon, target)
+				if value > 0:
+					parts.append(target.substr(0, 1).to_upper() + str(value))
+			var reach = unit.get_weapon_range(weapon)
+			var reach_text = str(reach.y) if reach.x == reach.y else str(reach.x) + "-" + str(reach.y)
+			lines.append(labels[min(weapon, 4)] + ": " + unit.get_weapon_name(weapon) + "  " + " ".join(parts)
+				+ "  R" + reach_text + "  " + str(unit.get_weapon_ammo(weapon)) + "/" + str(unit.get_weapon_max_ammo(weapon)))
+		weapon_text = "\n".join(lines)
+	elif unit.get("weapon_name") != null:
+		weapon_text = "MAIN: " + str(unit.weapon_name)
+	weapon_info.text = weapon_text
 
 	for child in unit_stats.get_children():
 		child.queue_free()
@@ -268,6 +303,12 @@ func build_top_bar():
 
 	row.add_child(make_separator())
 
+	side_flag = TextureRect.new()
+	side_flag.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	side_flag.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	side_flag.custom_minimum_size = Vector2(36, 24)
+	row.add_child(side_flag)
+
 	side_chip = PanelContainer.new()
 	side_value = make_label("USA", 16, Color.WHITE)
 	side_chip.add_child(side_value)
@@ -330,6 +371,17 @@ func build_side_panel():
 	unit_name_label = make_label("", 15, Color.WHITE)
 	unit_header.add_child(unit_name_label)
 	unit_body.add_child(unit_header)
+
+	# Picture of the vehicle (real photo or drawing if one is in
+	# Assets/Portraits, otherwise a generic silhouette).
+	var picture_frame = PanelContainer.new()
+	picture_frame.add_theme_stylebox_override("panel", make_box(Color(0.05, 0.07, 0.09), BORDER, 1, 3, 2, 2))
+	unit_body.add_child(picture_frame)
+	unit_picture = TextureRect.new()
+	unit_picture.custom_minimum_size = Vector2(240, 78)
+	unit_picture.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	unit_picture.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	picture_frame.add_child(unit_picture)
 
 	var icon_row = HBoxContainer.new()
 	icon_row.add_theme_constant_override("separation", 10)

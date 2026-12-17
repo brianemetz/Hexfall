@@ -58,6 +58,11 @@ static func apply_doctrine(data: Dictionary):
 		for target in data["attack"].keys():
 			if data["attack"][target] > 0:
 				data["attack"][target] = int(round(data["attack"][target] * attack_mult))
+		for extra in data.get("weapons", []):
+			var extra_attack = extra["attack"]
+			for target in extra_attack.keys():
+				if extra_attack[target] > 0:
+					extra_attack[target] = int(round(extra_attack[target] * attack_mult))
 		for target in mod.get("attack_add", {}).keys():
 			data["attack"][target] = int(data["attack"].get(target, 0)) + int(mod["attack_add"][target])
 		data["defense"] = int(round(data["defense"] * float(mod.get("defense_mult", 1.0))))
@@ -76,6 +81,42 @@ static func get_texture_path(type_name: String) -> String:
 	if data.has("texture"):
 		return data["texture"]
 	return "res://Assets/Units/" + data["icon"] + "_" + Nations.get_icon_suffix(data["nation"]) + ".png"
+
+
+# Picture for the unit card. Looks for a real image first:
+#   res://Assets/Portraits/<unit name>.png (.jpg / .jpeg / .webp / .svg)
+# and falls back to a generic silhouette for the unit's class or role.
+const GENERIC_BY_CLASS = {
+	"older tank": "armor_old", "light tank": "armor_light", "wheeled tank destroyer": "armor_light",
+	"armored personnel carrier": "apc", "rocket artillery": "mlrs", "long-range SAM": "sam",
+	"corvette": "naval_corvette", "cruiser": "naval_cruiser",
+}
+static var _portrait_cache = {}
+
+
+static func portrait_file_name(type_name: String) -> String:
+	return type_name.replace("/", "-").replace(":", "").replace("\\", "-")
+
+
+static func get_portrait(type_name: String) -> Texture2D:
+	if _portrait_cache.has(type_name):
+		return _portrait_cache[type_name]
+	var texture: Texture2D = null
+	var stem = "res://Assets/Portraits/" + portrait_file_name(type_name)
+	for ext in [".png", ".jpg", ".jpeg", ".webp", ".svg"]:
+		if ResourceLoader.exists(stem + ext):
+			texture = load(stem + ext)
+			break
+	if texture == null and has_type(type_name):
+		var data = get_data(type_name)
+		var generic = GENERIC_BY_CLASS.get(data.get("class", ""), data["icon"])
+		var path = "res://Assets/Portraits/Generic/" + generic + ".png"
+		if not ResourceLoader.exists(path):
+			path = "res://Assets/Portraits/Generic/" + data["icon"] + ".png"
+		if ResourceLoader.exists(path):
+			texture = load(path)
+	_portrait_cache[type_name] = texture
+	return texture
 
 
 # Unit names a nation can build at a property that produces `category`,

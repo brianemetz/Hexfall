@@ -21,7 +21,7 @@ static func save_game(world, save_name := "") -> String:
 		units.append({
 			"type": unit.unit_name, "nation": unit.nation,
 			"cell": [unit.hex_position.x, unit.hex_position.y],
-			"hp": unit.hp, "fuel": unit.fuel, "ammo": unit.ammo,
+			"hp": unit.hp, "fuel": unit.fuel, "ammo": unit.ammo, "weapon_ammo": unit.extra_ammo.duplicate(),
 			"action_points": unit.action_points,
 			"has_moved": unit.has_moved, "has_attacked": unit.has_attacked,
 			"has_captured": unit.has_captured, "has_supplied": unit.has_supplied,
@@ -155,6 +155,9 @@ static func apply_to_world(world, path: String) -> bool:
 		unit.hp = int(entry["hp"])
 		unit.fuel = int(entry["fuel"])
 		unit.ammo = int(entry["ammo"])
+		var saved_ammo = entry.get("weapon_ammo", [])
+		for i in min(saved_ammo.size(), unit.extra_ammo.size()):
+			unit.extra_ammo[i] = int(saved_ammo[i])
 		unit.action_points = int(entry["action_points"])
 		unit.has_moved = entry["has_moved"]
 		unit.has_attacked = entry["has_attacked"]
