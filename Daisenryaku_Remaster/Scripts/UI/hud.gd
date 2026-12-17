@@ -1,0 +1,444 @@
+extends Control
+
+# Heads-up display, built entirely in code so world_map.tscn does not
+# need editing. WorldMap creates it and calls the show_/set_ functions.
+#
+#   top bar ........ turn number, side to move, funds, control hints
+#   right panel .... selected unit card and terrain card (hovered hex)
+#   bottom left .... battle log
+#   bottom right ... End Turn button
+#   center ......... turn-change banner
+
+const NATION_COLORS = {
+	"USA": Color(0.25, 0.5, 1.0),
+	"Russia": Color(0.9, 0.25, 0.22),
+	"Neutral": Color(0.7, 0.7, 0.7),
+}
+
+const BG = Color(0.06, 0.09, 0.12, 0.9)
+const BG_LIGHT = Color(0.11, 0.15, 0.2, 0.95)
+const BORDER = Color(0.24, 0.31, 0.38)
+const ACCENT = Color(0.91, 0.72, 0.29)
+const TEXT = Color(0.87, 0.9, 0.93)
+const TEXT_DIM = Color(0.58, 0.64, 0.7)
+
+const PANEL_WIDTH = 270
+const LOG_LINES = 7
+
+var turn_value: Label
+var side_chip: PanelContainer
+var side_value: Label
+var funds_value: Label
+
+var unit_header: PanelContainer
+var unit_name_label: Label
+var unit_icon: TextureRect
+var hp_bar: ProgressBar
+var hp_label: Label
+var unit_stats: GridContainer
+var unit_status: Label
+var unit_empty: Label
+var unit_body: VBoxContainer
+
+var terrain_name_label: Label
+var terrain_details: Label
+
+var log_box: VBoxContainer
+var banner: PanelContainer
+var banner_label: Label
+var end_turn_button: Button
+
+
+func _ready():
+	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	mouse_filter = Control.MOUSE_FILTER_IGNORE
+
+	build_top_bar()
+	build_side_panel()
+	build_log()
+	build_banner()
+
+
+# Move the existing End Turn button (and its signal) into the HUD.
+func adopt_end_turn_button(button: Button):
+	end_turn_button = button
+	button.get_parent().remove_child(button)
+	add_child(button)
+	button.text = "END TURN"
+	button.focus_mode = Control.FOCUS_NONE
+	button.custom_minimum_size = Vector2(PANEL_WIDTH, 52)
+	button.set_anchors_preset(Control.PRESET_BOTTOM_RIGHT)
+	button.offset_left = -PANEL_WIDTH - 12
+	button.offset_top = -64
+	button.offset_right = -12
+	button.offset_bottom = -12
+	button.add_theme_font_size_override("font_size", 20)
+	button.add_theme_color_override("font_color", Color(0.1, 0.08, 0.02))
+	button.add_theme_color_override("font_hover_color", Color.BLACK)
+	button.add_theme_color_override("font_disabled_color", TEXT_DIM)
+	button.add_theme_stylebox_override("normal", make_box(ACCENT, ACCENT.darkened(0.4), 2, 4))
+	button.add_theme_stylebox_override("hover", make_box(ACCENT.lightened(0.15), ACCENT, 2, 4))
+	button.add_theme_stylebox_override("pressed", make_box(ACCENT.darkened(0.2), ACCENT.darkened(0.5), 2, 4))
+	button.add_theme_stylebox_override("disabled", make_box(BG_LIGHT, BORDER, 2, 4))
+
+
+# ------------------------------------------------------------
+# PUBLIC
+# ------------------------------------------------------------
+
+func set_turn(turn_number: int, side: String, funds: int):
+	turn_value.text = str(turn_number)
+	side_value.text = side.to_upper()
+	side_chip.add_theme_stylebox_override("panel", make_box(nation_color(side), nation_color(side).lightened(0.3), 1, 3, 10, 2))
+	funds_value.text = "$ " + format_number(funds)
+
+
+func show_unit(unit):
+	unit_empty.visible = false
+	unit_body.visible = true
+
+	var color = nation_color(unit.nation)
+	unit_header.add_theme_stylebox_override("panel", make_box(color.darkened(0.35), color, 1, 3, 8, 4))
+	unit_name_label.text = unit.unit_name + "   ·   " + unit.nation
+
+	unit_icon.texture = unit.get_node("Sprite2D").texture
+
+	var max_hp = unit.get("max_hp") if unit.get("max_hp") != null else 100
+	hp_bar.max_value = max_hp
+	hp_bar.value = max(unit.hp, 0)
+	var ratio = float(unit.hp) / float(max_hp)
+	var bar_color = Color(0.35, 0.8, 0.35) if ratio > 0.5 else (Color(0.95, 0.75, 0.2) if ratio > 0.25 else Color(0.9, 0.25, 0.2))
+	hp_bar.add_theme_stylebox_override("fill", make_box(bar_color, bar_color, 0, 2))
+	hp_label.text = "HP  " + str(max(unit.hp, 0)) + " / " + str(max_hp)
+
+	var range_text = str(unit.attack_range)
+	if unit.get("min_range") != null and unit.min_range != unit.max_range:
+		range_text = str(unit.min_range) + "-" + str(unit.max_range)
+
+	var stats = [
+		["DEF", str(unit.defense)],
+		["MOV", str(unit.movement)],
+		["RNG", range_text],
+	]
+	if unit.get("attack_vs") != null and not unit.attack_vs.is_empty():
+		stats.append(["TYPE", str(unit.target_class).to_upper()])
+		for target in ["soft", "hard", "air", "naval"]:
+			stats.append(["vs " + target.to_upper(), str(unit.attack_vs.get(target, 0))])
+	else:
+		stats.insert(0, ["ATK", str(unit.attack)])
+	if unit.get("fuel") != null:
+		stats.append(["FUEL", str(unit.fuel) + "/" + str(unit.max_fuel)])
+	if unit.get("ammo") != null:
+		stats.append(["AMMO", str(unit.ammo) + "/" + str(unit.max_ammo)])
+
+	for child in unit_stats.get_children():
+		child.queue_free()
+	for pair in stats:
+		unit_stats.add_child(make_label(pair[0], 13, TEXT_DIM))
+		unit_stats.add_child(make_label(pair[1], 15, TEXT))
+
+	var status = "READY"
+	var status_color = Color(0.45, 0.9, 0.45)
+	if unit.is_done():
+		status = "DONE"
+		status_color = TEXT_DIM
+	elif unit.has_moved:
+		status = "MOVED - CAN ATTACK"
+		status_color = ACCENT
+	unit_status.text = status
+	unit_status.add_theme_color_override("font_color", status_color)
+
+
+func clear_unit():
+	unit_empty.visible = true
+	unit_body.visible = false
+
+
+# info: { "terrain": String, "cost": int, "defense": int (optional),
+#         "property": Property node or null }
+func show_terrain(info: Dictionary):
+	terrain_name_label.text = str(info.get("terrain", "-")).to_upper()
+
+	var lines = []
+	var cost = info.get("cost", 0)
+	lines.append("Move cost:  " + ("impassable" if cost >= 99 else str(cost)))
+	if info.has("defense"):
+		lines.append("Defense:  +" + str(info["defense"]) + "%")
+
+	var prop = info.get("property")
+	if prop:
+		lines.append("Owner:  " + prop.nation)
+		lines.append("Income:  " + str(prop.income))
+		if prop.produces != "":
+			lines.append("Builds:  " + prop.produces + " units")
+		if prop.capturing_nation != "":
+			lines.append("Capture:  " + prop.capturing_nation + ", " + str(prop.capture_left) + " turn(s) left")
+
+	terrain_details.text = "\n".join(lines)
+
+
+func log_message(text: String, color := TEXT):
+	var label = make_label(text, 14, color.lightened(0.35))
+	label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	log_box.add_child(label)
+	while log_box.get_child_count() > LOG_LINES:
+		var old = log_box.get_child(0)
+		log_box.remove_child(old)
+		old.queue_free()
+
+
+func show_banner(text: String, color: Color):
+	banner_label.text = text
+	banner.add_theme_stylebox_override("panel", make_box(Color(0.04, 0.06, 0.08, 0.92), color, 3, 4, 40, 14))
+	banner.visible = true
+	banner.modulate.a = 0.0
+
+	var tween = create_tween()
+	tween.tween_property(banner, "modulate:a", 1.0, 0.2)
+	tween.tween_interval(1.0)
+	tween.tween_property(banner, "modulate:a", 0.0, 0.4)
+	tween.tween_callback(func(): banner.visible = false)
+
+
+func show_game_over(winner: String):
+	banner_label.text = winner.to_upper() + " WINS"
+	banner.add_theme_stylebox_override("panel", make_box(Color(0.04, 0.06, 0.08, 0.95), nation_color(winner), 4, 4, 60, 24))
+	banner.visible = true
+	banner.modulate.a = 1.0
+	side_value.text = winner.to_upper() + " WINS"
+	if end_turn_button:
+		end_turn_button.disabled = true
+
+
+static func nation_color(nation: String) -> Color:
+	return NATION_COLORS.get(nation, Color.WHITE)
+
+
+# ------------------------------------------------------------
+# BUILDING THE LAYOUT
+# ------------------------------------------------------------
+
+func build_top_bar():
+	var bar = PanelContainer.new()
+	bar.name = "TopBar"
+	bar.set_anchors_and_offsets_preset(Control.PRESET_TOP_WIDE)
+	bar.offset_bottom = 44
+	bar.add_theme_stylebox_override("panel", make_box(BG, ACCENT, 0, 0, 14, 6, [0, 0, 0, 2]))
+	add_child(bar)
+
+	var row = HBoxContainer.new()
+	row.add_theme_constant_override("separation", 14)
+	bar.add_child(row)
+
+	row.add_child(make_label("TURN", 13, TEXT_DIM))
+	turn_value = make_label("1", 20, ACCENT)
+	row.add_child(turn_value)
+
+	row.add_child(make_separator())
+
+	side_chip = PanelContainer.new()
+	side_value = make_label("USA", 16, Color.WHITE)
+	side_chip.add_child(side_value)
+	row.add_child(side_chip)
+
+	row.add_child(make_separator())
+
+	row.add_child(make_label("FUNDS", 13, TEXT_DIM))
+	funds_value = make_label("$ 0", 18, TEXT)
+	row.add_child(funds_value)
+
+	var spacer = Control.new()
+	spacer.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	row.add_child(spacer)
+
+	row.add_child(make_label("WASD / Arrows / Edges: scroll    Wheel: zoom    Middle-drag: pan    Right-click: cancel    Enter: end turn", 12, TEXT_DIM))
+
+	for child in row.get_children():
+		if child is Control:
+			child.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+
+
+func build_side_panel():
+	var column = VBoxContainer.new()
+	column.name = "SidePanel"
+	column.set_anchors_preset(Control.PRESET_TOP_RIGHT)
+	column.offset_left = -PANEL_WIDTH - 12
+	column.offset_right = -12
+	column.offset_top = 56
+	column.add_theme_constant_override("separation", 10)
+	column.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(column)
+
+	# ---- unit card ----
+	var unit_card = make_card("UNIT")
+	column.add_child(unit_card)
+	var unit_content = unit_card.get_meta("content")
+
+	unit_empty = make_label("No unit selected", 14, TEXT_DIM)
+	unit_content.add_child(unit_empty)
+
+	unit_body = VBoxContainer.new()
+	unit_body.add_theme_constant_override("separation", 6)
+	unit_body.visible = false
+	unit_content.add_child(unit_body)
+
+	unit_header = PanelContainer.new()
+	unit_name_label = make_label("", 15, Color.WHITE)
+	unit_header.add_child(unit_name_label)
+	unit_body.add_child(unit_header)
+
+	var icon_row = HBoxContainer.new()
+	icon_row.add_theme_constant_override("separation", 10)
+	unit_body.add_child(icon_row)
+
+	var icon_frame = PanelContainer.new()
+	icon_frame.add_theme_stylebox_override("panel", make_box(BG_LIGHT, BORDER, 1, 3, 6, 6))
+	icon_row.add_child(icon_frame)
+	unit_icon = TextureRect.new()
+	unit_icon.custom_minimum_size = Vector2(56, 56)
+	unit_icon.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	unit_icon.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	icon_frame.add_child(unit_icon)
+
+	var hp_column = VBoxContainer.new()
+	hp_column.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	hp_column.alignment = BoxContainer.ALIGNMENT_CENTER
+	icon_row.add_child(hp_column)
+	hp_label = make_label("HP", 13, TEXT)
+	hp_column.add_child(hp_label)
+	hp_bar = ProgressBar.new()
+	hp_bar.show_percentage = false
+	hp_bar.custom_minimum_size = Vector2(0, 12)
+	hp_bar.add_theme_stylebox_override("background", make_box(Color(0.15, 0.05, 0.05), BORDER, 1, 2))
+	hp_column.add_child(hp_bar)
+	unit_status = make_label("READY", 13, TEXT)
+	hp_column.add_child(unit_status)
+
+	unit_stats = GridContainer.new()
+	unit_stats.columns = 4
+	unit_stats.add_theme_constant_override("h_separation", 12)
+	unit_stats.add_theme_constant_override("v_separation", 2)
+	unit_body.add_child(unit_stats)
+
+	# ---- terrain card ----
+	var terrain_card = make_card("TERRAIN")
+	column.add_child(terrain_card)
+	var terrain_content = terrain_card.get_meta("content")
+	terrain_name_label = make_label("-", 16, ACCENT)
+	terrain_content.add_child(terrain_name_label)
+	terrain_details = make_label("", 14, TEXT)
+	terrain_content.add_child(terrain_details)
+
+
+func build_log():
+	var panel = PanelContainer.new()
+	panel.name = "BattleLog"
+	panel.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_LEFT)
+	panel.offset_left = 12
+	panel.offset_right = 12 + 420
+	panel.offset_top = -12
+	panel.offset_bottom = -12
+	# Grow upward as lines are added.
+	panel.grow_vertical = Control.GROW_DIRECTION_BEGIN
+	panel.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	panel.add_theme_stylebox_override("panel", make_box(Color(0.06, 0.09, 0.12, 0.75), BORDER, 1, 4, 10, 8))
+	add_child(panel)
+
+	var column = VBoxContainer.new()
+	column.add_theme_constant_override("separation", 2)
+	panel.add_child(column)
+	column.add_child(make_label("REPORTS", 12, ACCENT))
+
+	log_box = VBoxContainer.new()
+	log_box.add_theme_constant_override("separation", 1)
+	column.add_child(log_box)
+
+
+func build_banner():
+	banner = PanelContainer.new()
+	banner.name = "TurnBanner"
+	banner.set_anchors_and_offsets_preset(Control.PRESET_CENTER)
+	banner.grow_horizontal = Control.GROW_DIRECTION_BOTH
+	banner.grow_vertical = Control.GROW_DIRECTION_BOTH
+	banner.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	banner.visible = false
+	add_child(banner)
+
+	banner_label = make_label("", 34, Color.WHITE)
+	banner_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	banner.add_child(banner_label)
+
+
+# ------------------------------------------------------------
+# HELPERS
+# ------------------------------------------------------------
+
+# A titled dark panel. Its inner VBox is stored as meta "content".
+func make_card(title: String) -> PanelContainer:
+	var card = PanelContainer.new()
+	card.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	card.add_theme_stylebox_override("panel", make_box(BG, BORDER, 1, 4, 12, 10))
+
+	var column = VBoxContainer.new()
+	column.add_theme_constant_override("separation", 6)
+	card.add_child(column)
+
+	var title_label = make_label(title, 12, ACCENT)
+	column.add_child(title_label)
+
+	var line = ColorRect.new()
+	line.color = BORDER
+	line.custom_minimum_size = Vector2(0, 1)
+	column.add_child(line)
+
+	var content = VBoxContainer.new()
+	content.add_theme_constant_override("separation", 4)
+	column.add_child(content)
+
+	card.set_meta("content", content)
+	return card
+
+
+func make_label(text: String, font_size: int, color: Color) -> Label:
+	var label = Label.new()
+	label.text = text
+	label.add_theme_font_size_override("font_size", font_size)
+	label.add_theme_color_override("font_color", color)
+	label.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	return label
+
+
+func make_separator() -> Control:
+	var line = ColorRect.new()
+	line.color = BORDER
+	line.custom_minimum_size = Vector2(1, 24)
+	return line
+
+
+# borders: optional [left, top, right, bottom] widths overriding border_width.
+func make_box(bg: Color, border: Color, border_width := 1, radius := 0, pad_x := 0, pad_y := 0, borders := []) -> StyleBoxFlat:
+	var box = StyleBoxFlat.new()
+	box.bg_color = bg
+	box.border_color = border
+	if borders.size() == 4:
+		box.border_width_left = borders[0]
+		box.border_width_top = borders[1]
+		box.border_width_right = borders[2]
+		box.border_width_bottom = borders[3]
+	else:
+		box.set_border_width_all(border_width)
+	box.set_corner_radius_all(radius)
+	box.content_margin_left = pad_x
+	box.content_margin_right = pad_x
+	box.content_margin_top = pad_y
+	box.content_margin_bottom = pad_y
+	return box
+
+
+static func format_number(value: int) -> String:
+	var text = str(abs(value))
+	var result = ""
+	while text.length() > 3:
+		result = "," + text.substr(text.length() - 3) + result
+		text = text.substr(0, text.length() - 3)
+	return ("-" if value < 0 else "") + text + result
