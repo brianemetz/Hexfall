@@ -34,9 +34,22 @@ var max_ammo = 9
 var selected = false
 var hex_position = Vector2i.ZERO
 var reachable_cells = {}
+var reachable_parents = {}
+var move_tween: Tween
+
+const STEP_TIME = 0.07            # seconds per hex when animating a move
+
+# Each unit gets action points (AP) every turn. Every command
+# (Move, Attack, Capture, Supply) costs 1 AP, and each can be used
+# once per turn, in any order. Dig In and Wait use up all remaining AP.
+var max_action_points = 2
+var action_points = 2
 var has_moved = false
 var has_attacked = false
 var attacked_this_turn = false   # true only if the unit actually fought
+var has_captured = false
+var has_supplied = false
+var fortified = false             # Dig In: extra defense until its next turn
 
 var _catalog_applied = false
 
@@ -68,6 +81,8 @@ func apply_catalog(type_name: String):
 	max_range = int(data["max_range"])
 	attack_range = max_range
 	move_and_fire = data["move_and_fire"]
+	max_action_points = int(data.get("actions", 2))
+	action_points = max_action_points
 	can_capture = data["can_capture"]
 
 	attack_vs = {}
@@ -129,31 +144,67 @@ func set_hex(cell, tilemap):
 	print(unit_name + " now at hex " + str(hex_position))
 
 
+func set_fortified(value: bool):
+	fortified = value
+	queue_redraw()
+
+
+# Slide along a list of world positions, one hex at a time.
+func animate_along(points: Array):
+	if move_tween and move_tween.is_valid():
+		move_tween.kill()
+	if points.size() <= 1 or not is_inside_tree():
+		if points.size() > 0:
+			position = points[points.size() - 1]
+		return
+	move_tween = create_tween()
+	for i in range(1, points.size()):
+		move_tween.tween_property(self, "position", points[i], STEP_TIME)
+
+
+func get_move_time(points_count: int) -> float:
+	return max(points_count - 1, 0) * STEP_TIME
+
+
 func take_damage(amount: int):
 	hp = max(hp - amount, 0)
 	queue_redraw()
 
 
-# True when the unit has nothing left to do this turn.
+# True when the unit has no action points left this turn.
 func is_done():
-	return has_moved and has_attacked
+	return action_points <= 0
 
 
+func spend_action():
+	action_points = max(action_points - 1, 0)
+	refresh_look()
+
+
+# Use up all remaining actions (Wait, Dig In, newly built units).
 func finish_turn():
-	has_moved = true
-	has_attacked = true
+	action_points = 0
 	refresh_look()
 
 
 func reset_turn():
+	action_points = max_action_points
 	has_moved = false
 	has_attacked = false
 	attacked_this_turn = false
+	has_captured = false
+	has_supplied = false
+	fortified = false
 	refresh_look()
 
 
-# Small HP bar under damaged units.
+# Small HP bar under damaged units, and a shield when dug in.
 func _draw():
+	if fortified:
+		var shield = PackedVector2Array([Vector2(12, -22), Vector2(22, -22), Vector2(22, -15), Vector2(17, -11), Vector2(12, -15)])
+		draw_colored_polygon(shield, Color(0.91, 0.72, 0.29))
+		draw_polyline(shield + PackedVector2Array([shield[0]]), Color.BLACK, 1.0)
+
 	if hp >= max_hp or hp <= 0:
 		return
 	var ratio = float(hp) / float(max_hp)

@@ -39,13 +39,12 @@ static func load_data():
 
 
 # Texture for a unit: an explicit "texture" path, otherwise
-# Assets/Units/<icon>_friendly.png (USA) or <icon>_hostile.png (others).
+# Assets/Units/<icon>_<nation icon_suffix>.png (see Data/nations.json).
 static func get_texture_path(type_name: String) -> String:
 	var data = get_data(type_name)
 	if data.has("texture"):
 		return data["texture"]
-	var side = "friendly" if data["nation"] == "USA" else "hostile"
-	return "res://Assets/Units/" + data["icon"] + "_" + side + ".png"
+	return "res://Assets/Units/" + data["icon"] + "_" + Nations.get_icon_suffix(data["nation"]) + ".png"
 
 
 # Unit names a nation can build at a property that produces `category`,
@@ -62,3 +61,17 @@ static func get_buildable(nation: String, category: String) -> Array:
 
 static func get_cost(type_name: String) -> int:
 	return int(get_data(type_name)["cost"])
+
+
+# The unit a nation fields for a role (an "icon" kind such as "armor").
+# Returns "" if the nation has no unit for that role.
+static func get_unit_for_role(nation: String, role: String) -> String:
+	for type_name in get_units().keys():
+		var data = get_units()[type_name]
+		if data["nation"] == nation and data["icon"] == role:
+			return type_name
+	return ""
+
+
+static func get_role(type_name: String) -> String:
+	return get_data(type_name)["icon"] if has_type(type_name) else ""

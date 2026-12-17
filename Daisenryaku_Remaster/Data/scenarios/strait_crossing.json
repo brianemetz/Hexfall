@@ -1,0 +1,249 @@
+{
+ "name": "Strait Crossing",
+ "description": "Two coasts split by a strait. Win the sea and the sky, or force the narrow northern crossing.",
+ "starting_funds": 1500,
+ "map": [
+  "~sssssssssss~~~~~sssssssssss",
+  "s........f===C====.........s",
+  "s.........=ssssss.===...M..s",
+  "s.....C...=.s~~ss...C.MMM..s",
+  "s.C.......=ss~~s.....=...A.s",
+  "s........C.s~~~ss....=.....s",
+  "sff....===..s~~~s.....=F...s",
+  "sfh.F.=ff..s~~~ss.....=....s",
+  "s.h..==..f.ss~~s....h..==..s",
+  "s.hh=....hP.s~~ss==C====K..s",
+  "s.hK====C==ss~~~sP.hff.....s",
+  "sf......h..s~~~ss..........s",
+  "sff.....h...s~~s......F....s",
+  "s....F..h..s~~~ss.......ff.s",
+  "s.A........ss~~~s.C.....ff.s",
+  "s...........s~~sshh....f.C.s",
+  "s....ffC...ss~~s..hh.Cff...s",
+  "s....f.....s.P.ss.....f....s",
+  "s...........s.~~s.....fff..s",
+  "ssssssssssss~~~~sssssssssss~"
+ ],
+ "slots": [
+  {
+   "default_nation": "USA",
+   "default_controller": "human"
+  },
+  {
+   "default_nation": "China",
+   "default_controller": "ai"
+  }
+ ],
+ "properties": [
+  {
+   "cell": [
+    3,
+    10
+   ],
+   "slot": 0
+  },
+  {
+   "cell": [
+    4,
+    7
+   ],
+   "slot": 0
+  },
+  {
+   "cell": [
+    5,
+    13
+   ],
+   "slot": 0
+  },
+  {
+   "cell": [
+    2,
+    4
+   ],
+   "slot": 0
+  },
+  {
+   "cell": [
+    7,
+    16
+   ],
+   "slot": 0
+  },
+  {
+   "cell": [
+    6,
+    3
+   ],
+   "slot": 0
+  },
+  {
+   "cell": [
+    2,
+    14
+   ],
+   "slot": 0
+  },
+  {
+   "cell": [
+    10,
+    9
+   ],
+   "slot": 0
+  },
+  {
+   "cell": [
+    24,
+    9
+   ],
+   "slot": 1
+  },
+  {
+   "cell": [
+    23,
+    6
+   ],
+   "slot": 1
+  },
+  {
+   "cell": [
+    22,
+    12
+   ],
+   "slot": 1
+  },
+  {
+   "cell": [
+    25,
+    15
+   ],
+   "slot": 1
+  },
+  {
+   "cell": [
+    20,
+    3
+   ],
+   "slot": 1
+  },
+  {
+   "cell": [
+    21,
+    16
+   ],
+   "slot": 1
+  },
+  {
+   "cell": [
+    25,
+    4
+   ],
+   "slot": 1
+  },
+  {
+   "cell": [
+    17,
+    10
+   ],
+   "slot": 1
+  }
+ ],
+ "units": [
+  {
+   "role": "infantry",
+   "cell": [
+    4,
+    9
+   ],
+   "slot": 0
+  },
+  {
+   "role": "armor",
+   "cell": [
+    4,
+    10
+   ],
+   "slot": 0
+  },
+  {
+   "role": "ifv",
+   "cell": [
+    5,
+    8
+   ],
+   "slot": 0
+  },
+  {
+   "role": "naval",
+   "cell": [
+    10,
+    10
+   ],
+   "slot": 0
+  },
+  {
+   "role": "rotary",
+   "cell": [
+    2,
+    13
+   ],
+   "slot": 0
+  },
+  {
+   "role": "air_defense",
+   "cell": [
+    3,
+    11
+   ],
+   "slot": 0
+  },
+  {
+   "role": "infantry",
+   "cell": [
+    23,
+    9
+   ],
+   "slot": 1
+  },
+  {
+   "role": "armor",
+   "cell": [
+    23,
+    10
+   ],
+   "slot": 1
+  },
+  {
+   "role": "ifv",
+   "cell": [
+    22,
+    8
+   ],
+   "slot": 1
+  },
+  {
+   "role": "naval",
+   "cell": [
+    17,
+    11
+   ],
+   "slot": 1
+  },
+  {
+   "role": "rotary",
+   "cell": [
+    25,
+    5
+   ],
+   "slot": 1
+  },
+  {
+   "role": "air_defense",
+   "cell": [
+    24,
+    10
+   ],
+   "slot": 1
+  }
+ ]
+}

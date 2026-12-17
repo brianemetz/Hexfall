@@ -1,0 +1,234 @@
+extends Control
+
+# Title screen: New Game (pick scenario, nations, human/computer,
+# fog of war), Load Game, Quit. Built in code like the HUD.
+
+const WORLD_MAP = "res://world_map.tscn"
+const GAME_TITLE = "HEX FRONT"            # working title - rename freely
+const SUBTITLE = "Modern combined-arms hex strategy"
+
+var page: VBoxContainer
+var scenarios = []
+var selected_scenario = {}
+var slot_rows = []        # [{ nation: OptionButton, controller: OptionButton }]
+var fog_check: CheckBox
+var start_button: Button
+var warning: Label
+var description: Label
+
+
+func _ready():
+	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	Engine.time_scale = 1.0
+	GameSession.load_path = ""
+	scenarios = ScenarioLoader.list_scenarios()
+
+	var background = ColorRect.new()
+	background.color = Color(0.035, 0.05, 0.07)
+	background.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	add_child(background)
+
+	var grid = HexBackdrop.new()
+	grid.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	add_child(grid)
+
+	var root = HBoxContainer.new()
+	root.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	root.offset_left = 60
+	root.offset_top = 50
+	root.offset_right = -60
+	root.offset_bottom = -50
+	root.add_theme_constant_override("separation", 48)
+	add_child(root)
+
+	# ---- left: title and main buttons ----
+	var left = VBoxContainer.new()
+	left.add_theme_constant_override("separation", 12)
+	left.custom_minimum_size.x = 300
+	root.add_child(left)
+
+	left.add_child(UIStyle.label(GAME_TITLE, 46, UIStyle.ACCENT))
+	left.add_child(UIStyle.label(SUBTITLE, 15, UIStyle.TEXT_DIM))
+	var spacer = Control.new()
+	spacer.custom_minimum_size.y = 30
+	left.add_child(spacer)
+
+	var new_game = UIStyle.button("New Game", true, 260)
+	new_game.pressed.connect(show_new_game)
+	left.add_child(new_game)
+	var load_game = UIStyle.button("Load Game", false, 260)
+	load_game.pressed.connect(show_load)
+	left.add_child(load_game)
+	var quit = UIStyle.button("Quit", false, 260)
+	quit.pressed.connect(func(): get_tree().quit())
+	left.add_child(quit)
+
+	# ---- right: the current page ----
+	var panel = UIStyle.panel(22)
+	panel.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	panel.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	root.add_child(panel)
+	var scroll = ScrollContainer.new()
+	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	panel.add_child(scroll)
+	page = VBoxContainer.new()
+	page.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	page.add_theme_constant_override("separation", 10)
+	scroll.add_child(page)
+
+	show_new_game()
+
+
+func clear_page():
+	for child in page.get_children():
+		child.queue_free()
+	slot_rows.clear()
+
+
+# ------------------------------------------------------------
+# NEW GAME
+# ------------------------------------------------------------
+
+func show_new_game():
+	clear_page()
+	page.add_child(UIStyle.label("NEW GAME", 22, UIStyle.ACCENT))
+	page.add_child(UIStyle.label("Scenario", 13, UIStyle.TEXT_DIM))
+
+	var list = HFlowContainer.new()
+	list.add_theme_constant_override("h_separation", 8)
+	list.add_theme_constant_override("v_separation", 8)
+	page.add_child(list)
+	for data in scenarios:
+		var b = UIStyle.button(data["name"] + "  (" + str(data["slots"].size()) + "P)", false, 190)
+		var scenario_data = data
+		b.pressed.connect(func(): select_scenario(scenario_data))
+		list.add_child(b)
+
+	description = UIStyle.label("", 14, UIStyle.TEXT)
+	description.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	description.custom_minimum_size.x = 400
+	page.add_child(description)
+
+	var players_title = UIStyle.label("Players", 13, UIStyle.TEXT_DIM)
+	page.add_child(players_title)
+	var players_box = VBoxContainer.new()
+	players_box.name = "Players"
+	players_box.add_theme_constant_override("separation", 6)
+	page.add_child(players_box)
+
+	fog_check = CheckBox.new()
+	fog_check.text = "Fog of war"
+	fog_check.button_pressed = true
+	fog_check.add_theme_color_override("font_color", UIStyle.TEXT)
+	page.add_child(fog_check)
+
+	warning = UIStyle.label("", 13, Color(1, 0.55, 0.45))
+	page.add_child(warning)
+
+	start_button = UIStyle.button("Start Game", true, 260)
+	start_button.pressed.connect(start_game)
+	page.add_child(start_button)
+
+	if not scenarios.is_empty():
+		select_scenario(scenarios[0])
+
+
+func select_scenario(data):
+	selected_scenario = data
+	description.text = data["name"] + "\n" + data.get("description", "")
+
+	var players_box = page.get_node("Players")
+	for child in players_box.get_children():
+		child.queue_free()
+	slot_rows.clear()
+
+	var nation_ids = Nations.get_ids()
+	for i in data["slots"].size():
+		var slot = data["slots"][i]
+		var row = HBoxContainer.new()
+		row.add_theme_constant_override("separation", 10)
+		row.add_child(UIStyle.label("Player " + str(i + 1), 15, UIStyle.TEXT))
+
+		var nation = OptionButton.new()
+		nation.custom_minimum_size.x = 200
+		for id in nation_ids:
+			nation.add_item(Nations.get_display_name(id))
+			nation.set_item_metadata(nation.item_count - 1, id)
+		nation.select(max(nation_ids.find(slot["default_nation"]), 0))
+		nation.item_selected.connect(func(_i): validate())
+		row.add_child(nation)
+
+		var controller = OptionButton.new()
+		controller.custom_minimum_size.x = 140
+		controller.add_item("Human")
+		controller.add_item("Computer")
+		controller.select(1 if slot.get("default_controller", "human") == "ai" else 0)
+		row.add_child(controller)
+
+		players_box.add_child(row)
+		slot_rows.append({ "nation": nation, "controller": controller })
+	validate()
+
+
+func chosen_players() -> Array:
+	var players = []
+	for row in slot_rows:
+		players.append({
+			"nation": row["nation"].get_item_metadata(row["nation"].selected),
+			"controller": "ai" if row["controller"].selected == 1 else "human",
+		})
+	return players
+
+
+func validate():
+	var seen = {}
+	for p in chosen_players():
+		if seen.has(p["nation"]):
+			warning.text = "Each player needs a different nation."
+			start_button.disabled = true
+			return
+		seen[p["nation"]] = true
+	warning.text = ""
+	start_button.disabled = false
+
+
+func start_game():
+	GameSession.scenario_id = selected_scenario["id"]
+	GameSession.players = chosen_players()
+	GameSession.fog_of_war = fog_check.button_pressed
+	GameSession.load_path = ""
+	get_tree().change_scene_to_file(WORLD_MAP)
+
+
+# ------------------------------------------------------------
+# LOAD
+# ------------------------------------------------------------
+
+func show_load():
+	clear_page()
+	page.add_child(UIStyle.label("LOAD GAME", 22, UIStyle.ACCENT))
+	page.add_child(UIStyle.save_list(
+		func(path):
+			if SaveSystem.prepare_load(path):
+				get_tree().change_scene_to_file(WORLD_MAP),
+		func(path):
+			SaveSystem.delete_save(path)
+			show_load()))
+
+
+# Faint hex pattern behind the menu.
+class HexBackdrop extends Control:
+	func _ready():
+		mouse_filter = Control.MOUSE_FILTER_IGNORE
+
+	func _draw():
+		var w = 56.0
+		var h = 48.0
+		for row in int(size.y / h) + 2:
+			for col in int(size.x / w) + 2:
+				var center = Vector2(col * w + (w / 2.0 if row % 2 else 0.0), row * h)
+				var points = PackedVector2Array()
+				for k in 7:
+					var angle = PI / 6.0 + k * PI / 3.0
+					points.append(center + Vector2(cos(angle), sin(angle)) * 30.0)
+				draw_polyline(points, Color(0.3, 0.4, 0.5, 0.08), 1.0)

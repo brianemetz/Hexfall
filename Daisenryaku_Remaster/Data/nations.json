@@ -1,0 +1,14 @@
+{
+  "_notes": [
+    "Playable nations. 'color' is used for flags, HUD and unit symbols.",
+    "'icon_suffix' picks the unit symbol files: Assets/Units/<icon>_<icon_suffix>.png"
+  ],
+  "nations": {
+    "USA":     { "name": "United States", "color": "#4080ff", "icon_suffix": "friendly" },
+    "Russia":  { "name": "Russia",        "color": "#e6403a", "icon_suffix": "hostile" },
+    "Germany": { "name": "Germany",       "color": "#e3b922", "icon_suffix": "germany" },
+    "UK":      { "name": "United Kingdom","color": "#9b5de5", "icon_suffix": "uk" },
+    "China":   { "name": "China",         "color": "#f3722c", "icon_suffix": "china" },
+    "Japan":   { "name": "Japan",         "color": "#2ec4b6", "icon_suffix": "japan" }
+  }
+}

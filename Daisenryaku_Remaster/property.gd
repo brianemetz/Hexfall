@@ -18,11 +18,6 @@ const PROPERTY_STATS = {
 	"Port":    { "income": 50,  "capture": 3, "produces": "naval" },
 }
 
-const NATION_COLORS = {
-	"USA": Color(0.2, 0.45, 1.0),
-	"Russia": Color(0.9, 0.2, 0.2),
-	NEUTRAL: Color(0.75, 0.75, 0.75),
-}
 
 @export var property_name = "City"
 @export var property_type = "City"
@@ -101,10 +96,10 @@ func get_info_text() -> String:
 # Owner flag in the corner of the hex, plus capture countdown if any.
 func _draw():
 	var flag_pos = Vector2(-18, -18)
-	draw_circle(flag_pos, 7, NATION_COLORS.get(nation, Color.WHITE))
+	draw_circle(flag_pos, 7, Nations.get_color(nation))
 	draw_arc(flag_pos, 7, 0, TAU, 16, Color.BLACK, 1.5)
 
 	if capturing_nation != "":
 		var font = ThemeDB.fallback_font
-		draw_circle(Vector2(18, -18), 8, NATION_COLORS.get(capturing_nation, Color.WHITE))
+		draw_circle(Vector2(18, -18), 8, Nations.get_color(capturing_nation))
 		draw_string(font, Vector2(14, -13), str(capture_left), HORIZONTAL_ALIGNMENT_LEFT, -1, 14, Color.WHITE)

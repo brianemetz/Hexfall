@@ -9,11 +9,6 @@ extends Control
 #   bottom right ... End Turn button
 #   center ......... turn-change banner
 
-const NATION_COLORS = {
-	"USA": Color(0.25, 0.5, 1.0),
-	"Russia": Color(0.9, 0.25, 0.22),
-	"Neutral": Color(0.7, 0.7, 0.7),
-}
 
 const BG = Color(0.06, 0.09, 0.12, 0.9)
 const BG_LIGHT = Color(0.11, 0.15, 0.2, 0.95)
@@ -23,6 +18,8 @@ const TEXT = Color(0.87, 0.9, 0.93)
 const TEXT_DIM = Color(0.58, 0.64, 0.7)
 
 const PANEL_WIDTH = 270
+
+signal menu_pressed
 const LOG_LINES = 7
 
 var turn_value: Label
@@ -88,7 +85,7 @@ func adopt_end_turn_button(button: Button):
 
 func set_turn(turn_number: int, side: String, funds: int):
 	turn_value.text = str(turn_number)
-	side_value.text = side.to_upper()
+	side_value.text = Nations.get_display_name(side).to_upper()
 	side_chip.add_theme_stylebox_override("panel", make_box(nation_color(side), nation_color(side).lightened(0.3), 1, 3, 10, 2))
 	funds_value.text = "$ " + format_number(funds)
 
@@ -142,9 +139,13 @@ func show_unit(unit):
 	if unit.is_done():
 		status = "DONE"
 		status_color = TEXT_DIM
-	elif unit.has_moved:
-		status = "MOVED - CAN ATTACK"
+	elif unit.get("action_points") != null and unit.action_points < unit.max_action_points:
+		status = "ACTIONS LEFT"
 		status_color = ACCENT
+	if unit.get("action_points") != null:
+		status += "   AP " + str(unit.action_points) + "/" + str(unit.max_action_points)
+	if unit.get("fortified"):
+		status += "   DUG IN"
 	unit_status.text = status
 	unit_status.add_theme_color_override("font_color", status_color)
 
@@ -201,17 +202,44 @@ func show_banner(text: String, color: Color):
 
 
 func show_game_over(winner: String):
-	banner_label.text = winner.to_upper() + " WINS"
+	banner_label.text = Nations.get_display_name(winner).to_upper() + " WINS"
 	banner.add_theme_stylebox_override("panel", make_box(Color(0.04, 0.06, 0.08, 0.95), nation_color(winner), 4, 4, 60, 24))
 	banner.visible = true
 	banner.modulate.a = 1.0
-	side_value.text = winner.to_upper() + " WINS"
+	side_value.text = Nations.get_display_name(winner).to_upper() + " WINS"
 	if end_turn_button:
 		end_turn_button.disabled = true
 
 
+# Full-screen cover between two human players when fog of war is on.
+func show_handoff(nation_name: String, color: Color):
+	var cover = ColorRect.new()
+	cover.color = Color(0.02, 0.03, 0.04, 1.0)
+	cover.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	cover.mouse_filter = Control.MOUSE_FILTER_STOP
+	add_child(cover)
+
+	var center = CenterContainer.new()
+	center.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	center.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	cover.add_child(center)
+	var column = VBoxContainer.new()
+	column.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	center.add_child(column)
+	var title = make_label(nation_name.to_upper() + "'S TURN", 36, color)
+	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	column.add_child(title)
+	var hint = make_label("Pass the controls, then click to continue", 16, TEXT_DIM)
+	hint.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	column.add_child(hint)
+
+	cover.gui_input.connect(func(event):
+		if event is InputEventMouseButton and event.pressed:
+			cover.queue_free())
+
+
 static func nation_color(nation: String) -> Color:
-	return NATION_COLORS.get(nation, Color.WHITE)
+	return Nations.get_color(nation)
 
 
 # ------------------------------------------------------------
@@ -251,7 +279,19 @@ func build_top_bar():
 	spacer.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	row.add_child(spacer)
 
-	row.add_child(make_label("WASD / Arrows / Edges: scroll    Wheel: zoom    Middle-drag: pan    Right-click: cancel    Enter: end turn", 12, TEXT_DIM))
+	row.add_child(make_label("WASD / Arrows / Edges: scroll    Wheel: zoom    Right-click: cancel    Enter: end turn    M: mute    Esc: menu", 12, TEXT_DIM))
+
+	var menu_button = Button.new()
+	menu_button.text = "MENU"
+	menu_button.focus_mode = Control.FOCUS_NONE
+	menu_button.add_theme_font_size_override("font_size", 13)
+	menu_button.add_theme_color_override("font_color", TEXT)
+	menu_button.add_theme_color_override("font_hover_color", ACCENT)
+	menu_button.add_theme_stylebox_override("normal", make_box(BG_LIGHT, BORDER, 1, 3, 10, 3))
+	menu_button.add_theme_stylebox_override("hover", make_box(BG_LIGHT, ACCENT, 1, 3, 10, 3))
+	menu_button.add_theme_stylebox_override("pressed", make_box(BG, ACCENT, 1, 3, 10, 3))
+	menu_button.pressed.connect(func(): menu_pressed.emit())
+	row.add_child(menu_button)
 
 	for child in row.get_children():
 		if child is Control:

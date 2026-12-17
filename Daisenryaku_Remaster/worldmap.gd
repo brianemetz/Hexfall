@@ -10,28 +10,25 @@ const UNIT_SCENE = preload("res://Unit.tscn")
 const HUD_SCRIPT = preload("res://Scripts/UI/hud.gd")
 const CAMERA_SCRIPT = preload("res://Scripts/UI/camera_controller.gd")
 const CURSOR_SCRIPT = preload("res://Scripts/UI/hex_cursor.gd")
+const COMMAND_MENU_SCRIPT = preload("res://Scripts/UI/command_menu.gd")
+const FOG_SCRIPT = preload("res://Scripts/Game/fog_of_war.gd")
+const AI_SCRIPT = preload("res://Scripts/Game/ai_player.gd")
+const PAUSE_MENU_SCRIPT = preload("res://Scripts/UI/pause_menu.gd")
+const SOUND_SCRIPT = preload("res://Scripts/Game/sound_manager.gd")
 const PROPERTY_SCENE = preload("res://property.tscn")
 const Property = preload("res://property.gd")
-
-const NATIONS = ["USA", "Russia"]
 
 # Combat tuning (placeholder balance values).
 const DAMAGE_SCALE = 0.55
 const REPAIR_PER_TURN = 20
+const DIG_IN_BONUS = 20          # extra defense % while dug in
 
-# Who owns which property hex when the game starts. Any property hex
-# not listed here starts Neutral. Edit this in the Inspector
-# (select WorldMap) or here.
-@export var starting_owners: Dictionary[Vector2i, String] = {
-	Vector2i(-1, 0): "USA",       # Capital
-	Vector2i(-3, 1): "USA",       # Factory
-	Vector2i(-2, 1): "USA",       # City
-	Vector2i(-1, -1): "Russia",   # Capital
-	Vector2i(-4, -2): "Russia",   # Factory
-	Vector2i(-1, -2): "Russia",   # City
-}
-
-@export var starting_funds = 1000
+# Set up from the scenario (Data/scenarios) and the main menu choices.
+var scenario = {}
+var nations = []             # turn order, one per player slot
+var controllers = {}         # nation -> "human" or "ai"
+var eliminated = []          # nations knocked out of the game
+var original_capitals = {}   # nation -> [cells] it started with
 
 var current_side = "USA"
 var turn_number = 1
@@ -40,35 +37,189 @@ var funds = {}
 var properties = {}          # Vector2i cell -> Property node
 var had_capital = {}         # nation -> true if it started with a capital
 var game_over = false
+var ai_running = false       # true while the computer plays its turn
 
 var hud
 var camera: Camera2D
 var hex_cursor: Node2D
 var hovered_cell = null
+var fog
+var ai
+var pause_menu
+var sound
+var command_menu
+
+# What a click on the map means right now:
+#   "idle"   nothing selected
+#   "menu"   unit selected, command menu open (green hexes / red targets
+#            can also be clicked directly as a shortcut)
+#   "move"   choosing where to move
+#   "attack" choosing what to attack
+var mode = "idle"
 var production_menu: PopupMenu
 var production_cell = null   # factory hex the open menu is building at
 
 
 func _ready():
-	print("Current Turn: ", current_side)
+	scenario = ScenarioLoader.load_scenario(GameSession.scenario_id)
+	if scenario.is_empty():
+		GameSession.reset_defaults()
+		scenario = ScenarioLoader.load_scenario("sandbox")
+
+	setup_players()
+	ScenarioLoader.apply_map(scenario, tilemap)
 
 	create_extra_ui()
 	create_properties()
+	setup_units()
 
-	# Snap every unit onto the center of the hex it was placed on.
-	for unit in get_units():
-		var cell = tilemap.local_to_map(unit.position)
-		unit.set_hex(cell, tilemap)
+	for nation in nations:
+		funds[nation] = int(scenario.get("starting_funds", 1000))
+		original_capitals[nation] = []
+		for prop in properties.values():
+			if prop.nation == nation and prop.property_type == "Capital":
+				original_capitals[nation].append(prop.hex_position)
+		had_capital[nation] = not original_capitals[nation].is_empty()
 
-	for nation in NATIONS:
-		funds[nation] = starting_funds
-		had_capital[nation] = count_properties(nation, "Capital") > 0
-
+	current_side = nations[0]
 	create_camera()
+	ai = AI_SCRIPT.new(self)
 
-	collect_income(current_side)
+	if GameSession.load_path != "":
+		var path = GameSession.load_path
+		GameSession.load_path = ""
+		if SaveSystem.apply_to_world(self, path):
+			resume_loaded_game()
+			return
+
+	start_turn()
+
+
+# After loading a save: no income or upkeep, just pick up where it was.
+func resume_loaded_game():
+	update_fog()
 	update_turn_display()
-	hud.show_banner(current_side.to_upper() + "  -  TURN " + str(turn_number), hud.nation_color(current_side))
+	hud.log_message("Game loaded", hud.TEXT_DIM)
+	hud.show_banner(Nations.get_display_name(current_side).to_upper() + "  -  TURN " + str(turn_number), hud.nation_color(current_side))
+	if is_ai(current_side):
+		run_ai_turn.call_deferred()
+	else:
+		focus_camera_on_side(current_side)
+
+
+# Nations and controllers come from the main menu (GameSession);
+# any slot it did not fill uses the scenario's default.
+func setup_players():
+	var slots = scenario.get("slots", [])
+	for i in slots.size():
+		var nation = slots[i]["default_nation"]
+		var controller = slots[i].get("default_controller", "human")
+		if i < GameSession.players.size():
+			nation = GameSession.players[i]["nation"]
+			controller = GameSession.players[i]["controller"]
+		nations.append(nation)
+		controllers[nation] = controller
+
+
+func is_ai(nation) -> bool:
+	return controllers.get(nation, "human") == "ai"
+
+
+# Scenario units: either keep the ones placed in the editor ("scene"),
+# or spawn the list from the scenario file.
+func setup_units():
+	var units_data = scenario.get("units", "scene")
+	var slots = scenario.get("slots", [])
+
+	if typeof(units_data) != TYPE_ARRAY:
+		for unit in get_units():
+			unit.set_hex(tilemap.local_to_map(unit.position), tilemap)
+			# Map the editor's nation onto whoever plays that slot.
+			for i in slots.size():
+				if slots[i]["default_nation"] == unit.nation and nations[i] != unit.nation:
+					var replacement = UnitCatalog.get_unit_for_role(nations[i], UnitCatalog.get_role(unit.unit_name))
+					if replacement != "":
+						unit.apply_catalog(replacement)
+					else:
+						unit.nation = nations[i]
+					break
+		return
+
+	for unit in get_units():
+		unit.remove_from_group("units")
+		unit.queue_free()
+
+	for entry in units_data:
+		var nation = nations[int(entry["slot"])]
+		var type_name = UnitCatalog.get_unit_for_role(nation, entry["role"])
+		if type_name == "":
+			push_warning(nation + " has no unit for role " + entry["role"])
+			continue
+		spawn_unit(type_name, ScenarioLoader.cell_from(entry["cell"]))
+
+
+func spawn_unit(type_name, cell):
+	var unit = UNIT_SCENE.instantiate()
+	unit.apply_catalog(type_name)
+	$Units.add_child(unit)
+	unit.set_hex(cell, tilemap)
+	return unit
+
+
+# Called at the start of every side's turn (and once at game start).
+func start_turn():
+	fog.clear_reveals()
+	start_of_turn_upkeep(current_side)
+	collect_income(current_side)
+	update_fog()
+	update_turn_display()
+	hud.show_banner(Nations.get_display_name(current_side).to_upper() + "  -  TURN " + str(turn_number), hud.nation_color(current_side))
+	print("Current Turn: ", current_side)
+
+	if is_ai(current_side):
+		run_ai_turn.call_deferred()
+	else:
+		play_sound("turn")
+		focus_camera_on_side(current_side)
+		# Hot-seat with fog: hide the screen until the next player is ready.
+		var humans = nations.filter(func(n): return not is_ai(n) and not n in eliminated)
+		if fog.enabled and humans.size() > 1:
+			hud.show_handoff(Nations.get_display_name(current_side), hud.nation_color(current_side))
+
+
+func run_ai_turn():
+	if game_over or ai_running:
+		return
+	ai_running = true
+	end_turn_button.disabled = true
+	await ai.play_turn(current_side)
+	ai_running = false
+	if not game_over:
+		end_turn_button.disabled = false
+		end_turn()
+
+
+# Smoothly pan to a unit, if the player can see it.
+func focus_camera_on(unit):
+	if camera == null or not is_instance_valid(unit) or not unit.visible:
+		return
+	var tween = create_tween()
+	tween.tween_property(camera, "position", unit.global_position, 0.2)
+	tween.tween_callback(camera.clamp_to_map)
+
+
+# At the start of a human turn, look at that side's capital (or a unit).
+func focus_camera_on_side(nation):
+	if camera == null:
+		return
+	for prop in properties.values():
+		if prop.nation == nation and prop.property_type == "Capital":
+			camera.center_on(prop.global_position)
+			return
+	for unit in get_units():
+		if unit.nation == nation:
+			camera.center_on(unit.global_position)
+			return
 
 
 # The HUD, hex cursor and factory build menu are made in code,
@@ -86,11 +237,32 @@ func create_extra_ui():
 	$UI.add_child(hud)
 	hud.adopt_end_turn_button(end_turn_button)
 
+	command_menu = COMMAND_MENU_SCRIPT.new()
+	command_menu.name = "CommandMenu"
+	hud.add_child(command_menu)
+	command_menu.command_chosen.connect(_on_command_chosen)
+
+	fog = FOG_SCRIPT.new()
+	fog.name = "FogOfWar"
+	add_child(fog)
+	move_child(fog, $Units.get_index())
+	fog.setup(self, GameSession.fog_of_war)
+
 	hex_cursor = CURSOR_SCRIPT.new()
 	hex_cursor.name = "HexCursor"
 	hex_cursor.visible = false
 	add_child(hex_cursor)
 	move_child(hex_cursor, $Units.get_index())
+
+	sound = SOUND_SCRIPT.new()
+	sound.name = "Sound"
+	add_child(sound)
+
+	pause_menu = PAUSE_MENU_SCRIPT.new()
+	pause_menu.name = "PauseMenu"
+	pause_menu.setup(self)
+	$UI.add_child(pause_menu)
+	hud.menu_pressed.connect(pause_menu.toggle)
 
 	production_menu = PopupMenu.new()
 	production_menu.name = "ProductionMenu"
@@ -106,7 +278,11 @@ func create_extra_ui():
 # so clicking End Turn no longer also counts as a map click.
 func _unhandled_input(event):
 
-	if game_over:
+	if event is InputEventKey and event.pressed and not event.echo and event.keycode == KEY_ESCAPE:
+		pause_menu.toggle()
+		return
+
+	if game_over or ai_running or pause_menu.visible:
 		return
 
 	if event is InputEventMouseButton and event.pressed:
@@ -118,7 +294,12 @@ func _unhandled_input(event):
 			handle_cell_click(cell)
 
 		elif event.button_index == MOUSE_BUTTON_RIGHT:
-			deselect_all_units()
+			# Right-click steps back: target choice -> menu -> nothing.
+			var selected_unit = get_selected_unit()
+			if selected_unit and (mode == "move" or mode == "attack"):
+				open_command_menu(selected_unit)
+			else:
+				deselect_all_units()
 
 	elif event is InputEventMouseMotion:
 		update_hover(tilemap.local_to_map(tilemap.get_local_mouse_position()))
@@ -128,6 +309,9 @@ func _unhandled_input(event):
 		# Enter = End Turn (temporary shortcut).
 		if event.keycode == KEY_ENTER or event.keycode == KEY_KP_ENTER:
 			end_turn()
+		elif event.keycode == KEY_M:
+			var now_muted = SOUND_SCRIPT.toggle_mute()
+			hud.log_message("Sound " + ("off" if now_muted else "on"), hud.TEXT_DIM)
 
 
 func handle_cell_click(cell):
@@ -138,7 +322,7 @@ func handle_cell_click(cell):
 	var terrain = get_terrain_name(cell)
 	print("Terrain: ", terrain, "  Movement Cost: ", get_terrain_cost(cell))
 
-	var clicked_unit = get_unit_at(cell)
+	var clicked_unit = get_visible_unit_at(cell)
 	if clicked_unit:
 		print("Occupied by: ", clicked_unit.unit_name)
 
@@ -151,6 +335,23 @@ func handle_cell_click(cell):
 		else:
 			check_unit_selection(cell)
 		return
+
+	match mode:
+		"move":
+			if cell != selected_unit.hex_position and selected_unit.reachable_cells.has(cell):
+				move_unit_to_cell(selected_unit, cell)
+			else:
+				open_command_menu(selected_unit)
+			return
+
+		"attack":
+			if clicked_unit and can_attack(selected_unit, clicked_unit):
+				attack_unit(selected_unit, clicked_unit)
+			else:
+				open_command_menu(selected_unit)
+			return
+
+	# Menu open: clicks on the map work as shortcuts.
 
 	# Clicked the selected unit again: deselect it.
 	if clicked_unit == selected_unit:
@@ -167,11 +368,143 @@ func handle_cell_click(cell):
 		if can_attack(selected_unit, clicked_unit):
 			attack_unit(selected_unit, clicked_unit)
 		else:
-			print("Target out of range or unit already attacked")
+			play_sound("error")
+			print("Target out of range or cannot attack now")
 		return
 
-	# Clicked an empty hex: try to move there.
-	move_unit_to_cell(selected_unit, cell)
+	# Clicked a green hex: move there.
+	if can_move(selected_unit) and cell != selected_unit.hex_position and selected_unit.reachable_cells.has(cell):
+		move_unit_to_cell(selected_unit, cell)
+		return
+
+	deselect_all_units()
+
+
+# ------------------------------------------------------------
+# COMMANDS (radial menu)
+# ------------------------------------------------------------
+
+func open_command_menu(unit):
+	mode = "menu"
+	update_unit_info(unit)
+	show_unit_options(unit)
+	command_menu.open_for(unit, get_commands(unit))
+
+
+func get_commands(unit):
+	var prop = properties.get(unit.hex_position)
+	return [
+		{ "id": "move", "label": "MOVE", "enabled": can_move(unit),
+			"hint": "Move this unit (1 AP, once per turn)" },
+		{ "id": "attack", "label": "ATTACK", "enabled": has_targets(unit),
+			"hint": "Attack an enemy in range (1 AP, once per turn)" },
+		{ "id": "capture", "label": "CAPTURE", "enabled": can_capture_now(unit),
+			"hint": "Infantry only: take this property (1 AP per turn of progress)" },
+		{ "id": "supply", "label": "SUPPLY", "enabled": can_supply_now(unit),
+			"hint": "On your own property: refill fuel and ammo, repair " + str(REPAIR_PER_TURN) + " HP (1 AP)" },
+		{ "id": "dig_in", "label": "DIG IN", "enabled": unit.category == "ground" and unit.action_points > 0,
+			"hint": "+" + str(DIG_IN_BONUS) + "% defense until your next turn (ends this unit's turn)" },
+		{ "id": "wait", "label": "WAIT", "enabled": unit.action_points > 0,
+			"hint": "End this unit's turn" },
+	]
+
+
+func _on_command_chosen(command_id):
+	var unit = get_selected_unit()
+	if unit == null:
+		return
+	play_sound("click")
+
+	match command_id:
+		"move":
+			mode = "move"
+			command_menu.close()
+			show_unit_options(unit, true, false)
+			hud.log_message("Choose where to move (right-click to cancel)", hud.TEXT_DIM)
+		"attack":
+			mode = "attack"
+			command_menu.close()
+			show_unit_options(unit, false, true)
+			hud.log_message("Choose a target (right-click to cancel)", hud.TEXT_DIM)
+		"capture":
+			do_capture(unit)
+			after_action(unit)
+		"supply":
+			do_supply(unit)
+			after_action(unit)
+		"dig_in":
+			unit.set_fortified(true)
+			unit.finish_turn()
+			hud.log_message(unit.unit_name + " digs in", hud.nation_color(unit.nation))
+			after_action(unit)
+		"wait":
+			unit.finish_turn()
+			after_action(unit)
+
+
+# After a command: reopen the menu if the unit can still act.
+func after_action(unit):
+	if game_over:
+		return
+	# The computer does not use the menu.
+	if is_ai(unit.nation):
+		return
+	if is_instance_valid(unit) and unit.is_in_group("units") and not unit.is_done():
+		open_command_menu(unit)
+	else:
+		deselect_all_units()
+
+
+func can_move(unit):
+	if unit.action_points <= 0 or unit.has_moved or unit.fuel <= 0:
+		return false
+	# Artillery-type units cannot move after firing.
+	if unit.has_attacked and not unit.move_and_fire:
+		return false
+	return true
+
+
+func can_capture_now(unit):
+	var prop = properties.get(unit.hex_position)
+	return (
+		prop != null
+		and unit.can_capture
+		and unit.action_points > 0
+		and not unit.has_captured
+		and prop.nation != unit.nation
+	)
+
+
+func can_supply_now(unit):
+	var prop = properties.get(unit.hex_position)
+	if prop == null or prop.nation != unit.nation or not can_resupply(prop, unit):
+		return false
+	if unit.action_points <= 0 or unit.has_supplied:
+		return false
+	return unit.fuel < unit.max_fuel or unit.ammo < unit.max_ammo or unit.hp < unit.max_hp
+
+
+func do_capture(unit):
+	var prop = properties[unit.hex_position]
+	unit.has_captured = true
+	unit.spend_action()
+
+	if prop.advance_capture(unit.nation):
+		play_sound("capture")
+		hud.log_message(unit.nation + " captured a " + prop.property_type + " at " + str(prop.hex_position), hud.nation_color(unit.nation))
+		check_victory()
+	else:
+		hud.log_message(unit.unit_name + " capturing " + prop.property_type + ": " + str(prop.capture_left) + " turn(s) left", hud.nation_color(unit.nation))
+
+
+func do_supply(unit):
+	unit.fuel = unit.max_fuel
+	unit.ammo = unit.max_ammo
+	unit.hp = min(unit.hp + REPAIR_PER_TURN, unit.max_hp)
+	unit.has_supplied = true
+	unit.spend_action()
+	unit.queue_redraw()
+	hud.log_message(unit.unit_name + " resupplied and repaired", hud.nation_color(unit.nation))
 
 
 func create_camera():
@@ -221,7 +554,7 @@ func get_units():
 
 func check_unit_selection(cell):
 
-	var unit = get_unit_at(cell)
+	var unit = get_visible_unit_at(cell)
 
 	if unit == null:
 		deselect_all_units()
@@ -240,8 +573,8 @@ func check_unit_selection(cell):
 	deselect_all_units()
 
 	unit.toggle_selection()
-	update_unit_info(unit)
-	show_unit_options(unit)
+	play_sound("select")
+	open_command_menu(unit)
 
 
 func deselect_all_units():
@@ -250,6 +583,9 @@ func deselect_all_units():
 		unit.deselect()
 
 	highlights.clear()
+	mode = "idle"
+	if command_menu:
+		command_menu.close()
 
 	hud.clear_unit()
 
@@ -265,19 +601,19 @@ func get_selected_unit():
 
 # Show where the unit can move (green hexes) and which
 # enemies it can attack right now (tinted red).
-func show_unit_options(unit):
+func show_unit_options(unit, show_moves := true, show_targets := true):
 
 	highlights.clear()
 	unit.reachable_cells = {}
 
-	if not unit.has_moved:
+	if show_moves and can_move(unit):
 		unit.reachable_cells = get_reachable_hexes(unit)
 
 		for cell in unit.reachable_cells.keys():
 			highlights.set_cell(cell, 0, Vector2i(0, 0))
 
 	for other in get_units():
-		other.show_as_target(can_attack(unit, other))
+		other.show_as_target(show_targets and can_attack(unit, other))
 
 
 # ------------------------------------------------------------
@@ -286,33 +622,48 @@ func show_unit_options(unit):
 
 func move_unit_to_cell(unit, target_cell):
 
-	if unit.has_moved:
-		print(unit.unit_name, " already moved")
-		deselect_all_units()
+	if not can_move(unit):
+		print(unit.unit_name, " cannot move now")
 		return
 
 	if not unit.reachable_cells.has(target_cell):
 		print("Out of Range")
-		deselect_all_units()
 		return
 
-	unit.fuel = max(unit.fuel - unit.reachable_cells[target_cell], 0)
-	unit.set_hex(target_cell, tilemap)
+	var path = get_move_path(unit, target_cell)
+
+	# Fog of war: a hidden enemy on the path stops the move one hex short.
+	var stop_index = path.size() - 1
+	for i in range(1, path.size()):
+		var occupant = get_unit_at(path[i])
+		if occupant and occupant.nation != unit.nation:
+			stop_index = i - 1
+			hud.log_message("Ambush! " + unit.unit_name + " ran into a hidden " + occupant.unit_name, Color(1, 0.6, 0.3))
+			reveal_unit(occupant)
+			break
+	path = path.slice(0, stop_index + 1)
+	var final_cell = path[path.size() - 1]
+
+	unit.fuel = max(unit.fuel - unit.reachable_cells.get(final_cell, 0), 0)
+	unit.hex_position = final_cell
 	unit.has_moved = true
+	unit.spend_action()
 
-	print("Move Successful")
+	var points = []
+	for cell in path:
+		points.append(tilemap.map_to_local(cell))
+	unit.animate_along(points)
 
-	# After moving, the unit may still attack if an enemy is in range.
-	if has_targets(unit):
-		update_unit_info(unit)
-		show_unit_options(unit)
-	else:
-		unit.has_attacked = true
-		deselect_all_units()
+	play_sound("move")
+	print(unit.unit_name, " moved to ", final_cell)
+
+	update_fog()
+	after_action(unit)
 
 
 # Cheapest-cost search (Dijkstra) from the unit's hex.
-# Returns { cell: cost } for every hex the unit can end its move on.
+# Returns { cell: cost } for every hex the unit can end its move on, and
+# stores how it got there in unit.reachable_parents (for get_path_to).
 func get_reachable_hexes(unit):
 
 	var start_cell = unit.hex_position
@@ -320,6 +671,7 @@ func get_reachable_hexes(unit):
 	var movement_points = min(unit.movement, unit.fuel)
 
 	var best_cost = { start_cell: 0 }
+	var parents = {}
 	var frontier = [start_cell]
 
 	while frontier.size() > 0:
@@ -335,9 +687,10 @@ func get_reachable_hexes(unit):
 
 		for neighbor in get_neighbors(current_cell):
 
-			# Enemy units block the path; friendly units can be passed through.
+			# Enemy units the player can see block the path; friendly
+			# units can be passed through. Hidden enemies cause an ambush.
 			var occupant = get_unit_at(neighbor)
-			if occupant and occupant.nation != unit.nation:
+			if occupant and occupant.nation != unit.nation and is_unit_visible_to(occupant, unit.nation):
 				continue
 
 			var new_cost = best_cost[current_cell] + get_terrain_cost(neighbor, unit.move_type)
@@ -347,15 +700,30 @@ func get_reachable_hexes(unit):
 
 			if not best_cost.has(neighbor) or new_cost < best_cost[neighbor]:
 				best_cost[neighbor] = new_cost
+				parents[neighbor] = current_cell
 				frontier.append(neighbor)
 
-	# A unit cannot end its move on a hex that is already occupied.
+	# A unit cannot end its move on a hex with a unit it knows about.
 	var reachable = {}
 	for cell in best_cost.keys():
-		if cell == start_cell or get_unit_at(cell) == null:
+		var occupant = get_unit_at(cell)
+		if cell == start_cell or occupant == null or (occupant.nation != unit.nation and not is_unit_visible_to(occupant, unit.nation)):
 			reachable[cell] = best_cost[cell]
 
+	unit.reachable_parents = parents
 	return reachable
+
+
+# Hexes from the unit's position to target (both included).
+func get_move_path(unit, target_cell):
+	var path = [target_cell]
+	var cell = target_cell
+	while unit.reachable_parents.has(cell):
+		cell = unit.reachable_parents[cell]
+		path.push_front(cell)
+	if path[0] != unit.hex_position:
+		path.push_front(unit.hex_position)
+	return path
 
 
 # The six hexes touching a cell. Godot's own function is used because
@@ -407,11 +775,15 @@ func get_unit_at(cell):
 
 func can_attack(attacker, defender):
 
-	if attacker.has_attacked or attacker.ammo <= 0:
+	if attacker.action_points <= 0 or attacker.has_attacked or attacker.ammo <= 0:
 		return false
 
 	# Artillery-type units cannot fire after moving.
 	if attacker.has_moved and not attacker.move_and_fire:
+		return false
+
+	# Players can only target enemies they can see (the computer sees all).
+	if not is_ai(attacker.nation) and not is_unit_visible_to(defender, attacker.nation):
 		return false
 
 	return in_attack_range(attacker, defender)
@@ -462,18 +834,22 @@ func calculate_damage(attacker, defender):
 	if defender.category == "ground":
 		terrain_bonus = TerrainDatabase.get_defense_bonus(get_terrain_name(defender.hex_position))
 
+	if defender.fortified and defender.category == "ground":
+		terrain_bonus += DIG_IN_BONUS
+
 	var damage = base * health * armor * (1.0 - terrain_bonus / 100.0) * DAMAGE_SCALE
 	return max(1, int(round(damage)))
 
 
 func attack_unit(attacker, defender):
 
-	# Attacking ends the unit's turn (no moving after attacking).
-	attacker.finish_turn()
+	attacker.has_attacked = true
 	attacker.attacked_this_turn = true
+	attacker.spend_action()
 
 	var damage = calculate_damage(attacker, defender)
 	attacker.ammo -= 1
+	play_sound("fire")
 	defender.take_damage(damage)
 
 	print(attacker.unit_name, " attacks ", defender.unit_name, " for ", damage, ". HP left: ", defender.hp)
@@ -491,45 +867,34 @@ func attack_unit(attacker, defender):
 		if unit.hp <= 0:
 			destroy_unit(unit)
 
-	deselect_all_units()
-	check_victory()
+	if not check_victory():
+		after_action(attacker)
 
 
 func destroy_unit(unit):
 	print(unit.unit_name, " destroyed")
+	play_sound("explosion")
 	hud.log_message(unit.unit_name + " destroyed!", Color(1, 0.6, 0.3))
 
 	# Leave the group right away so the dead unit is not found
 	# by get_unit_at() before it is actually freed.
 	unit.remove_from_group("units")
 	unit.queue_free()
+	update_fog()
 
 
-# Start of a side's turn: aircraft and ships burn fuel (aircraft crash
-# when empty), and units on their own properties are resupplied.
+# Start of a side's turn: aircraft and ships burn fuel, and aircraft
+# that run dry crash. (Resupply is now the SUPPLY command.)
 func start_of_turn_upkeep(nation):
 
 	for unit in get_units():
-		if unit.nation != nation:
+		if unit.nation != nation or unit.fuel_per_turn <= 0:
 			continue
 
-		var prop = properties.get(unit.hex_position)
-		var supplied = prop != null and prop.nation == nation and can_resupply(prop, unit)
-
-		if supplied:
-			unit.fuel = unit.max_fuel
-			unit.ammo = unit.max_ammo
-			if unit.hp < unit.max_hp:
-				unit.hp = min(unit.hp + REPAIR_PER_TURN, unit.max_hp)
-				hud.log_message(unit.unit_name + " resupplied and repaired", hud.nation_color(nation))
-			unit.queue_redraw()
-			continue
-
-		if unit.fuel_per_turn > 0:
-			unit.fuel = max(unit.fuel - unit.fuel_per_turn, 0)
-			if unit.fuel <= 0 and unit.category == "air":
-				hud.log_message(unit.unit_name + " ran out of fuel and crashed", Color(1, 0.6, 0.3))
-				destroy_unit(unit)
+		unit.fuel = max(unit.fuel - unit.fuel_per_turn, 0)
+		if unit.fuel <= 0 and unit.category == "air":
+			hud.log_message(unit.unit_name + " ran out of fuel and crashed", Color(1, 0.6, 0.3))
+			destroy_unit(unit)
 
 
 # Ground units resupply on any own property; aircraft only at
@@ -557,26 +922,31 @@ func end_turn():
 
 	deselect_all_units()
 
-	# Units that held an enemy or neutral property this turn capture it.
-	process_captures(current_side)
+	# Capture progress is lost if the capturing unit left the property.
+	reset_abandoned_captures(current_side)
 
 	if check_victory():
 		return
 
-	var next_index = (NATIONS.find(current_side) + 1) % NATIONS.size()
-	current_side = NATIONS[next_index]
-	if next_index == 0:
-		turn_number += 1
+	advance_to_next_side()
 
 	for unit in get_units():
 		unit.reset_turn()
 
-	start_of_turn_upkeep(current_side)
-	collect_income(current_side)
-	update_turn_display()
-	hud.show_banner(current_side.to_upper() + "  -  TURN " + str(turn_number), hud.nation_color(current_side))
+	start_turn()
 
-	print("Current Turn: ", current_side)
+
+# Next nation in turn order that is still in the game.
+func advance_to_next_side():
+	var index = nations.find(current_side)
+	for step in nations.size():
+		index += 1
+		if index >= nations.size():
+			index = 0
+			turn_number += 1
+		if not nations[index] in eliminated:
+			current_side = nations[index]
+			return
 
 
 func update_turn_display():
@@ -601,9 +971,15 @@ func create_properties():
 			continue
 
 		var prop = PROPERTY_SCENE.instantiate()
-		prop.setup(terrain, cell, tilemap, starting_owners.get(cell, Property.NEUTRAL))
+		prop.setup(terrain, cell, tilemap, Property.NEUTRAL)
 		container.add_child(prop)
 		properties[cell] = prop
+
+	for entry in scenario.get("properties", []):
+		var cell = ScenarioLoader.cell_from(entry["cell"])
+		if properties.has(cell):
+			properties[cell].nation = nations[int(entry["slot"])]
+			properties[cell].queue_redraw()
 
 
 func count_properties(nation, type_name = ""):
@@ -625,26 +1001,14 @@ func collect_income(nation):
 	hud.log_message(nation + " collects $" + str(total) + " income", hud.nation_color(nation))
 
 
-func process_captures(nation):
+func reset_abandoned_captures(nation):
 	for prop in properties.values():
+		if prop.capturing_nation != nation:
+			continue
 		var occupant = get_unit_at(prop.hex_position)
-
-		var capturing = (
-			occupant != null
-			and occupant.nation == nation
-			and occupant.can_capture
-			and not occupant.attacked_this_turn
-			and prop.nation != nation
-		)
-
-		if capturing:
-			if prop.advance_capture(nation):
-				hud.log_message(nation + " captured a " + prop.property_type + " at " + str(prop.hex_position), hud.nation_color(nation))
-			else:
-				hud.log_message(occupant.unit_name + " capturing " + prop.property_type + ": " + str(prop.capture_left) + " turn(s) left", hud.nation_color(nation))
-		elif prop.capturing_nation == nation:
-			# The capturing unit left or attacked: progress is lost.
+		if occupant == null or occupant.nation != nation or not occupant.can_capture:
 			prop.reset_capture()
+			hud.log_message(prop.property_type + " capture abandoned", hud.TEXT_DIM)
 
 
 func handle_property_click(prop):
@@ -685,8 +1049,21 @@ func _on_production_chosen(id):
 	build_unit(type_name, production_cell)
 
 
+# Each nation may field at most this many units (scenario "unit_cap").
+func can_build_more(nation) -> bool:
+	var count = 0
+	for unit in get_units():
+		if unit.nation == nation:
+			count += 1
+	return count < int(scenario.get("unit_cap", 40))
+
+
 func build_unit(type_name, cell):
 	var cost = UnitCatalog.get_cost(type_name)
+
+	if not can_build_more(current_side):
+		hud.log_message("Unit limit reached (" + str(int(scenario.get("unit_cap", 40))) + ")", hud.TEXT_DIM)
+		return null
 
 	if funds[current_side] < cost:
 		print("Not enough funds")
@@ -696,10 +1073,9 @@ func build_unit(type_name, cell):
 		print("Factory is occupied")
 		return null
 
-	var unit = UNIT_SCENE.instantiate()
-	unit.apply_catalog(type_name)
-	$Units.add_child(unit)
-	unit.set_hex(cell, tilemap)
+	var unit = spawn_unit(type_name, cell)
+	update_fog()
+	play_sound("build")
 
 	# New units wait one turn before acting.
 	unit.finish_turn()
@@ -708,7 +1084,8 @@ func build_unit(type_name, cell):
 	update_turn_display()
 
 	print("Built ", type_name, " at ", cell, ". Funds left: ", funds[current_side])
-	hud.log_message("Built " + type_name + " for $" + str(cost), hud.nation_color(current_side))
+	if not (fog.enabled and is_ai(current_side)):
+		hud.log_message("Built " + type_name + " for $" + str(cost), hud.nation_color(current_side))
 	return unit
 
 
@@ -733,22 +1110,96 @@ func has_lost(nation):
 	return true
 
 
+# Knock out every nation that has lost; the game ends when one is left.
 func check_victory():
-	for nation in NATIONS:
-		if has_lost(nation):
-			winner = NATIONS[1] if nation == NATIONS[0] else NATIONS[0]
-			game_over = true
-			deselect_all_units()
-			hud.show_game_over(winner)
-			hud.log_message("GAME OVER: " + winner + " wins", Color(1, 0.85, 0.3))
-			print("GAME OVER: ", winner, " wins")
-			return true
-	return false
+	for nation in nations:
+		if not nation in eliminated and has_lost(nation):
+			eliminate(nation)
+
+	var alive = nations.filter(func(n): return not n in eliminated)
+	if alive.size() > 1:
+		return false
+
+	winner = alive[0] if alive.size() == 1 else ""
+	game_over = true
+	deselect_all_units()
+	hud.show_game_over(winner)
+	play_sound("victory")
+	hud.log_message("GAME OVER: " + Nations.get_display_name(winner) + " wins", Color(1, 0.85, 0.3))
+	print("GAME OVER: ", winner, " wins")
+	return true
+
+
+# A knocked-out nation's units leave the map. Its properties go to
+# whoever took its capital, or turn Neutral.
+func eliminate(nation):
+	eliminated.append(nation)
+	hud.log_message(Nations.get_display_name(nation) + " has been defeated!", Color(1, 0.6, 0.3))
+
+	var conqueror = Property.NEUTRAL
+	for cell in original_capitals.get(nation, []):
+		if properties.has(cell) and properties[cell].nation != nation:
+			conqueror = properties[cell].nation
+
+	for prop in properties.values():
+		if prop.nation == nation:
+			prop.nation = conqueror
+			prop.reset_capture()
+
+	for unit in get_units():
+		if unit.nation == nation:
+			unit.remove_from_group("units")
+			unit.queue_free()
 
 
 func _on_end_turn_button_pressed() -> void:
+	if ai_running:
+		return
 	end_turn()
 
 
 func update_unit_info(unit):
 	hud.show_unit(unit)
+
+
+# ------------------------------------------------------------
+# FOG OF WAR
+# ------------------------------------------------------------
+
+# Whose eyes the screen shows: the side playing, or (during the
+# computer's turn) the human player. No humans = no fog shown.
+func get_fog_viewer():
+	if not is_ai(current_side):
+		return current_side
+	for nation in nations:
+		if not is_ai(nation) and not nation in eliminated:
+			return nation
+	return ""
+
+
+func update_fog():
+	if fog:
+		fog.recompute(get_fog_viewer())
+
+
+func is_unit_visible_to(unit, nation) -> bool:
+	return fog == null or fog.is_visible_to(unit, nation)
+
+
+func reveal_unit(unit):
+	if fog:
+		fog.revealed_units.append(unit)
+		update_fog()
+
+
+# A unit the player can click on (hidden enemies do not count).
+func get_visible_unit_at(cell):
+	var unit = get_unit_at(cell)
+	if unit and not is_unit_visible_to(unit, get_fog_viewer() if get_fog_viewer() != "" else current_side):
+		return null
+	return unit
+
+
+func play_sound(sound_name):
+	if sound:
+		sound.play(sound_name)

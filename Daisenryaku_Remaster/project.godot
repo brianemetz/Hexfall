@@ -10,8 +10,8 @@ config_version=5
 
 [application]
 
-config/name="hex_tile"
-run/main_scene="res://world_map.tscn"
+config/name="Hex Front"
+run/main_scene="res://Scenes/main_menu.tscn"
 config/features=PackedStringArray("4.7", "Forward Plus")
 config/icon="res://icon.svg"
 

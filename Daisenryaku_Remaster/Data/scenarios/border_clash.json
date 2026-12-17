@@ -1,0 +1,203 @@
+{
+ "name": "Border Clash",
+ "description": "Two armies face each other across a river. Hold the bridges and push for the enemy capital.",
+ "starting_funds": 1000,
+ "map": [
+  "......f.....r.............",
+  "....fff.....r..h..........",
+  ".....ff.....rf.h....WW....",
+  "...ffffC..ffrfh..C.WW.....",
+  ".C.h..======B========...C.",
+  "..h..=....F..rf.....=.....",
+  ".hhF==.......r.......==...",
+  "...hgg......Cr....f...F.hh",
+  "..K==========B====ff....h.",
+  ".....g..C....r...C=====Kh.",
+  "...F.........r...ff.......",
+  ".A.=..........r..f..hhFh..",
+  "....==.....C..r......==.A.",
+  "....CL...f....rF....=gggf.",
+  ".....L========B=M====Cgff.",
+  "..ffLL.Cf....rMM..Cff...f.",
+  "..ff....f....r......fff.ff",
+  ".fff.........r......ff.ff."
+ ],
+ "slots": [
+  {
+   "default_nation": "USA",
+   "default_controller": "human"
+  },
+  {
+   "default_nation": "Russia",
+   "default_controller": "ai"
+  }
+ ],
+ "properties": [
+  {
+   "cell": [
+    2,
+    8
+   ],
+   "slot": 0
+  },
+  {
+   "cell": [
+    3,
+    6
+   ],
+   "slot": 0
+  },
+  {
+   "cell": [
+    3,
+    10
+   ],
+   "slot": 0
+  },
+  {
+   "cell": [
+    1,
+    4
+   ],
+   "slot": 0
+  },
+  {
+   "cell": [
+    4,
+    13
+   ],
+   "slot": 0
+  },
+  {
+   "cell": [
+    1,
+    11
+   ],
+   "slot": 0
+  },
+  {
+   "cell": [
+    23,
+    9
+   ],
+   "slot": 1
+  },
+  {
+   "cell": [
+    22,
+    7
+   ],
+   "slot": 1
+  },
+  {
+   "cell": [
+    22,
+    11
+   ],
+   "slot": 1
+  },
+  {
+   "cell": [
+    24,
+    4
+   ],
+   "slot": 1
+  },
+  {
+   "cell": [
+    21,
+    14
+   ],
+   "slot": 1
+  },
+  {
+   "cell": [
+    24,
+    12
+   ],
+   "slot": 1
+  }
+ ],
+ "units": [
+  {
+   "role": "infantry",
+   "cell": [
+    3,
+    7
+   ],
+   "slot": 0
+  },
+  {
+   "role": "infantry",
+   "cell": [
+    4,
+    9
+   ],
+   "slot": 0
+  },
+  {
+   "role": "armor",
+   "cell": [
+    4,
+    8
+   ],
+   "slot": 0
+  },
+  {
+   "role": "artillery",
+   "cell": [
+    2,
+    9
+   ],
+   "slot": 0
+  },
+  {
+   "role": "ifv",
+   "cell": [
+    4,
+    7
+   ],
+   "slot": 0
+  },
+  {
+   "role": "infantry",
+   "cell": [
+    22,
+    8
+   ],
+   "slot": 1
+  },
+  {
+   "role": "infantry",
+   "cell": [
+    21,
+    10
+   ],
+   "slot": 1
+  },
+  {
+   "role": "armor",
+   "cell": [
+    21,
+    9
+   ],
+   "slot": 1
+  },
+  {
+   "role": "artillery",
+   "cell": [
+    23,
+    10
+   ],
+   "slot": 1
+  },
+  {
+   "role": "ifv",
+   "cell": [
+    21,
+    8
+   ],
+   "slot": 1
+  }
+ ]
+}

@@ -1,0 +1,98 @@
+extends Node2D
+
+# Fog of war. Darkens hexes the viewing nation cannot see and hides
+# enemy units standing in them. WorldMap owns one of these and calls
+# recompute() whenever units move, appear or die.
+
+const FOG_COLOR = Color(0.02, 0.03, 0.05, 0.55)
+
+# Vision radius by unit "icon" kind (units.json may also set "vision").
+const DEFAULT_VISION = {
+	"infantry": 2, "ifv": 3, "armor": 2, "artillery": 2,
+	"air_defense": 3, "rotary": 3, "fixed_wing": 4, "naval": 4,
+}
+const PROPERTY_VISION = 1
+
+const CORNERS = [
+	Vector2(0, -32), Vector2(32, -16), Vector2(32, 16),
+	Vector2(0, 32), Vector2(-32, 16), Vector2(-32, -16),
+]
+
+var world = null          # the WorldMap
+var enabled = false
+var viewer = ""           # nation whose view is shown
+var visible_cells = {}    # cell -> true, for `viewer`
+# Cells revealed by an ambush until the end of the current turn.
+var revealed_units = []
+
+
+func setup(world_map, is_enabled: bool):
+	world = world_map
+	enabled = is_enabled
+
+
+static func get_vision(unit) -> int:
+	if UnitCatalog.has_type(unit.unit_name):
+		var data = UnitCatalog.get_data(unit.unit_name)
+		if data.has("vision"):
+			return int(data["vision"])
+		return DEFAULT_VISION.get(data["icon"], 2)
+	return 2
+
+
+# Every cell `nation` can see right now.
+func compute_visible(nation) -> Dictionary:
+	var cells = {}
+	for unit in world.get_units():
+		if unit.nation == nation:
+			add_radius(cells, unit.hex_position, get_vision(unit))
+	for prop in world.properties.values():
+		if prop.nation == nation:
+			add_radius(cells, prop.hex_position, PROPERTY_VISION)
+	return cells
+
+
+func add_radius(cells: Dictionary, center: Vector2i, radius: int):
+	for y in range(center.y - radius, center.y + radius + 1):
+		for x in range(center.x - radius - 1, center.x + radius + 2):
+			var cell = Vector2i(x, y)
+			if world.hex_distance(center, cell) <= radius:
+				cells[cell] = true
+
+
+func is_visible_to(unit, nation) -> bool:
+	if not enabled or unit.nation == nation:
+		return true
+	if unit in revealed_units:
+		return true
+	if nation == viewer:
+		return visible_cells.has(unit.hex_position)
+	return compute_visible(nation).has(unit.hex_position)
+
+
+func recompute(new_viewer):
+	viewer = new_viewer
+	if enabled and viewer != "":
+		visible_cells = compute_visible(viewer)
+	else:
+		visible_cells = {}
+
+	for unit in world.get_units():
+		unit.visible = (not enabled) or viewer == "" or is_visible_to(unit, viewer)
+	queue_redraw()
+
+
+func clear_reveals():
+	revealed_units.clear()
+
+
+func _draw():
+	if not enabled or viewer == "":
+		return
+	for cell in world.tilemap.get_used_cells():
+		if not visible_cells.has(cell):
+			var center = world.tilemap.map_to_local(cell)
+			var points = PackedVector2Array()
+			for corner in CORNERS:
+				points.append(center + corner)
+			draw_colored_polygon(points, FOG_COLOR)

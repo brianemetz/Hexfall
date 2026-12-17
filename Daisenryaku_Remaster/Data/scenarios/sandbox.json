@@ -1,0 +1,19 @@
+{
+ "name": "Sandbox",
+ "description": "Your hand-painted test map from world_map.tscn. Paint it in the editor and it shows up here.",
+ "starting_funds": 1000,
+ "map": "scene",
+ "slots": [
+  {"default_nation": "USA", "default_controller": "human"},
+  {"default_nation": "Russia", "default_controller": "human"}
+ ],
+ "properties": [
+  {"cell": [-1, 0], "slot": 0},
+  {"cell": [-3, 1], "slot": 0},
+  {"cell": [-2, 1], "slot": 0},
+  {"cell": [-1, -1], "slot": 1},
+  {"cell": [-4, -2], "slot": 1},
+  {"cell": [-1, -2], "slot": 1}
+ ],
+ "units": "scene"
+}
