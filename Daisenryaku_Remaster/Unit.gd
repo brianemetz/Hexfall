@@ -16,55 +16,55 @@ var reachable_cells = {}
 var has_moved = false
 var has_attacked = false
 
+
 func _ready():
-	print(unit_name)
-	print(unit_name + " ready")
-	print("nation: " + nation)
+	print(unit_name + " ready (nation: " + nation + ")")
+
 
 func toggle_selection():
-
 	selected = !selected
 
 	if selected:
-
 		sprite.scale = Vector2(1.2, 1.2)
-
 		print(unit_name + " selected")
-
 	else:
-
 		sprite.scale = Vector2(1.0, 1.0)
-
 		print(unit_name + " deselected")
 
-func move_to(world_pos):
-
-	position = world_pos
-
-	print(unit_name + " moved")
-
-func set_hex(cell, tilemap):
-
-	hex_position = cell
-
-	position = tilemap.map_to_local(cell)
-
-	print(unit_name + " now at hex " + str(hex_position))
-
-func _process(_delta):
-
-	if Input.is_action_just_pressed("ui_accept"):
-
-		print(hex_position)
 
 func deselect():
-
 	selected = false
-
 	sprite.scale = Vector2(1.0, 1.0)
-
 	sprite.modulate = Color.WHITE
-func finish_turn():
 
+
+# Tint this unit to show it can be attacked by the selected unit.
+func show_as_target(is_target: bool):
+	sprite.modulate = Color(1.0, 0.45, 0.45) if is_target else Color.WHITE
+
+
+func move_to(world_pos):
+	position = world_pos
+	print(unit_name + " moved")
+
+
+# Place the unit exactly on the center of a hex cell.
+func set_hex(cell, tilemap):
+	hex_position = cell
+	position = tilemap.map_to_local(cell)
+	print(unit_name + " now at hex " + str(hex_position))
+
+
+# True when the unit has nothing left to do this turn.
+func is_done():
+	return has_moved and has_attacked
+
+
+func finish_turn():
 	has_moved = true
 	has_attacked = true
+
+
+func reset_turn():
+	has_moved = false
+	has_attacked = false

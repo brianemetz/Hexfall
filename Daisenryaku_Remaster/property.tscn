@@ -1,3 +1,8 @@
 [gd_scene format=3 uid="uid://cknlpykng6ach"]
 
+[ext_resource type="Script" uid="uid://dbkbblaybj4mp" path="res://property.gd" id="1_aojy1"]
+
 [node name="Property" type="Node2D" unique_id=1756226308]
+script = ExtResource("1_aojy1")
+
+[node name="Sprite2D" type="Sprite2D" parent="." unique_id=1992330698]

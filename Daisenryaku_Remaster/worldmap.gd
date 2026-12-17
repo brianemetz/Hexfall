@@ -5,78 +5,8 @@ extends Node2D
 @onready var turn_label = $UI/TurnLabel
 @onready var unit_info = $UI/UnitInfo
 @onready var end_turn_button = $UI/EndTurnButton
+
 var current_side = "USA"
-var terrain_types = {
-
-	0: "Plain",
-	1: "Mountain",
-
-	4: "DeepSea",
-	5: "River",
-
-	7: "Road",
-	8: "Airport",
-
-	10: "Bridge",
-	11: "Capital",
-	12: "City",
-
-	14: "Desert",
-	15: "Factory",
-
-	16: "Forest",
-	18: "Grove",
-
-	20: "Hill",
-	21: "Lake",
-
-	23: "Peaks",
-	24: "Port",
-
-	27: "Shallows",
-
-	29: "Snowfield",
-	30: "SnowyGrove",
-	31: "SnowyHill",
-	32: "SnowyPeaks",
-
-	33: "Wasteland",
-	34: "Wetland"
-}
-
-
-var terrain_costs = {
-
-	"Plain": 1,
-
-	"Road": 1,
-	"City": 1,
-	"Capital": 1,
-	"Factory": 1,
-	"Airport": 1,
-	"Port": 1,
-	"Bridge": 1,
-
-	"Desert": 2,
-	"Wasteland": 2,
-	"Forest": 2,
-	"Grove": 2,
-	"Hill": 2,
-	"Snowfield": 2,
-
-	"Wetland": 3,
-	"SnowyGrove": 3,
-
-	"Mountain": 4,
-	"SnowyHill": 4,
-
-	"Peaks": 99,
-	"SnowyPeaks": 99,
-	"Lake": 99,
-	"Shallows": 99,
-	"River": 99,
-	"DeepSea": 99
-}
 
 
 func _ready():
@@ -84,375 +14,359 @@ func _ready():
 
 	update_turn_display()
 
-	var units = get_tree().get_nodes_in_group("units")
-
-	for unit in units:
-
+	# Snap every unit onto the center of the hex it was placed on.
+	for unit in get_units():
 		var cell = tilemap.local_to_map(unit.position)
+		unit.set_hex(cell, tilemap)
 
-		unit.hex_position = cell
 
-		print(unit.unit_name + " starting at " + str(cell))
+# ------------------------------------------------------------
+# INPUT
+# ------------------------------------------------------------
 
-func _input(event):
+# _unhandled_input only receives clicks the UI did not use,
+# so clicking End Turn no longer also counts as a map click.
+func _unhandled_input(event):
 
-	if event is InputEventMouseButton:
+	if event is InputEventMouseButton and event.pressed:
 
 		if event.button_index == MOUSE_BUTTON_LEFT:
+			var cell = tilemap.local_to_map(
+				tilemap.get_local_mouse_position()
+			)
+			handle_cell_click(cell)
 
-			if event.pressed:
-
-				var cell = tilemap.local_to_map(
-					tilemap.get_local_mouse_position()
-				)
-
-				print("--------------------")
-				print("Cell:", cell)
-				var occupant = get_unit_at(cell)
-
-				if occupant:
-					print(
-						"Occupied by:",
-						occupant.unit_name
-					)
-				var terrain = get_terrain_name(cell)
-
-				print("Terrain:", terrain)
-
-				if terrain != "Unknown":
-
-					print(
-						"Movement Cost:",
-						terrain_costs[terrain]
-					)
-
-				var mouse_pos = get_global_mouse_position()
-
-				var selected_unit = get_selected_unit()
-
-				if selected_unit:
-
-					move_unit_to_clicked_hex(
-						selected_unit
-					)
-
-				else:
-
-					check_unit_selection(
-						mouse_pos
-					)
-
-
-func check_unit_selection(mouse_pos):
-
-	var units = get_tree().get_nodes_in_group("units")
-
-	for unit in units:
-
-		var distance = mouse_pos.distance_to(
-			unit.global_position
-		)
-
-		if distance < 32:
-
-			print("Current Side:", current_side)
-			print("Unit nation:", unit.owner)
-
-			if unit.nation != current_side:
-
-				print("Wrong side")
-
-				return
-
+		elif event.button_index == MOUSE_BUTTON_RIGHT:
 			deselect_all_units()
 
-			unit.toggle_selection()
-			update_unit_info(unit)
+	elif event is InputEventKey and event.pressed and not event.echo:
 
-			show_movement_range(unit)
+		# Enter = End Turn (temporary shortcut).
+		if event.keycode == KEY_ENTER or event.keycode == KEY_KP_ENTER:
+			end_turn()
 
-			return
 
-		
+func handle_cell_click(cell):
+
+	print("--------------------")
+	print("Cell: ", cell)
+
+	var terrain = get_terrain_name(cell)
+	print("Terrain: ", terrain, "  Movement Cost: ", get_terrain_cost(cell))
+
+	var clicked_unit = get_unit_at(cell)
+	if clicked_unit:
+		print("Occupied by: ", clicked_unit.unit_name)
+
+	var selected_unit = get_selected_unit()
+
+	# Nothing selected yet: try to select whatever was clicked.
+	if selected_unit == null:
+		check_unit_selection(cell)
+		return
+
+	# Clicked the selected unit again: deselect it.
+	if clicked_unit == selected_unit:
+		deselect_all_units()
+		return
+
+	# Clicked another of our own units: switch selection.
+	if clicked_unit and clicked_unit.nation == current_side:
+		check_unit_selection(cell)
+		return
+
+	# Clicked an enemy: attack if it is in range.
+	if clicked_unit and clicked_unit.nation != selected_unit.nation:
+		if can_attack(selected_unit, clicked_unit):
+			attack_unit(selected_unit, clicked_unit)
+		else:
+			print("Target out of range or unit already attacked")
+		return
+
+	# Clicked an empty hex: try to move there.
+	move_unit_to_cell(selected_unit, cell)
+
+
+# ------------------------------------------------------------
+# SELECTION
+# ------------------------------------------------------------
+
+func get_units():
+	return get_tree().get_nodes_in_group("units")
+
+
+func check_unit_selection(cell):
+
+	var unit = get_unit_at(cell)
+
+	if unit == null:
+		deselect_all_units()
+		return
+
+	if unit.nation != current_side:
+		print("Wrong side: it is ", current_side, "'s turn")
+		update_unit_info(unit)
+		return
+
+	if unit.is_done():
+		print(unit.unit_name, " has already finished this turn")
+		update_unit_info(unit)
+		return
+
+	deselect_all_units()
+
+	unit.toggle_selection()
+	update_unit_info(unit)
+	show_unit_options(unit)
+
+
 func deselect_all_units():
 
-	var units = get_tree().get_nodes_in_group("units")
-
-	for unit in units:
-
+	for unit in get_units():
 		unit.deselect()
 
 	highlights.clear()
 
 	unit_info.text = "No Unit Selected"
 
+
 func get_selected_unit():
 
-	var units = get_tree(
-	).get_nodes_in_group("units")
-
-	for unit in units:
-
+	for unit in get_units():
 		if unit.selected:
-
 			return unit
 
 	return null
 
 
-func move_unit_to_clicked_hex(unit):
+# Show where the unit can move (green hexes) and which
+# enemies it can attack right now (tinted red).
+func show_unit_options(unit):
 
-	print(unit.unit_name)
-	print("has_moved =", unit.has_moved)
+	highlights.clear()
+	unit.reachable_cells = {}
+
+	if not unit.has_moved:
+		unit.reachable_cells = get_reachable_hexes(unit)
+
+		for cell in unit.reachable_cells.keys():
+			highlights.set_cell(cell, 0, Vector2i(0, 0))
+
+	for other in get_units():
+		other.show_as_target(can_attack(unit, other))
+
+
+# ------------------------------------------------------------
+# MOVEMENT
+# ------------------------------------------------------------
+
+func move_unit_to_cell(unit, target_cell):
 
 	if unit.has_moved:
-
-		print("Unit Already Moved")
+		print(unit.unit_name, " already moved")
 		deselect_all_units()
 		return
 
-	var mouse_pos = tilemap.get_local_mouse_position()
+	if not unit.reachable_cells.has(target_cell):
+		print("Out of Range")
+		deselect_all_units()
+		return
 
-	var target_cell = tilemap.local_to_map(
-		mouse_pos
-	)
+	unit.set_hex(target_cell, tilemap)
+	unit.has_moved = true
 
-	if unit.reachable_cells.has(target_cell):
+	print("Move Successful")
 
-		var occupant = get_unit_at(target_cell)
-
-		if occupant:
-
-			print("Attacker:", unit.nation)
-			print("Defender:", occupant.nation)
-
-			if occupant.nation != unit.nation:
-
-				attack_unit(unit, occupant)
-
-				return
-
-			print("Friendly Unit Occupies Hex")
-
-			return
-
-		unit.set_hex(
-			target_cell,
-			tilemap
-		)
-		unit.has_moved = true
-
+	# After moving, the unit may still attack if an enemy is in range.
+	if has_targets(unit):
+		update_unit_info(unit)
+		show_unit_options(unit)
+	else:
+		unit.has_attacked = true
 		deselect_all_units()
 
-		print("Move Successful")
 
-	else:
+# Cheapest-cost search (Dijkstra) from the unit's hex.
+# Returns { cell: cost } for every hex the unit can end its move on.
+func get_reachable_hexes(unit):
 
-		print("Out of Range")
+	var start_cell = unit.hex_position
+	var movement_points = unit.movement
 
-func show_movement_range(unit):
-
-	highlights.clear()
-
-	unit.reachable_cells = get_reachable_hexes(
-		unit.hex_position,
-		unit.movement
-	)
-
-	for cell in unit.reachable_cells.keys():
-
-		highlights.set_cell(
-			cell,
-			0,
-			Vector2i(0,0)
-		)
-
-func get_terrain_name(cell):
-
-	var source_id = tilemap.get_cell_source_id(cell)
-
-	if terrain_types.has(source_id):
-
-		return terrain_types[source_id]
-
-	return "Unknown"
-
-func get_terrain_cost(cell):
-
-	var terrain = get_terrain_name(cell)
-
-	if terrain_costs.has(terrain):
-
-		return terrain_costs[terrain]
-
-	return 99
-func get_neighbors(cell: Vector2i):
-		
-	return [
-		Vector2i(cell.x + 1, cell.y),
-		Vector2i(cell.x - 1, cell.y),
-		Vector2i(cell.x, cell.y + 1),
-		Vector2i(cell.x, cell.y - 1),
-		Vector2i(cell.x + 1, cell.y - 1),
-		Vector2i(cell.x - 1, cell.y + 1)
-	]
-func get_reachable_hexes(start_cell, movement_points):
-
-	var reachable = {}
-
-	var frontier = []
-
-	frontier.append({
-		"cell": start_cell,
-		"cost": 0
-	})
-
-	reachable[start_cell] = 0
+	var best_cost = { start_cell: 0 }
+	var frontier = [start_cell]
 
 	while frontier.size() > 0:
 
-		var current = frontier.pop_front()
+		# Take the cheapest cell found so far.
+		var current_index = 0
+		for i in frontier.size():
+			if best_cost[frontier[i]] < best_cost[frontier[current_index]]:
+				current_index = i
 
-		var current_cell = current["cell"]
-
-		var current_cost = current["cost"]
+		var current_cell = frontier[current_index]
+		frontier.remove_at(current_index)
 
 		for neighbor in get_neighbors(current_cell):
 
-			var terrain_cost = get_terrain_cost(neighbor)
+			# Enemy units block the path; friendly units can be passed through.
+			var occupant = get_unit_at(neighbor)
+			if occupant and occupant.nation != unit.nation:
+				continue
 
-			var new_cost = current_cost + terrain_cost
+			var new_cost = best_cost[current_cell] + get_terrain_cost(neighbor)
 
 			if new_cost > movement_points:
 				continue
 
-			if !reachable.has(neighbor):
+			if not best_cost.has(neighbor) or new_cost < best_cost[neighbor]:
+				best_cost[neighbor] = new_cost
+				frontier.append(neighbor)
 
-				reachable[neighbor] = new_cost
-
-				frontier.append({
-					"cell": neighbor,
-					"cost": new_cost
-				})
+	# A unit cannot end its move on a hex that is already occupied.
+	var reachable = {}
+	for cell in best_cost.keys():
+		if cell == start_cell or get_unit_at(cell) == null:
+			reachable[cell] = best_cost[cell]
 
 	return reachable
 
+
+# The six hexes touching a cell. Godot's own function is used because
+# this map uses offset rows, where neighbors depend on the row.
+func get_neighbors(cell: Vector2i):
+	return tilemap.get_surrounding_cells(cell)
+
+
+# ------------------------------------------------------------
+# TERRAIN
+# ------------------------------------------------------------
+
+func get_terrain_name(cell):
+	return TerrainDatabase.get_terrain_name(tilemap.get_cell_source_id(cell))
+
+
+func get_terrain_cost(cell):
+	return TerrainDatabase.get_move_cost(get_terrain_name(cell))
+
+
+# Number of hex steps between two cells on this offset-row map.
 func hex_distance(a: Vector2i, b: Vector2i):
 
-	var dq = a.x - b.x
-	var dr = a.y - b.y
+	var ac = offset_to_cube(a)
+	var bc = offset_to_cube(b)
 
-	return int(
-		(abs(dq)
-		+ abs(dr)
-		+ abs(dq + dr))
-		/ 2
-	)
+	return int((abs(ac.x - bc.x) + abs(ac.y - bc.y) + abs(ac.z - bc.z)) / 2)
+
+
+# Odd rows are shifted right on this map ("odd-r" offset layout).
+func offset_to_cube(cell: Vector2i) -> Vector3i:
+	var q = cell.x - (cell.y - (cell.y & 1)) / 2
+	var r = cell.y
+	return Vector3i(q, r, -q - r)
+
+
+# ------------------------------------------------------------
+# COMBAT
+# ------------------------------------------------------------
 
 func get_unit_at(cell):
 
-	var units = get_tree().get_nodes_in_group("units")
-
-	for unit in units:
-
+	for unit in get_units():
 		if unit.hex_position == cell:
-
 			return unit
 
 	return null
 
-func attack_unit(attacker, defender):
+
+func can_attack(attacker, defender):
 
 	if attacker.has_attacked:
+		return false
 
-		print("Unit Already Attacked")
+	if defender.nation == attacker.nation:
+		return false
 
-		return
-	var damage = max(
-		1,
-		attacker.attack - defender.defense
-	)
+	return hex_distance(attacker.hex_position, defender.hex_position) <= attacker.attack_range
+
+
+func has_targets(unit):
+
+	for other in get_units():
+		if can_attack(unit, other):
+			return true
+
+	return false
+
+
+func attack_unit(attacker, defender):
+
+	var damage = max(1, attacker.attack - defender.defense)
 
 	defender.hp -= damage
-	attacker.has_attacked = true
-	attacker.has_moved = true
-	print(
-		attacker.unit_name,
-		" attacks ",
-		defender.unit_name
-	)
 
-	print(
-		"Damage: ",
-		damage
-	)
+	# Attacking ends the unit's turn (no moving after attacking).
+	attacker.finish_turn()
 
-	print(
-		"Remaining HP: ",
-		defender.hp
-	)
+	print(attacker.unit_name, " attacks ", defender.unit_name)
+	print("Damage: ", damage)
+	print("Remaining HP: ", defender.hp)
 
 	if defender.hp <= 0:
+		print(defender.unit_name, " destroyed")
 
-		print(
-			defender.unit_name,
-			" destroyed"
-		)
-
+		# Leave the group right away so the dead unit is not found
+		# by get_unit_at() before it is actually freed.
+		defender.remove_from_group("units")
 		defender.queue_free()
+
+	deselect_all_units()
+
+
+# ------------------------------------------------------------
+# TURNS AND UI
+# ------------------------------------------------------------
+
 func end_turn():
 
+	deselect_all_units()
+
 	if current_side == "USA":
-
 		current_side = "Russia"
-
 	else:
-
 		current_side = "USA"
+
+	for unit in get_units():
+		unit.reset_turn()
 
 	update_turn_display()
 
-	var units = get_tree().get_nodes_in_group("units")
+	print("Current Turn: ", current_side)
 
-	for unit in units:
-
-		unit.has_moved = false
-		unit.has_attacked = false
-
-		print(unit.unit_name)
-		print("Moved:", unit.has_moved)
-
-	print("Current Turn:")
-	print(current_side)
-func _process(_delta):
-
-	if Input.is_action_just_pressed("ui_accept"):
-
-		end_turn()
 
 func update_turn_display():
-
-	turn_label.text = (
-		"Current Turn: "
-		+ current_side
-	)
+	turn_label.text = "Current Turn: " + current_side
 
 
 func _on_end_turn_button_pressed() -> void:
 	end_turn()
 
+
 func update_unit_info(unit):
+
+	var status = "Ready"
+	if unit.is_done():
+		status = "Done"
+	elif unit.has_moved:
+		status = "Moved (can still attack)"
 
 	unit_info.text = (
 		unit.unit_name
-		+ "\nNation: "
-		+ unit.nation
-		+ "\nHP: "
-		+ str(unit.hp)
-		+ "\nATT: "
-		+ str(unit.attack)
-		+ "\nDEF: "
-		+ str(unit.defense)
-		+ "\nMOV: "
-		+ str(unit.movement)
+		+ "\nNation: " + unit.nation
+		+ "\nHP: " + str(unit.hp)
+		+ "\nATT: " + str(unit.attack)
+		+ "\nDEF: " + str(unit.defense)
+		+ "\nMOV: " + str(unit.movement)
+		+ "\nRANGE: " + str(unit.attack_range)
+		+ "\nStatus: " + status
 	)
