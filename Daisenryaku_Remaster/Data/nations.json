@@ -1,14 +1,875 @@
 {
   "_notes": [
     "Playable nations. 'color' is used for flags, HUD and unit symbols.",
-    "'icon_suffix' picks the unit symbol files: Assets/Units/<icon>_<icon_suffix>.png"
+    "'icon_suffix' picks the unit symbol files: Assets/Units/<icon>_<icon_suffix>.png",
+    "'doctrines': the playstyles a player can pick for this nation on the New Game screen (first one is the default).",
+    "'unit_mods' change that nation's units: filter with 'roles' (unit icon kinds) and/or 'move_types'; leave both out to affect every unit.",
+    "  attack_mult, defense_mult, cost_mult, fuel_mult multiply; movement_add, max_range_add, vision_add, actions_add add;",
+    "  attack_add adds to one target class, e.g. { \"air\": 15 }.",
+    "Nation-wide: income_mult, starting_funds_add, repair_add, dig_in_add, capture_power, unit_cap_add.",
+    "'summary' is shown in the menu; keep it in sync if you change the numbers."
   ],
   "nations": {
-    "USA":     { "name": "United States", "color": "#4080ff", "icon_suffix": "friendly" },
-    "Russia":  { "name": "Russia",        "color": "#e6403a", "icon_suffix": "hostile" },
-    "Germany": { "name": "Germany",       "color": "#e3b922", "icon_suffix": "germany" },
-    "UK":      { "name": "United Kingdom","color": "#9b5de5", "icon_suffix": "uk" },
-    "China":   { "name": "China",         "color": "#f3722c", "icon_suffix": "china" },
-    "Japan":   { "name": "Japan",         "color": "#2ec4b6", "icon_suffix": "japan" }
+    "USA": {
+      "name": "United States",
+      "color": "#4080ff",
+      "icon_suffix": "friendly",
+      "doctrines": [
+        {
+          "name": "Air-Land Battle",
+          "flavor": "Air power leads, the army follows.",
+          "income_mult": 1.1,
+          "unit_mods": [
+            {
+              "roles": [
+                "rotary",
+                "fixed_wing",
+                "bomber"
+              ],
+              "attack_mult": 1.15,
+              "cost_mult": 0.9
+            },
+            {
+              "roles": [
+                "armor"
+              ],
+              "cost_mult": 1.1
+            }
+          ],
+          "summary": "Aircraft: +15% attack, -10% cost. Armor: +10% cost. Income +10%."
+        },
+        {
+          "name": "Arsenal of Democracy",
+          "flavor": "Out-produce everyone.",
+          "income_mult": 1.2,
+          "starting_funds_add": 500,
+          "unit_mods": [
+            {
+              "attack_mult": 0.95
+            }
+          ],
+          "summary": "All units: -5% attack. Income +20%. Starting funds +500."
+        },
+        {
+          "name": "Expeditionary Force",
+          "flavor": "Light, fast and far from home.",
+          "unit_cap_add": -5,
+          "unit_mods": [
+            {
+              "roles": [
+                "infantry",
+                "ifv"
+              ],
+              "movement_add": 1,
+              "vision_add": 1
+            }
+          ],
+          "summary": "Infantry and IFVs: +1 move, +1 vision. Unit limit -5."
+        }
+      ]
+    },
+    "Russia": {
+      "name": "Russia",
+      "color": "#e6403a",
+      "icon_suffix": "hostile",
+      "doctrines": [
+        {
+          "name": "Deep Battle",
+          "flavor": "Massed guns and armor.",
+          "unit_mods": [
+            {
+              "roles": [
+                "artillery"
+              ],
+              "max_range_add": 1
+            },
+            {
+              "roles": [
+                "armor"
+              ],
+              "cost_mult": 0.85
+            },
+            {
+              "roles": [
+                "infantry"
+              ],
+              "defense_mult": 0.9
+            }
+          ],
+          "summary": "Artillery: +1 range. Armor: -15% cost. Infantry: -10% defense."
+        },
+        {
+          "name": "Strategic Depth",
+          "flavor": "Trade space for time.",
+          "dig_in_add": 15,
+          "repair_add": 10,
+          "income_mult": 0.9,
+          "summary": "Income -10%. Dig in +15% defense. Resupply repairs +10 HP."
+        },
+        {
+          "name": "Steamroller",
+          "flavor": "Quantity has a quality all its own.",
+          "unit_cap_add": 15,
+          "unit_mods": [
+            {
+              "cost_mult": 0.9,
+              "defense_mult": 0.9
+            }
+          ],
+          "summary": "All units: -10% defense, -10% cost. Unit limit +15."
+        }
+      ]
+    },
+    "Germany": {
+      "name": "Germany",
+      "color": "#e3b922",
+      "icon_suffix": "germany",
+      "doctrines": [
+        {
+          "name": "Maneuver Warfare",
+          "flavor": "Fast armored thrusts.",
+          "unit_mods": [
+            {
+              "move_types": [
+                "tracked"
+              ],
+              "movement_add": 1,
+              "fuel_mult": 0.8
+            },
+            {
+              "roles": [
+                "armor"
+              ],
+              "attack_mult": 1.05
+            }
+          ],
+          "summary": "Tracked vehicles: +1 move, -20% fuel. Armor: +5% attack."
+        },
+        {
+          "name": "Precision Engineering",
+          "flavor": "Few vehicles, built to last.",
+          "unit_mods": [
+            {
+              "roles": [
+                "armor",
+                "ifv"
+              ],
+              "defense_mult": 1.15,
+              "cost_mult": 1.15
+            }
+          ],
+          "summary": "Armor and IFVs: +15% defense, +15% cost."
+        },
+        {
+          "name": "Combined Arms",
+          "flavor": "Every branch pulls together.",
+          "income_mult": 0.9,
+          "unit_mods": [
+            {
+              "attack_mult": 1.05,
+              "defense_mult": 1.05
+            }
+          ],
+          "summary": "All units: +5% attack, +5% defense. Income -10%."
+        }
+      ]
+    },
+    "UK": {
+      "name": "United Kingdom",
+      "color": "#9b5de5",
+      "icon_suffix": "uk",
+      "doctrines": [
+        {
+          "name": "Ruling the Waves",
+          "flavor": "The strongest navy.",
+          "repair_add": 10,
+          "unit_mods": [
+            {
+              "roles": [
+                "naval"
+              ],
+              "attack_mult": 1.15,
+              "vision_add": 1
+            },
+            {
+              "roles": [
+                "infantry",
+                "ifv",
+                "armor",
+                "artillery",
+                "air_defense"
+              ],
+              "cost_mult": 1.05
+            }
+          ],
+          "summary": "Ships: +15% attack, +1 vision. Ground units: +5% cost. Resupply repairs +10 HP."
+        },
+        {
+          "name": "Special Forces",
+          "flavor": "Small elite teams.",
+          "unit_mods": [
+            {
+              "roles": [
+                "infantry"
+              ],
+              "attack_mult": 1.2,
+              "vision_add": 1,
+              "actions_add": 1,
+              "cost_mult": 1.3
+            }
+          ],
+          "summary": "Infantry: +20% attack, +30% cost, +1 vision, +1 action per turn."
+        },
+        {
+          "name": "Expeditionary Air Wing",
+          "flavor": "Long-range air power.",
+          "unit_mods": [
+            {
+              "roles": [
+                "rotary",
+                "fixed_wing",
+                "bomber"
+              ],
+              "attack_mult": 1.1,
+              "fuel_mult": 1.5
+            },
+            {
+              "roles": [
+                "naval"
+              ],
+              "attack_mult": 0.9
+            }
+          ],
+          "summary": "Aircraft: +10% attack, +50% fuel. Ships: -10% attack."
+        }
+      ]
+    },
+    "China": {
+      "name": "China",
+      "color": "#f3722c",
+      "icon_suffix": "china",
+      "doctrines": [
+        {
+          "name": "Mass Mobilization",
+          "flavor": "Numbers win.",
+          "unit_cap_add": 10,
+          "unit_mods": [
+            {
+              "roles": [
+                "infantry",
+                "ifv"
+              ],
+              "cost_mult": 0.75
+            },
+            {
+              "roles": [
+                "infantry"
+              ],
+              "attack_mult": 0.9
+            }
+          ],
+          "summary": "Infantry and IFVs: -25% cost. Infantry: -10% attack. Unit limit +10."
+        },
+        {
+          "name": "Anti-Access",
+          "flavor": "Nobody gets close.",
+          "unit_mods": [
+            {
+              "roles": [
+                "artillery"
+              ],
+              "max_range_add": 1
+            },
+            {
+              "roles": [
+                "air_defense"
+              ],
+              "attack_add": {
+                "air": 15
+              }
+            },
+            {
+              "roles": [
+                "naval"
+              ],
+              "defense_mult": 1.1
+            },
+            {
+              "roles": [
+                "rotary",
+                "fixed_wing",
+                "bomber"
+              ],
+              "cost_mult": 1.1
+            }
+          ],
+          "summary": "Artillery: +1 range. Air defense: +15 attack vs air. Ships: +10% defense. Aircraft: +10% cost."
+        },
+        {
+          "name": "Rapid Modernization",
+          "flavor": "New factories, new tanks.",
+          "income_mult": 1.15,
+          "unit_cap_add": -5,
+          "unit_mods": [
+            {
+              "roles": [
+                "armor"
+              ],
+              "attack_mult": 1.1
+            }
+          ],
+          "summary": "Armor: +10% attack. Income +15%. Unit limit -5."
+        }
+      ]
+    },
+    "Japan": {
+      "name": "Japan",
+      "color": "#2ec4b6",
+      "icon_suffix": "japan",
+      "doctrines": [
+        {
+          "name": "Island Shield",
+          "flavor": "Hard to crack.",
+          "dig_in_add": 15,
+          "unit_mods": [
+            {
+              "roles": [
+                "naval"
+              ],
+              "defense_mult": 1.15
+            },
+            {
+              "roles": [
+                "air_defense"
+              ],
+              "attack_add": {
+                "air": 15
+              }
+            },
+            {
+              "roles": [
+                "armor"
+              ],
+              "cost_mult": 1.1
+            }
+          ],
+          "summary": "Ships: +15% defense. Air defense: +15 attack vs air. Armor: +10% cost. Dig in +15% defense."
+        },
+        {
+          "name": "Maritime Strike",
+          "flavor": "Strike first from the sea.",
+          "unit_mods": [
+            {
+              "roles": [
+                "naval"
+              ],
+              "attack_mult": 1.15,
+              "max_range_add": 1
+            },
+            {
+              "roles": [
+                "infantry"
+              ],
+              "defense_mult": 0.9
+            }
+          ],
+          "summary": "Ships: +15% attack, +1 range. Infantry: -10% defense."
+        },
+        {
+          "name": "Technological Edge",
+          "flavor": "See first, shoot first.",
+          "unit_mods": [
+            {
+              "vision_add": 1,
+              "defense_mult": 1.05,
+              "cost_mult": 1.1
+            }
+          ],
+          "summary": "All units: +5% defense, +10% cost, +1 vision."
+        }
+      ]
+    },
+    "France": {
+      "name": "France",
+      "color": "#ec407a",
+      "icon_suffix": "france",
+      "doctrines": [
+        {
+          "name": "Rapid Intervention",
+          "flavor": "Light and quick.",
+          "unit_mods": [
+            {
+              "move_types": [
+                "wheeled"
+              ],
+              "movement_add": 2
+            },
+            {
+              "roles": [
+                "infantry",
+                "ifv",
+                "armor",
+                "artillery",
+                "air_defense"
+              ],
+              "vision_add": 1
+            },
+            {
+              "roles": [
+                "armor"
+              ],
+              "defense_mult": 0.95
+            }
+          ],
+          "summary": "Wheeled vehicles: +2 move. Ground units: +1 vision. Armor: -5% defense."
+        },
+        {
+          "name": "Force de Frappe",
+          "flavor": "Air strike above all.",
+          "income_mult": 0.9,
+          "unit_mods": [
+            {
+              "roles": [
+                "rotary",
+                "fixed_wing",
+                "bomber"
+              ],
+              "attack_mult": 1.2
+            }
+          ],
+          "summary": "Aircraft: +20% attack. Income -10%."
+        },
+        {
+          "name": "Foreign Legion",
+          "flavor": "Hard men, hard fighting.",
+          "capture_power": 2,
+          "unit_mods": [
+            {
+              "roles": [
+                "infantry"
+              ],
+              "attack_mult": 1.15,
+              "defense_mult": 1.15,
+              "cost_mult": 1.2
+            }
+          ],
+          "summary": "Infantry: +15% attack, +15% defense, +20% cost. Infantry captures twice as fast."
+        }
+      ]
+    },
+    "Poland": {
+      "name": "Poland",
+      "color": "#e0e0e0",
+      "icon_suffix": "poland",
+      "doctrines": [
+        {
+          "name": "Eastern Bulwark",
+          "flavor": "Heavy land army.",
+          "unit_mods": [
+            {
+              "roles": [
+                "armor"
+              ],
+              "defense_mult": 1.1
+            },
+            {
+              "roles": [
+                "artillery"
+              ],
+              "attack_mult": 1.1
+            },
+            {
+              "roles": [
+                "rotary",
+                "fixed_wing",
+                "bomber"
+              ],
+              "cost_mult": 1.1
+            }
+          ],
+          "summary": "Armor: +10% defense. Artillery: +10% attack. Aircraft: +10% cost."
+        },
+        {
+          "name": "Rapid Rearmament",
+          "flavor": "Buy now, fight soon.",
+          "income_mult": 1.15,
+          "starting_funds_add": 400,
+          "unit_cap_add": -5,
+          "summary": "Income +15%. Starting funds +400. Unit limit -5."
+        },
+        {
+          "name": "Home Army",
+          "flavor": "Every town defended.",
+          "dig_in_add": 10,
+          "unit_mods": [
+            {
+              "roles": [
+                "infantry"
+              ],
+              "cost_mult": 0.75
+            },
+            {
+              "roles": [
+                "armor"
+              ],
+              "movement_add": -1
+            }
+          ],
+          "summary": "Infantry: -25% cost. Armor: -1 move. Dig in +10% defense."
+        }
+      ]
+    },
+    "Ukraine": {
+      "name": "Ukraine",
+      "color": "#5ec8f2",
+      "icon_suffix": "ukraine",
+      "doctrines": [
+        {
+          "name": "Drone Recon",
+          "flavor": "See everything, strike precisely.",
+          "unit_mods": [
+            {
+              "vision_add": 1
+            },
+            {
+              "roles": [
+                "infantry"
+              ],
+              "actions_add": 1
+            },
+            {
+              "roles": [
+                "artillery"
+              ],
+              "attack_mult": 1.1
+            },
+            {
+              "roles": [
+                "naval"
+              ],
+              "attack_mult": 0.85
+            }
+          ],
+          "summary": "All units: +1 vision. Infantry: +1 action per turn. Artillery: +10% attack. Ships: -15% attack."
+        },
+        {
+          "name": "Western Aid",
+          "flavor": "Modern weapons, thin budget.",
+          "income_mult": 0.85,
+          "unit_mods": [
+            {
+              "roles": [
+                "armor",
+                "air_defense"
+              ],
+              "attack_mult": 1.15
+            }
+          ],
+          "summary": "Armor and air defense: +15% attack. Income -15%."
+        },
+        {
+          "name": "Total Defense",
+          "flavor": "Every hex costs the enemy.",
+          "dig_in_add": 20,
+          "repair_add": 10,
+          "unit_mods": [
+            {
+              "roles": [
+                "infantry"
+              ],
+              "cost_mult": 0.8
+            },
+            {
+              "move_types": [
+                "tracked"
+              ],
+              "movement_add": -1
+            }
+          ],
+          "summary": "Infantry: -20% cost. Tracked vehicles: -1 move. Dig in +20% defense. Resupply repairs +10 HP."
+        }
+      ]
+    },
+    "Israel": {
+      "name": "Israel",
+      "color": "#3f51b5",
+      "icon_suffix": "israel",
+      "doctrines": [
+        {
+          "name": "Qualitative Edge",
+          "flavor": "Few but elite.",
+          "unit_mods": [
+            {
+              "attack_mult": 1.1,
+              "defense_mult": 1.1,
+              "cost_mult": 1.15
+            },
+            {
+              "roles": [
+                "air_defense"
+              ],
+              "attack_add": {
+                "air": 20
+              }
+            }
+          ],
+          "summary": "All units: +10% attack, +10% defense, +15% cost. Air defense: +20 attack vs air."
+        },
+        {
+          "name": "Preemptive Strike",
+          "flavor": "Hit them before they move.",
+          "unit_mods": [
+            {
+              "roles": [
+                "rotary",
+                "fixed_wing",
+                "bomber"
+              ],
+              "attack_mult": 1.2,
+              "movement_add": 1
+            },
+            {
+              "roles": [
+                "infantry",
+                "ifv",
+                "armor",
+                "artillery",
+                "air_defense"
+              ],
+              "defense_mult": 0.95
+            }
+          ],
+          "summary": "Aircraft: +20% attack, +1 move. Ground units: -5% defense."
+        },
+        {
+          "name": "Fortress",
+          "flavor": "Iron Dome over everything.",
+          "dig_in_add": 15,
+          "unit_cap_add": -5,
+          "unit_mods": [
+            {
+              "roles": [
+                "air_defense"
+              ],
+              "attack_add": {
+                "air": 30
+              }
+            }
+          ],
+          "summary": "Air defense: +30 attack vs air. Unit limit -5. Dig in +15% defense."
+        }
+      ]
+    },
+    "Iran": {
+      "name": "Iran",
+      "color": "#43a047",
+      "icon_suffix": "iran",
+      "doctrines": [
+        {
+          "name": "Asymmetric Warfare",
+          "flavor": "Missiles and swarms.",
+          "unit_mods": [
+            {
+              "roles": [
+                "artillery"
+              ],
+              "max_range_add": 1
+            },
+            {
+              "roles": [
+                "naval",
+                "rotary"
+              ],
+              "cost_mult": 0.7,
+              "defense_mult": 0.9
+            }
+          ],
+          "summary": "Artillery: +1 range. Ships and helicopters: -10% defense, -30% cost."
+        },
+        {
+          "name": "Missile Doctrine",
+          "flavor": "Rockets instead of jets.",
+          "unit_mods": [
+            {
+              "roles": [
+                "artillery"
+              ],
+              "max_range_add": 2,
+              "attack_mult": 1.15
+            },
+            {
+              "roles": [
+                "armor"
+              ],
+              "attack_mult": 0.9
+            },
+            {
+              "roles": [
+                "rotary",
+                "fixed_wing",
+                "bomber"
+              ],
+              "cost_mult": 1.2
+            }
+          ],
+          "summary": "Artillery: +15% attack, +2 range. Armor: -10% attack. Aircraft: +20% cost."
+        },
+        {
+          "name": "Revolutionary Guard",
+          "flavor": "Zeal and numbers.",
+          "unit_cap_add": 10,
+          "unit_mods": [
+            {
+              "roles": [
+                "infantry"
+              ],
+              "actions_add": 1,
+              "attack_mult": 1.1,
+              "defense_mult": 0.9
+            }
+          ],
+          "summary": "Infantry: +10% attack, -10% defense, +1 action per turn. Unit limit +10."
+        }
+      ]
+    },
+    "Belarus": {
+      "name": "Belarus",
+      "color": "#a1887f",
+      "icon_suffix": "belarus",
+      "doctrines": [
+        {
+          "name": "Territorial Defense",
+          "flavor": "Holds ground.",
+          "dig_in_add": 10,
+          "repair_add": 10,
+          "capture_power": 2,
+          "unit_mods": [
+            {
+              "roles": [
+                "infantry"
+              ],
+              "cost_mult": 0.8
+            },
+            {
+              "roles": [
+                "rotary",
+                "fixed_wing",
+                "bomber"
+              ],
+              "attack_mult": 0.9
+            }
+          ],
+          "summary": "Infantry: -20% cost. Aircraft: -10% attack. Dig in +10% defense. Resupply repairs +10 HP. Infantry captures twice as fast."
+        },
+        {
+          "name": "Union State",
+          "flavor": "Cheap tanks from a big neighbor.",
+          "income_mult": 0.9,
+          "unit_mods": [
+            {
+              "roles": [
+                "armor",
+                "artillery"
+              ],
+              "cost_mult": 0.85
+            }
+          ],
+          "summary": "Armor and artillery: -15% cost. Income -10%."
+        },
+        {
+          "name": "Partisan Forests",
+          "flavor": "Fight from the woods.",
+          "unit_mods": [
+            {
+              "roles": [
+                "infantry",
+                "ifv",
+                "armor",
+                "artillery",
+                "air_defense"
+              ],
+              "vision_add": 1
+            },
+            {
+              "roles": [
+                "infantry"
+              ],
+              "defense_mult": 1.15
+            },
+            {
+              "roles": [
+                "naval"
+              ],
+              "attack_mult": 0.8
+            }
+          ],
+          "summary": "Ground units: +1 vision. Infantry: +15% defense. Ships: -20% attack."
+        }
+      ]
+    },
+    "North Korea": {
+      "name": "North Korea",
+      "color": "#9e9d24",
+      "icon_suffix": "northkorea",
+      "doctrines": [
+        {
+          "name": "Artillery Wall",
+          "flavor": "Huge gun lines.",
+          "unit_cap_add": 10,
+          "unit_mods": [
+            {
+              "roles": [
+                "artillery"
+              ],
+              "max_range_add": 1,
+              "attack_mult": 1.15,
+              "cost_mult": 0.8
+            },
+            {
+              "roles": [
+                "rotary",
+                "fixed_wing",
+                "bomber"
+              ],
+              "attack_mult": 0.85
+            }
+          ],
+          "summary": "Artillery: +15% attack, -20% cost, +1 range. Aircraft: -15% attack. Unit limit +10."
+        },
+        {
+          "name": "Military First",
+          "flavor": "Everything for the army.",
+          "unit_cap_add": 20,
+          "income_mult": 0.85,
+          "unit_mods": [
+            {
+              "cost_mult": 0.9,
+              "defense_mult": 0.95
+            }
+          ],
+          "summary": "All units: -5% defense, -10% cost. Income -15%. Unit limit +20."
+        },
+        {
+          "name": "Tunnel Network",
+          "flavor": "Dig deep, pop up anywhere.",
+          "dig_in_add": 25,
+          "unit_mods": [
+            {
+              "roles": [
+                "infantry"
+              ],
+              "movement_add": 1
+            },
+            {
+              "roles": [
+                "armor"
+              ],
+              "attack_mult": 0.9
+            }
+          ],
+          "summary": "Infantry: +1 move. Armor: -10% attack. Dig in +25% defense."
+        }
+      ]
+    }
   }
 }

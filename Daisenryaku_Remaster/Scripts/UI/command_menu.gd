@@ -38,6 +38,10 @@ func _ready():
 	add_child(ap_label)
 
 
+# Set by the 3D view: returns where a unit is on screen.
+var screen_position_of: Callable
+
+
 func open_for(unit, commands: Array):
 	close()
 	target_unit = unit
@@ -90,7 +94,10 @@ func follow_unit():
 	if target_unit == null or not is_instance_valid(target_unit):
 		close()
 		return
-	position = get_viewport().get_canvas_transform() * target_unit.global_position
+	if screen_position_of.is_valid():
+		position = screen_position_of.call(target_unit)
+	else:
+		position = get_viewport().get_canvas_transform() * target_unit.global_position
 
 
 func make_button(command: Dictionary) -> Button:

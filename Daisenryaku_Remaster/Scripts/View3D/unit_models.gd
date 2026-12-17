@@ -1,0 +1,375 @@
+extends RefCounted
+
+# 3D models for units, built in code from simple shapes, one per role
+# (infantry, ifv, armor, artillery, air_defense, rotary, fixed_wing, naval)
+# and tinted per nation.
+#
+# To use a real model instead, add "model": "res://path/to/model.glb" to the
+# unit in Data/units.json. It should face -Z, sit on y = 0 and be about
+# 0.5 units long.
+
+const Kit = preload("res://Scripts/View3D/mesh_kit.gd")
+const HP_SHADER = preload("res://Scripts/View3D/hp_bar.gdshader")
+
+const OLIVE = Color(0.33, 0.36, 0.24)
+const AIR_GREY = Color(0.50, 0.54, 0.58)
+const NAVY_GREY = Color(0.56, 0.59, 0.62)
+const DARK = Color(0.13, 0.13, 0.12)
+
+const HOVER = { "rotary": 0.42, "fixed_wing": 0.62, "bomber": 0.75 }
+
+static var _mesh_cache = {}
+
+
+# ------------------------------------------------------------
+# View lifecycle (called by Board3D)
+# ------------------------------------------------------------
+
+static func create_view(unit) -> Node3D:
+	var view = Node3D.new()
+	view.name = "Unit_" + str(unit.get_instance_id())
+	var role = UnitCatalog.get_role(unit.unit_name)
+	if role == "":
+		role = "armor"
+	view.set_meta("role", role)
+
+	var model_holder = Node3D.new()
+	model_holder.name = "Model"
+	view.add_child(model_holder)
+
+	var model = make_model(unit, role)
+	model.name = "Body"
+	model.scale = Vector3.ONE * 1.35
+	model_holder.add_child(model)
+
+	var team = MeshInstance3D.new()
+	team.name = "Team"
+	var st = Kit.begin()
+	Kit.ring(st, 0.4, 0.05, Color.WHITE)
+	team.mesh = st.commit()
+	var team_material = StandardMaterial3D.new()
+	team_material.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	team_material.albedo_color = Nations.get_color(unit.nation)
+	team.material_override = team_material
+	team.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	view.add_child(team)
+
+	var hp = MeshInstance3D.new()
+	hp.name = "HP"
+	var quad = QuadMesh.new()
+	quad.size = Vector2(0.42, 0.06)
+	hp.mesh = quad
+	var hp_material = ShaderMaterial.new()
+	hp_material.shader = HP_SHADER
+	hp_material.render_priority = 3
+	hp.material_override = hp_material
+	hp.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	view.add_child(hp)
+
+	# Aircraft: a faint line down to the ground ring, so you can tell which
+	# hex they are over.
+	if HOVER.has(role):
+		var stem = MeshInstance3D.new()
+		stem.name = "Stem"
+		var stem_mesh = CylinderMesh.new()
+		stem_mesh.top_radius = 0.006
+		stem_mesh.bottom_radius = 0.006
+		stem_mesh.height = HOVER[role]
+		stem_mesh.radial_segments = 4
+		stem.mesh = stem_mesh
+		var stem_material = StandardMaterial3D.new()
+		stem_material.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+		stem_material.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+		stem_material.albedo_color = Color(1, 1, 1, 0.35)
+		stem.material_override = stem_material
+		stem.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		stem.position.y = HOVER[role] / 2.0
+		view.add_child(stem)
+
+	var sandbags = make_sandbags()
+	sandbags.name = "DugIn"
+	view.add_child(sandbags)
+
+	view.set_meta("last_hp", unit.hp)
+	view.set_meta("last_ammo", unit.ammo)
+	view.set_meta("last_pos", unit.position)
+	view.set_meta("facing", 0.0)
+	view.set_meta("initialized", false)
+	return view
+
+
+static func update_view(view: Node3D, unit, board):
+	var role = view.get_meta("role")
+	var target_ground = board.get_stand_height(board.tilemap.local_to_map(unit.position))
+	var pos = board.to_3d(unit.position, 0.0)
+
+	if not view.get_meta("initialized"):
+		view.position = Vector3(pos.x, target_ground, pos.z)
+		view.set_meta("facing", initial_facing(unit, board))
+		view.set_meta("initialized", true)
+	else:
+		view.position.x = pos.x
+		view.position.z = pos.z
+		view.position.y = lerp(view.position.y, target_ground, 0.25)
+
+	# Face the direction of travel.
+	var last = view.get_meta("last_pos")
+	var moved = unit.position - last
+	if moved.length() > 0.5:
+		view.set_meta("facing", atan2(-moved.x, -moved.y))
+	view.set_meta("last_pos", unit.position)
+
+	var model_holder = view.get_node("Model")
+	var facing = view.get_meta("facing")
+	model_holder.rotation.y = lerp_angle(model_holder.rotation.y, facing, 0.25)
+
+	var hover = HOVER.get(role, 0.0)
+	var t = Time.get_ticks_msec() / 1000.0
+	if hover > 0.0:
+		model_holder.position.y = hover + sin(t * 2.0 + view.position.x) * 0.04
+		var rotor = model_holder.get_node_or_null("Body/Rotor")
+		if rotor:
+			rotor.rotation.y += 0.6
+	elif role == "naval":
+		model_holder.rotation.z = sin(t * 1.3 + view.position.x) * 0.03
+		model_holder.position.y = sin(t * 1.7 + view.position.z) * 0.012
+	var radar = model_holder.get_node_or_null("Body/Radar")
+	if radar:
+		radar.rotation.y += 0.05
+
+	view.visible = unit.visible
+
+	# Done for the turn: darker. Selected: ring pulses.
+	var body = model_holder.get_node("Body")
+	var done = unit.is_done() if unit.has_method("is_done") else false
+	var shade = Color(0.5, 0.5, 0.5) if done else Color.WHITE
+	for child in body.get_children():
+		if child is MeshInstance3D and child.material_override is StandardMaterial3D:
+			child.material_override.albedo_color = shade
+	if body is MeshInstance3D and body.material_override is StandardMaterial3D:
+		body.material_override.albedo_color = shade
+
+	var team = view.get_node("Team")
+	var pulse = 1.0
+	if unit.selected:
+		pulse = 1.0 + 0.12 * sin(t * 6.0)
+		team.material_override.albedo_color = Nations.get_color(unit.nation).lightened(0.35)
+	else:
+		team.material_override.albedo_color = Nations.get_color(unit.nation).darkened(0.2 if done else 0.0)
+	team.scale = Vector3(pulse, 1, pulse)
+	team.position.y = 0.015
+
+	var hp = view.get_node("HP")
+	var ratio = clamp(float(unit.hp) / float(max(unit.max_hp, 1)), 0.0, 1.0)
+	hp.visible = ratio < 1.0
+	hp.position.y = hover + 0.5
+	hp.material_override.set_shader_parameter("ratio", ratio)
+	var bar_color = Color(0.35, 0.85, 0.35) if ratio > 0.5 else (Color(0.95, 0.75, 0.2) if ratio > 0.25 else Color(0.9, 0.25, 0.2))
+	hp.material_override.set_shader_parameter("fill_color", bar_color)
+
+	view.get_node("DugIn").visible = unit.fortified
+
+
+static func initial_facing(unit, board) -> float:
+	# Face toward the middle of the map.
+	var center = Vector2(board.used_rect.get_center()) * Vector2(64, 48)
+	var dir = center - unit.position
+	if dir.length() < 1.0:
+		return 0.0
+	# Snap to 60 degree steps so starting armies look orderly.
+	var angle = atan2(-dir.x, -dir.y)
+	return round(angle / (PI / 3.0)) * (PI / 3.0)
+
+
+# Wait for the incoming shell, then blow up.
+static func destroy_view(view: Node3D, board):
+	var pos = view.global_position + Vector3(0, view.get_node("Model").position.y, 0)
+	var blow_up = func():
+		board.effects.explosion(pos, true)
+		view.queue_free()
+	board.get_tree().create_timer(0.45).timeout.connect(blow_up)
+
+
+# ------------------------------------------------------------
+# Models
+# ------------------------------------------------------------
+
+static func make_model(unit, role: String) -> Node3D:
+	var data = UnitCatalog.get_data(unit.unit_name) if UnitCatalog.has_type(unit.unit_name) else {}
+	if data.has("model") and ResourceLoader.exists(data["model"]):
+		var scene = load(data["model"])
+		if scene is PackedScene:
+			return scene.instantiate()
+
+	var key = role + "|" + unit.nation
+	var root = Node3D.new()
+	var nation_color = Nations.get_color(unit.nation)
+
+	var body = MeshInstance3D.new()
+	body.name = "Hull"
+	if not _mesh_cache.has(key):
+		_mesh_cache[key] = build_role_mesh(role, nation_color)
+	body.mesh = _mesh_cache[key]
+	body.material_override = Kit.vertex_color_material()
+	root.add_child(body)
+
+	# Moving parts.
+	if role == "rotary":
+		var rotor = MeshInstance3D.new()
+		rotor.name = "Rotor"
+		var st = Kit.begin()
+		Kit.box(st, Transform3D(), Vector3(0, 0, 0), Vector3(0.52, 0.008, 0.03), DARK)
+		Kit.box(st, Transform3D(), Vector3(0, 0, 0), Vector3(0.03, 0.008, 0.52), DARK)
+		rotor.mesh = st.commit()
+		rotor.material_override = Kit.vertex_color_material()
+		rotor.position = Vector3(0, 0.12, 0.0)
+		root.add_child(rotor)
+	if role == "air_defense":
+		var radar = MeshInstance3D.new()
+		radar.name = "Radar"
+		var st = Kit.begin()
+		Kit.box(st, Transform3D(), Vector3(0, 0.05, 0), Vector3(0.16, 0.08, 0.015), DARK.lightened(0.2))
+		Kit.cylinder(st, Transform3D(), Vector3(0, 0, 0), 0.01, 0.05, DARK, 6, true)
+		radar.mesh = st.commit()
+		radar.material_override = Kit.vertex_color_material()
+		radar.position = Vector3(0, 0.25, 0.1)
+		root.add_child(radar)
+	return root
+
+
+static func camo(base: Color, nation_color: Color, amount := 0.28) -> Color:
+	return base.lerp(nation_color, amount)
+
+
+static func build_role_mesh(role: String, nation_color: Color) -> Mesh:
+	var st = Kit.begin()
+	var I = Transform3D()
+	var tracks = DARK
+	match role:
+		"armor":
+			var hull = camo(OLIVE, nation_color)
+			Kit.box(st, I, Vector3(-0.145, 0.05, 0), Vector3(0.075, 0.09, 0.52), tracks)
+			Kit.box(st, I, Vector3(0.145, 0.05, 0), Vector3(0.075, 0.09, 0.52), tracks)
+			Kit.box(st, I, Vector3(0, 0.085, 0.01), Vector3(0.24, 0.08, 0.5), hull, 0.08, 0.02)
+			Kit.box(st, I, Vector3(0, 0.155, 0.04), Vector3(0.19, 0.07, 0.22), hull.lightened(0.04), 0.18)
+			Kit.box(st, I, Vector3(0, 0.196, 0.06), Vector3(0.1, 0.012, 0.08), nation_color)
+			Kit.cylinder(st, I, Vector3(0, 0.16, -0.07), 0.016, 0.3, hull.darkened(0.2))
+			Kit.cylinder(st, I, Vector3(0, 0.16, -0.33), 0.024, 0.04, hull.darkened(0.3))
+		"ifv":
+			var hull = camo(OLIVE, nation_color)
+			Kit.box(st, I, Vector3(-0.135, 0.05, 0), Vector3(0.07, 0.09, 0.48), tracks)
+			Kit.box(st, I, Vector3(0.135, 0.05, 0), Vector3(0.07, 0.09, 0.48), tracks)
+			Kit.box(st, I, Vector3(0, 0.105, 0.0), Vector3(0.22, 0.13, 0.46), hull, 0.06, 0.03)
+			Kit.box(st, I, Vector3(0, 0.2, -0.02), Vector3(0.11, 0.06, 0.12), hull.lightened(0.05), 0.2)
+			Kit.box(st, I, Vector3(0, 0.172, 0.14), Vector3(0.12, 0.01, 0.1), nation_color)
+			Kit.cylinder(st, I, Vector3(0, 0.205, -0.07), 0.01, 0.17, hull.darkened(0.25))
+		"artillery":
+			var hull = camo(OLIVE, nation_color)
+			Kit.box(st, I, Vector3(-0.14, 0.05, 0), Vector3(0.07, 0.09, 0.5), tracks)
+			Kit.box(st, I, Vector3(0.14, 0.05, 0), Vector3(0.07, 0.09, 0.5), tracks)
+			Kit.box(st, I, Vector3(0, 0.09, 0), Vector3(0.23, 0.09, 0.5), hull, 0.05)
+			Kit.box(st, I, Vector3(0, 0.18, 0.08), Vector3(0.21, 0.1, 0.26), hull.lightened(0.04), 0.1)
+			Kit.box(st, I, Vector3(0, 0.232, 0.12), Vector3(0.1, 0.01, 0.1), nation_color)
+			var gun = Transform3D(Basis(Vector3.RIGHT, deg_to_rad(18)), Vector3(0, 0.19, -0.04))
+			Kit.cylinder(st, gun, Vector3.ZERO, 0.02, 0.42, hull.darkened(0.25))
+		"air_defense":
+			var hull = camo(OLIVE, nation_color)
+			Kit.box(st, I, Vector3(-0.135, 0.05, 0), Vector3(0.07, 0.09, 0.46), tracks)
+			Kit.box(st, I, Vector3(0.135, 0.05, 0), Vector3(0.07, 0.09, 0.46), tracks)
+			Kit.box(st, I, Vector3(0, 0.09, 0), Vector3(0.22, 0.09, 0.46), hull, 0.05)
+			Kit.box(st, I, Vector3(0, 0.17, 0.02), Vector3(0.2, 0.08, 0.2), hull.lightened(0.05), 0.15)
+			Kit.box(st, I, Vector3(0, 0.212, 0.03), Vector3(0.08, 0.01, 0.08), nation_color)
+			for side in [-0.07, 0.07]:
+				var gun = Transform3D(Basis(Vector3.RIGHT, deg_to_rad(35)), Vector3(side, 0.18, -0.05))
+				Kit.cylinder(st, gun, Vector3.ZERO, 0.011, 0.22, hull.darkened(0.3))
+		"infantry":
+			var cloth = camo(Color(0.36, 0.38, 0.27), nation_color, 0.22)
+			var skin = Color(0.78, 0.62, 0.48)
+			for p in [Vector3(-0.11, 0, 0.06), Vector3(0.11, 0, 0.08), Vector3(0, 0, -0.09)]:
+				Kit.box(st, I, p + Vector3(-0.022, 0.045, 0), Vector3(0.03, 0.09, 0.035), cloth.darkened(0.25))
+				Kit.box(st, I, p + Vector3(0.022, 0.045, 0), Vector3(0.03, 0.09, 0.035), cloth.darkened(0.25))
+				Kit.box(st, I, p + Vector3(0, 0.125, 0), Vector3(0.08, 0.08, 0.05), cloth, 0.1)
+				Kit.box(st, I, p + Vector3(0, 0.125, 0.035), Vector3(0.06, 0.06, 0.025), nation_color.darkened(0.2))
+				Kit.sphere(st, I, p + Vector3(0, 0.188, 0), 0.026, skin, 3, 6)
+				Kit.sphere(st, I, p + Vector3(0, 0.198, 0), 0.03, cloth.darkened(0.1), 2, 6)
+				Kit.box(st, I, p + Vector3(0.04, 0.12, -0.04), Vector3(0.012, 0.012, 0.13), DARK)
+		"rotary":
+			var skin = camo(AIR_GREY.darkened(0.25), nation_color, 0.2)
+			Kit.cylinder(st, I, Vector3(0, 0, 0.1), 0.06, 0.24, skin, 8, false, 0.045)
+			Kit.sphere(st, I, Vector3(0, 0, -0.14), 0.05, Color(0.2, 0.28, 0.33), 3, 8)
+			Kit.cylinder(st, I, Vector3(0, 0.01, 0.34), 0.018, 0.25, skin.darkened(0.1), 6, false, 0.03)
+			Kit.box(st, I, Vector3(0, 0.05, 0.33), Vector3(0.012, 0.08, 0.05), skin)
+			Kit.box(st, I, Vector3(0, -0.01, 0.0), Vector3(0.24, 0.015, 0.06), skin.darkened(0.15))
+			Kit.box(st, I, Vector3(0, 0.07, 0.02), Vector3(0.05, 0.03, 0.1), nation_color)
+			Kit.cylinder(st, I, Vector3(0, 0.06, 0.02), 0.01, 0.06, DARK, 6, true)
+		"fixed_wing":
+			var skin = camo(AIR_GREY, nation_color, 0.18)
+			Kit.cylinder(st, I, Vector3(0, 0, 0.26), 0.04, 0.42, skin, 8, false, 0.035)
+			Kit.cylinder(st, I, Vector3(0, 0, -0.16), 0.035, 0.12, skin.darkened(0.1), 8, false, 0.0)
+			Kit.box(st, I, Vector3(0, 0.03, -0.09), Vector3(0.04, 0.03, 0.08), Color(0.2, 0.3, 0.38), 0.3)
+			# Delta wings (flat triangles, both sides).
+			for sx in [-1.0, 1.0]:
+				var a = Vector3(0.03 * sx, 0, -0.04)
+				var b = Vector3(0.27 * sx, 0, 0.2)
+				var c = Vector3(0.03 * sx, 0, 0.22)
+				# Both windings, so the wing shows from above and below.
+				Kit.tri(st, I, a, b, c, skin.darkened(0.05))
+				Kit.tri(st, I, a, c, b, skin.darkened(0.05))
+				Kit.box(st, I, Vector3(0.05 * sx, 0.07, 0.22), Vector3(0.01, 0.1, 0.07), skin, 0.3)
+			Kit.box(st, I, Vector3(0, 0.005, 0.1), Vector3(0.06, 0.01, 0.06), nation_color)
+		"bomber":
+			var skin = camo(AIR_GREY.darkened(0.2), nation_color, 0.15)
+			Kit.cylinder(st, I, Vector3(0, 0, 0.32), 0.05, 0.56, skin, 8, false, 0.045)
+			Kit.cylinder(st, I, Vector3(0, 0, -0.24), 0.045, 0.12, skin.darkened(0.1), 8, false, 0.0)
+			Kit.box(st, I, Vector3(0, 0.035, -0.17), Vector3(0.05, 0.03, 0.07), Color(0.2, 0.3, 0.38), 0.3)
+			# Long swept wings, both windings so they show from above and below.
+			for sx in [-1.0, 1.0]:
+				var a = Vector3(0.04 * sx, 0, -0.06)
+				var b = Vector3(0.42 * sx, 0, 0.16)
+				var c = Vector3(0.40 * sx, 0, 0.22)
+				var d = Vector3(0.04 * sx, 0, 0.12)
+				Kit.tri(st, I, a, b, c, skin.darkened(0.05))
+				Kit.tri(st, I, a, c, b, skin.darkened(0.05))
+				Kit.tri(st, I, a, c, d, skin.darkened(0.05))
+				Kit.tri(st, I, a, d, c, skin.darkened(0.05))
+				Kit.cylinder(st, I, Vector3(0.2 * sx, -0.03, 0.12), 0.018, 0.1, DARK, 6)
+			Kit.box(st, I, Vector3(0, 0.08, 0.29), Vector3(0.012, 0.13, 0.08), skin, 0.3)
+			Kit.box(st, I, Vector3(0, 0.01, 0.3), Vector3(0.2, 0.01, 0.05), skin)
+			Kit.box(st, I, Vector3(0, 0.051, 0.05), Vector3(0.05, 0.005, 0.1), nation_color)
+		"naval":
+			var hull_color = camo(NAVY_GREY, nation_color, 0.15)
+			var hull = Transform3D()
+			Kit.box(st, hull, Vector3(0, 0.04, 0.06), Vector3(0.17, 0.08, 0.5), hull_color, 0.0)
+			# Pointed bow.
+			var l = Vector3(-0.085, 0.0, -0.19)
+			var r = Vector3(0.085, 0.0, -0.19)
+			var lt = Vector3(-0.085, 0.08, -0.19)
+			var rt = Vector3(0.085, 0.08, -0.19)
+			var tip = Vector3(0, 0.08, -0.38)
+			var tip_low = Vector3(0, 0.0, -0.33)
+			Kit.tri(st, I, lt, rt, tip, hull_color.lightened(0.08))
+			Kit.quad(st, I, r, rt, tip, tip_low, hull_color.darkened(0.1))
+			Kit.quad(st, I, l, tip_low, tip, lt, hull_color.darkened(0.1))
+			Kit.box(st, I, Vector3(0, 0.12, 0.08), Vector3(0.11, 0.08, 0.18), hull_color.lightened(0.1), 0.1)
+			Kit.box(st, I, Vector3(0, 0.18, 0.06), Vector3(0.07, 0.05, 0.08), hull_color.lightened(0.15), 0.15)
+			Kit.cylinder(st, I, Vector3(0, 0.2, 0.06), 0.008, 0.14, DARK, 6, true)
+			Kit.box(st, I, Vector3(0, 0.1, -0.14), Vector3(0.06, 0.04, 0.06), hull_color, 0.2)
+			Kit.cylinder(st, I, Vector3(0, 0.105, -0.17), 0.008, 0.1, DARK)
+			Kit.box(st, I, Vector3(0, 0.33, 0.06), Vector3(0.002, 0.04, 0.06), nation_color)
+			Kit.box(st, I, Vector3(0, 0.081, 0.24), Vector3(0.1, 0.002, 0.08), nation_color)
+		_:
+			Kit.box(st, I, Vector3(0, 0.08, 0), Vector3(0.3, 0.16, 0.4), camo(OLIVE, nation_color))
+	return st.commit()
+
+
+static func make_sandbags() -> MeshInstance3D:
+	var st = Kit.begin()
+	var bag = Color(0.62, 0.55, 0.38)
+	for i in 12:
+		var angle = TAU * i / 12.0
+		var xf = Transform3D(Basis(Vector3.UP, -angle), Vector3(cos(angle), 0, sin(angle)) * 0.34)
+		Kit.box(st, xf, Vector3(0, 0.03, 0), Vector3(0.04, 0.05, 0.16), bag.darkened(0.05 * (i % 2)), 0.25)
+	var mesh_instance = MeshInstance3D.new()
+	mesh_instance.mesh = st.commit()
+	mesh_instance.material_override = Kit.vertex_color_material()
+	return mesh_instance

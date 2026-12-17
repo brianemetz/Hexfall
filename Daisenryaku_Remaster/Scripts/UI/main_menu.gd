@@ -4,7 +4,7 @@ extends Control
 # fog of war), Load Game, Quit. Built in code like the HUD.
 
 const WORLD_MAP = "res://world_map.tscn"
-const GAME_TITLE = "HEX FRONT"            # working title - rename freely
+const GAME_TITLE = "PROJECT HEXFALL"      # working title - rename freely
 const SUBTITLE = "Modern combined-arms hex strategy"
 
 var page: VBoxContainer
@@ -12,6 +12,7 @@ var scenarios = []
 var selected_scenario = {}
 var slot_rows = []        # [{ nation: OptionButton, controller: OptionButton }]
 var fog_check: CheckBox
+var view_3d_check: CheckBox
 var start_button: Button
 var warning: Label
 var description: Label
@@ -122,6 +123,12 @@ func show_new_game():
 	fog_check.add_theme_color_override("font_color", UIStyle.TEXT)
 	page.add_child(fog_check)
 
+	view_3d_check = CheckBox.new()
+	view_3d_check.text = "3D battlefield (turn off for the classic flat map)"
+	view_3d_check.button_pressed = GameSession.view_3d
+	view_3d_check.add_theme_color_override("font_color", UIStyle.TEXT)
+	page.add_child(view_3d_check)
+
 	warning = UIStyle.label("", 13, Color(1, 0.55, 0.45))
 	page.add_child(warning)
 
@@ -150,23 +157,53 @@ func select_scenario(data):
 		row.add_child(UIStyle.label("Player " + str(i + 1), 15, UIStyle.TEXT))
 
 		var nation = OptionButton.new()
-		nation.custom_minimum_size.x = 200
+		nation.custom_minimum_size.x = 170
 		for id in nation_ids:
 			nation.add_item(Nations.get_display_name(id))
 			nation.set_item_metadata(nation.item_count - 1, id)
 		nation.select(max(nation_ids.find(slot["default_nation"]), 0))
-		nation.item_selected.connect(func(_i): validate())
 		row.add_child(nation)
 
+		var doctrine = OptionButton.new()
+		doctrine.custom_minimum_size.x = 200
+		doctrine.tooltip_text = "Doctrine: this nation's playstyle"
+		row.add_child(doctrine)
+
 		var controller = OptionButton.new()
-		controller.custom_minimum_size.x = 140
+		controller.custom_minimum_size.x = 120
 		controller.add_item("Human")
 		controller.add_item("Computer")
 		controller.select(1 if slot.get("default_controller", "human") == "ai" else 0)
 		row.add_child(controller)
 
 		players_box.add_child(row)
-		slot_rows.append({ "nation": nation, "controller": controller })
+
+		var summary = UIStyle.label("", 12, UIStyle.TEXT_DIM)
+		summary.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		summary.custom_minimum_size.x = 560
+		players_box.add_child(summary)
+
+		var show_summary = func(_i = 0):
+			var id = nation.get_item_metadata(nation.selected)
+			var doctrines = Nations.get_doctrines(id)
+			if doctrine.selected < 0 or doctrine.selected >= doctrines.size():
+				summary.text = ""
+				return
+			var d = doctrines[doctrine.selected]
+			summary.text = "   " + d.get("flavor", "") + "  " + d.get("summary", "")
+		var fill_doctrines = func(_i = 0):
+			var id = nation.get_item_metadata(nation.selected)
+			doctrine.clear()
+			for d in Nations.get_doctrines(id):
+				doctrine.add_item(d["name"])
+			if doctrine.item_count > 0:
+				doctrine.select(0)
+			show_summary.call()
+			validate()
+		nation.item_selected.connect(fill_doctrines)
+		doctrine.item_selected.connect(show_summary)
+		slot_rows.append({ "nation": nation, "doctrine": doctrine, "controller": controller })
+		fill_doctrines.call()
 	validate()
 
 
@@ -175,6 +212,7 @@ func chosen_players() -> Array:
 	for row in slot_rows:
 		players.append({
 			"nation": row["nation"].get_item_metadata(row["nation"].selected),
+			"doctrine": max(row["doctrine"].selected, 0),
 			"controller": "ai" if row["controller"].selected == 1 else "human",
 		})
 	return players
@@ -196,6 +234,7 @@ func start_game():
 	GameSession.scenario_id = selected_scenario["id"]
 	GameSession.players = chosen_players()
 	GameSession.fog_of_war = fog_check.button_pressed
+	GameSession.view_3d = view_3d_check.button_pressed
 	GameSession.load_path = ""
 	get_tree().change_scene_to_file(WORLD_MAP)
 

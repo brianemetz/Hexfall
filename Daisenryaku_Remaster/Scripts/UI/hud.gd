@@ -97,6 +97,10 @@ func show_unit(unit):
 	var color = nation_color(unit.nation)
 	unit_header.add_theme_stylebox_override("panel", make_box(color.darkened(0.35), color, 1, 3, 8, 4))
 	unit_name_label.text = unit.unit_name + "   ·   " + unit.nation
+	if UnitCatalog.has_type(unit.unit_name):
+		var unit_class = UnitCatalog.get_data(unit.unit_name).get("class", "")
+		if unit_class != "":
+			unit_name_label.text += "\n" + unit_class.to_upper()
 
 	unit_icon.texture = unit.get_node("Sprite2D").texture
 

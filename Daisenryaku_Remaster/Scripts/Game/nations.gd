@@ -48,3 +48,45 @@ static func get_icon_suffix(nation: String) -> String:
 	if not has(nation):
 		return "friendly"
 	return get_all()[nation]["icon_suffix"]
+
+
+# Doctrines: each nation has 2-3 playstyles (Data/nations.json "doctrines").
+# `chosen` holds the doctrine index each nation uses in the current game.
+static var chosen = {}
+
+
+static func get_doctrines(nation: String) -> Array:
+	if not has(nation):
+		return []
+	return get_all()[nation].get("doctrines", [])
+
+
+# The doctrine this nation plays with in the current game.
+static func get_doctrine(nation: String) -> Dictionary:
+	var doctrines = get_doctrines(nation)
+	if doctrines.is_empty():
+		return {}
+	var index = clamp(int(chosen.get(nation, 0)), 0, doctrines.size() - 1)
+	return doctrines[index]
+
+
+static func get_doctrine_name(nation: String) -> String:
+	return get_doctrine(nation).get("name", "")
+
+
+static func get_doctrine_summary(nation: String) -> String:
+	return get_doctrine(nation).get("summary", "")
+
+
+# Use the doctrines picked in the menu ({ "nation", "doctrine" } per player)
+# and rebuild unit stats to match.
+static func apply_choices(players: Array):
+	chosen.clear()
+	for p in players:
+		chosen[p["nation"]] = int(p.get("doctrine", 0))
+	UnitCatalog.reload()
+
+
+# A nation-wide doctrine number such as income_mult or repair_add.
+static func get_modifier(nation: String, key: String, default_value: float) -> float:
+	return float(get_doctrine(nation).get(key, default_value))

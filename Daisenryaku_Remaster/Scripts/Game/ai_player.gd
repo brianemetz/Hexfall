@@ -351,7 +351,7 @@ func best_cell_toward(unit, goal: Vector2i) -> Vector2i:
 
 const ROLE_WEIGHTS = {
 	"ground": { "infantry": 3, "armor": 3, "ifv": 2, "artillery": 2, "air_defense": 1 },
-	"air": { "rotary": 3, "fixed_wing": 1 },
+	"air": { "rotary": 3, "fixed_wing": 2, "bomber": 1 },
 	"naval": { "naval": 1 },
 }
 
@@ -373,7 +373,7 @@ func build_units(nation):
 		var role = pick_role(site.produces, my_infantry, enemy_air)
 		if role == "":
 			continue
-		var type_name = UnitCatalog.get_unit_for_role(nation, role)
+		var type_name = pick_unit(nation, role, world.funds[nation])
 		if type_name == "" or UnitCatalog.get_cost(type_name) > world.funds[nation]:
 			# Fall back to the cheapest thing this site can build.
 			var options = UnitCatalog.get_buildable(nation, site.produces)
@@ -386,6 +386,20 @@ func build_units(nation):
 		world.build_unit(type_name, site.hex_position)
 		if UnitCatalog.get_role(type_name) == "infantry":
 			my_infantry += 1
+
+
+# Among the units of a role, usually buy the best one we can afford, but
+# sometimes a cheaper one, so armies are mixed.
+func pick_unit(nation, role, money) -> String:
+	var affordable = []
+	for type_name in UnitCatalog.get_units_for_role(nation, role):
+		if UnitCatalog.get_cost(type_name) <= money:
+			affordable.append(type_name)
+	if affordable.is_empty():
+		return UnitCatalog.get_unit_for_role(nation, role)
+	if rng.randf() < 0.6:
+		return affordable[affordable.size() - 1]
+	return affordable[rng.randi_range(0, affordable.size() - 1)]
 
 
 func pick_role(category, my_infantry, enemy_air) -> String:

@@ -50,6 +50,7 @@ var attacked_this_turn = false   # true only if the unit actually fought
 var has_captured = false
 var has_supplied = false
 var fortified = false             # Dig In: extra defense until its next turn
+var targeted = false              # can be attacked by the selected unit (3D view marks it)
 
 var _catalog_applied = false
 
@@ -113,6 +114,7 @@ func toggle_selection():
 
 func deselect():
 	selected = false
+	targeted = false
 	sprite.scale = Vector2(1.0, 1.0)
 	sprite.modulate = Color.WHITE
 	refresh_look()
@@ -120,6 +122,7 @@ func deselect():
 
 # Tint this unit to show it can be attacked by the selected unit.
 func show_as_target(is_target: bool):
+	targeted = is_target
 	if is_target:
 		sprite.modulate = Color(1.0, 0.45, 0.45)
 	else:

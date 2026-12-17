@@ -15,6 +15,8 @@ const FOG_SCRIPT = preload("res://Scripts/Game/fog_of_war.gd")
 const AI_SCRIPT = preload("res://Scripts/Game/ai_player.gd")
 const PAUSE_MENU_SCRIPT = preload("res://Scripts/UI/pause_menu.gd")
 const SOUND_SCRIPT = preload("res://Scripts/Game/sound_manager.gd")
+const BOARD_SCRIPT = preload("res://Scripts/View3D/board_3d.gd")
+const CAMERA_3D_SCRIPT = preload("res://Scripts/View3D/camera_rig_3d.gd")
 const PROPERTY_SCENE = preload("res://property.tscn")
 const Property = preload("res://property.gd")
 
@@ -40,7 +42,9 @@ var game_over = false
 var ai_running = false       # true while the computer plays its turn
 
 var hud
-var camera: Camera2D
+var camera                    # 2D camera, or the 3D camera rig
+var board = null              # Board3D when the 3D view is on
+var use_3d = false
 var hex_cursor: Node2D
 var hovered_cell = null
 var fog
@@ -74,7 +78,7 @@ func _ready():
 	setup_units()
 
 	for nation in nations:
-		funds[nation] = int(scenario.get("starting_funds", 1000))
+		funds[nation] = int(scenario.get("starting_funds", 1000)) + int(Nations.get_modifier(nation, "starting_funds_add", 0))
 		original_capitals[nation] = []
 		for prop in properties.values():
 			if prop.nation == nation and prop.property_type == "Capital":
@@ -100,7 +104,7 @@ func resume_loaded_game():
 	update_fog()
 	update_turn_display()
 	hud.log_message("Game loaded", hud.TEXT_DIM)
-	hud.show_banner(Nations.get_display_name(current_side).to_upper() + "  -  TURN " + str(turn_number), hud.nation_color(current_side))
+	hud.show_banner(Nations.get_display_name(current_side).to_upper() + "  -  TURN " + str(turn_number) + "   ·   " + Nations.get_doctrine_name(current_side).to_upper(), hud.nation_color(current_side))
 	if is_ai(current_side):
 		run_ai_turn.call_deferred()
 	else:
@@ -111,6 +115,7 @@ func resume_loaded_game():
 # any slot it did not fill uses the scenario's default.
 func setup_players():
 	var slots = scenario.get("slots", [])
+	var chosen = []
 	for i in slots.size():
 		var nation = slots[i]["default_nation"]
 		var controller = slots[i].get("default_controller", "human")
@@ -119,6 +124,11 @@ func setup_players():
 			controller = GameSession.players[i]["controller"]
 		nations.append(nation)
 		controllers[nation] = controller
+		var doctrine = 0
+		if i < GameSession.players.size():
+			doctrine = int(GameSession.players[i].get("doctrine", 0))
+		chosen.append({ "nation": nation, "doctrine": doctrine })
+	Nations.apply_choices(chosen)
 
 
 func is_ai(nation) -> bool:
@@ -136,8 +146,9 @@ func setup_units():
 			unit.set_hex(tilemap.local_to_map(unit.position), tilemap)
 			# Map the editor's nation onto whoever plays that slot.
 			for i in slots.size():
-				if slots[i]["default_nation"] == unit.nation and nations[i] != unit.nation:
+				if slots[i]["default_nation"] == unit.nation:
 					var replacement = UnitCatalog.get_unit_for_role(nations[i], UnitCatalog.get_role(unit.unit_name))
+					# Re-apply even for the same nation, so the chosen doctrine counts.
 					if replacement != "":
 						unit.apply_catalog(replacement)
 					else:
@@ -173,7 +184,7 @@ func start_turn():
 	collect_income(current_side)
 	update_fog()
 	update_turn_display()
-	hud.show_banner(Nations.get_display_name(current_side).to_upper() + "  -  TURN " + str(turn_number), hud.nation_color(current_side))
+	hud.show_banner(Nations.get_display_name(current_side).to_upper() + "  -  TURN " + str(turn_number) + "   ·   " + Nations.get_doctrine_name(current_side).to_upper(), hud.nation_color(current_side))
 	print("Current Turn: ", current_side)
 
 	if is_ai(current_side):
@@ -204,7 +215,7 @@ func focus_camera_on(unit):
 	if camera == null or not is_instance_valid(unit) or not unit.visible:
 		return
 	var tween = create_tween()
-	tween.tween_property(camera, "position", unit.global_position, 0.2)
+	tween.tween_property(camera, "focus" if use_3d else "position", unit.position if use_3d else unit.global_position, 0.25)
 	tween.tween_callback(camera.clamp_to_map)
 
 
@@ -288,10 +299,9 @@ func _unhandled_input(event):
 	if event is InputEventMouseButton and event.pressed:
 
 		if event.button_index == MOUSE_BUTTON_LEFT:
-			var cell = tilemap.local_to_map(
-				tilemap.get_local_mouse_position()
-			)
-			handle_cell_click(cell)
+			var cell = get_mouse_cell()
+			if cell != null:
+				handle_cell_click(cell)
 
 		elif event.button_index == MOUSE_BUTTON_RIGHT:
 			# Right-click steps back: target choice -> menu -> nothing.
@@ -302,7 +312,7 @@ func _unhandled_input(event):
 				deselect_all_units()
 
 	elif event is InputEventMouseMotion:
-		update_hover(tilemap.local_to_map(tilemap.get_local_mouse_position()))
+		update_hover(get_mouse_cell())
 
 	elif event is InputEventKey and event.pressed and not event.echo:
 
@@ -401,9 +411,9 @@ func get_commands(unit):
 		{ "id": "capture", "label": "CAPTURE", "enabled": can_capture_now(unit),
 			"hint": "Infantry only: take this property (1 AP per turn of progress)" },
 		{ "id": "supply", "label": "SUPPLY", "enabled": can_supply_now(unit),
-			"hint": "On your own property: refill fuel and ammo, repair " + str(REPAIR_PER_TURN) + " HP (1 AP)" },
+			"hint": "On your own property: refill fuel and ammo, repair " + str(get_repair_amount(unit.nation)) + " HP (1 AP)" },
 		{ "id": "dig_in", "label": "DIG IN", "enabled": unit.category == "ground" and unit.action_points > 0,
-			"hint": "+" + str(DIG_IN_BONUS) + "% defense until your next turn (ends this unit's turn)" },
+			"hint": "+" + str(get_dig_in_bonus(unit.nation)) + "% defense until your next turn (ends this unit's turn)" },
 		{ "id": "wait", "label": "WAIT", "enabled": unit.action_points > 0,
 			"hint": "End this unit's turn" },
 	]
@@ -489,7 +499,12 @@ func do_capture(unit):
 	unit.has_captured = true
 	unit.spend_action()
 
-	if prop.advance_capture(unit.nation):
+	var captured = false
+	for i in max(1, int(Nations.get_modifier(unit.nation, "capture_power", 1))):
+		if prop.advance_capture(unit.nation):
+			captured = true
+			break
+	if captured:
 		play_sound("capture")
 		hud.log_message(unit.nation + " captured a " + prop.property_type + " at " + str(prop.hex_position), hud.nation_color(unit.nation))
 		check_victory()
@@ -500,7 +515,7 @@ func do_capture(unit):
 func do_supply(unit):
 	unit.fuel = unit.max_fuel
 	unit.ammo = unit.max_ammo
-	unit.hp = min(unit.hp + REPAIR_PER_TURN, unit.max_hp)
+	unit.hp = min(unit.hp + get_repair_amount(unit.nation), unit.max_hp)
 	unit.has_supplied = true
 	unit.spend_action()
 	unit.queue_redraw()
@@ -508,11 +523,45 @@ func do_supply(unit):
 
 
 func create_camera():
+	# The 3D view needs a real renderer; headless runs (tests) stay 2D.
+	use_3d = GameSession.view_3d and DisplayServer.get_name() != "headless"
+	if use_3d:
+		create_3d_view()
+		return
 	camera = CAMERA_SCRIPT.new()
 	camera.name = "Camera"
 	add_child(camera)
 	camera.make_current()
 	camera.setup_for_map(tilemap)
+
+
+# 3D view: the rules keep using the 2D nodes, which are hidden; Board3D
+# draws everything in 3D from them.
+func create_3d_view():
+	board = BOARD_SCRIPT.new()
+	board.name = "Board3D"
+	add_child(board)
+	board.setup(self)
+
+	camera = CAMERA_3D_SCRIPT.new()
+	camera.name = "Camera3DRig"
+	add_child(camera)
+	camera.setup_for_map(tilemap, board)
+
+	tilemap.visible = false
+	highlights.visible = false
+	$Units.visible = false
+	get_node("Properties").visible = false
+	fog.visible = false
+	hex_cursor.self_modulate = Color(1, 1, 1, 0)
+	command_menu.screen_position_of = func(unit): return camera.screen_position(board.unit_anchor(unit))
+
+
+# The hex under the mouse, or null.
+func get_mouse_cell():
+	if use_3d:
+		return camera.get_mouse_cell(tilemap)
+	return tilemap.local_to_map(tilemap.get_local_mouse_position())
 
 
 # Move the hex cursor and show the terrain card for the hovered hex.
@@ -521,7 +570,7 @@ func update_hover(cell):
 		return
 	hovered_cell = cell
 
-	if tilemap.get_cell_source_id(cell) == -1:
+	if cell == null or tilemap.get_cell_source_id(cell) == -1:
 		hex_cursor.visible = false
 		return
 
@@ -835,7 +884,7 @@ func calculate_damage(attacker, defender):
 		terrain_bonus = TerrainDatabase.get_defense_bonus(get_terrain_name(defender.hex_position))
 
 	if defender.fortified and defender.category == "ground":
-		terrain_bonus += DIG_IN_BONUS
+		terrain_bonus += get_dig_in_bonus(defender.nation)
 
 	var damage = base * health * armor * (1.0 - terrain_bonus / 100.0) * DAMAGE_SCALE
 	return max(1, int(round(damage)))
@@ -849,7 +898,7 @@ func attack_unit(attacker, defender):
 
 	var damage = calculate_damage(attacker, defender)
 	attacker.ammo -= 1
-	play_sound("fire")
+	play_fire_sound(attacker)
 	defender.take_damage(damage)
 
 	print(attacker.unit_name, " attacks ", defender.unit_name, " for ", damage, ". HP left: ", defender.hp)
@@ -858,6 +907,7 @@ func attack_unit(attacker, defender):
 	if can_counter(defender, attacker):
 		var counter = calculate_damage(defender, attacker)
 		defender.ammo -= 1
+		play_fire_sound(defender)
 		attacker.take_damage(counter)
 
 		print(defender.unit_name, " counterattacks for ", counter, ". HP left: ", attacker.hp)
@@ -995,6 +1045,7 @@ func collect_income(nation):
 	for prop in properties.values():
 		if prop.nation == nation:
 			total += prop.income
+	total = int(round(total * Nations.get_modifier(nation, "income_mult", 1.0)))
 
 	funds[nation] = funds.get(nation, 0) + total
 	print(nation, " collects ", total, " income. Funds: ", funds[nation])
@@ -1035,7 +1086,8 @@ func open_production_menu(prop):
 	for i in options.size():
 		var type_name = options[i]
 		var cost = UnitCatalog.get_cost(type_name)
-		production_menu.add_item(type_name + "  (" + str(cost) + ")", i)
+		var unit_class = UnitCatalog.get_data(type_name).get("class", "")
+		production_menu.add_item(type_name + "   " + unit_class + "   $" + str(cost), i)
 		production_menu.set_item_disabled(i, cost > funds[current_side])
 		production_menu.set_item_metadata(i, type_name)
 
@@ -1055,14 +1107,26 @@ func can_build_more(nation) -> bool:
 	for unit in get_units():
 		if unit.nation == nation:
 			count += 1
-	return count < int(scenario.get("unit_cap", 40))
+	return count < get_unit_cap(nation)
+
+
+func get_unit_cap(nation) -> int:
+	return int(scenario.get("unit_cap", 40)) + int(Nations.get_modifier(nation, "unit_cap_add", 0))
+
+
+func get_repair_amount(nation) -> int:
+	return REPAIR_PER_TURN + int(Nations.get_modifier(nation, "repair_add", 0))
+
+
+func get_dig_in_bonus(nation) -> int:
+	return DIG_IN_BONUS + int(Nations.get_modifier(nation, "dig_in_add", 0))
 
 
 func build_unit(type_name, cell):
 	var cost = UnitCatalog.get_cost(type_name)
 
 	if not can_build_more(current_side):
-		hud.log_message("Unit limit reached (" + str(int(scenario.get("unit_cap", 40))) + ")", hud.TEXT_DIM)
+		hud.log_message("Unit limit reached (" + str(get_unit_cap(current_side)) + ")", hud.TEXT_DIM)
 		return null
 
 	if funds[current_side] < cost:
@@ -1198,6 +1262,14 @@ func get_visible_unit_at(cell):
 	if unit and not is_unit_visible_to(unit, get_fog_viewer() if get_fog_viewer() != "" else current_side):
 		return null
 	return unit
+
+
+# Weapon sound for this unit's role (falls back to the generic "fire").
+func play_fire_sound(unit):
+	if sound and sound.has_method("play_fire"):
+		sound.play_fire(UnitCatalog.get_role(unit.unit_name))
+	else:
+		play_sound("fire")
 
 
 func play_sound(sound_name):

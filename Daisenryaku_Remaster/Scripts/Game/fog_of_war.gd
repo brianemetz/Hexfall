@@ -9,7 +9,7 @@ const FOG_COLOR = Color(0.02, 0.03, 0.05, 0.55)
 # Vision radius by unit "icon" kind (units.json may also set "vision").
 const DEFAULT_VISION = {
 	"infantry": 2, "ifv": 3, "armor": 2, "artillery": 2,
-	"air_defense": 3, "rotary": 3, "fixed_wing": 4, "naval": 4,
+	"air_defense": 3, "rotary": 3, "fixed_wing": 4, "naval": 4, "bomber": 3,
 }
 const PROPERTY_VISION = 1
 
@@ -34,9 +34,10 @@ func setup(world_map, is_enabled: bool):
 static func get_vision(unit) -> int:
 	if UnitCatalog.has_type(unit.unit_name):
 		var data = UnitCatalog.get_data(unit.unit_name)
+		var extra = int(data.get("vision_add", 0))
 		if data.has("vision"):
-			return int(data["vision"])
-		return DEFAULT_VISION.get(data["icon"], 2)
+			return int(data["vision"]) + extra
+		return DEFAULT_VISION.get(data["icon"], 2) + extra
 	return 2
 
 

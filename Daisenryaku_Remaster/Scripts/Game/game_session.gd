@@ -14,6 +14,9 @@ static var players = [
 
 static var fog_of_war = false
 
+# Draw the battlefield in 3D (false = the original flat 2D map).
+static var view_3d = true
+
 # Path of a save file to load when the map starts ("" = new game).
 static var load_path = ""
 
