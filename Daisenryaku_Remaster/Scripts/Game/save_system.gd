@@ -55,6 +55,8 @@ static func save_game(world, save_name := "") -> String:
 		"original_capitals": capitals,
 		"properties": props,
 		"units": units,
+		"battle_marks": marks_state(world),
+		"battle_stats": world.battle_stats,
 	}
 
 	var file = FileAccess.open(path, FileAccess.WRITE)
@@ -150,6 +152,21 @@ static func apply_to_world(world, path: String) -> bool:
 			prop.capture_left = int(entry.get("capture_left", prop.capture_max))
 			prop.queue_redraw()
 
+	world.battle_marks = {}
+	for entry in data.get("battle_marks", []):
+		world.battle_marks[Vector2i(int(entry["cell"][0]), int(entry["cell"][1]))] = {
+			"wrecks": entry.get("wrecks", []),
+			"craters": int(entry.get("craters", 0)),
+			"smoke": int(entry.get("smoke", 0)),
+		}
+	world.battle_stats = {}
+	var stats = data.get("battle_stats", {})
+	for nation in stats.keys():
+		world.battle_stats[nation] = clean_numbers(stats[nation])
+	for nation in world.nations:
+		world.stats_for(nation)
+	world.battle_marks_changed.emit(world.BATTLE_MARKS_ALL)
+
 	for unit in world.get_units():
 		unit.remove_from_group("units")
 		unit.queue_free()
@@ -163,6 +180,29 @@ static func apply_to_world(world, path: String) -> bool:
 		world.update_over_water(unit)
 		unit.refresh_look()
 	return true
+
+
+static func marks_state(world) -> Array:
+	var result = []
+	for cell in world.battle_marks.keys():
+		var m = world.battle_marks[cell]
+		result.append({ "cell": [cell.x, cell.y], "wrecks": m["wrecks"], "craters": m["craters"], "smoke": m["smoke"] })
+	return result
+
+
+# JSON reads every number back as a float; the stats are whole numbers.
+static func clean_numbers(value):
+	match typeof(value):
+		TYPE_FLOAT:
+			return int(round(value))
+		TYPE_DICTIONARY:
+			var d = {}
+			for k in value.keys():
+				d[k] = clean_numbers(value[k])
+			return d
+		TYPE_ARRAY:
+			return value.map(func(v): return clean_numbers(v))
+	return value
 
 
 # One unit's state as plain data (also used for troops riding in a

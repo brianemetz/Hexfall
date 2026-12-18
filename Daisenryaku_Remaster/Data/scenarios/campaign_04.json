@@ -2,171 +2,158 @@
  "name": "White Silence",
  "description": "In the fog of the high north, break Polkovnik Tumanov's brigade before it breaks you.",
  "campaign_only": true,
- "starting_funds": 1500,
+ "starting_funds": 1800,
  "map": [
-  "HHHHHHHHH.GsHHHHHHMHHHHHHHHMMHHHHHHHHHH****Gs~~~~~",
-  "HHHHHHHH**GHHHHHHHMMHHHHHHMMMMHHHHHHHHH****s~~~~~~",
-  "HHHHHHHHHGGsHHHHHHHHHHHHHHHHHHHHHH..*HH**..Gs~~~~~",
-  "HHHHHHHGGGGHGGHHHHHHHHHHHHHHHHHHHH.G.*****ss~~~~~~",
-  "HHHHHHHHGGHsGHGHHHHHHGHHHHHHHMMMHHHG.*sssss~~~~~~~",
-  "HHHHHHHGHHHGHGGGHHHGGH.HHHHHMMMH*****s~~~~~~~~~~~~",
-  "HFHHHHHHGHHsCHGGGGHGGGGHHHHHHHHH****ss~~~~~~~~~~~~",
-  "H=HHHHGGHH===GGCssGGGGHGHHHHHHH*****s~~~~~~~~~~~~~",
-  "HH=HHGGGH==sG=G=GssssG*HHHHHHH****G*s~~~~~~~~~~~~~",
-  "HH=HHGGG=GsGG==Gsss~sssssGHGG...GGGs~~~~~~~~~~~~~~",
-  "HHH=*GGG=GGHHH=GGGsssss~~ssssssGGsss~~~~~~~~~~~~~~",
-  "HHH=====HGGHHG===F*Hsss~~~~~~ssss~~~~~~~~~~~~~~~~~",
-  "HHHKHHHH=GHHHHGHHH=HHHGsss~~~~~~~~~~~~~~~~~~~~~~~~",
-  "HHHHHHHH=HHHHHHHHH=HHHHHGsss~~~~~~~~~~~~~~~~~~~~~~",
-  "H*HHHHHHG=HHHHHHHHH=HHHHHHGCs~~~~~~~~~~~~~~~~~~~~~",
-  "**HHHHHGG=GHHHHHHHH=HHHHHHHs~~~~~~~~~~~~~~~~~~~~~~",
-  "HHHHHHHHGG=HHHHHHHHHCHHHHHHss~ss~~~~~~~~~~~~~~~~~~",
-  "HHHHHHHGGGAHHHHHHHH=HHHGGsGHssGsssss~~~~~~~~~~~~~~",
-  "HHHHHHHHH.*HHHHHHHH=HHHH*sHHHsHGCsHHs~~~~~~~~~~~~~",
-  "HHHHHHHHH*HHHHHHHH=HHHHH.**GHGG=sH.ss~~~~~~~~~~~~s",
-  "HHHHHHHHH.HHHHHHHH=HHHHG***GFs==*sHH*ssssss~~~~~~~",
-  "HHHHHHHHHHHHHHHHHH=HHHHG**.Gs=GsssG.sH.s**sss~~~~~",
-  "HHHHHHHHHHHHHHHHHHHC.HHG*.G.s=ssssGGGHHHHH***ss~~~",
-  "HHHHHHHHHHHHHHHHHH=**HG.HGGsG=s.s.GGsHHHHHHHH*ss~~",
-  "HHHHHHHHHHHHHHHHHH==****.GGs**==Cs.GHGHHHHHHHHHGss",
-  "HHHHHHHHHHHHHHHHH=*=****CGG.****B==GsHHHHAH*HHFsGG",
-  "HHHHHHHHHHHHHHHHH=**=****GG.HH**=r.FGGGHHG=*H*=sHH",
-  "HHHHHHHHHHHHHHGF=***=*****HHH*H=*r*=GHHHHH=H*=*HHH",
-  "GHHHHHHHHHHHHGG=G.***C**GGGHHGH=*r**==HHHH*===*HHH",
-  ".HHHHHHHHHHHGGG=GG.**.GGGHHHGGG=*r**H=HHHH=*=**HHH",
-  "HHHHHHHHHHHHHGGG=GG*.GGGGHHHGGG=*r***H=HHH=**K*HHH",
-  "HHHHHHHHHHHHGGGGCGHGGGGGA=====CGrr..HH====H****HHH",
-  "HHHHHHHHHHHHHGGGGGGGGGGGHHGGGGGGGrG.*HCHHHH****HHH",
-  "HHHHHHHHHHHHHGGGG.GGGHHHHHGGGGGGrGHHHHHH*HH***HHHH"
+  "HHHHHHHH*.HHHHHMHHHHHHMMHHHHHHHHH.G.*s~~~~",
+  "HHHHHHF**sHHHHHMMHHHHHMMMHHHHHHHH..*s~~~~~",
+  "HHHHHH=HHGHHHHHHHHHHHHHHHHHHHGGG...**s~~~~",
+  "HHHHHH===HGGHHHHHHHHHHHHMMHHHG..*ssss~~~~~",
+  "HHHHHH=GH=GGGGHHHGHGHHHHMMHH*H**ss~~~~~~~~",
+  "HAHHHH=HHCHGGGGGGGGHHHHHHHH.**ss~~~~~~~~~~",
+  "H=HHHG=HHG===CGsGGGHGHHHHHG***s~~~~~~~~~~~",
+  "H=HGGG=GGGGGG=ssssGHHHGHGGGG**s~~~~~~~~~~~",
+  "HH=HHGG=HsGHGG=GssssssssGGG.*ss~~~~~~~~~~~",
+  "HH=======HHGGG=GGss~~~~ssssss~~~~~~~~~~~~~",
+  "HHH=HHHGHFHHGHH=HHHsss~~~~~~~~~~~~~~~~~~~~",
+  "HHKHHHGGHHHHHHFHHHHHGsss~~~~~~~~~~~~~~~~~~",
+  "HGHHHHHGHHHHHH=HHHHHHHHCs~~~~~~~~~~~~~~~~~",
+  "HHHHHHGGGHHHH=HHHHH*HHHsss~~~~~~~~~~~~~~~~",
+  "HHHHHHGGGHHHH=HHHHCHH*GssGssss~~~~~~~~~~~~",
+  "HHHHHHHGGHHH=HHHHHHH**HHsHGsHs~~~~~~~~~~~~",
+  "HHHHHHHHGHHHH=HHHHHHH*GGGGGssGsss~~~~~~~~~",
+  "HHHHHHHHHHHHH=HHHHH***GGGGGsHHsGssss~~~~~~",
+  "HHHHHHHHHHHHHHCH**H*H*.GGGsssC.HGHHGssss~~",
+  "HHHHHHHHHHHHHH=***H*H**sssGs==sHHHHHHH*s~~",
+  "HHHHHHHHHHHHHHH=*******s**==BG==HGHHHHHCss",
+  "HHHHHHHHHHHHHH=*****C****F*r*Gs==C=H*HH=**",
+  "HHHHHHHHHHHHHH=*******H*H=**r*G=HHH=GH==.H",
+  "HHHHHHHHHHH===.GGG****HH=H*r**=HHHH=H=GGHH",
+  "*HHHHHHHHHH=GGF=GGG***HA*=GGr.F*HHHH==HGHH",
+  "HHHHHHHHH==GGGG===G**HH===.rrGHHHHHGGKGGHH",
+  "HHHHHHHHHCHGGGG*GG=C*HHGG.=GrG.HHHHGGGGGHH",
+  "HHHHHHHHHHHGGGG*****HH.G**=r..HHHHHHGGGHHH",
+  "HHHHHHHHHHHGGGGGGHHHHH..**Cr*HHHHHGHGGGHHH",
+  "HHHHHHHHHH.GGGG.GHHHH*G.rrr***HHHGGGGGHHHG"
  ],
  "slots": [
   {
    "default_nation": "UK",
    "default_controller": "human",
    "team": 0,
-   "funds": 1500
+   "funds": 1800
   },
   {
    "default_nation": "France",
    "default_controller": "ai",
    "team": 0,
-   "funds": 900
+   "funds": 1200
   },
   {
    "default_nation": "Russia",
    "default_controller": "ai",
    "team": 1,
-   "funds": 1900
+   "funds": 1300
   }
  ],
  "properties": [
   {
    "cell": [
-    3,
-    12
-   ],
-   "slot": 0
-  },
-  {
-   "cell": [
-    17,
+    2,
     11
    ],
    "slot": 0
   },
   {
    "cell": [
-    1,
-    6
+    9,
+    10
    ],
    "slot": 0
   },
   {
    "cell": [
-    12,
-    6
+    6,
+    1
+   ],
+   "slot": 0
+  },
+  {
+   "cell": [
+    9,
+    5
    ],
    "slot": 0,
    "name": "Tana bru"
   },
   {
    "cell": [
-    15,
-    7
+    13,
+    6
    ],
    "slot": 0,
    "name": "Varangerbotn"
   },
   {
    "cell": [
-    10,
-    17
+    1,
+    5
    ],
    "slot": 0
   },
   {
    "cell": [
-    15,
-    27
+    14,
+    24
    ],
    "slot": 1
   },
   {
    "cell": [
-    16,
-    31
+    9,
+    26
    ],
-   "slot": 1,
-   "name": "Sevettijarvi"
+   "slot": 1
   },
   {
    "cell": [
-    45,
-    30
+    37,
+    25
    ],
    "slot": 2,
    "name": "Pechenga"
   },
   {
    "cell": [
-    46,
-    25
-   ],
-   "slot": 2
-  },
-  {
-   "cell": [
-    35,
-    26
-   ],
-   "slot": 2
-  },
-  {
-   "cell": [
-    32,
+    30,
     24
    ],
-   "slot": 2,
-   "name": "Kirkenes"
+   "slot": 2
   },
   {
    "cell": [
-    38,
-    32
+    25,
+    21
    ],
    "slot": 2
   },
   {
    "cell": [
-    32,
+    33,
+    21
+   ],
+   "slot": 2
+  },
+  {
+   "cell": [
+    39,
+    20
+   ],
+   "slot": 2
+  },
+  {
+   "cell": [
+    29,
     18
-   ],
-   "slot": 2
-  },
-  {
-   "cell": [
-    41,
-    25
    ],
    "slot": 2
   }
@@ -175,8 +162,8 @@
   {
    "role": "armor",
    "cell": [
-    12,
-    15
+    10,
+    13
    ],
    "slot": 0,
    "unit": "Challenger 3"
@@ -184,8 +171,8 @@
   {
    "role": "armor",
    "cell": [
-    13,
-    15
+    11,
+    13
    ],
    "slot": 0,
    "unit": "Challenger 2"
@@ -193,8 +180,8 @@
   {
    "role": "ifv",
    "cell": [
-    11,
-    15
+    9,
+    13
    ],
    "slot": 0,
    "unit": "Warrior IFV"
@@ -202,8 +189,8 @@
   {
    "role": "ifv",
    "cell": [
-    12,
-    14
+    10,
+    12
    ],
    "slot": 0,
    "unit": "Ajax"
@@ -211,7 +198,16 @@
   {
    "role": "infantry",
    "cell": [
-    13,
+    11,
+    12
+   ],
+   "slot": 0,
+   "unit": "British Infantry Section"
+  },
+  {
+   "role": "infantry",
+   "cell": [
+    10,
     14
    ],
    "slot": 0,
@@ -220,17 +216,8 @@
   {
    "role": "infantry",
    "cell": [
-    12,
-    16
-   ],
-   "slot": 0,
-   "unit": "British Infantry Section"
-  },
-  {
-   "role": "infantry",
-   "cell": [
-    13,
-    16
+    11,
+    14
    ],
    "slot": 0,
    "unit": "British Infantry Section"
@@ -238,8 +225,8 @@
   {
    "role": "artillery",
    "cell": [
-    14,
-    15
+    12,
+    13
    ],
    "slot": 0,
    "unit": "AS90"
@@ -247,8 +234,8 @@
   {
    "role": "artillery",
    "cell": [
-    14,
-    14
+    12,
+    12
    ],
    "slot": 0,
    "unit": "M270A2 MLRS"
@@ -256,8 +243,8 @@
   {
    "role": "air_defense",
    "cell": [
-    14,
-    16
+    12,
+    14
    ],
    "slot": 0,
    "unit": "Sky Sabre"
@@ -265,8 +252,8 @@
   {
    "role": "ifv",
    "cell": [
-    10,
-    15
+    8,
+    13
    ],
    "slot": 0,
    "unit": "MAN SV Supply"
@@ -274,8 +261,8 @@
   {
    "role": "rotary",
    "cell": [
-    11,
-    14
+    9,
+    12
    ],
    "slot": 0,
    "unit": "Apache AH1"
@@ -283,8 +270,8 @@
   {
    "role": "rotary",
    "cell": [
-    11,
-    16
+    9,
+    14
    ],
    "slot": 0,
    "unit": "Merlin HC4"
@@ -292,8 +279,8 @@
   {
    "role": "armor",
    "cell": [
-    16,
-    27
+    12,
+    24
    ],
    "slot": 1,
    "unit": "Leclerc XLR"
@@ -301,8 +288,8 @@
   {
    "role": "ifv",
    "cell": [
-    14,
-    27
+    13,
+    24
    ],
    "slot": 1,
    "unit": "VBCI"
@@ -310,8 +297,8 @@
   {
    "role": "infantry",
    "cell": [
-    15,
-    26
+    11,
+    24
    ],
    "slot": 1,
    "unit": "Chasseurs Squad"
@@ -319,8 +306,8 @@
   {
    "role": "infantry",
    "cell": [
-    16,
-    26
+    11,
+    23
    ],
    "slot": 1,
    "unit": "Chasseurs Squad"
@@ -328,8 +315,8 @@
   {
    "role": "infantry",
    "cell": [
-    15,
-    28
+    12,
+    23
    ],
    "slot": 1,
    "unit": "Chasseurs Squad"
@@ -337,8 +324,8 @@
   {
    "role": "artillery",
    "cell": [
-    16,
-    28
+    11,
+    25
    ],
    "slot": 1,
    "unit": "CAESAR"
@@ -346,8 +333,8 @@
   {
    "role": "rotary",
    "cell": [
-    15,
-    27
+    12,
+    25
    ],
    "slot": 1,
    "unit": "Tigre HAD"
@@ -355,8 +342,8 @@
   {
    "role": "armor",
    "cell": [
-    31,
-    24
+    28,
+    21
    ],
    "slot": 2,
    "unit": "T-80"
@@ -364,17 +351,8 @@
   {
    "role": "armor",
    "cell": [
-    31,
-    23
-   ],
-   "slot": 2,
-   "unit": "T-80"
-  },
-  {
-   "role": "armor",
-   "cell": [
-    31,
-    25
+    26,
+    21
    ],
    "slot": 2,
    "unit": "T-72B3M"
@@ -382,8 +360,8 @@
   {
    "role": "ifv",
    "cell": [
-    34,
-    24
+    27,
+    20
    ],
    "slot": 2,
    "unit": "BMP-3"
@@ -391,8 +369,8 @@
   {
    "role": "ifv",
    "cell": [
-    33,
-    23
+    27,
+    22
    ],
    "slot": 2,
    "unit": "BMP-3"
@@ -400,8 +378,8 @@
   {
    "role": "ifv",
    "cell": [
-    33,
-    25
+    29,
+    21
    ],
    "slot": 2,
    "unit": "BTR-90"
@@ -409,8 +387,8 @@
   {
    "role": "infantry",
    "cell": [
-    30,
-    24
+    29,
+    20
    ],
    "slot": 2,
    "unit": "Motor Rifle Squad"
@@ -418,8 +396,8 @@
   {
    "role": "infantry",
    "cell": [
-    30,
-    25
+    29,
+    22
    ],
    "slot": 2,
    "unit": "Motor Rifle Squad"
@@ -427,8 +405,8 @@
   {
    "role": "infantry",
    "cell": [
-    31,
-    26
+    26,
+    20
    ],
    "slot": 2,
    "unit": "VDV Paratroopers"
@@ -436,17 +414,8 @@
   {
    "role": "artillery",
    "cell": [
-    32,
-    26
-   ],
-   "slot": 2,
-   "unit": "BM-30 Smerch"
-  },
-  {
-   "role": "artillery",
-   "cell": [
-    35,
-    24
+    26,
+    22
    ],
    "slot": 2,
    "unit": "2S19 Msta"
@@ -454,8 +423,8 @@
   {
    "role": "air_defense",
    "cell": [
-    34,
-    23
+    26,
+    19
    ],
    "slot": 2,
    "unit": "2K22 Tunguska"
@@ -463,8 +432,8 @@
   {
    "role": "ifv",
    "cell": [
-    34,
-    25
+    28,
+    19
    ],
    "slot": 2,
    "unit": "KamAZ-5350 Supply"
@@ -472,8 +441,8 @@
   {
    "role": "rotary",
    "cell": [
-    32,
-    24
+    27,
+    21
    ],
    "slot": 2,
    "unit": "Mi-28"
@@ -481,8 +450,8 @@
   {
    "role": "rotary",
    "cell": [
-    32,
-    25
+    28,
+    20
    ],
    "slot": 2,
    "unit": "Ka-226 Recon"
@@ -513,8 +482,8 @@
     {
      "role": "rotary",
      "cell": [
-      10,
-      5
+      8,
+      4
      ],
      "slot": 0,
      "unit": "Mi-8AMTSh Terminator",
@@ -526,8 +495,8 @@
     {
      "role": "infantry",
      "cell": [
-      11,
-      5
+      9,
+      4
      ],
      "slot": 0,
      "unit": "VDV Paratroopers"
@@ -535,8 +504,8 @@
     {
      "role": "infantry",
      "cell": [
-      9,
-      5
+      7,
+      4
      ],
      "slot": 0,
      "unit": "VDV Paratroopers"
@@ -563,25 +532,34 @@
    "role": "Arctic Commando Group",
    "nation_slot": 0,
    "text": "Their supply line runs through the valley towns. Cut it and the tanks will stop where they stand."
+  },
+  {
+   "turn": 16,
+   "speaker": "Lt. Col. Owain Carrow",
+   "role": "Arctic Commando Group",
+   "nation_slot": 0,
+   "text": "The weather window closes in six turns. After that nothing flies and nothing moves. End it before then."
   }
  ],
- "objective": "Capture the Russian headquarters, or destroy Tumanov's brigade.",
- "unit_cap": 50,
+ "objective": "Within 22 turns, capture the Russian headquarters or destroy Tumanov's brigade.",
+ "unit_cap": 36,
  "place_names": [
   {
    "cell": [
-    27,
-    14
+    23,
+    12
    ],
    "name": "Bugoynes"
   },
   {
    "cell": [
-    24,
-    25
+    20,
+    21
    ],
    "name": "Neiden"
   }
  ],
- "real_area": "27.20E..31.60E, 69.48N..70.35N, 170 x 100 km"
+ "real_area": "27.20E..31.59E, 69.44N..70.35N, 170 x 105 km",
+ "turn_limit": 22,
+ "on_turn_limit": "slot0_loses"
 }

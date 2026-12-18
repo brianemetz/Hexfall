@@ -4,46 +4,42 @@
  "campaign_only": true,
  "starting_funds": 1500,
  "map": [
-  "fffg.....ww.....===.....www...gggg.rrLwwwgg.gggggggg",
-  "fffg......w....=.sP.....wwww...rrrr...www.g.gggggggg",
-  "ffff.A=.w......=..s=......=F.rrrfr.g....ggg.gfgggggg",
-  "fffg=g=========.ggs===...=rrr.gffffCg...wgg..ggggggw",
-  "gfgg=...gPgggsCssgss..=..=r...gffffg....wwww.....ggg",
-  "ggg=gggsssssssssssssss===.w...ggggg........ww.wwwwgw",
-  "...=ggsssssssssggFssssss=C...gffCgg..www...wwwwwwwww",
-  "...=Kssssssssssss====gs=gggggggggggg.wwww..wwwwwwwww",
-  "rgg=..ssssssssssssssg===gggggggggggg..w.w..wwwwwwwww",
-  "..=g.ssssssssssssssgFgg=gggggggggggg........wwwwwwww",
-  "L.=ggssssssssssssggggggg=gggggggggggg.......wwwww...",
-  "L=.gssssssssssssssssgggfCggfg.ggC.ggC.hg....wwww..g.",
-  ".LC.sssssssssssssssssgWWfffffgfgggg..=LLL..w.L...ggs",
-  ".L=sssssssssssssssssssWWffffCfsssg..s=LLLLLL.LL.LLss",
-  ".PBsssssssssssssssssssssfssssssssssgss=fLgLLLL..gggs",
-  ".sssssssssssssssssssssssssssfgsssssss=fgLggLLL.gLgss",
-  ".sssssssssssssssssssssssssssssssssssss=fgggLgwLLLLgs",
-  "ssssssssssssssssssssssssssssssssssssss=gggg..LLgLLgs",
-  "ssssssssssssssss~~~~~~~~~~sssssssssss=Pggg.....gLgLg",
-  "ssssssssssssss~~~~~~~~~~~~~sssssss===gggg.......LLLs",
-  "ssssssssssss~~~~~~~~~~~~~~~~ssssssPgggggggg.....ggLL",
-  "ssssssss~~~~~~~~~~~~~~~~~~~ssss===.gggggggg==C...ggL",
-  "sssssss~~~~~~~~~~~~~~~~~~~~ss.==..=ggg======gfg..ggg",
-  "sssss~~~~~~~~~~~~~~~~~~~~~ssP=w...=g=Ffg.gggfffg.gff",
-  "sssss~~~~~~~~~~~~~~~~~~~~ssggw=....==ffffgggfggfffgg",
-  "ssss~~~~~~~~~~~~~~~~~~~~sggggg==..=.fffffgfffggffffg",
-  "sss~~~~~~~~~~~~~~~~~~~~~sgggg...=.=gfffffffffggfffff",
-  "~~~~~~~~~~~~~~~~~~~~~~~sggggg...==..ggffgggffffffffg",
-  "~~~~~~~~~~~~~~~~~~~~~~~~ssgsss..w=......gggfffffffff",
-  "~~~~~~~~~~~~~~~~~~~~~~~~~ss~~ss..=.......ggffgffWffW",
-  "~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~s..C=.w...Fggggffffff",
-  "~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~ssss======..gggffffff",
-  "~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~ssssC..w=..gghhfhff",
-  "~~~~~~~~~~~ss~~~~~~~~~~~~~~~~~~~~~~s.w...=.hhhhffhhh",
-  "~~~~~~~~~~~s~~~~~~~~~~~~~~~~~~~~~~~~s.....=hhhhhhhhh",
-  "~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~sw...hK====hhhhh",
-  "~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~s.....hhhMM=MMMh",
-  "~~~~~~~~~~~~~~~~s~~~~~~~~~~~~~~~~~~s.....hhhhMM=hhhs",
-  "~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~s....hhhhMMMhAsss",
-  "~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~s.hhhhhhhMMsss~~~"
+  "fffg.....ww......s......www...ggrrLww.wwwgg.gggg",
+  "fffg....=====F==s.......wwwwrrrrf.....www.g.gggg",
+  "ffffg====..w....==C.......rrr..gfCg....ww.g.gggg",
+  "fffg=ggg==..w...s.====grrr.....gfffgg.ww.g...gg.",
+  "ffff=gggssPssssssss...=sC....Cgffffg..wwwww.....",
+  "gggg=sssssssssssssssss==......ffffg...wwwwwwwwww",
+  ".g..KsssssssssPsggCgss=..g....gffCf..wwwwwwwwwww",
+  ".g.=.sssssssssssss====ggggggggggggg...wwwwwwwwww",
+  "r..=.sssssssssssssgg=g=ggggggggggggg.....wwww..w",
+  "gg=.sssssssssssgggg=gg=FggggggCggggfgg..........",
+  "LL=.sssssssssssssssAgggg=ggggggggggffgfgL.......",
+  "L.Cssssssssssssssssggggg===ggggg.F.LLLfLL.....ss",
+  ".L=ssssssssssssssssssggggggCsfs...=.gLLLLLLL.L.s",
+  "gBssssssssssssssssssssgsssssssss.s=.gfLLLL..L.ss",
+  "gPsssssssssssssssssssssssssssssssss=gfgggL..LL.s",
+  "ssssssssssssssssssssssssssssssssss=.gggLggLLLL.s",
+  "sssssssssssssssssssssssssssssssssss=ggggggLL.LLs",
+  "ssssssssssssss~~~~~~~~~~sssssssss==g.ggggggL.LPs",
+  "sssssssssssss~~~~~~~~~~~~sssssssC=ggggggggggg.LL",
+  "ssssssss~~~~~~~~~~~~~~~~~ssssggg=.gfgggggC=gggLL",
+  "sssssss~~~~~~~~~~~~~~~~~~sssfgg===gfggggggg=gggg",
+  "sssss~~~~~~~~~~~~~~~~~~~ssfP===..==gggggggg=gggg",
+  "ssss~~~~~~~~~~~~~~~~~~~ssgffffg=...=.ggggggg=ggg",
+  "sss~~~~~~~~~~~~~~~~~~~sgffffffg=...===.ggggg=Fgg",
+  "sss~~~~~~~~~~~~~~~~~~~sffffffff.=...ww=======ggg",
+  "~~~~~~~~~~~~~~~~~~~~~sffffffffg.=...==...www..g.",
+  "~~~~~~~~~~~~~~~~~~~~~~ssssssffg..=..=..wwwww.w..",
+  "~~~~~~~~~~~~~~~~~~~~~~~~~~~ssfg====F.......w..g.",
+  "~~~~~~~~~~~~~~~~~~~~~~~~~~~~~sgCw..=..........g.",
+  "~~~~~~~~~~~~~~~~~~~~~~~~~~~~~ssssww=.........gg.",
+  "~~~~~~~~~~~ss~~~~~~~~~~~~~~~~~~~ss.=....w.hh.hh.",
+  "~~~~~~~~~sss~~~~~~~~~~~~~~~~~~~~ss=...wwhhh.hhhg",
+  "~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~sP====K===hhhhh",
+  "~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~sgg..hhhM=AhMhh",
+  "~~~~~~~~~~~~~~~s~~~~~~~~~~~~~~~~~sg...hhhhM..hhh",
+  "~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~s...hhhhMMMhhsss"
  ],
  "slots": [
   {
@@ -62,74 +58,72 @@
    "default_nation": "Russia",
    "default_controller": "ai",
    "team": 1,
-   "funds": 1900
+   "funds": 1700
   }
  ],
  "properties": [
   {
    "cell": [
     4,
-    7
+    6
    ],
    "slot": 0,
    "name": "Odessa"
   },
   {
    "cell": [
-    27,
-    2
-   ],
-   "slot": 0
-  },
-  {
-   "cell": [
-    20,
+    23,
     9
    ],
    "slot": 0
   },
   {
    "cell": [
-    14,
-    4
-   ],
-   "slot": 0,
-   "name": "Ochakiv"
-  },
-  {
-   "cell": [
-    2,
-    12
-   ],
-   "slot": 0,
-   "name": "Bilhorod-Dnistrovskyi"
-  },
-  {
-   "cell": [
-    25,
-    6
-   ],
-   "slot": 0,
-   "name": "Hola Prystan"
-  },
-  {
-   "cell": [
-    5,
-    2
-   ],
-   "slot": 0
-  },
-  {
-   "cell": [
-    18,
+    13,
     1
    ],
    "slot": 0
   },
   {
    "cell": [
-    9,
+    24,
     4
+   ],
+   "slot": 0,
+   "name": "Kherson"
+  },
+  {
+   "cell": [
+    18,
+    2
+   ],
+   "slot": 0
+  },
+  {
+   "cell": [
+    2,
+    11
+   ],
+   "slot": 0
+  },
+  {
+   "cell": [
+    19,
+    10
+   ],
+   "slot": 0
+  },
+  {
+   "cell": [
+    10,
+    4
+   ],
+   "slot": 0
+  },
+  {
+   "cell": [
+    14,
+    6
    ],
    "slot": 0
   },
@@ -142,68 +136,67 @@
   },
   {
    "cell": [
-    42,
-    35
+    39,
+    32
    ],
    "slot": 2,
    "name": "Simferopol"
   },
   {
    "cell": [
-    37,
+    45,
     23
    ],
    "slot": 2
   },
   {
    "cell": [
-    41,
-    30
+    35,
+    27
    ],
    "slot": 2
   },
   {
    "cell": [
-    34,
-    30
+    31,
+    28
    ],
    "slot": 2,
    "name": "Yevpatoriya"
   },
   {
    "cell": [
-    45,
-    21
+    41,
+    19
    ],
    "slot": 2,
    "name": "Dzhankoy"
   },
   {
    "cell": [
-    37,
-    32
+    32,
+    18
    ],
-   "slot": 2,
-   "name": "Saky"
+   "slot": 2
   },
   {
    "cell": [
-    48,
-    38
+    43,
+    33
+   ],
+   "slot": 2
+  },
+  {
+   "cell": [
+    46,
+    17
    ],
    "slot": 2
   },
   {
    "cell": [
     34,
-    20
-   ],
-   "slot": 2
-  },
-  {
-   "cell": [
-    38,
-    18
+    32
    ],
    "slot": 2
   }
@@ -212,7 +205,7 @@
   {
    "role": "armor",
    "cell": [
-    15,
+    16,
     6
    ],
    "slot": 0,
@@ -221,8 +214,8 @@
   {
    "role": "armor",
    "cell": [
-    16,
-    6
+    15,
+    9
    ],
    "slot": 0,
    "unit": "T-64BV"
@@ -231,7 +224,7 @@
    "role": "ifv",
    "cell": [
     17,
-    7
+    6
    ],
    "slot": 0,
    "unit": "BMP-2"
@@ -239,8 +232,8 @@
   {
    "role": "ifv",
    "cell": [
-    17,
-    10
+    16,
+    9
    ],
    "slot": 0,
    "unit": "BTR-4 Bucephalus"
@@ -258,7 +251,7 @@
    "role": "infantry",
    "cell": [
     18,
-    10
+    8
    ],
    "slot": 0,
    "unit": "ZSU Mechanized Squad"
@@ -267,7 +260,7 @@
    "role": "infantry",
    "cell": [
     17,
-    4
+    9
    ],
    "slot": 0,
    "unit": "ZSU Mechanized Squad"
@@ -275,8 +268,8 @@
   {
    "role": "artillery",
    "cell": [
-    20,
-    8
+    12,
+    3
    ],
    "slot": 0,
    "unit": "HIMARS (ZSU)"
@@ -284,8 +277,8 @@
   {
    "role": "artillery",
    "cell": [
-    19,
-    7
+    13,
+    3
    ],
    "slot": 0,
    "unit": "2S22 Bohdana"
@@ -293,8 +286,8 @@
   {
    "role": "air_defense",
    "cell": [
-    19,
-    9
+    14,
+    3
    ],
    "slot": 0,
    "unit": "Buk-M1"
@@ -302,8 +295,8 @@
   {
    "role": "ifv",
    "cell": [
-    19,
-    10
+    15,
+    3
    ],
    "slot": 0,
    "unit": "KrAZ-6322 Supply"
@@ -311,7 +304,7 @@
   {
    "role": "rotary",
    "cell": [
-    17,
+    14,
     6
    ],
    "slot": 0,
@@ -320,8 +313,17 @@
   {
    "role": "naval",
    "cell": [
+    12,
+    16
+   ],
+   "slot": 0,
+   "unit": "Magura V5 Sea Drone"
+  },
+  {
+   "role": "naval",
+   "cell": [
     13,
-    18
+    16
    ],
    "slot": 0,
    "unit": "Magura V5 Sea Drone"
@@ -329,8 +331,8 @@
   {
    "role": "naval",
    "cell": [
-    14,
-    18
+    11,
+    16
    ],
    "slot": 0,
    "unit": "Magura V5 Sea Drone"
@@ -338,17 +340,8 @@
   {
    "role": "naval",
    "cell": [
-    12,
-    18
-   ],
-   "slot": 0,
-   "unit": "Magura V5 Sea Drone"
-  },
-  {
-   "role": "naval",
-   "cell": [
-    12,
-    17
+    11,
+    15
    ],
    "slot": 0,
    "unit": "Island-class Patrol Boat"
@@ -356,8 +349,8 @@
   {
    "role": "naval",
    "cell": [
-    13,
-    17
+    12,
+    15
    ],
    "slot": 0,
    "unit": "Gyurza-M Gunboat"
@@ -365,8 +358,8 @@
   {
    "role": "naval",
    "cell": [
-    8,
-    27
+    7,
+    24
    ],
    "slot": 1,
    "unit": "Type 45 Destroyer"
@@ -374,8 +367,8 @@
   {
    "role": "naval",
    "cell": [
-    9,
-    27
+    8,
+    24
    ],
    "slot": 1,
    "unit": "Type 23 Frigate"
@@ -383,8 +376,8 @@
   {
    "role": "naval",
    "cell": [
-    7,
-    27
+    6,
+    24
    ],
    "slot": 1,
    "unit": "Astute-class Submarine"
@@ -392,8 +385,8 @@
   {
    "role": "rotary",
    "cell": [
-    0,
-    16
+    1,
+    14
    ],
    "slot": 1,
    "unit": "Merlin HM2"
@@ -402,7 +395,7 @@
    "role": "rotary",
    "cell": [
     0,
-    15
+    14
    ],
    "slot": 1,
    "unit": "Wildcat HMA2"
@@ -410,8 +403,8 @@
   {
    "role": "armor",
    "cell": [
-    40,
-    23
+    37,
+    21
    ],
    "slot": 2,
    "unit": "T-72B3M"
@@ -419,8 +412,8 @@
   {
    "role": "armor",
    "cell": [
-    41,
-    23
+    38,
+    21
    ],
    "slot": 2,
    "unit": "T-90M Proryv"
@@ -428,8 +421,8 @@
   {
    "role": "ifv",
    "cell": [
-    39,
-    23
+    36,
+    21
    ],
    "slot": 2,
    "unit": "BMP-3"
@@ -437,8 +430,8 @@
   {
    "role": "ifv",
    "cell": [
-    40,
-    22
+    37,
+    20
    ],
    "slot": 2,
    "unit": "BTR-90"
@@ -446,8 +439,8 @@
   {
    "role": "infantry",
    "cell": [
-    41,
-    22
+    38,
+    20
    ],
    "slot": 2,
    "unit": "Motor Rifle Squad"
@@ -455,8 +448,8 @@
   {
    "role": "infantry",
    "cell": [
-    40,
-    24
+    37,
+    22
    ],
    "slot": 2,
    "unit": "Motor Rifle Squad"
@@ -464,8 +457,8 @@
   {
    "role": "artillery",
    "cell": [
-    41,
-    24
+    38,
+    22
    ],
    "slot": 2,
    "unit": "2S19 Msta"
@@ -473,8 +466,8 @@
   {
    "role": "artillery",
    "cell": [
-    42,
-    23
+    39,
+    21
    ],
    "slot": 2,
    "unit": "Tornado-S"
@@ -482,8 +475,8 @@
   {
    "role": "air_defense",
    "cell": [
-    42,
-    22
+    39,
+    20
    ],
    "slot": 2,
    "unit": "S-400 Triumf"
@@ -491,8 +484,8 @@
   {
    "role": "rotary",
    "cell": [
-    42,
-    24
+    39,
+    22
    ],
    "slot": 2,
    "unit": "Ka-52 Alligator"
@@ -500,8 +493,8 @@
   {
    "role": "fixed_wing",
    "cell": [
-    38,
-    23
+    35,
+    21
    ],
    "slot": 2,
    "unit": "Su-34 Fullback"
@@ -509,8 +502,8 @@
   {
    "role": "naval",
    "cell": [
-    31,
-    33
+    28,
+    30
    ],
    "slot": 2,
    "unit": "Admiral Gorshkov Frigate"
@@ -518,8 +511,8 @@
   {
    "role": "naval",
    "cell": [
-    32,
-    33
+    29,
+    30
    ],
    "slot": 2,
    "unit": "Buyan-M Corvette"
@@ -527,8 +520,8 @@
   {
    "role": "naval",
    "cell": [
-    30,
-    33
+    27,
+    30
    ],
    "slot": 2,
    "unit": "Kilo-class Submarine"
@@ -536,8 +529,8 @@
   {
    "role": "naval",
    "cell": [
-    31,
-    32
+    27,
+    29
    ],
    "slot": 2,
    "unit": "Udaloy-class Destroyer"
@@ -545,8 +538,8 @@
   {
    "role": "rotary",
    "cell": [
-    39,
-    22
+    36,
+    20
    ],
    "slot": 2,
    "unit": "Ka-27PL Helix"
@@ -584,8 +577,8 @@
     {
      "role": "naval",
      "cell": [
-      46,
-      39
+      45,
+      35
      ],
      "slot": 0,
      "unit": "Slava-class Cruiser"
@@ -593,8 +586,8 @@
     {
      "role": "naval",
      "cell": [
-      47,
-      39
+      46,
+      35
      ],
      "slot": 0,
      "unit": "Buyan-M Corvette"
@@ -602,8 +595,8 @@
     {
      "role": "naval",
      "cell": [
-      48,
-      39
+      47,
+      35
      ],
      "slot": 0,
      "unit": "Kilo-class Submarine"
@@ -633,8 +626,8 @@
     {
      "role": "naval",
      "cell": [
-      15,
-      31
+      14,
+      28
      ],
      "slot": 0,
      "unit": "Magura V5 Sea Drone"
@@ -642,8 +635,8 @@
     {
      "role": "naval",
      "cell": [
-      16,
-      31
+      15,
+      28
      ],
      "slot": 0,
      "unit": "Magura V5 Sea Drone"
@@ -659,17 +652,17 @@
   }
  ],
  "objective": "Defeat Russia within 24 turns: take its headquarters or destroy its fleet and army.",
- "unit_cap": 50,
+ "unit_cap": 40,
  "place_names": [
   {
    "cell": [
-    28,
-    13
+    27,
+    12
    ],
    "name": "Skadovsk"
   }
  ],
- "real_area": "30.30E..34.95E, 44.72N..46.85N, 364 x 242 km",
+ "real_area": "30.30E..34.94E, 44.78N..46.85N, 363 x 236 km",
  "turn_limit": 24,
  "on_turn_limit": "slot0_loses"
 }

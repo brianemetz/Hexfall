@@ -14,6 +14,7 @@ const COMMAND_MENU_SCRIPT = preload("res://Scripts/UI/command_menu.gd")
 const FOG_SCRIPT = preload("res://Scripts/Game/fog_of_war.gd")
 const AI_SCRIPT = preload("res://Scripts/Game/ai_player.gd")
 const PAUSE_MENU_SCRIPT = preload("res://Scripts/UI/pause_menu.gd")
+const BATTLE_REPORT_SCRIPT = preload("res://Scripts/UI/battle_report.gd")
 const SOUND_SCRIPT = preload("res://Scripts/Game/sound_manager.gd")
 const BOARD_SCRIPT = preload("res://Scripts/View3D/board_3d.gd")
 const TUTORIAL_SCRIPT = preload("res://Scripts/Game/tutorial.gd")
@@ -70,6 +71,9 @@ var weapon_menu: PopupMenu
 var last_combat = {}
 
 signal combat_happened(info)
+# A hex's wrecks, craters or smoke changed (see BATTLE MARKS). After a
+# save is loaded it fires once with BATTLE_MARKS_ALL.
+signal battle_marks_changed(cell: Vector2i)
 var production_cell = null   # factory hex the open menu is building at
 
 
@@ -86,6 +90,12 @@ func _ready():
 	create_extra_ui()
 	create_properties()
 	setup_units()
+	for unit in get_units():
+		if not unit.has_meta("facing"):
+			face_nearest_enemy(unit)
+	for nation in nations:
+		stats_for(nation)
+	record_round()
 
 	var slots = scenario.get("slots", [])
 	for i in nations.size():
@@ -311,6 +321,7 @@ func run_scenario_events():
 			if type_name == "" or cell == null:
 				continue
 			var unit = spawn_unit(type_name, cell)
+			face_nearest_enemy(unit)
 			load_scenario_cargo(unit, u.get("cargo", []))
 		for f in ev.get("funds", []):
 			if int(f[0]) < nations.size():
@@ -738,6 +749,31 @@ func set_unit_facing(unit, angle):
 	unit.set_meta("facing_serial", int(unit.get_meta("facing_serial", 0)) + 1)
 
 
+# New units (and scenario units at the start) face the closest enemy,
+# or the closest enemy property when no enemy unit is around.
+# `seen` (optional) limits it to enemy units standing in those cells.
+func face_nearest_enemy(unit, seen = null):
+	var best = null
+	var best_d = 1 << 30
+	for other in get_units():
+		if other != unit and is_enemy(other.nation, unit.nation) and (seen == null or seen.has(other.hex_position)):
+			var d = hex_distance(other.hex_position, unit.hex_position)
+			if d < best_d and d > 0:
+				best_d = d
+				best = other.hex_position
+	if best == null:
+		for prop in properties.values():
+			if is_enemy(prop.nation, unit.nation):
+				var d = hex_distance(prop.hex_position, unit.hex_position)
+				if d < best_d and d > 0:
+					best_d = d
+					best = prop.hex_position
+	if best == null:
+		return
+	var dir = tilemap.map_to_local(best) - tilemap.map_to_local(unit.hex_position)
+	set_unit_facing(unit, atan2(-dir.x, -dir.y))
+
+
 func cancel_facing(unit):
 	if face_before != null:
 		set_unit_facing(unit, face_before)
@@ -922,6 +958,9 @@ func do_capture(unit):
 			captured = true
 			break
 	if captured:
+		stats_for(unit.nation)["captured"] += 1
+		if previous_owner in nations:
+			stats_for(previous_owner)["properties_lost"] += 1
 		compute_territory()
 		if previous_owner in nations and is_enemy(previous_owner, unit.nation) and not is_ai(previous_owner):
 			play_sound("alert")
@@ -1441,12 +1480,21 @@ func get_terrain_info(cell):
 	var selected_unit = get_selected_unit()
 	var move_type = selected_unit.move_type if selected_unit else "tracked"
 	var terrain = get_terrain_name(cell)
-	return {
+	var info = {
 		"terrain": terrain,
 		"cost": get_terrain_cost(cell, move_type),
-		"defense": TerrainDatabase.get_defense_bonus(terrain),
+		"defense": TerrainDatabase.get_defense_bonus(terrain) + (WRECK_COVER if has_battle_cover(cell) else 0),
 		"property": properties.get(cell),
 	}
+	var m = battle_marks.get(cell)
+	if m != null and has_battle_cover(cell):
+		var parts = []
+		if not m["wrecks"].is_empty():
+			parts.append(str(m["wrecks"].size()) + (" wreck" if m["wrecks"].size() == 1 else " wrecks"))
+		if m["craters"] > 0:
+			parts.append(str(m["craters"]) + (" crater" if m["craters"] == 1 else " craters"))
+		info["marks"] = ", ".join(parts) + ": +" + str(WRECK_COVER) + "% cover, -" + str(int(round(WRECK_ATTACK_PENALTY * 100))) + "% attack"
+	return info
 
 
 # ------------------------------------------------------------
@@ -1836,6 +1884,8 @@ func hit_chance(attacker, defender, weapon := 0) -> float:
 		cover = TerrainDatabase.get_defense_bonus(get_terrain_name(defender.hex_position))
 		if defender.fortified:
 			cover += get_dig_in_bonus(defender.nation)
+		if has_battle_cover(defender.hex_position):
+			cover += WRECK_COVER
 	p *= 1.0 - cover / 100.0
 	# Range: the farther, the harder to hit.
 	var reach = attacker.get_weapon_range(weapon)
@@ -1893,6 +1943,9 @@ func roll_damage(attacker, defender, weapon := 0, attacker_hp := -1) -> Dictiona
 #   Support    -5% per friendly unit next to the defender (max -15%)
 #   Spotted    +20% for artillery when a friendly scout is within 3 hexes
 #              of the target
+#   Facing     direct fire into the target's side +10%, rear side +20%,
+#              rear +30% (see facing_hit)
+#   Wreckage   -10% for an attacker firing from a wreck or crater hex
 # Aircraft neither flank nor give support, and cannot be flanked.
 const FLANK_BONUS = 0.10
 const FLANK_MAX = 3
@@ -1946,6 +1999,13 @@ func combat_modifiers(attacker, defender) -> Dictionary:
 	support = min(support, SUPPORT_MAX)
 	var encircled = is_encircled(defender, hostile)
 	var mult = (1.0 + flank * FLANK_BONUS) * (1.0 - support * SUPPORT_BONUS)
+	var facing = "front"
+	if not air_fight and not indirect and attacker.category != "air":
+		facing = facing_hit(attacker, defender)
+	mult *= 1.0 + FACING_BONUS.get(facing, 0.0)
+	var cluttered = attacker.category != "air" and not attacker.is_flying() and has_battle_cover(attacker.hex_position)
+	if cluttered:
+		mult *= 1.0 - WRECK_ATTACK_PENALTY
 	if pincer:
 		mult *= 1.0 + PINCER_BONUS
 	if encircled:
@@ -1963,9 +2023,182 @@ func combat_modifiers(attacker, defender) -> Dictionary:
 		notes.append("support -" + str(support * 5) + "%")
 	if spotted:
 		notes.append("spotted +20%")
+	if FACING_BONUS.get(facing, 0.0) > 0.0:
+		notes.append(FACING_NOTE[facing] + " +" + str(int(round(FACING_BONUS[facing] * 100))) + "%")
+	if cluttered:
+		notes.append("firing from wreckage -" + str(int(round(WRECK_ATTACK_PENALTY * 100))) + "%")
 	return { "mult": mult, "flank": flank, "pincer": pincer, "encircled": encircled,
-		"support": support, "spotted": spotted, "notes": notes }
+		"support": support, "spotted": spotted, "facing": facing, "wreckage": cluttered, "notes": notes }
 
+
+# Where a direct-fire attack lands, judged from the defender's facing:
+# "front", "side", "rear_side" or "rear". Units without a facing (or
+# aircraft) are always hit from the front.
+const FACING_BONUS = { "front": 0.0, "side": 0.10, "rear_side": 0.20, "rear": 0.30 }
+const FACING_NOTE = { "side": "side", "rear_side": "rear side", "rear": "rear" }
+
+func facing_hit(attacker, defender) -> String:
+	if not defender.has_meta("facing") or not defender.category in ["ground", "naval"] or defender.is_flying():
+		return "front"
+	var v = tilemap.map_to_local(attacker.hex_position) - tilemap.map_to_local(defender.hex_position)
+	if v.length() < 1.0:
+		return "front"
+	var from = atan2(-v.x, -v.y)
+	var d = absf(wrapf(from - float(defender.get_meta("facing")), -PI, PI))
+	if d < deg_to_rad(45):
+		return "front"
+	if d < deg_to_rad(105):
+		return "side"
+	if d < deg_to_rad(165):
+		return "rear_side"
+	return "rear"
+
+
+
+# ------------------------------------------------------------
+# BATTLE MARKS
+# ------------------------------------------------------------
+# Fighting leaves the ground scarred. A ground unit or ship destroyed on
+# land leaves a wreck (and smoke for a few rounds); artillery, area
+# weapons and bombers leave craters where they hit ground targets.
+# Units on a marked hex get WRECK_COVER more cover but do
+# WRECK_ATTACK_PENALTY less damage when they shoot from it.
+#   battle_marks = { cell: { "wrecks": [ { role, nation, unit_name } ],
+#                            "craters": int, "smoke": int } }
+const WRECK_COVER = 10
+const WRECK_ATTACK_PENALTY = 0.10
+const MAX_WRECKS = 3
+const MAX_CRATERS = 3
+const SMOKE_ROUNDS = 3
+const BATTLE_MARKS_ALL = Vector2i(-9999, -9999)
+const CRATER_ROLES = ["bomber"]
+
+var battle_marks = {}
+
+
+func marks_at(cell: Vector2i) -> Dictionary:
+	if not battle_marks.has(cell):
+		battle_marks[cell] = { "wrecks": [], "craters": 0, "smoke": 0 }
+	return battle_marks[cell]
+
+
+func is_land_cell(cell: Vector2i) -> bool:
+	var terrain = get_terrain_name(cell)
+	return terrain != "Unknown" and not terrain in WATER_TERRAIN
+
+
+func add_wreck(cell: Vector2i, unit):
+	if not is_land_cell(cell):
+		return
+	var m = marks_at(cell)
+	m["wrecks"].append({ "role": UnitCatalog.get_role(unit.unit_name), "nation": unit.nation, "unit_name": unit.unit_name })
+	while m["wrecks"].size() > MAX_WRECKS:
+		m["wrecks"].pop_front()
+	m["smoke"] = SMOKE_ROUNDS
+	battle_marks_changed.emit(cell)
+
+
+func add_crater(cell: Vector2i):
+	if not is_land_cell(cell):
+		return
+	var m = marks_at(cell)
+	if m["craters"] >= MAX_CRATERS:
+		return
+	m["craters"] += 1
+	battle_marks_changed.emit(cell)
+
+
+func makes_craters(attacker, defender, weapon: int) -> bool:
+	if defender.category != "ground" or defender.is_flying():
+		return false
+	return attacker.get_weapon_area(weapon) > 0 or not attacker.move_and_fire \
+		or UnitCatalog.get_role(attacker.unit_name) in CRATER_ROLES
+
+
+func has_battle_cover(cell: Vector2i) -> bool:
+	var m = battle_marks.get(cell)
+	return m != null and (not m["wrecks"].is_empty() or m["craters"] > 0)
+
+
+# Smoke dies down one step every round.
+func decay_smoke():
+	for cell in battle_marks.keys():
+		var m = battle_marks[cell]
+		if m["smoke"] > 0:
+			m["smoke"] -= 1
+			battle_marks_changed.emit(cell)
+
+
+# ------------------------------------------------------------
+# BATTLE STATS
+# ------------------------------------------------------------
+# Kept per nation for the after-battle report: units built and lost,
+# kills, damage, properties taken and lost, income, kills and losses by
+# unit type, and a snapshot of each side's army every round.
+var battle_stats = {}
+
+
+func stats_for(nation) -> Dictionary:
+	if not battle_stats.has(nation):
+		battle_stats[nation] = {
+			"built": 0, "lost": 0, "kills": 0, "spent": 0,
+			"damage_dealt": 0, "damage_taken": 0,
+			"captured": 0, "properties_lost": 0, "income": 0,
+			"kills_by_type": {}, "losses_by_type": {}, "history": [],
+		}
+	return battle_stats[nation]
+
+
+func record_damage(from_nation, to_nation, amount: int):
+	if amount <= 0:
+		return
+	stats_for(from_nation)["damage_dealt"] += amount
+	stats_for(to_nation)["damage_taken"] += amount
+
+
+func record_loss(unit, killer := ""):
+	var role = UnitCatalog.get_role(unit.unit_name)
+	var lost = 1 + unit.cargo.size()
+	var st = stats_for(unit.nation)
+	st["lost"] += lost
+	st["losses_by_type"][role] = int(st["losses_by_type"].get(role, 0)) + 1
+	for item in unit.cargo:
+		var cargo_role = UnitCatalog.get_role(str(item.get("type", ""))) if typeof(item) == TYPE_DICTIONARY else ""
+		if cargo_role != "":
+			st["losses_by_type"][cargo_role] = int(st["losses_by_type"].get(cargo_role, 0)) + 1
+	if killer != "" and killer != unit.nation:
+		var ks = stats_for(killer)
+		ks["kills"] += lost
+		ks["kills_by_type"][role] = int(ks["kills_by_type"].get(role, 0)) + 1
+
+
+# Army value: what the units still standing are worth, by health.
+func army_value(nation) -> int:
+	var total = 0.0
+	for unit in get_units():
+		if unit.nation == nation and unit.max_hp > 0:
+			total += UnitCatalog.get_cost(unit.unit_name) * float(unit.hp) / float(unit.max_hp)
+	return int(round(total))
+
+
+func record_round():
+	for nation in nations:
+		var history = stats_for(nation)["history"]
+		var entry = {
+			"turn": turn_number,
+			"units": get_units().filter(func(u): return u.nation == nation).size(),
+			"value": army_value(nation),
+			"properties": count_properties(nation),
+		}
+		if not history.is_empty() and int(history[-1]["turn"]) == turn_number:
+			history[-1] = entry
+		else:
+			history.append(entry)
+
+
+func on_new_round():
+	record_round()
+	decay_smoke()
 
 # ------------------------------------------------------------
 # ENCIRCLEMENT
@@ -2150,6 +2383,9 @@ func attack_unit(attacker, defender, weapon := -1):
 	if audible:
 		play_fire_sound(attacker)
 	defender.take_damage(damage)
+	record_damage(attacker.nation, defender.nation, defender_hp_before - defender.hp)
+	if roll["hits"] > 0 and makes_craters(attacker, defender, weapon):
+		add_crater(defender.hex_position)
 	if audible and defender.hp > 0 and damage > 0:
 		play_sound("hit")
 	note_for(defender.nation, attacker.unit_name + " (" + Nations.get_display_name(attacker.nation) + ") hit your " + defender.unit_name
@@ -2182,7 +2418,9 @@ func attack_unit(attacker, defender, weapon := -1):
 	var splash_info = []
 	for other in splash_targets(attacker, defender, weapon):
 		var hit = splash_damage(attacker, other, weapon)
+		var hp_was = other.hp
 		other.take_damage(hit)
+		record_damage(attacker.nation, other.nation, hp_was - other.hp)
 		splashed.append(other)
 		splash_info.append({ "cell": other.hex_position, "damage": hit, "name": other.unit_name })
 		print("  splash: ", other.unit_name, " takes ", hit, ". HP left: ", other.hp)
@@ -2199,7 +2437,9 @@ func attack_unit(attacker, defender, weapon := -1):
 		defender.spend_weapon(reply)
 		if audible:
 			play_fire_sound(defender)
+		var hp_was = attacker.hp
 		attacker.take_damage(counter)
+		record_damage(defender.nation, attacker.nation, hp_was - attacker.hp)
 
 		print(defender.unit_name, " counterattacks for ", counter, ". HP left: ", attacker.hp)
 		hud.log_message("  " + defender.unit_name + " returns fire (" + defender.get_weapon_name(reply) + "): " + str(counter) + "  " + str(counter_roll["hits"]) + "/" + str(counter_roll["shots"]) + " hit (HP " + str(attacker.hp) + ")", hud.nation_color(defender.nation))
@@ -2228,11 +2468,17 @@ func attack_unit(attacker, defender, weapon := -1):
 	give_xp(defender, 1 + (3 if reply >= 0 and attacker.hp <= 0 else 0))
 
 	# Explosive drones are used up by their attack.
+	var drone_spent = attacker.expendable
 	if attacker.expendable:
 		attacker.hp = 0
+	var attacker_nation = attacker.nation
+	var defender_nation = defender.nation
 	for unit in [defender, attacker] + splashed:
 		if is_instance_valid(unit) and unit.is_in_group("units") and unit.hp <= 0:
-			destroy_unit(unit)
+			var killer = defender_nation if unit == attacker else attacker_nation
+			if unit == attacker and drone_spent:
+				killer = ""
+			destroy_unit(unit, killer)
 
 	if not check_victory():
 		after_action(attacker)
@@ -2250,8 +2496,11 @@ func note_for(nation, text: String):
 	away_reports[nation].append(text)
 
 
-func destroy_unit(unit):
+func destroy_unit(unit, killer := ""):
 	print(unit.unit_name, " destroyed")
+	record_loss(unit, killer)
+	if unit.category in ["ground", "naval"] and not unit.expendable:
+		add_wreck(unit.hex_position, unit)
 	if can_hear_cells([unit.hex_position]):
 		play_sound("explosion")
 	hud.log_message(unit.unit_name + " destroyed!", Color(1, 0.6, 0.3))
@@ -2348,6 +2597,7 @@ func advance_to_next_side():
 		if index >= nations.size():
 			index = 0
 			turn_number += 1
+			on_new_round()
 		if not nations[index] in eliminated:
 			current_side = nations[index]
 			return
@@ -2411,6 +2661,7 @@ func collect_income(nation):
 		total = int(round(total * GameSettings.AI_INCOME[GameSettings.difficulty]))
 
 	funds[nation] = funds.get(nation, 0) + total
+	stats_for(nation)["income"] += total
 	print(nation, " collects ", total, " income. Funds: ", funds[nation])
 	hud.log_message(nation + " collects $" + str(total) + " income", hud.nation_color(nation))
 
@@ -2504,6 +2755,10 @@ func build_unit(type_name, cell):
 		return null
 
 	var unit = spawn_unit(type_name, cell)
+	face_nearest_enemy(unit)
+	var st = stats_for(current_side)
+	st["built"] += 1
+	st["spent"] += cost
 	# New aircraft start on the ground at their airfield.
 	if unit.is_flying() and can_set_down(unit):
 		unit.altitude = 0
@@ -2574,6 +2829,7 @@ func finish_game(winning_nation: String):
 	winner = winning_nation
 	game_over = true
 	deselect_all_units()
+	record_round()
 	hud.show_game_over(winner)
 	# A human who lost hears the defeat sting; otherwise the victory one.
 	var humans = nations.filter(func(n): return not is_ai(n))
@@ -2587,9 +2843,20 @@ func finish_game(winning_nation: String):
 	if GameSession.campaign_chapter >= 0:
 		# Back to the campaign screen for the debriefing.
 		GameSession.campaign_result = "win" if winner != "" and are_allies(winner, nations[0]) else "loss"
-		get_tree().create_timer(3.5).timeout.connect(func():
-			if is_inside_tree():
-				get_tree().change_scene_to_file("res://Scenes/campaign.tscn"))
+	# The after-battle report; in the campaign its button goes on to the
+	# debriefing.
+	get_tree().create_timer(2.0).timeout.connect(func():
+		if is_inside_tree():
+			show_battle_report(true))
+
+
+func show_battle_report(at_end := false):
+	if hud.get_node_or_null("BattleReport") != null:
+		return
+	var report = BATTLE_REPORT_SCRIPT.new()
+	report.name = "BattleReport"
+	report.setup(self, at_end)
+	hud.add_child(report)
 
 
 # Scenarios with "turn_limit": when that many full turns have been played,

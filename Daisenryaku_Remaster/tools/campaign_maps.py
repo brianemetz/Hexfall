@@ -1040,6 +1040,123 @@ mission(
     ],
 )
 
+
+# ------------------------------------------------------------------
+# CAMPAIGN TUNING (v0.6)
+# ------------------------------------------------------------------
+# Scale grows through the campaign: early missions are smaller and
+# shorter, the finale is the biggest. Shrinking a real-geography map
+# raises km per hex so the same ground stays in view. Every mission
+# that asks the player to attack has a clock, and unit caps keep the
+# computer from piling up an endless army.
+#   id            size      unit cap  turns
+#   01 Static     40 x 28   30        12 (hold)
+#   02 Iron Gate  44 x 30   36        24
+#   08 Amber      48 x 32   36        22
+#   03 Black W.   48 x 36   40        24
+#   04 White S.   42 x 30   36        22
+#   05 Ghosts     44 x 40   40        14 (hold)
+#   06 Tumen      46 x 32   40        22
+#   09 Cold Water 48 x 34   30        18  (no production: reinforcements)
+#   07 Hexfall    52 x 36   45        28
+
+def rescale(mid, w, h):
+    m = next(x for x in MISSIONS if x["id"] == mid)
+    old_w = m["size"][0]
+    m["size"] = (w, h)
+    m["geo"]["km"] = round(m["geo"]["km"] * old_w / w, 2)
+
+
+def funds(mid, slot, amount):
+    patch(mid, sides={slot: dict(funds=amount)})
+
+
+rescale("campaign_01", 40, 28)
+patch("campaign_01", unit_cap=30)
+funds("campaign_01", 2, 1500)
+
+rescale("campaign_02", 44, 30)
+patch("campaign_02", unit_cap=36, turn_limit=24, on_turn_limit="slot0_loses",
+      objective="Capture the Russian headquarters within 24 turns, or destroy the Russian force.")
+funds("campaign_02", 2, 1700)
+
+rescale("campaign_08", 48, 32)
+patch("campaign_08", unit_cap=36, turn_limit=22,
+      objective="Defeat Russia within 22 turns: sink its squadron and army, or capture Kaliningrad. A German naval group fights beside you.")
+
+rescale("campaign_03", 48, 36)
+patch("campaign_03", unit_cap=40)
+funds("campaign_03", 2, 1700)
+
+rescale("campaign_04", 42, 30)
+patch("campaign_04", unit_cap=36, turn_limit=22, on_turn_limit="slot0_loses",
+      objective="Within 22 turns, capture the Russian headquarters or destroy Tumanov's brigade.")
+funds("campaign_04", 2, 1500)
+
+rescale("campaign_05", 44, 40)
+patch("campaign_05", unit_cap=40)
+
+rescale("campaign_06", 46, 32)
+patch("campaign_06", unit_cap=40, turn_limit=22,
+      objective="Defeat North Korea within 22 turns: take Rason headquarters or destroy its army.")
+funds("campaign_06", 2, 1900)
+
+rescale("campaign_09", 48, 34)
+patch("campaign_09", unit_cap=30)
+funds("campaign_09", 2, 900)
+_cw = next(x for x in MISSIONS if x["id"] == "campaign_09")
+_cw["events"] += [
+    radio(5, "Cdr. Isamu Kurogane", "Escort Group Kestrel", 0,
+          "Second escort division has caught up with us. Two more hulls on the line.",
+          force=["Hatsuyuki-class Destroyer", "Mogami-class Frigate"], sea_at=(0.9, 0.5)),
+    radio(9, "Capt. Marisol Vantreese", "USS Harbinger", 1,
+          "A destroyer and a boat from the Seventh Fleet are joining. Use them.",
+          force=["Arleigh Burke", "Virginia-class Submarine"], force_slot=1, sea_at=(0.9, 0.85)),
+]
+_cw["events"].sort(key=lambda e: e["turn"])
+
+patch("campaign_07", unit_cap=50, turn_limit=28,
+      objective="Destroy the LANTERN relay within 28 turns: capture the North Korean headquarters or defeat its forces.")
+funds("campaign_07", 3, 1800)
+
+
+# Clock reminders for the new and longer limits.
+for _ev in next(x for x in MISSIONS if x["id"] == "campaign_08")["events"]:
+    if _ev["turn"] == 15:
+        _ev["turn"] = 17
+next(x for x in MISSIONS if x["id"] == "campaign_02")["events"].append(
+    radio(18, "Col. Maren Ashgrove", "Halberd Brigade", 0,
+          "Corps says six more turns, then they pull us back to the start line. Get me that headquarters."))
+next(x for x in MISSIONS if x["id"] == "campaign_04")["events"].append(
+    radio(16, "Lt. Col. Owain Carrow", "Arctic Commando Group", 0,
+          "The weather window closes in six turns. After that nothing flies and nothing moves. End it before then."))
+
+
+# Cold Water: North Korea's base can only be taken from the sea, so the
+# escort group brings a landing ship with a small landing party, and
+# the coast has one port to build from instead of three yards.
+_cw["sides"][0]["roster"].append({"unit": "Osumi-class Landing Ship",
+                                  "cargo": ["JGSDF Rifle Squad", "JGSDF Rifle Squad", "Special Forces Group"]})
+patch("campaign_09", sides={2: dict(props={"C": 2, "P": 1})}, neutral=[((0.02, 0.45, 0.02, 0.4), {"C": 1})],
+      objective="Defeat North Korea within 18 turns: sink its fleet and coastal forces, or land your troops and capture the naval base at Sinpo. A US carrier group fights beside you.")
+
+# Hexfall: a slightly smaller North Korean war chest.
+patch("campaign_07", unit_cap=45)
+funds("campaign_07", 3, 1700)
+for _ev in next(x for x in MISSIONS if x["id"] == "campaign_07")["events"]:
+    if _ev["turn"] == 20 and _ev["speaker"].startswith("Gen."):
+        _ev["turn"] = 22
+
+# White Silence: Tumanov starts leaner and has no airfield; the
+# Alliance side brings more money.
+funds("campaign_04", 2, 1300)
+funds("campaign_04", 0, 1800)
+funds("campaign_04", 1, 1200)
+patch("campaign_04", sides={2: dict(props={"F": 2, "C": 3})})
+_ws = next(x for x in MISSIONS if x["id"] == "campaign_04")["sides"][2]["roster"]
+_ws.remove("T-80")
+_ws.remove("BM-30 Smerch")
+
 # ------------------------------------------------------------------
 # REAL-PLACE SKIRMISH MAPS (not part of the campaign)
 # ------------------------------------------------------------------

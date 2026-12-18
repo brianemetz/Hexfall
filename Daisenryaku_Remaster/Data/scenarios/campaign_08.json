@@ -4,42 +4,38 @@
  "campaign_only": true,
  "starting_funds": 1400,
  "map": [
-  "~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~s",
-  "~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~sss",
-  "~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~sss",
-  "~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~sssf",
-  "~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~ssf",
-  "~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~sssfs",
-  "~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~sssfs",
-  "~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~sssfss",
-  "~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~ssssss",
-  "~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~sssfssss",
-  "~~~~~ss~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~s~sssssssfssss",
-  "~~~sssss~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~sssssssssCssssss",
-  "sssssssss~~~s~~~~~~~~~~~~~~~~~~~~~~~~~sffg....g=ffWffs",
-  "ssssssssssssss~~~~~~~~~~~~~~~~~~~~~~~sffg======gfWWfPf",
-  "ssssssssssssssss~~~~~~~~~~~~~~~~~~~~~~sfg=gggg=gffff=f",
-  "ssssssssssssssss~~~~~~~~~~~~~~~~~~~~~sgf=gggg=ggfff=ff",
-  "ssssffgg.....ssss~~~~~~~~~~~~~~~~~~~~~sP=ggggg=ffff=gg",
-  "sfgg..g...ww..sss~~~~~~~~~~~~~~~~~~~~ss=gggggg=ggg=...",
-  "fP==..ww.w.w.gssss~~~~~~~~~~~~~~~~~~~ss=ggggggg====...",
-  ".fg=.wwwwww..Csssss~~~~~~~~~~~~~~~~~~s=.ggggg..==..www",
-  "ffg.=wwwww...=.ssssss~~~~~~~~~~~~~~~~s=LLggLgg..K...w.",
-  "ffg.==www....=sssssgs~~~~~~~~~~~~~~~ssCLLLLLLfg=......",
-  "ffffg.=========gs~~sCs~~~~~~~~~~~~~~ssgLLLLLLff.=.....",
-  "fffffg.g......=ss~~ss~~~~~~~~~~~~~~ssLLLLLLgfffg=.....",
-  "ggfffgggggg..g.=s~~~~~~~~~~~~~~~~~~ssLLLLffffWff=.....",
-  "..gggfffffgfffg=s~~~~~~~~~~~~~~~~~sCLLLffffWWWW=g..g..",
-  "...ggfffffffffgCsss~~~~~~~~~~~~~~~sgLLLfffWWWWW=g..gg.",
-  "...gfffffffggg==ssss~~~~~~~~~~~~ssLLLfffffffWW=gg..g..",
-  "g..gfffffffg===.=ssss~~~~~~~~~~~sPLLLgfffff====ffffggf",
-  "fgggfffgggg=....=ssss~~~~~~~~sssLLLgggffgfAfffffffffff",
-  "fgffFgggfg==wwww.=.sssssssssssCLLLLfCfffff=ffffWffffff",
-  "gggg======.wwwww.K==ssssss====LLLffffffff=ffffWWWfffff",
-  "ggggggggggg.wwwww=..=PB===PLLLLLfffWfffff=WWWWWWWWffff",
-  "gggggggggg.wgwww=.....r..w.LLLffWfWWfffff=WffffWfWffff",
-  "gggggggggA.wgw===.....r.......gffffffffffFffffffffffff",
-  "gggggggg.=====....wwwrrw.gg..gggfgffffffffffffffggg..g"
+  "~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~s",
+  "~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~sss",
+  "~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~ssss",
+  "~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~sssf",
+  "~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~sssf",
+  "~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~sssgs",
+  "~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~sssgs",
+  "~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~ssssss",
+  "~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~sss.sss",
+  "~~~~ss~~~~~~~~~~~~~~~~~~~~~~~~~~~~sssssssss.ssss",
+  "~~ssssss~~~~~~~~~~~~~~~~~~~~~~~~~~sfssssssgsssss",
+  "ssssssssssss~~~~~~~~~~~~~~~~~~~~~s.ggCggggg===Ps",
+  "sssssssssssss~~~~~~~~~~~~~~~~~~~~s...=ggfff=fffg",
+  "ssssssssssssss~~~~~~~~~~~~~~~~~~~s...=gfffFffggg",
+  "ssss..g....wsss~~~~~~~~~~~~~~~~~~~s.===ggf=ffggg",
+  "s....ggg....sss~~~~~~~~~~~~~~~~~~sP=.g====ffgggg",
+  ".Pggffffgg..ssss~~~~~~~~~~~~~~~~~ss=.gg.g=ffgggg",
+  ".ggggffffffCsssss~~~~~~~~~~~~~~~~s=Lggggf=ffgggg",
+  "....gffffff=fssssss~~~~~~~~~~~~~ss=LffLLLfKffggg",
+  "...gfffffff=fss~sgs~~~~~~~~~~~~~sCLLLLLLf=ffffgg",
+  "...gffffffff=fss~sCs~~~~~~~~~~~~s.LLLLLff=ffffff",
+  "...gffffffff=gs~~ss~~~~~~~~~~~~s.LLLLggg=ffffffg",
+  "ww..Ffffffffg=gs~~~~~~~~~~~~~~~s.LL..g.g==fffffg",
+  "ww.g===WfffggCss~~~~~~~~~~~~~ssLLL======gAgfffgg",
+  "ggggggg==A====gsss~~~~~~~~~~~sPLLL=.......gffffg",
+  "ggggggggffggg=ssss~~~~~~~~~~sLLLC=...w.....ggfg.",
+  ".ggggggWffgggg=gssss~~~~~~sssLLL=w....www..ffgg.",
+  "..g.gfgggggggg=K=sssssssssCLLL.w=ww........ffffg",
+  "....gfffgggggffgg==PB==P.LLLL...w=ww.......gffff",
+  "....ggggggggfffffffrgg..LLL.....w=www.gg....gggg",
+  "...ggg..ggggffffffggrgg...Lw...wwwCw..ggg.......",
+  "ggfggg..ggffggffffgrgggg..www.wwgggggggfgg......"
  ],
  "slots": [
   {
@@ -64,8 +60,8 @@
  "properties": [
   {
    "cell": [
-    17,
-    31
+    15,
+    27
    ],
    "slot": 0,
    "name": "Gda\u0144sk"
@@ -73,30 +69,30 @@
   {
    "cell": [
     4,
-    30
+    22
    ],
    "slot": 0
   },
   {
    "cell": [
-    15,
-    26
+    13,
+    23
    ],
    "slot": 0,
    "name": "Gdynia"
   },
   {
    "cell": [
-    20,
-    22
+    18,
+    20
    ],
    "slot": 0,
    "name": "Hel"
   },
   {
    "cell": [
-    13,
-    19
+    11,
+    17
    ],
    "slot": 0,
    "name": "Puck"
@@ -104,80 +100,80 @@
   {
    "cell": [
     9,
-    34
+    24
    ],
    "slot": 0
   },
   {
    "cell": [
-    26,
-    32
+    23,
+    28
    ],
    "slot": 0
   },
   {
    "cell": [
-    21,
-    32
+    19,
+    28
    ],
    "slot": 0
   },
   {
    "cell": [
     1,
-    18
+    16
    ],
    "slot": 1
   },
   {
    "cell": [
-    48,
-    20
+    42,
+    18
    ],
    "slot": 2,
    "name": "Kaliningrad"
   },
   {
    "cell": [
-    41,
-    34
+    42,
+    13
    ],
    "slot": 2
   },
   {
    "cell": [
-    38,
-    21
+    33,
+    19
    ],
    "slot": 2,
    "name": "Baltiysk"
   },
   {
    "cell": [
-    47,
+    37,
     11
    ],
    "slot": 2,
-   "name": "Zelenogradsk"
+   "name": "Svetlogorsk"
   },
   {
    "cell": [
-    42,
-    29
+    41,
+    23
    ],
    "slot": 2
   },
   {
    "cell": [
-    39,
-    16
+    46,
+    11
    ],
    "slot": 2
   },
   {
    "cell": [
-    52,
-    13
+    34,
+    15
    ],
    "slot": 2
   }
@@ -186,8 +182,8 @@
   {
    "role": "naval",
    "cell": [
-    19,
-    18
+    16,
+    16
    ],
    "slot": 0,
    "unit": "Miecznik Frigate"
@@ -195,8 +191,8 @@
   {
    "role": "naval",
    "cell": [
-    20,
-    18
+    17,
+    16
    ],
    "slot": 0,
    "unit": "Miecznik Frigate"
@@ -204,8 +200,8 @@
   {
    "role": "rotary",
    "cell": [
-    15,
-    25
+    14,
+    22
    ],
    "slot": 0,
    "unit": "Mi-14PL Haze (Poland)"
@@ -213,8 +209,8 @@
   {
    "role": "rotary",
    "cell": [
-    14,
-    25
+    13,
+    22
    ],
    "slot": 0,
    "unit": "AW101 Merlin (Poland)"
@@ -222,8 +218,8 @@
   {
    "role": "fixed_wing",
    "cell": [
-    15,
-    24
+    13,
+    21
    ],
    "slot": 0,
    "unit": "F-16C Jastrzab"
@@ -231,8 +227,8 @@
   {
    "role": "artillery",
    "cell": [
-    15,
-    27
+    12,
+    22
    ],
    "slot": 0,
    "unit": "Homar-A"
@@ -240,8 +236,8 @@
   {
    "role": "armor",
    "cell": [
-    13,
-    25
+    12,
+    21
    ],
    "slot": 0,
    "unit": "K2PL"
@@ -249,8 +245,8 @@
   {
    "role": "ifv",
    "cell": [
-    14,
-    24
+    12,
+    23
    ],
    "slot": 0,
    "unit": "Rosomak APC"
@@ -258,8 +254,8 @@
   {
    "role": "infantry",
    "cell": [
-    14,
-    26
+    13,
+    20
    ],
    "slot": 0,
    "unit": "Polish Rifle Squad"
@@ -267,8 +263,8 @@
   {
    "role": "infantry",
    "cell": [
-    14,
-    23
+    13,
+    24
    ],
    "slot": 0,
    "unit": "Polish Rifle Squad"
@@ -277,7 +273,7 @@
    "role": "air_defense",
    "cell": [
     14,
-    27
+    24
    ],
    "slot": 0,
    "unit": "Poprad SHORAD"
@@ -285,7 +281,7 @@
   {
    "role": "ifv",
    "cell": [
-    15,
+    11,
     22
    ],
    "slot": 0,
@@ -295,7 +291,7 @@
    "role": "naval",
    "cell": [
     6,
-    12
+    11
    ],
    "slot": 1,
    "unit": "F125 Frigate"
@@ -304,7 +300,7 @@
    "role": "naval",
    "cell": [
     7,
-    12
+    11
    ],
    "slot": 1,
    "unit": "Sachsen-class Frigate"
@@ -313,7 +309,7 @@
    "role": "naval",
    "cell": [
     5,
-    12
+    11
    ],
    "slot": 1,
    "unit": "K130 Braunschweig"
@@ -321,8 +317,8 @@
   {
    "role": "naval",
    "cell": [
-    5,
-    11
+    6,
+    10
    ],
    "slot": 1,
    "unit": "Type 212A Submarine"
@@ -331,7 +327,7 @@
    "role": "rotary",
    "cell": [
     3,
-    22
+    19
    ],
    "slot": 1,
    "unit": "NH90 Sea Lion"
@@ -339,8 +335,8 @@
   {
    "role": "naval",
    "cell": [
-    33,
-    10
+    29,
+    9
    ],
    "slot": 2,
    "unit": "Sovremenny"
@@ -348,8 +344,8 @@
   {
    "role": "naval",
    "cell": [
-    34,
-    10
+    30,
+    9
    ],
    "slot": 2,
    "unit": "Udaloy-class Destroyer"
@@ -357,16 +353,7 @@
   {
    "role": "naval",
    "cell": [
-    32,
-    10
-   ],
-   "slot": 2,
-   "unit": "Buyan-M Corvette"
-  },
-  {
-   "role": "naval",
-   "cell": [
-    32,
+    28,
     9
    ],
    "slot": 2,
@@ -375,8 +362,17 @@
   {
    "role": "naval",
    "cell": [
-    33,
-    9
+    29,
+    8
+   ],
+   "slot": 2,
+   "unit": "Buyan-M Corvette"
+  },
+  {
+   "role": "naval",
+   "cell": [
+    30,
+    8
    ],
    "slot": 2,
    "unit": "Kilo-class Submarine"
@@ -384,8 +380,8 @@
   {
    "role": "naval",
    "cell": [
-    32,
-    11
+    29,
+    10
    ],
    "slot": 2,
    "unit": "Kilo-class Submarine"
@@ -393,8 +389,8 @@
   {
    "role": "rotary",
    "cell": [
-    43,
-    23
+    39,
+    20
    ],
    "slot": 2,
    "unit": "Ka-27PL Helix"
@@ -402,8 +398,8 @@
   {
    "role": "fixed_wing",
    "cell": [
-    41,
-    20
+    40,
+    19
    ],
    "slot": 2,
    "unit": "Su-24M Fencer"
@@ -411,7 +407,7 @@
   {
    "role": "air_defense",
    "cell": [
-    42,
+    40,
     20
    ],
    "slot": 2,
@@ -420,8 +416,8 @@
   {
    "role": "artillery",
    "cell": [
-    41,
-    24
+    37,
+    18
    ],
    "slot": 2,
    "unit": "Tornado-S"
@@ -429,8 +425,8 @@
   {
    "role": "armor",
    "cell": [
-    42,
-    24
+    37,
+    17
    ],
    "slot": 2,
    "unit": "T-72B3M"
@@ -438,8 +434,8 @@
   {
    "role": "ifv",
    "cell": [
-    43,
-    24
+    38,
+    17
    ],
    "slot": 2,
    "unit": "BMP-3"
@@ -447,8 +443,8 @@
   {
    "role": "infantry",
    "cell": [
-    45,
-    22
+    39,
+    17
    ],
    "slot": 2,
    "unit": "Motor Rifle Squad"
@@ -456,8 +452,8 @@
   {
    "role": "infantry",
    "cell": [
-    44,
-    23
+    37,
+    21
    ],
    "slot": 2,
    "unit": "Motor Rifle Squad"
@@ -502,7 +498,7 @@
     {
      "role": "naval",
      "cell": [
-      40,
+      35,
       5
      ],
      "slot": 0,
@@ -511,7 +507,7 @@
     {
      "role": "naval",
      "cell": [
-      41,
+      36,
       5
      ],
      "slot": 0,
@@ -527,25 +523,25 @@
    "text": "Torpedo away. That is one less hull in the gulf. Keep pushing, Komandor."
   },
   {
-   "turn": 15,
+   "turn": 17,
    "speaker": "Komandor Wiktor Sadowiec",
    "role": "Polish Baltic flotilla",
    "nation_slot": 0,
    "text": "Five turns left before they bring the bombers up. Finish it."
   }
  ],
- "objective": "Defeat Russia within 20 turns: sink its squadron and army, or capture Kaliningrad. A German naval group fights beside you.",
- "unit_cap": 50,
+ "objective": "Defeat Russia within 22 turns: sink its squadron and army, or capture Kaliningrad. A German naval group fights beside you.",
+ "unit_cap": 36,
  "place_names": [
   {
    "cell": [
-    30,
-    30
+    26,
+    27
    ],
    "name": "Krynica Morska"
   }
  ],
  "real_area": "17.60E..20.85E, 54.24N..55.30N, 210 x 121 km",
- "turn_limit": 20,
+ "turn_limit": 22,
  "on_turn_limit": "slot0_loses"
 }

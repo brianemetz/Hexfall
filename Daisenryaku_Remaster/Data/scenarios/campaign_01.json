@@ -4,38 +4,34 @@
  "campaign_only": true,
  "starting_funds": 1200,
  "map": [
-  "g..ggggggggggggggggffffffffWfWffgggggg..ggfggg",
-  "...gggggggggggggggggffffffffWWWLLggggg..ggfffg",
-  "..gfggggggggggggggggfffffffffWLLLCg..g..ggffff",
-  ".gffffggggggggggggggffffCgggfLLWggf......gfffg",
-  "ggfffffffgggggggggggWfgg.g.gff.Wgggg......gggg",
-  "fffffffffffgggggggggfffg.....Cgggffg........g.",
-  "gfWfffWWffffF=====Fffgfggggggggggggfg.........",
-  "ffffffWfffffg.ggff==gggggggggggggggggg........",
-  "fffffffffffff.gfffgg=ggggggggggggggggg.g......",
-  "fffgggffffffgggfffgg=ggCgggggggggggggggg.....w",
-  "ffg...gggffggggfffffg=g=gggggggggggggggg.....w",
-  "gg....gg.ggggfgffffff==ggggggggg.......g......",
-  ".......g.======CffWfff=ggggggf.....g....g.....",
-  ".......g=...gfgfWLL.f=fggggggf......gg........",
-  "......===...ggfffLfCff=Wggggfgg..C........g...",
-  ".....=L.ggggggffLW=ffW=LWWfffggg=...ggg..gggg.",
-  ".....=gLgggff.ffff=gLL.=LLWgfggg=..ggggggggggg",
-  ".....=LLgggffgffg=.LLW=C.LWfgC==...ggggggggggg",
-  "gg....FLggfffffg.=wwLW=g.LLfgg=......LgWwwwggg",
-  "ggg..=wwggfffff..Cwww=..fggffg=ww...LLLwwwwggg",
-  "ggg..=wwLgfffff..=www=.gffgfgg.=w=C.WLLCwwgggg",
-  "ffg.=www..gffffg=====.gffggffg======.WL=...gAg",
-  "fA===.ww.gfffffff=.....gfggggF=.....=wWW=====.",
-  "fffg=.ww.gffffff=g.....Wgggggggg....=====.....",
-  "Wff.=....gffffff=g.g...Lggggfffffg..=wwww=w...",
-  "Wgfg====AffffffKf.....WLWggffWfffff=.wwww=w...",
-  "gWf.=.LLLfffffff=.....LLLggffWfffff=.wwww=C..g",
-  "WWf==gLLgfffffff=g...WLLW.ggfffffff=.www=w....",
-  "WW==g=gggfffffffg=....WLW...gggFffg.=====.....",
-  ".=fff=fffLffffff=......W......g====K.....gg.gg",
-  ".FffffFfffffggfg=..ww..........gg........ggfff",
-  "fffWff==========gggwwwwwwwwwwww..w.......ggfff"
+  "g..ggggggggggggggggffffffffWfWffgggggg..",
+  "...gggF=========Cgggffffffff.fffgggggg..",
+  "..gggggggggggggg=gggffCffffffCfffgg..g..",
+  ".gffffggggggggg=gggWffgfffffffffffg.....",
+  ".gffffffgggggggg=ggWffgggCggWWfffgg.....",
+  "gffffffffg.ggggg=ggfffgg.g.LLLgggg......",
+  "fffffffffggffffgg=gfffggggggLLfgggg.....",
+  "ffffffffffgfffffg=ggggggggggLgggggg.....",
+  "fggfgffffffffgffggCggggggggggWggggg..ggg",
+  "ggffgffffffgg.gfg=ggggC===ggggggggg..ggg",
+  "fffFggffffg.=C..g=gggggggg=gggggggg..ggg",
+  "fff=ggfffff=.....=.ggggggg=gg.ggg....ggg",
+  "ffff=.ggC===.....w=wgggggfgC===gg.......",
+  "ffff=L.=gfg.....wwFwWWW.ggffff=gg.......",
+  "ffff=gL.=gg.....ww=LLLLW.gffffg=g..gg...",
+  "fff=gLgg=..ggg...=LLLLWLWWgfff=.gggggggg",
+  "ffg=.gLg==..ggggg=..LLLwLLWggg.=ggggg.gg",
+  "ggg=====.=ggfgfC=.WLLWL.ALLWg..=Cgggg..g",
+  "ggg=..wLw.=gggg=..ggL...=LLLW..=g=ggg..g",
+  ".==...wwww=====...gWf...=LWL..=.g=ggg=Cg",
+  ".A...wwww.=.g.=...gfg....=wL..F...====.g",
+  "g....wwww=gggK....WWgg...=...=...=....gg",
+  "....w=====.g.g....WLgggg..=..==..=...ggg",
+  "g...FLLw........W.LLWfffggC=======...ggg",
+  "gf..=.Lww........LLLWffffgfgg..=g.=...gg",
+  "fg=====FL........WfWfgffffffg..Kfg===.gg",
+  "fA=..........w...gfgffgfffffg.ggfg...Fgg",
+  "ggg...............ggggggfffffggggggg..gg"
  ],
  "slots": [
   {
@@ -54,7 +50,7 @@
    "default_nation": "Belarus",
    "default_controller": "ai",
    "team": 1,
-   "funds": 1700
+   "funds": 1500
   },
   {
    "default_nation": "Russia",
@@ -66,125 +62,125 @@
  "properties": [
   {
    "cell": [
-    15,
-    25
+    13,
+    21
    ],
    "slot": 0,
    "name": "E\u0142k"
   },
   {
    "cell": [
-    6,
-    18
+    3,
+    10
    ],
    "slot": 0
   },
   {
    "cell": [
-    6,
-    30
+    4,
+    23
    ],
    "slot": 0
   },
   {
    "cell": [
-    17,
-    19
+    15,
+    17
    ],
    "slot": 0,
    "name": "Olecko"
   },
   {
    "cell": [
-    15,
-    12
+    13,
+    10
    ],
    "slot": 0,
    "name": "Goldap"
   },
   {
    "cell": [
-    19,
-    14
+    8,
+    12
    ],
    "slot": 0
   },
   {
    "cell": [
     1,
-    22
+    20
    ],
    "slot": 0
   },
   {
    "cell": [
-    8,
+    1,
+    26
+   ],
+   "slot": 1
+  },
+  {
+   "cell": [
+    7,
     25
    ],
    "slot": 1
   },
   {
    "cell": [
-    1,
-    30
-   ],
-   "slot": 1
-  },
-  {
-   "cell": [
-    35,
-    29
+    31,
+    25
    ],
    "slot": 2,
    "name": "Hrodna"
   },
   {
    "cell": [
-    31,
-    28
-   ],
-   "slot": 2
-  },
-  {
-   "cell": [
-    29,
-    22
-   ],
-   "slot": 2
-  },
-  {
-   "cell": [
-    39,
-    20
-   ],
-   "slot": 2,
-   "name": "Druskininkai"
-  },
-  {
-   "cell": [
-    42,
+    37,
     26
    ],
    "slot": 2
   },
   {
    "cell": [
-    34,
+    30,
     20
    ],
    "slot": 2
   },
   {
    "cell": [
-    44,
-    21
+    32,
+    17
+   ],
+   "slot": 2,
+   "name": "Druskininkai"
+  },
+  {
+   "cell": [
+    38,
+    19
    ],
    "slot": 2
   },
   {
    "cell": [
-    12,
-    6
+    26,
+    23
+   ],
+   "slot": 2
+  },
+  {
+   "cell": [
+    24,
+    17
+   ],
+   "slot": 2
+  },
+  {
+   "cell": [
+    6,
+    1
    ],
    "slot": 3
   }
@@ -193,8 +189,8 @@
   {
    "role": "armor",
    "cell": [
-    19,
-    19
+    16,
+    16
    ],
    "slot": 0,
    "unit": "K2PL"
@@ -202,8 +198,8 @@
   {
    "role": "armor",
    "cell": [
-    20,
-    19
+    17,
+    16
    ],
    "slot": 0,
    "unit": "PT-91 Twardy"
@@ -211,8 +207,8 @@
   {
    "role": "ifv",
    "cell": [
-    18,
-    19
+    15,
+    16
    ],
    "slot": 0,
    "unit": "Borsuk IFV"
@@ -220,8 +216,8 @@
   {
    "role": "ifv",
    "cell": [
-    19,
-    18
+    15,
+    15
    ],
    "slot": 0,
    "unit": "Rosomak APC"
@@ -229,8 +225,8 @@
   {
    "role": "infantry",
    "cell": [
-    19,
-    20
+    16,
+    15
    ],
    "slot": 0,
    "unit": "Polish Rifle Squad"
@@ -238,8 +234,8 @@
   {
    "role": "infantry",
    "cell": [
-    20,
-    20
+    16,
+    17
    ],
    "slot": 0,
    "unit": "Polish Rifle Squad"
@@ -247,8 +243,8 @@
   {
    "role": "infantry",
    "cell": [
-    21,
-    19
+    18,
+    16
    ],
    "slot": 0,
    "unit": "Polish Rifle Squad"
@@ -256,8 +252,8 @@
   {
    "role": "infantry",
    "cell": [
-    21,
-    18
+    17,
+    15
    ],
    "slot": 0,
    "unit": "Polish Rifle Squad"
@@ -265,8 +261,8 @@
   {
    "role": "artillery",
    "cell": [
-    21,
-    20
+    17,
+    17
    ],
    "slot": 0,
    "unit": "AHS Krab"
@@ -274,8 +270,8 @@
   {
    "role": "air_defense",
    "cell": [
-    18,
-    18
+    14,
+    16
    ],
    "slot": 0,
    "unit": "Poprad SHORAD"
@@ -283,8 +279,8 @@
   {
    "role": "ifv",
    "cell": [
-    18,
-    20
+    14,
+    15
    ],
    "slot": 0,
    "unit": "Jelcz 662 Supply"
@@ -292,8 +288,8 @@
   {
    "role": "rotary",
    "cell": [
-    17,
-    19
+    15,
+    17
    ],
    "slot": 0,
    "unit": "Mi-24W Hind"
@@ -301,8 +297,8 @@
   {
    "role": "rotary",
    "cell": [
-    8,
-    25
+    1,
+    26
    ],
    "slot": 1,
    "unit": "OH-58D Kiowa Warrior"
@@ -310,8 +306,8 @@
   {
    "role": "armor",
    "cell": [
-    30,
-    20
+    26,
+    19
    ],
    "slot": 2,
    "unit": "T-72B3"
@@ -319,8 +315,8 @@
   {
    "role": "armor",
    "cell": [
-    31,
-    20
+    28,
+    18
    ],
    "slot": 2,
    "unit": "T-72B3"
@@ -328,8 +324,8 @@
   {
    "role": "armor",
    "cell": [
-    29,
-    20
+    27,
+    17
    ],
    "slot": 2,
    "unit": "T-72BM"
@@ -337,7 +333,16 @@
   {
    "role": "ifv",
    "cell": [
-    29,
+    24,
+    18
+   ],
+   "slot": 2,
+   "unit": "BTR-82A"
+  },
+  {
+   "role": "ifv",
+   "cell": [
+    24,
     19
    ],
    "slot": 2,
@@ -346,17 +351,8 @@
   {
    "role": "ifv",
    "cell": [
-    30,
-    19
-   ],
-   "slot": 2,
-   "unit": "BTR-82A"
-  },
-  {
-   "role": "ifv",
-   "cell": [
-    29,
-    21
+    26,
+    16
    ],
    "slot": 2,
    "unit": "Cayman Armored Car"
@@ -364,8 +360,8 @@
   {
    "role": "infantry",
    "cell": [
-    30,
-    21
+    27,
+    16
    ],
    "slot": 2,
    "unit": "Belarusian Rifle Squad"
@@ -373,7 +369,7 @@
   {
    "role": "infantry",
    "cell": [
-    32,
+    25,
     20
    ],
    "slot": 2,
@@ -382,8 +378,8 @@
   {
    "role": "infantry",
    "cell": [
-    31,
-    19
+    26,
+    20
    ],
    "slot": 2,
    "unit": "Belarusian Rifle Squad"
@@ -391,8 +387,8 @@
   {
    "role": "artillery",
    "cell": [
-    31,
-    21
+    29,
+    18
    ],
    "slot": 2,
    "unit": "Polonez MLRS"
@@ -401,7 +397,7 @@
    "role": "artillery",
    "cell": [
     28,
-    20
+    17
    ],
    "slot": 2,
    "unit": "2S5 Giatsint"
@@ -419,7 +415,7 @@
    "role": "ifv",
    "cell": [
     28,
-    21
+    16
    ],
    "slot": 2,
    "unit": "MAZ-6317 Supply"
@@ -427,8 +423,8 @@
   {
    "role": "rotary",
    "cell": [
-    29,
-    18
+    24,
+    17
    ],
    "slot": 2,
    "unit": "Mi-35M"
@@ -436,8 +432,8 @@
   {
    "role": "ifv",
    "cell": [
-    13,
-    6
+    7,
+    1
    ],
    "slot": 3,
    "unit": "BRDM-2"
@@ -469,8 +465,8 @@
     {
      "role": "armor",
      "cell": [
-      9,
-      25
+      2,
+      26
      ],
      "slot": 1,
      "unit": "M1A2 SEPv3"
@@ -478,8 +474,8 @@
     {
      "role": "armor",
      "cell": [
-      7,
-      25
+      0,
+      26
      ],
      "slot": 1,
      "unit": "M1A2 SEPv3"
@@ -487,8 +483,8 @@
     {
      "role": "ifv",
      "cell": [
-      8,
-      24
+      0,
+      25
      ],
      "slot": 1,
      "unit": "M2 Bradley"
@@ -496,8 +492,8 @@
     {
      "role": "infantry",
      "cell": [
-      9,
-      24
+      1,
+      25
      ],
      "slot": 1,
      "unit": "US Army Rifle Squad"
@@ -505,8 +501,8 @@
     {
      "role": "rotary",
      "cell": [
-      9,
-      26
+      0,
+      27
      ],
      "slot": 1,
      "unit": "AH-64 Apache"
@@ -524,8 +520,8 @@
     {
      "role": "armor",
      "cell": [
-      11,
-      6
+      5,
+      1
      ],
      "slot": 3,
      "unit": "T-90M Proryv"
@@ -533,8 +529,8 @@
     {
      "role": "armor",
      "cell": [
-      11,
-      5
+      6,
+      0
      ],
      "slot": 3,
      "unit": "T-72B3M"
@@ -542,8 +538,8 @@
     {
      "role": "ifv",
      "cell": [
-      12,
-      5
+      7,
+      0
      ],
      "slot": 3,
      "unit": "BMP-3"
@@ -551,8 +547,8 @@
     {
      "role": "ifv",
      "cell": [
-      11,
-      7
+      6,
+      2
      ],
      "slot": 3,
      "unit": "BMP-3"
@@ -560,8 +556,8 @@
     {
      "role": "infantry",
      "cell": [
-      12,
-      7
+      7,
+      2
      ],
      "slot": 3,
      "unit": "Motor Rifle Squad"
@@ -569,8 +565,8 @@
     {
      "role": "artillery",
      "cell": [
-      14,
-      6
+      8,
+      1
      ],
      "slot": 3,
      "unit": "2S19 Msta"
@@ -578,8 +574,8 @@
     {
      "role": "rotary",
      "cell": [
-      12,
-      6
+      6,
+      1
      ],
      "slot": 3,
      "unit": "Ka-52 Alligator"
@@ -609,33 +605,26 @@
   }
  ],
  "objective": "Hold out for 12 turns, or destroy the Belarusian and Russian forces.",
- "unit_cap": 50,
+ "unit_cap": 30,
  "place_names": [
   {
    "cell": [
-    23,
-    17
-   ],
-   "name": "Suwalki"
-  },
-  {
-   "cell": [
-    29,
-    17
-   ],
-   "name": "Sejny"
-  },
-  {
-   "cell": [
-    29,
-    5
+    25,
+    4
    ],
    "name": "Marijampole"
   },
   {
    "cell": [
-    24,
-    3
+    27,
+    12
+   ],
+   "name": "Lazdijai"
+  },
+  {
+   "cell": [
+    22,
+    2
    ],
    "name": "Vilkaviskis"
   }

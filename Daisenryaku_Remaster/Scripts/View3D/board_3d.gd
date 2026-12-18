@@ -144,6 +144,7 @@ func setup(world_map):
 	build_water()
 	build_cursor()
 	build_cloud_shadows()
+	setup_battle_marks()
 
 
 # Loads the ground photo textures into texture arrays (one layer per
@@ -1317,3 +1318,235 @@ func update_weather_fx(delta: float):
 				lightning_timer = randf_range(4.0, 10.0)
 				lightning_left = randf_range(0.06, 0.14)
 				weather_sun.light_energy = 3.2
+
+
+# ------------------------------------------------------------
+# Battle marks: wrecks, craters and smoke left on the map
+# ------------------------------------------------------------
+# The rules live in WorldMap.battle_marks:
+#   { Vector2i cell: { "wrecks": [ { "role", "nation", "unit_name" } ],
+#                      "craters": int, "smoke": int (turns left) } }
+# and WorldMap emits battle_marks_changed(cell) when an entry changes
+# (cell (-9999, -9999) = rebuild everything, e.g. after loading a save).
+# This only draws them.
+
+const ALL_MARKS = Vector2i(-9999, -9999)
+
+class WreckRef:
+	var unit_name = ""
+	var nation = ""
+
+var marks_root: Node3D
+var mark_views = {}            # cell -> Node3D
+static var _burnt_material: StandardMaterial3D
+static var _crater_mesh: Mesh
+static var _smoke_mesh: QuadMesh
+
+
+func setup_battle_marks():
+	marks_root = Node3D.new()
+	marks_root.name = "BattleMarks"
+	add_child(marks_root)
+	if world.has_signal("battle_marks_changed"):
+		world.battle_marks_changed.connect(_on_battle_marks_changed)
+	_on_battle_marks_changed(ALL_MARKS)
+
+
+func _on_battle_marks_changed(cell: Vector2i):
+	var marks = world.get("battle_marks")
+	if typeof(marks) != TYPE_DICTIONARY:
+		return
+	if cell == ALL_MARKS:
+		for old in mark_views.values():
+			old.queue_free()
+		mark_views.clear()
+		for c in marks.keys():
+			build_marks(c, marks[c])
+		return
+	if mark_views.has(cell):
+		mark_views[cell].queue_free()
+		mark_views.erase(cell)
+	if marks.has(cell):
+		build_marks(cell, marks[cell])
+
+
+func build_marks(cell: Vector2i, entry: Dictionary):
+	if not cell_height.has(cell):
+		return
+	var view = Node3D.new()
+	view.name = "Marks_%d_%d" % [cell.x, cell.y]
+	marks_root.add_child(view)
+	mark_views[cell] = view
+	var mark_rng = RandomNumberGenerator.new()
+	mark_rng.seed = hash(cell) + 7
+	var center = cell_center(cell)
+	var look = look_for(cell)
+	var on_water = look.get("water", false) and not look.get("bridge", false)
+
+	# Craters: scorched, rimmed pits scattered across the hex.
+	if not on_water:
+		for i in min(int(entry.get("craters", 0)), 6):
+			var offset = Vector2(mark_rng.randf_range(-0.3, 0.3), mark_rng.randf_range(-0.25, 0.25))
+			var crater = MeshInstance3D.new()
+			crater.mesh = crater_mesh()
+			crater.material_override = Kit.vertex_color_material()
+			crater.position = surface_point(cell, center, offset) + Vector3(0, 0.003, 0)
+			crater.rotation.y = mark_rng.randf() * TAU
+			crater.scale = Vector3.ONE * mark_rng.randf_range(0.7, 1.3)
+			crater.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+			view.add_child(crater)
+
+	# Wrecks: the unit's own model, burnt out and knocked askew. Ships
+	# settle low in the water; aircraft lie broken on the ground.
+	var wrecks = entry.get("wrecks", [])
+	for i in min(wrecks.size(), 3):
+		var w = wrecks[i]
+		var ref = WreckRef.new()
+		ref.unit_name = str(w.get("unit_name", ""))
+		ref.nation = str(w.get("nation", ""))
+		var role = str(w.get("role", "armor"))
+		var model = UnitModels.make_model(ref, role)
+		if model == null:
+			continue
+		burn(model)
+		strip_moving_parts(model)
+		var holder = Node3D.new()
+		holder.add_child(model)
+		var spot = Vector2(mark_rng.randf_range(-0.18, 0.18), mark_rng.randf_range(-0.15, 0.15)) if wrecks.size() > 1 else Vector2.ZERO
+		holder.position = surface_point(cell, center, spot)
+		holder.rotation = Vector3(mark_rng.randf_range(-0.08, 0.08), mark_rng.randf() * TAU, mark_rng.randf_range(-0.1, 0.1))
+		# Smaller and lower than a live unit so the two are never confused.
+		holder.scale = Vector3(0.62, 0.5, 0.62)
+		if role == "naval":
+			holder.position.y = WATER_LEVEL - 0.05
+			holder.rotation.z = mark_rng.randf_range(0.15, 0.3)
+		elif role in ["fixed_wing", "bomber", "rotary"]:
+			holder.rotation.z = mark_rng.randf_range(0.2, 0.45)
+			holder.position.y -= 0.02
+		view.add_child(holder)
+
+	# Smoke: a slow column from burning wrecks or recent shelling.
+	var smoke_turns = int(entry.get("smoke", 0))
+	if smoke_turns > 0:
+		view.add_child(make_smoke(center + Vector3(0, get_stand_height(cell) - center.y + 0.05, 0), smoke_turns, not wrecks.is_empty()))
+
+
+static func burnt_material() -> StandardMaterial3D:
+	if _burnt_material == null:
+		_burnt_material = StandardMaterial3D.new()
+		_burnt_material.vertex_color_use_as_albedo = true
+		_burnt_material.vertex_color_is_srgb = true
+		_burnt_material.albedo_color = Color(0.22, 0.2, 0.18)
+		_burnt_material.roughness = 1.0
+		_burnt_material.cull_mode = BaseMaterial3D.CULL_DISABLED
+	return _burnt_material
+
+
+# Every mesh in the wreck gets the charred material (vertex colours keep a
+# hint of the old paint).
+static func burn(node: Node):
+	var stack = [node]
+	while not stack.is_empty():
+		var n = stack.pop_back()
+		if n is MeshInstance3D:
+			n.material_override = burnt_material()
+		for child in n.get_children():
+			stack.append(child)
+
+
+# Turret knocked round, gun drooping, rotors gone.
+static func strip_moving_parts(model: Node3D):
+	var stack = [model]
+	while not stack.is_empty():
+		var n = stack.pop_back()
+		if n is Node3D:
+			match String(n.name):
+				"Turret":
+					n.rotation.y = randf_range(-1.2, 1.2)
+				"Gun":
+					n.rotation.x = -0.25
+				"Rotor", "TailRotor", "Radar":
+					n.visible = false
+		for child in n.get_children():
+			stack.append(child)
+
+
+static func crater_mesh() -> Mesh:
+	if _crater_mesh != null:
+		return _crater_mesh
+	# A shallow pit with a raised lip, scorched black in the middle and
+	# brown earth on the rim.
+	var st = SurfaceTool.new()
+	st.begin(Mesh.PRIMITIVE_TRIANGLES)
+	var rings = [[0.0, 0.002, Color(0.08, 0.07, 0.06)], [0.045, 0.004, Color(0.16, 0.13, 0.1)],
+		[0.08, 0.016, Color(0.42, 0.35, 0.26)], [0.11, 0.004, Color(0.46, 0.4, 0.3)]]
+	var sides = 14
+	for r in rings.size() - 1:
+		for i in sides:
+			var a0 = TAU * i / sides
+			var a1 = TAU * (i + 1) / sides
+			var wob0 = 1.0 + 0.15 * sin(a0 * 3.0 + r)
+			var wob1 = 1.0 + 0.15 * sin(a1 * 3.0 + r)
+			var p = []
+			for ring in [r, r + 1]:
+				var rad = rings[ring][0]
+				p.append([Vector3(cos(a0) * rad * wob0, rings[ring][1], sin(a0) * rad * wob0), rings[ring][2]])
+				p.append([Vector3(cos(a1) * rad * wob1, rings[ring][1], sin(a1) * rad * wob1), rings[ring][2]])
+			for tri in [[p[0], p[2], p[3]], [p[0], p[3], p[1]]]:
+				for v in tri:
+					st.set_color(v[1])
+					st.add_vertex(v[0])
+	st.generate_normals()
+	_crater_mesh = st.commit()
+	return _crater_mesh
+
+
+func make_smoke(at: Vector3, turns: int, burning: bool) -> CPUParticles3D:
+	var p = CPUParticles3D.new()
+	p.name = "Smoke"
+	p.position = at
+	p.amount = 18 + 6 * min(turns, 3)
+	p.lifetime = 5.0
+	p.preprocess = 5.0
+	p.local_coords = false
+	p.emission_shape = CPUParticles3D.EMISSION_SHAPE_SPHERE
+	p.emission_sphere_radius = 0.06
+	p.direction = Vector3(0.15, 1, 0)
+	p.spread = 12.0
+	p.gravity = Vector3(0.03, 0.04, 0.0)
+	p.initial_velocity_min = 0.06
+	p.initial_velocity_max = 0.12
+	p.scale_amount_min = 0.6
+	p.scale_amount_max = 1.0
+	var grow = Curve.new()
+	grow.add_point(Vector2(0, 0.35))
+	grow.add_point(Vector2(1, 1.6))
+	p.scale_amount_curve = grow
+	var ramp = Gradient.new()
+	var core = Color(0.06, 0.055, 0.05, 0.85) if burning else Color(0.3, 0.29, 0.28, 0.6)
+	ramp.colors = PackedColorArray([core, Color(0.22, 0.22, 0.22, 0.5), Color(0.45, 0.45, 0.47, 0.0)])
+	ramp.offsets = PackedFloat32Array([0.0, 0.5, 1.0])
+	p.color_ramp = ramp
+	if _smoke_mesh == null:
+		_smoke_mesh = QuadMesh.new()
+		_smoke_mesh.size = Vector2(0.16, 0.16)
+		var m = StandardMaterial3D.new()
+		m.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+		m.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+		m.billboard_mode = BaseMaterial3D.BILLBOARD_PARTICLES
+		m.vertex_color_use_as_albedo = true
+		m.albedo_texture = soft_puff_texture()
+		_smoke_mesh.material = m
+	p.mesh = _smoke_mesh
+	p.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	return p
+
+
+static func soft_puff_texture() -> Texture2D:
+	var img = Image.create(32, 32, false, Image.FORMAT_RGBA8)
+	for y in 32:
+		for x in 32:
+			var d = Vector2(x - 15.5, y - 15.5).length() / 15.5
+			var a = clamp(1.0 - d, 0.0, 1.0)
+			img.set_pixel(x, y, Color(1, 1, 1, a * a))
+	return ImageTexture.create_from_image(img)

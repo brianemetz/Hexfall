@@ -39,6 +39,13 @@ func play_turn(nation):
 	if world.game_over:
 		return
 
+	# Turn to meet the closest enemy it knows about, so flanks and rears
+	# are not left open (only units that moved; dug-in units stay put).
+	var seen = world.fog.compute_visible(nation) if world.fog.enabled else null
+	for unit in units:
+		if is_instance_valid(unit) and unit.is_in_group("units") and unit.category != "air" and unit.has_moved:
+			world.face_nearest_enemy(unit, seen)
+
 	await clear_production_sites(nation)
 	build_units(nation)
 	await wait(STEP_DELAY)

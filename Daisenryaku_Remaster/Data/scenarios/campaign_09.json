@@ -4,44 +4,40 @@
  "campaign_only": true,
  "starting_funds": 600,
  "map": [
-  "MhMhMMhMMMhMhhMhhhMMhh.ggghs~~~~~~~~~~~~~~~~~~~~~~~~~~",
-  "hhhhhMhhMMMhfhhghMMhMhP.sss~~~~~~~~~~~~~~~~~~~~~~~~~~~",
-  "hAhhhhhMMMMMhhfhhhMMhh=ss~~~~~~~~~~~~~~~~~~~~~~~~~~~~~",
-  "h=hMhMhMMMhMhWfhhMhhMh=hs~~~~~~~~~~~~~~~~~~~~~~~~~~~~~",
-  "hg=MMMMh.hMMMhfhh.hhhh=.s~~~~~~~~~~~~~~~~~~~~~~~~~~~~~",
-  "gh=hMMh.Chhhhhh=C====Phs~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~",
-  "hhh=MMhhh=Mhhhh=hh=ghhss~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~",
-  "hhM=Mhhh=hhMhh=ghgPgss~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~",
-  "ghhh=====hfhhh=ghgsss~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~",
-  "..hghhhh=====Khs.s~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~",
-  ".h.ghhhhfCfsssssss~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~",
-  "...hhMhhfsssssgss~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~",
-  ".h.hhhhhssssssss~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~",
-  "..hhCghgssss~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~",
-  "w..hhhghss~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~",
-  "...hfgsss~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~",
-  "...fsssss~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~",
-  ".ssssss~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~",
-  ".ssssss~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~",
-  "ssssss~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~",
-  ".ssss~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~",
-  "ssss~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~",
-  "h.s~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~",
-  "..s~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~",
-  "wss~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~",
-  "ws~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~",
-  "ws~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~",
-  "ws~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~",
-  ".s~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~",
-  "gs~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~",
-  "sfs~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~",
-  "gss~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~",
-  "ssss~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~",
-  "sss~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~",
-  "ssss~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~",
-  "sssss~~~s~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~",
-  "gsssss~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~",
-  "...sss~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~"
+  "MhhhMMMMMhhhhhhMMMhhww.hs~~~~~~~~~~~~~~~~~~~~~~~",
+  "MhhhhhMMMMhhhgfMMh==Csss~~~~~~~~~~~~~~~~~~~~~~~~",
+  "hhhhMhMMMMMhhhfhMM=hhs~~~~~~~~~~~~~~~~~~~~~~~~~~",
+  "hhMMMhMMMhMMhhf===Mhhs~~~~~~~~~~~~~~~~~~~~~~~~~~",
+  "MghMMMhMhhhMhh=Chhhhhs~~~~~~~~~~~~~~~~~~~~~~~~~~",
+  "hhhMhhhhMhhMh=fg.hgss~~~~~~~~~~~~~~~~~~~~~~~~~~~",
+  "ghhhhMh.hhMMh=hh..ss~~~~~~~~~~~~~~~~~~~~~~~~~~~~",
+  ".hhhhh.h.hhh=hfgss~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~",
+  ".hh=========Kgsgs~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~",
+  ".h=hhhhw=sssssss~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~",
+  ".h=hhMh.Pssssss~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~",
+  "h=hhh.hssssss~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~",
+  "gChhh.hsss~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~",
+  "gg.hhsss~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~",
+  "....ssss~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~",
+  ".sssss~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~",
+  ".sssss~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~",
+  "sssss~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~",
+  ".ssss~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~",
+  "ss~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~",
+  "w.s~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~",
+  "hs~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~",
+  "hs~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~",
+  "s~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~",
+  "gs~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~",
+  "gs~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~",
+  "ss~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~",
+  "ss~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~",
+  "shs~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~",
+  "sss~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~",
+  "ssss~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~",
+  "ssss~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~",
+  "wssss~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~",
+  "ww.ss~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~"
  ],
  "slots": [
   {
@@ -60,52 +56,38 @@
    "default_nation": "North Korea",
    "default_controller": "ai",
    "team": 1,
-   "funds": 1600
+   "funds": 900
   }
  ],
  "properties": [
   {
    "cell": [
-    13,
-    9
+    12,
+    8
    ],
    "slot": 2,
    "name": "Sinpo"
   },
   {
    "cell": [
-    16,
-    5
+    15,
+    4
    ],
    "slot": 2,
    "name": "Pukchong"
   },
   {
    "cell": [
-    9,
-    10
+    20,
+    1
    ],
    "slot": 2,
-   "name": "Hongwon"
+   "name": "Riwon"
   },
   {
    "cell": [
-    1,
-    2
-   ],
-   "slot": 2
-  },
-  {
-   "cell": [
-    21,
-    5
-   ],
-   "slot": 2
-  },
-  {
-   "cell": [
-    22,
-    1
+    8,
+    10
    ],
    "slot": 2
   }
@@ -114,8 +96,8 @@
   {
    "role": "naval",
    "cell": [
-    40,
-    17
+    35,
+    15
    ],
    "slot": 0,
    "unit": "Izumo-class Carrier",
@@ -127,8 +109,8 @@
   {
    "role": "naval",
    "cell": [
-    41,
-    17
+    36,
+    15
    ],
    "slot": 0,
    "unit": "Maya-class Destroyer"
@@ -136,8 +118,8 @@
   {
    "role": "naval",
    "cell": [
-    39,
-    17
+    34,
+    15
    ],
    "slot": 0,
    "unit": "Kongo-class Destroyer"
@@ -145,8 +127,8 @@
   {
    "role": "naval",
    "cell": [
-    40,
-    16
+    35,
+    14
    ],
    "slot": 0,
    "unit": "Akizuki-class Destroyer"
@@ -154,7 +136,16 @@
   {
    "role": "naval",
    "cell": [
-    41,
+    36,
+    14
+   ],
+   "slot": 0,
+   "unit": "Mogami-class Frigate"
+  },
+  {
+   "role": "naval",
+   "cell": [
+    35,
     16
    ],
    "slot": 0,
@@ -163,17 +154,8 @@
   {
    "role": "naval",
    "cell": [
-    40,
-    18
-   ],
-   "slot": 0,
-   "unit": "Mogami-class Frigate"
-  },
-  {
-   "role": "naval",
-   "cell": [
-    41,
-    18
+    36,
+    16
    ],
    "slot": 0,
    "unit": "Taigei-class Submarine"
@@ -181,8 +163,22 @@
   {
    "role": "naval",
    "cell": [
-    43,
-    30
+    37,
+    15
+   ],
+   "slot": 0,
+   "unit": "Osumi-class Landing Ship",
+   "cargo": [
+    "JGSDF Rifle Squad",
+    "JGSDF Rifle Squad",
+    "Special Forces Group"
+   ]
+  },
+  {
+   "role": "naval",
+   "cell": [
+    39,
+    27
    ],
    "slot": 1,
    "unit": "Nimitz-class Carrier",
@@ -195,8 +191,8 @@
   {
    "role": "naval",
    "cell": [
-    44,
-    30
+    40,
+    27
    ],
    "slot": 1,
    "unit": "Ticonderoga Cruiser"
@@ -204,8 +200,8 @@
   {
    "role": "naval",
    "cell": [
-    42,
-    30
+    38,
+    27
    ],
    "slot": 1,
    "unit": "Arleigh Burke Flight III"
@@ -213,8 +209,8 @@
   {
    "role": "naval",
    "cell": [
-    42,
-    29
+    39,
+    26
    ],
    "slot": 1,
    "unit": "Virginia-class Submarine"
@@ -222,17 +218,8 @@
   {
    "role": "naval",
    "cell": [
-    16,
-    13
-   ],
-   "slot": 2,
-   "unit": "Najin-class Frigate"
-  },
-  {
-   "role": "naval",
-   "cell": [
-    17,
-    13
+    14,
+    12
    ],
    "slot": 2,
    "unit": "Najin-class Frigate"
@@ -241,7 +228,16 @@
    "role": "naval",
    "cell": [
     15,
-    13
+    12
+   ],
+   "slot": 2,
+   "unit": "Najin-class Frigate"
+  },
+  {
+   "role": "naval",
+   "cell": [
+    13,
+    12
    ],
    "slot": 2,
    "unit": "Choe Hyon-class Destroyer"
@@ -249,8 +245,8 @@
   {
    "role": "naval",
    "cell": [
-    16,
-    12
+    13,
+    11
    ],
    "slot": 2,
    "unit": "Nampo-class Corvette"
@@ -258,8 +254,8 @@
   {
    "role": "naval",
    "cell": [
-    17,
-    12
+    14,
+    11
    ],
    "slot": 2,
    "unit": "Nampo-class Corvette"
@@ -267,47 +263,11 @@
   {
    "role": "naval",
    "cell": [
-    16,
-    14
-   ],
-   "slot": 2,
-   "unit": "Nampo-class Corvette"
-  },
-  {
-   "role": "naval",
-   "cell": [
-    17,
-    14
-   ],
-   "slot": 2,
-   "unit": "Sang-O Submarine"
-  },
-  {
-   "role": "naval",
-   "cell": [
-    18,
+    13,
     13
    ],
    "slot": 2,
-   "unit": "Sang-O Submarine"
-  },
-  {
-   "role": "naval",
-   "cell": [
-    18,
-    12
-   ],
-   "slot": 2,
-   "unit": "Sang-O Submarine"
-  },
-  {
-   "role": "naval",
-   "cell": [
-    18,
-    14
-   ],
-   "slot": 2,
-   "unit": "Romeo-class Submarine"
+   "unit": "Nampo-class Corvette"
   },
   {
    "role": "naval",
@@ -316,13 +276,49 @@
     13
    ],
    "slot": 2,
+   "unit": "Sang-O Submarine"
+  },
+  {
+   "role": "naval",
+   "cell": [
+    16,
+    12
+   ],
+   "slot": 2,
+   "unit": "Sang-O Submarine"
+  },
+  {
+   "role": "naval",
+   "cell": [
+    15,
+    11
+   ],
+   "slot": 2,
+   "unit": "Sang-O Submarine"
+  },
+  {
+   "role": "naval",
+   "cell": [
+    15,
+    13
+   ],
+   "slot": 2,
+   "unit": "Romeo-class Submarine"
+  },
+  {
+   "role": "naval",
+   "cell": [
+    12,
+    12
+   ],
+   "slot": 2,
    "unit": "Romeo-class Submarine"
   },
   {
    "role": "fixed_wing",
    "cell": [
-    11,
-    7
+    9,
+    6
    ],
    "slot": 2,
    "unit": "MiG-29 Fulcrum"
@@ -330,8 +326,8 @@
   {
    "role": "fixed_wing",
    "cell": [
-    12,
-    7
+    10,
+    6
    ],
    "slot": 2,
    "unit": "Su-25K"
@@ -339,8 +335,8 @@
   {
    "role": "artillery",
    "cell": [
-    10,
-    7
+    8,
+    6
    ],
    "slot": 2,
    "unit": "KN-25 MLRS"
@@ -348,8 +344,8 @@
   {
    "role": "air_defense",
    "cell": [
-    11,
-    6
+    8,
+    5
    ],
    "slot": 2,
    "unit": "Pongae-5 SAM"
@@ -357,8 +353,8 @@
   {
    "role": "infantry",
    "cell": [
-    12,
-    6
+    9,
+    5
    ],
    "slot": 2,
    "unit": "KPA Rifle Squad"
@@ -366,8 +362,8 @@
   {
    "role": "infantry",
    "cell": [
-    11,
-    8
+    8,
+    7
    ],
    "slot": 2,
    "unit": "KPA Rifle Squad"
@@ -403,6 +399,33 @@
    "text": "Nobody is landing anywhere. LANTERN is showing them our landing a week early, so they come out to fight. Good. Let them come."
   },
   {
+   "turn": 5,
+   "speaker": "Cdr. Isamu Kurogane",
+   "role": "Escort Group Kestrel",
+   "nation_slot": 0,
+   "text": "Second escort division has caught up with us. Two more hulls on the line.",
+   "units": [
+    {
+     "role": "naval",
+     "cell": [
+      42,
+      16
+     ],
+     "slot": 0,
+     "unit": "Hatsuyuki-class Destroyer"
+    },
+    {
+     "role": "naval",
+     "cell": [
+      43,
+      16
+     ],
+     "slot": 0,
+     "unit": "Mogami-class Frigate"
+    }
+   ]
+  },
+  {
    "turn": 7,
    "speaker": "Signals intercept",
    "role": "North Korean Coastal Command",
@@ -412,8 +435,8 @@
     {
      "role": "naval",
      "cell": [
-      19,
-      11
+      16,
+      10
      ],
      "slot": 0,
      "unit": "Sang-O Submarine"
@@ -421,8 +444,8 @@
     {
      "role": "naval",
      "cell": [
-      20,
-      11
+      17,
+      10
      ],
      "slot": 0,
      "unit": "Romeo-class Submarine"
@@ -430,11 +453,39 @@
     {
      "role": "naval",
      "cell": [
-      18,
-      11
+      15,
+      10
      ],
      "slot": 0,
      "unit": "Nampo-class Corvette"
+    }
+   ]
+  },
+  {
+   "turn": 9,
+   "speaker": "Capt. Marisol Vantreese",
+   "role": "USS Harbinger",
+   "nation_slot": 1,
+   "text": "A destroyer and a boat from the Seventh Fleet are joining. Use them.",
+   "force_slot": 1,
+   "units": [
+    {
+     "role": "naval",
+     "cell": [
+      42,
+      28
+     ],
+     "slot": 1,
+     "unit": "Arleigh Burke"
+    },
+    {
+     "role": "naval",
+     "cell": [
+      43,
+      28
+     ],
+     "slot": 1,
+     "unit": "Virginia-class Submarine"
     }
    ]
   },
@@ -446,18 +497,18 @@
    "text": "Their pens at Sinpo are nearly empty. Six more turns and the approaches are ours."
   }
  ],
- "objective": "Defeat North Korea within 18 turns: sink its fleet and coastal forces, or capture the naval base at Sinpo. A US carrier group fights beside you.",
- "unit_cap": 50,
+ "objective": "Defeat North Korea within 18 turns: sink its fleet and coastal forces, or land your troops and capture the naval base at Sinpo. A US carrier group fights beside you.",
+ "unit_cap": 30,
  "place_names": [
   {
    "cell": [
-    4,
-    13
+    1,
+    12
    ],
-   "name": "Toejo"
+   "name": "Hamhung"
   }
  ],
- "real_area": "127.50E..130.13E, 39.14N..40.35N, 226 x 138 km",
+ "real_area": "127.50E..130.13E, 39.13N..40.35N, 227 x 139 km",
  "turn_limit": 18,
  "on_turn_limit": "slot0_loses"
 }

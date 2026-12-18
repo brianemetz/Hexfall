@@ -64,7 +64,7 @@
    "default_nation": "North Korea",
    "default_controller": "ai",
    "team": 1,
-   "funds": 2000
+   "funds": 1700
   }
  ],
  "properties": [
@@ -800,17 +800,17 @@
    "text": "This is Qiao. My ships are standing off, as agreed. Good hunting. I want to see the face of the thing that nearly started our war."
   },
   {
-   "turn": 20,
+   "turn": 22,
    "speaker": "Gen. Adrian Kettering",
    "role": "Joint Task Force HEXFALL",
    "nation_slot": 0,
    "text": "Six turns. Everything we have goes at the headquarters now."
   }
  ],
- "objective": "Destroy the LANTERN relay within 26 turns: capture the North Korean headquarters or defeat its forces.",
- "unit_cap": 55,
+ "objective": "Destroy the LANTERN relay within 28 turns: capture the North Korean headquarters or defeat its forces.",
+ "unit_cap": 45,
  "place_names": [],
  "real_area": "126.30E..128.58E, 38.96N..40.00N, 197 x 118 km",
- "turn_limit": 26,
+ "turn_limit": 28,
  "on_turn_limit": "slot0_loses"
 }

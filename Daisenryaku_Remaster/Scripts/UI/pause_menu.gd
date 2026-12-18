@@ -74,6 +74,12 @@ func show_main_page(note := ""):
 		show_main_page("Saved." if path != "" else "Save failed."))
 	content.add_child(save)
 
+	var report = UIStyle.button("Battle Report")
+	report.pressed.connect(func():
+		close()
+		world.show_battle_report(world.game_over))
+	content.add_child(report)
+
 	content.add_child(GameSettings.make_volume_row())
 
 	var load = UIStyle.button("Load Game")

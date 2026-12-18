@@ -4,42 +4,38 @@
  "campaign_only": true,
  "starting_funds": 1700,
  "map": [
-  "hhgghhfhfhrrrggghgghhhh.hh..fhfhh.ghhhhhghhhgghgff",
-  "hhhhhhhhCBBrrrgrrrghhg..ggg.ffhhhh.hhhhggghhghgffg",
-  "ghhhhhhhfrr=grrrgrhghfgfffgggfgh....hhgggghffhfffg",
-  "ggghhhhfhrh====hrhhghhffffffhhghhffF..hhhhhhhhhfgh",
-  "ggghhhhffrhhggg=hrrrrFffffffhhhgggg=hhgh.h.hhhhfff",
-  "ggh.hhfgrhh.ghh===hhB.ggfgggfffgfg=hh..hhh..hhffgf",
-  "..hhhhhhrrhhhhhhhh===r..gggffffffhh=.hh.hhhCghgg..",
-  "..hhhhhfr.hhhhhghg.=r...ggghhhhhhMh=hhhwhhh=ghhg..",
-  ".gghghh.r.hhhhhhhgg=rg.gfffhhhhhhhhh=.wwwhhh===...",
-  "hhhhhhCrh...hhhhgg=.r..gfffffhgghffg=.wwwh==hh=.gg",
-  "hhhhhh.rrhhh====A==.r..gffffg.hh....=.wwF==.h..=.s",
-  "hhhhh..rhh.=hhhhh=..r.hffffffg======.w.=wwwwhwh=ss",
-  "hhhhhh.r.hhChhMhhh=w.rgfhhhff==.wwwC====.wwwwwhKss",
-  "hhhhh.hrhhhhhMMhhg=wrrhh====Cfg.wwwsww=..wwwwhhwss",
-  "hhhhhhhrrhMhhhhhhhh=w.rf=hhhffg.sssss..=.wwwwww.ss",
-  "hhhhhhrrhMMhhhhhgg=gw.B=fhfffffgsssssssA.wwswhhsss",
-  "hhhhhMhrhhhMhhhhhgg===Crrffffffffgsssg.sssssswhsss",
-  "MhMMMMrrhhhhhhhhhh=gh=.grrrrffffffssssgsssssss.sss",
-  "MMMMhhrrhhhhhhhhgg=h.h=gfrrhrfffffffsssssssssshsss",
-  "MMMhhArhhhhhhhhh=Chhhh=ghrrrhhfffffhhsssssssssss~~",
-  "MMMMhhrhhhhFgh===hhhhh=gggghrfffffffhfssssssssss~~",
-  "MMMMhhrhhhh===ghhhhg..Cggghhrfggggfffsssssss~~~~~~",
-  "MMhhhhrhhhh=hhhhhhhh..h=fhggfrg....ghssssss~~~~~~~",
-  "Mhhhhrrhhh=hhhhhghhhhh=hhffgfr..w...ssssss~~~~~~~~",
-  "MMrrrrrC===hhhhhhhhChh=hhhhhhrr.wwwssssssss~~~~~~~",
-  "Mrrhhfggh=hhhhhhhhhhhM=hhhhhf.rrwwwsssssss~~~~~~~~",
-  "rrrhhhhhh=hhhhhChhhhhMM=hhhhh..rrwwssssssss~~~~~~~",
-  "rrhhhhMhh=hhhhhhghhhhh=hhhhhh..rwws~~~~~ss~~~~~~~~",
-  "hMMhhhMhhh=hhhhhhhhhhh===Khf....r.s~~~~~~~~~~~~~~~",
-  "hMhhhMMhhh=MhhhhhhhhF=hffhssg..rrs~~~~~~~~~~~~~~~~",
-  "MMhhhMMhhhF=hhhhhhhhh=hfhsssss.hrs~~~~~~~~~~~~~~~~",
-  "MMMhMMhhMhh=====hhhh=hhhs~~sssgss~~~~~~~~~~~~~~~~~",
-  "MMMMMMhhhMhhhMhh=ghh=fffss~~ssss~~~~~~~~~~~~~~~~~~",
-  "MMMMMhhhMhhhMhhhC===hshs~~~~s~~~~~~~~~~~~~~~~~~~~~",
-  "MMMhhhhhMMhMhhhhgggghsss~~~~~~~~~~~~~~~~~~~~~~~~~~",
-  "MMhhhhhMMMMhhhhhggggsss~~~~~~~~~~~~~~~~~~~~~~~~~~~"
+  "hhgghhfhhhrrgghggghhghhh..hhhhfghhhhhhhhgghghg",
+  "hhhhhhhCrrrrrrrrhghggg..ggg.fhh.hhh..gfgghghhg",
+  "ghhhhhhh=B==grghrhhhgfgfffghhfggghh.h.ggghhfff",
+  "ggghhhfhrhh====B========ffghhggg=Ahhhhhhhh.hff",
+  "gggghhffrhhgggghrrrr=fffFghhfgff=h=hhhh.hhh.gf",
+  "gghhhhhrrhhhhhhhhhr=ggfffgfgfhh=hh=fhhh.h.h...",
+  "hghghhhgr.hhhhhhh.gr=gfffgg.ggh=hff=ghhh.ww.K.",
+  "gghghhhrhhhhhhgg..r=.gfffhhhhhFhhhh=fhhh.ww=..",
+  "gghhhhhrhghChhh....r=ffffhhhhfh=hfff=g..hww=.g",
+  "hhhhhhrrhhhhhhhgggB=.gfffffffff=ffh=g.....=.ss",
+  "hhhhFhrrhhghhMhhhg=r.gff==Fffffg=ggg=g...h=.gs",
+  "hhh=hfrfhhhhhMhhh=rrfhh=fffffffgC===Ffg..=hhss",
+  "hhh=hfrrhhhhhMhhhChrrhh=hhhfg====sggg======gss",
+  "hh=hhhrrhMhhMhhhh=hfrf=fhfff=ssssggggg..ghCgss",
+  "hh=hhhrrC.Mhhhhhg=hffB=hfffff=sssssss...sgh.ss",
+  "hh=MMMrhhhhhhhhgh===Crrfrrgf=ggsssgssssssghsss",
+  "Mhh=hMrrhhhhChhhg=ghf=rrrrrg=g..sssssssssssfss",
+  "MMM=hrhhhhhhhhhh=hhhh=frrB=Agggggssssssssshss~",
+  "MMMM=hrhhhhghhh=Chhhhf=fr=rhhgfffhfssssssssss~",
+  "MMMM=rhhhhghgg=hhghhff=f=rrgggffffsssssss~~~~~",
+  "MMhhh=rhhhhhhg=hhhgffff==.rr.gfffhssssss~~~~~~",
+  "MhhhhBhhhhhhh=hhhhfhfhhCggr.gffffssgsss~~~~~~~",
+  "MhrrrrC.hhhhh=hhhhhhhhh=hhhrffgggssssss~~~~~~~",
+  "Mrr.hg=hhhhh=hhhghF====hhhfrrfggsssssss~~~~~~~",
+  "rrrhhhh=hhhh=hhhghhhhh=hhhfhgrg.sssssss~~~~~~~",
+  "rrhhhh=hhhh=hhhhhhhhhf=hhhhggr.s~~~~~ss~~~~~~~",
+  "hMMhh.=M===ChhhhhhhhhffKhffggr..s~~~~~~~~~~~~~",
+  "hMhh.A==hM.hhhhChhhhhfhfsssfhr.s~~~~~~~~~~~~~~",
+  "MMhhM.hhhhhhhMhhhhhhhfhsssssg.rs~~~~~~~~~~~~~~",
+  "MhMhMhhhhhhMhhhhhhhghhs~~ssssss~~~~~~~~~~~~~~~",
+  "MMMMMhhhMhhhhhhgghhhhfs~~~s~~~~~~~~~~~~~~~~~~~",
+  "MMMhhhhMMhhMhhgggghsgs~~~~~~~~~~~~~~~~~~~~~~~~"
  ],
  "slots": [
   {
@@ -58,63 +54,63 @@
    "default_nation": "North Korea",
    "default_controller": "ai",
    "team": 1,
-   "funds": 2200
+   "funds": 1900
   }
  ],
  "properties": [
   {
    "cell": [
-    47,
-    12
-   ],
-   "slot": 0
-  },
-  {
-   "cell": [
-    35,
-    3
-   ],
-   "slot": 0
-  },
-  {
-   "cell": [
-    40,
-    10
-   ],
-   "slot": 0
-  },
-  {
-   "cell": [
-    35,
-    12
-   ],
-   "slot": 0,
-   "name": "Kraskino"
-  },
-  {
-   "cell": [
-    43,
+    44,
     6
    ],
    "slot": 0
   },
   {
    "cell": [
-    39,
-    15
+    30,
+    7
    ],
    "slot": 0
   },
   {
    "cell": [
-    21,
+    36,
+    11
+   ],
+   "slot": 0
+  },
+  {
+   "cell": [
+    32,
+    11
+   ],
+   "slot": 0,
+   "name": "Kraskino"
+  },
+  {
+   "cell": [
+    42,
+    13
+   ],
+   "slot": 0
+  },
+  {
+   "cell": [
+    33,
+    3
+   ],
+   "slot": 0
+  },
+  {
+   "cell": [
+    24,
     4
    ],
    "slot": 1
   },
   {
    "cell": [
-    8,
+    7,
     1
    ],
    "slot": 1,
@@ -122,61 +118,61 @@
   },
   {
    "cell": [
-    25,
-    28
+    23,
+    26
    ],
    "slot": 2,
    "name": "Rason"
   },
   {
    "cell": [
-    11,
-    20
+    4,
+    10
    ],
    "slot": 2
   },
   {
    "cell": [
-    10,
-    30
+    26,
+    10
    ],
    "slot": 2
   },
   {
    "cell": [
-    7,
-    24
+    6,
+    22
    ],
    "slot": 2,
    "name": "Hoeryong"
   },
   {
    "cell": [
-    22,
-    16
+    20,
+    15
    ],
    "slot": 2,
    "name": "Undok"
   },
   {
    "cell": [
-    17,
-    19
+    16,
+    18
    ],
    "slot": 2,
    "name": "Kyonghung"
   },
   {
    "cell": [
-    16,
-    33
+    11,
+    26
    ],
    "slot": 2
   },
   {
    "cell": [
-    16,
-    10
+    5,
+    27
    ],
    "slot": 2
   }
@@ -185,8 +181,8 @@
   {
    "role": "armor",
    "cell": [
-    32,
-    12
+    30,
+    11
    ],
    "slot": 0,
    "unit": "T-90M Proryv"
@@ -194,8 +190,8 @@
   {
    "role": "armor",
    "cell": [
-    33,
-    12
+    31,
+    11
    ],
    "slot": 0,
    "unit": "T-72B3M"
@@ -203,8 +199,8 @@
   {
    "role": "armor",
    "cell": [
-    31,
-    12
+    29,
+    11
    ],
    "slot": 0,
    "unit": "T-72B3M"
@@ -212,8 +208,8 @@
   {
    "role": "ifv",
    "cell": [
-    31,
-    11
+    30,
+    10
    ],
    "slot": 0,
    "unit": "BMP-3"
@@ -221,8 +217,8 @@
   {
    "role": "ifv",
    "cell": [
-    32,
-    11
+    31,
+    10
    ],
    "slot": 0,
    "unit": "BTR-90"
@@ -230,8 +226,17 @@
   {
    "role": "infantry",
    "cell": [
+    30,
+    12
+   ],
+   "slot": 0,
+   "unit": "Motor Rifle Squad"
+  },
+  {
+   "role": "infantry",
+   "cell": [
     31,
-    13
+    12
    ],
    "slot": 0,
    "unit": "Motor Rifle Squad"
@@ -240,16 +245,7 @@
    "role": "infantry",
    "cell": [
     32,
-    13
-   ],
-   "slot": 0,
-   "unit": "Motor Rifle Squad"
-  },
-  {
-   "role": "infantry",
-   "cell": [
-    34,
-    12
+    10
    ],
    "slot": 0,
    "unit": "VDV Paratroopers"
@@ -257,8 +253,8 @@
   {
    "role": "artillery",
    "cell": [
-    33,
-    11
+    32,
+    12
    ],
    "slot": 0,
    "unit": "2S19 Msta"
@@ -266,8 +262,8 @@
   {
    "role": "artillery",
    "cell": [
-    33,
-    13
+    28,
+    11
    ],
    "slot": 0,
    "unit": "Tornado-S"
@@ -275,8 +271,8 @@
   {
    "role": "air_defense",
    "cell": [
-    30,
-    12
+    29,
+    10
    ],
    "slot": 0,
    "unit": "2K22 Tunguska"
@@ -284,8 +280,8 @@
   {
    "role": "ifv",
    "cell": [
-    30,
-    11
+    29,
+    12
    ],
    "slot": 0,
    "unit": "KamAZ-5350 Supply"
@@ -293,8 +289,8 @@
   {
    "role": "rotary",
    "cell": [
-    30,
-    13
+    32,
+    11
    ],
    "slot": 0,
    "unit": "Ka-52 Alligator"
@@ -302,8 +298,8 @@
   {
    "role": "rotary",
    "cell": [
-    31,
-    10
+    29,
+    9
    ],
    "slot": 0,
    "unit": "Mi-8AMTSh Terminator"
@@ -311,8 +307,8 @@
   {
    "role": "fixed_wing",
    "cell": [
-    32,
-    10
+    30,
+    9
    ],
    "slot": 0,
    "unit": "Su-34 Fullback"
@@ -320,7 +316,7 @@
   {
    "role": "armor",
    "cell": [
-    19,
+    17,
     3
    ],
    "slot": 1,
@@ -329,7 +325,7 @@
   {
    "role": "armor",
    "cell": [
-    20,
+    18,
     3
    ],
    "slot": 1,
@@ -338,7 +334,7 @@
   {
    "role": "ifv",
    "cell": [
-    19,
+    17,
     5
    ],
    "slot": 1,
@@ -347,7 +343,7 @@
   {
    "role": "infantry",
    "cell": [
-    22,
+    20,
     4
    ],
    "slot": 1,
@@ -356,7 +352,7 @@
   {
    "role": "infantry",
    "cell": [
-    21,
+    19,
     3
    ],
    "slot": 1,
@@ -365,7 +361,7 @@
   {
    "role": "artillery",
    "cell": [
-    21,
+    19,
     5
    ],
    "slot": 1,
@@ -374,7 +370,7 @@
   {
    "role": "air_defense",
    "cell": [
-    18,
+    16,
     3
    ],
    "slot": 1,
@@ -383,7 +379,7 @@
   {
    "role": "rotary",
    "cell": [
-    20,
+    18,
     4
    ],
    "slot": 1,
@@ -392,8 +388,8 @@
   {
    "role": "armor",
    "cell": [
-    17,
-    18
+    16,
+    16
    ],
    "slot": 2,
    "unit": "Chonma-20"
@@ -401,8 +397,8 @@
   {
    "role": "armor",
    "cell": [
-    18,
-    18
+    17,
+    16
    ],
    "slot": 2,
    "unit": "Pokpung-ho"
@@ -410,8 +406,8 @@
   {
    "role": "armor",
    "cell": [
-    16,
-    18
+    15,
+    16
    ],
    "slot": 2,
    "unit": "Pokpung-ho"
@@ -419,8 +415,8 @@
   {
    "role": "armor",
    "cell": [
-    16,
-    17
+    15,
+    15
    ],
    "slot": 2,
    "unit": "Chonma-ho"
@@ -428,8 +424,8 @@
   {
    "role": "ifv",
    "cell": [
-    17,
-    17
+    16,
+    15
    ],
    "slot": 2,
    "unit": "VTT-323"
@@ -437,8 +433,8 @@
   {
    "role": "ifv",
    "cell": [
-    16,
-    19
+    15,
+    17
    ],
    "slot": 2,
    "unit": "M-2010 APC"
@@ -446,16 +442,7 @@
   {
    "role": "infantry",
    "cell": [
-    19,
-    18
-   ],
-   "slot": 2,
-   "unit": "KPA Rifle Squad"
-  },
-  {
-   "role": "infantry",
-   "cell": [
-    18,
+    16,
     17
    ],
    "slot": 2,
@@ -465,7 +452,7 @@
    "role": "infantry",
    "cell": [
     18,
-    19
+    16
    ],
    "slot": 2,
    "unit": "KPA Rifle Squad"
@@ -473,8 +460,17 @@
   {
    "role": "infantry",
    "cell": [
-    15,
-    18
+    17,
+    15
+   ],
+   "slot": 2,
+   "unit": "KPA Rifle Squad"
+  },
+  {
+   "role": "infantry",
+   "cell": [
+    17,
+    17
    ],
    "slot": 2,
    "unit": "KPA Storm Corps"
@@ -482,8 +478,8 @@
   {
    "role": "infantry",
    "cell": [
-    15,
-    17
+    14,
+    16
    ],
    "slot": 2,
    "unit": "KPA Storm Corps"
@@ -491,8 +487,8 @@
   {
    "role": "artillery",
    "cell": [
-    15,
-    19
+    14,
+    15
    ],
    "slot": 2,
    "unit": "Koksan M1989"
@@ -500,8 +496,8 @@
   {
    "role": "artillery",
    "cell": [
-    16,
-    16
+    14,
+    17
    ],
    "slot": 2,
    "unit": "KN-25 MLRS"
@@ -509,8 +505,8 @@
   {
    "role": "air_defense",
    "cell": [
-    17,
-    16
+    15,
+    14
    ],
    "slot": 2,
    "unit": "Pongae-5 SAM"
@@ -518,8 +514,8 @@
   {
    "role": "air_defense",
    "cell": [
-    18,
-    16
+    16,
+    14
    ],
    "slot": 2,
    "unit": "M1992 SPAAG"
@@ -527,8 +523,8 @@
   {
    "role": "ifv",
    "cell": [
-    16,
-    20
+    17,
+    14
    ],
    "slot": 2,
    "unit": "Sungri-58 Supply"
@@ -536,8 +532,8 @@
   {
    "role": "rotary",
    "cell": [
-    17,
-    19
+    15,
+    18
    ],
    "slot": 2,
    "unit": "Mi-24D Hind"
@@ -545,8 +541,8 @@
   {
    "role": "fixed_wing",
    "cell": [
-    17,
-    20
+    16,
+    18
    ],
    "slot": 2,
    "unit": "MiG-29 Fulcrum"
@@ -591,8 +587,8 @@
     {
      "role": "armor",
      "cell": [
-      5,
-      30
+      4,
+      26
      ],
      "slot": 0,
      "unit": "Chonma-20"
@@ -600,8 +596,8 @@
     {
      "role": "armor",
      "cell": [
-      6,
-      30
+      5,
+      26
      ],
      "slot": 0,
      "unit": "Pokpung-ho"
@@ -609,8 +605,8 @@
     {
      "role": "infantry",
      "cell": [
-      4,
-      30
+      3,
+      26
      ],
      "slot": 0,
      "unit": "KPA Storm Corps"
@@ -618,8 +614,8 @@
     {
      "role": "infantry",
      "cell": [
-      4,
-      29
+      3,
+      25
      ],
      "slot": 0,
      "unit": "KPA Rifle Squad"
@@ -627,8 +623,8 @@
     {
      "role": "artillery",
      "cell": [
-      5,
-      29
+      4,
+      25
      ],
      "slot": 0,
      "unit": "Koksan M1989"
@@ -636,8 +632,8 @@
     {
      "role": "rotary",
      "cell": [
-      4,
-      31
+      3,
+      27
      ],
      "slot": 0,
      "unit": "Mi-24D Hind"
@@ -659,10 +655,10 @@
    "text": "Three days. Then the Americans and the Japanese go in from the sea and we will not be the only ones who know. Take the headquarters."
   }
  ],
- "objective": "Defeat North Korea within 20 turns: take Rason headquarters or destroy its army.",
- "unit_cap": 50,
+ "objective": "Defeat North Korea within 22 turns: take Rason headquarters or destroy its army.",
+ "unit_cap": 40,
  "place_names": [],
- "real_area": "129.50E..131.31E, 42.18N..43.00N, 150 x 93 km",
- "turn_limit": 20,
+ "real_area": "129.50E..131.31E, 42.21N..43.00N, 149 x 90 km",
+ "turn_limit": 22,
  "on_turn_limit": "slot0_loses"
 }

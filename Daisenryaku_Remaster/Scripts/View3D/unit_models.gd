@@ -207,7 +207,7 @@ static func update_view(view: Node3D, unit, board):
 	if view.get_meta("shade", Color.WHITE) != shade:
 		view.set_meta("shade", shade)
 		for material in body_materials(view, body):
-			material.albedo_color = shade
+			material.albedo_color = material.get_meta("base_albedo", Color.WHITE) * shade
 		if GameSettings.team_colors:
 			apply_team_tint(view, body, Nations.get_color(unit.nation), shade)
 
@@ -268,6 +268,11 @@ static func body_materials(view: Node3D, body: Node) -> Array:
 		var node = stack.pop_back()
 		if node is MeshInstance3D and node.material_override is StandardMaterial3D and node.name != "Blur":
 			list.append(node.material_override)
+		elif node is MeshInstance3D and node.mesh != null and node.name != "Blur":
+			for i in node.get_surface_override_material_count():
+				var surface = node.get_surface_override_material(i)
+				if surface is StandardMaterial3D:
+					list.append(surface)
 		for child in node.get_children():
 			stack.append(child)
 	view.set_meta("materials", list)
@@ -362,8 +367,10 @@ static func make_model(unit, role: String) -> Node3D:
 # Real 3D models dropped into res://Assets/Models are used in this order:
 #   1. the unit's "model" path in Data/units.json
 #   2. Assets/Models/<unit name>.glb   (e.g. "M1A2 SEPv3 Abrams.glb")
-#   3. Assets/Models/<role>_<nation icon suffix>.glb  (e.g. "armor_germany.glb")
-#   4. Assets/Models/<role>.glb        (e.g. "armor.glb", used by every nation)
+#   3. Assets/Models/Units/<unit name>.glb  (the Blender-built set, made by
+#      tools/unit_models/build_unit_models.py; used as they are, not resized)
+#   4. Assets/Models/<role>_<nation icon suffix>.glb  (e.g. "armor_germany.glb")
+#   5. Assets/Models/<role>.glb        (e.g. "armor.glb", used by every nation)
 # .gltf and .fbx files work too. Each model is scaled to fit a hex and
 # turned to face the same way as the built-in ones.
 static func model_candidates(unit_name: String, nation: String, role: String) -> Array:
@@ -379,6 +386,8 @@ static func model_candidates(unit_name: String, nation: String, role: String) ->
 	for stem in stems:
 		for ext in [".glb", ".gltf", ".fbx"]:
 			paths.append("res://Assets/Models/" + stem + ext)
+		if stem == stems[0]:
+			paths.append(GENERATED_DIR + stem + ".glb")
 	return paths
 
 
@@ -388,11 +397,36 @@ static func load_imported_model(unit_name: String, nation: String, role: String)
 			continue
 		var scene = load(path)
 		if scene is PackedScene:
+			if path.begins_with(GENERATED_DIR):
+				return prepare_generated(scene.instantiate())
 			var fitted = fit_model(scene.instantiate(), role, path)
 			var data = UnitCatalog.get_data(unit_name) if UnitCatalog.has_type(unit_name) else {}
 			fitted.rotation.y += deg_to_rad(float(data.get("model_turn", 0.0)))
 			return fitted
 	return null
+
+
+const GENERATED_DIR = "res://Assets/Models/Units/"
+
+
+# Blender-built models are already the right size and way round, with the
+# same part names as the code models (Hull, Turret, Turret/Gun, Rotor, ...).
+# Each unit gets its own copy of the materials so it can be dimmed and
+# tinted on its own.
+static func prepare_generated(model: Node3D) -> Node3D:
+	var stack = [model]
+	while not stack.is_empty():
+		var node = stack.pop_back()
+		if node is MeshInstance3D and node.mesh != null:
+			for i in node.mesh.get_surface_count():
+				var source = node.mesh.surface_get_material(i)
+				if source is StandardMaterial3D:
+					var copy = source.duplicate()
+					copy.set_meta("base_albedo", source.albedo_color)
+					node.set_surface_override_material(i, copy)
+		for child in node.get_children():
+			stack.append(child)
+	return model
 
 
 # Scales a downloaded model to the size of the built-in ones and puts it on

@@ -229,6 +229,8 @@ func show_terrain(info: Dictionary):
 	lines.append("Move cost:  " + ("impassable" if cost >= 99 else str(cost)))
 	if info.has("defense"):
 		lines.append("Defense:  " + ("+" if int(info["defense"]) >= 0 else "") + str(info["defense"]) + "%")
+	if info.has("marks"):
+		lines.append("Battle damage:  " + str(info["marks"]))
 
 	var prop = info.get("property")
 	if prop and str(prop.get("place_name")) != "" and prop.get("place_name") != null:

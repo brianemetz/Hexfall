@@ -72,7 +72,7 @@
     "Force the river, break the line and take the headquarters. Keep the Germans in the fight: a lone brigade on the far bank will not last long.",
     "Wheeled vehicles will not get through the southern wetlands. Neither will theirs."
    ],
-   "objective": "Capture the Russian headquarters, or destroy the Russian force. Germany fights beside you in the west.",
+   "objective": "Capture the Russian headquarters within 24 turns, or destroy the Russian force. Germany fights beside you in the west.",
    "debrief_win": [
     "The forward headquarters fell at dusk. Inside, among the maps and the cold coffee, your intelligence section found the Russian copy of the MERIDIAN feed.",
     "It showed American tanks crossing the Neris on the 15th. Ashgrove's brigade had still been in Germany on the 15th.",
@@ -102,9 +102,9 @@
     "Poland has no landing fleet. Komandor Wiktor Sadowiec has two new frigates, a handful of helicopters and a coast full of people who have just been told they are about to be shelled.",
     "Across the gulf, the Russian Baltic squadron is raising steam in Baltiysk. Its captain, Gleb Orlovsky, has seen the same forty ships on his own screen. He means to sink them before they reach his harbour.",
     "A German frigate group under Fregattenkapitan Annika Lohrmann is coming in from the west with a submarine. Lieutenant Brzask, who first noticed the two maps that did not match, rides with Sadowiec as liaison.",
-    "Submarines stay hidden until something with sonar comes close. Use your helicopters to find them. You have twenty turns: sink the squadron or take Kaliningrad before the bombers come."
+    "Submarines stay hidden until something with sonar comes close. Use your helicopters to find them. You have twenty-two turns: sink the squadron or take Kaliningrad before the bombers come."
    ],
-   "objective": "Defeat Russia within 20 turns: sink its squadron and army, or capture Kaliningrad. A German naval group fights beside you.",
+   "objective": "Defeat Russia within 22 turns: sink its squadron and army, or capture Kaliningrad. A German naval group fights beside you.",
    "debrief_win": [
     "The last Russian corvette struck its colours at dawn off the Hel peninsula. Polish sailors pulled its captain out of the water.",
     "Orlovsky asked to see the landing fleet he had come to stop. Sadowiec walked him to the bridge window and showed him an empty sea.",
@@ -168,7 +168,7 @@
     "Tumanov is famous for one trick. Somewhere behind your lines, sooner or later, paratroopers will fall out of the dark.",
     "Keep a reserve at home. Trust your patrols. Clear the high ground."
    ],
-   "objective": "Capture the Russian headquarters, or destroy Tumanov's brigade. France fights beside you; expect paratroopers behind your lines.",
+   "objective": "Within 22 turns, capture the Russian headquarters or destroy Tumanov's brigade. France fights beside you; expect paratroopers behind your lines.",
    "debrief_win": [
     "The brigade withdrew east across the frozen border on the 27th. Tumanov left a message on an open frequency, in careful English.",
     "\"Your satellites lie to you too. Mine told me your headquarters was empty. Ask yourselves who benefits from that.\"",
@@ -232,9 +232,9 @@
     "Polkovnik Lev Tumanov, the man who fought the British in the Arctic, has been given a new order: find LANTERN. This time you command him.",
     "The uplink station stands across the Tumen, behind three North Korean divisions. Pyongyang denies all knowledge of it.",
     "For the first time in living memory, a Chinese army will advance beside a Russian one. Senior Colonel Qiao Jinghan, the officer who turned back from the islands, holds the northern road. He wants the truth as badly as you do.",
-    "Cross the river, fight through the hills and take the headquarters at Rason. You have twenty turns before the political window closes."
+    "Cross the river, fight through the hills and take the headquarters at Rason. You have twenty-two turns before the political window closes."
    ],
-   "objective": "Defeat North Korea within 20 turns: capture its headquarters or destroy its army. China fights beside you from the north.",
+   "objective": "Defeat North Korea within 22 turns: capture its headquarters or destroy its army. China fights beside you from the north.",
    "debrief_win": [
     "The transmitter complex was empty when Tumanov's infantry reached it. Its servers had been wiped hours earlier, but the cables ran to the coast, and its last outbound message was still in the buffer.",
     "It was addressed to a relay on the east coast, and it contained a single word: HEXFALL.",
@@ -264,9 +264,9 @@
     "Between the fleet and the coast lies the submarine base at Sinpo, and every boat in it is awake. MERIDIAN still shows whatever LANTERN wants it to show.",
     "Commander Isamu Kurogane, who held the islands in January, leads Escort Group Kestrel: destroyers, frigates, a submarine and a helicopter carrier. Captain Marisol Vantreese brings the USS Harbinger and its air wing up from the south-east.",
     "Your helicopters and sonar find submarines; your aircraft can hit the coastal batteries. Ships cannot take a base, but the base cannot fight without its boats.",
-    "Clear the approaches in eighteen turns. Sink the North Korean fleet and its coastal forces, or capture the naval base at Sinpo."
+    "Clear the approaches in eighteen turns. You have no shipyard here: more escorts join you on the fifth and ninth turns, and the Osumi carries a landing party for the base. Sink the North Korean fleet and its coastal forces, or capture the naval base at Sinpo."
    ],
-   "objective": "Defeat North Korea within 18 turns: sink its fleet and coastal forces, or capture the naval base at Sinpo. A US carrier group fights beside you.",
+   "objective": "Defeat North Korea within 18 turns: sink its fleet and coastal forces, or land your troops and capture the naval base at Sinpo. A US carrier group fights beside you.",
    "debrief_win": [
     "By the evening of the 16th, no North Korean boat was left at sea. The pens at Sinpo stood open and empty.",
     "Kurogane's sonar team played back their last contact for the landing force commanders: a submarine that had surfaced, signalled, and surrendered. Its captain said his orders had come from a relay he did not recognise.",
@@ -295,9 +295,9 @@
     "No one would have time to check.",
     "General Adrian Kettering commands Joint Task Force HEXFALL: a Nimitz-class carrier, an America-class assault ship, destroyers, a submarine and marines already loaded into Chinooks and Black Hawks.",
     "You will not go alone. Captain Tetsuo Minazuki's Hoshikaze group covers the northern sea. Over the northern hills comes Tumanov's brigade, the enemy of three months ago. Qiao's ships stand off as observers. Major Korczynska is on the staff, because she was there at the start.",
-    "There is no capital behind you, only the fleet, a beachhead factory and a port. Land the force, fight inland and take the relay. You have twenty-six turns. LANTERN will try to turn your allies against you. Believe your eyes."
+    "There is no capital behind you, only the fleet, a beachhead factory and a port. Land the force, fight inland and take the relay. You have twenty-eight turns. LANTERN will try to turn your allies against you. Believe your eyes."
    ],
-   "objective": "Destroy the LANTERN relay within 26 turns: capture the North Korean headquarters or defeat its forces. Japan and Russia fight beside you.",
+   "objective": "Destroy the LANTERN relay within 28 turns: capture the North Korean headquarters or defeat its forces. Japan and Russia fight beside you.",
    "debrief_win": [
     "The relay complex fell at 11:40. Marines found the server hall flooded with light from a thousand status lamps, and a single console still running.",
     "LANTERN was not a person. It was a war-planning model, built years ago to imagine every possible attack so that MERIDIAN could warn against it. Somebody had cut its leash and pointed its imagination at the screens.",

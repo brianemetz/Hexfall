@@ -55,7 +55,10 @@ func compute_visible(nation) -> Dictionary:
 			var radius = get_vision(unit)
 			if world.has_method("weather_vision_penalty"):
 				radius = max(1, radius - world.weather_vision_penalty(unit))
-			add_radius(cells, unit.hex_position, radius)
+			if unit.is_airborne():
+				add_radius(cells, unit.hex_position, radius)
+			else:
+				add_sight(cells, unit.hex_position, radius)
 	for prop in world.properties.values():
 		if world.are_allies(prop.nation, nation) and prop.nation != Nations.NEUTRAL:
 			add_radius(cells, prop.hex_position, PROPERTY_VISION)
@@ -68,6 +71,81 @@ func add_radius(cells: Dictionary, center: Vector2i, radius: int):
 			var cell = Vector2i(x, y)
 			if world.hex_distance(center, cell) <= radius:
 				cells[cell] = true
+
+
+# ------------------------------------------------------------
+# LINE OF SIGHT
+# ------------------------------------------------------------
+# Units on the ground cannot see through forests, hills, mountains or
+# towns. A hex hides what is behind it, not itself: a unit standing in
+# a forest is seen, a unit two hexes beyond it is not. Units on a hill
+# or mountain look over forests, towns and other hills; only mountains
+# and peaks still block them. Aircraft in the air and the hexes right
+# next to a unit are always seen.
+const BLOCKS_LOW = ["Forest", "Hill", "SnowyHill", "Mountain", "Peaks", "SnowyPeaks", "City", "Capital", "Factory"]
+const BLOCKS_HIGH = ["Mountain", "Peaks", "SnowyPeaks"]
+const HIGH_GROUND = ["Hill", "SnowyHill", "Mountain", "Peaks", "SnowyPeaks"]
+
+var sight_cache = {}      # Vector4i(from, to, with the high flag in w) -> bool
+
+
+func add_sight(cells: Dictionary, center: Vector2i, radius: int):
+	var high = world.get_terrain_name(center) in HIGH_GROUND
+	for y in range(center.y - radius, center.y + radius + 1):
+		for x in range(center.x - radius - 1, center.x + radius + 2):
+			var cell = Vector2i(x, y)
+			if cells.has(cell):
+				continue
+			var d = world.hex_distance(center, cell)
+			if d <= radius and (d <= 1 or has_line_of_sight(center, cell, high)):
+				cells[cell] = true
+
+
+func has_line_of_sight(from: Vector2i, to: Vector2i, high := false) -> bool:
+	var key = Vector4i(from.x, from.y, to.x, to.y * 2 + (1 if high else 0))
+	var hit = sight_cache.get(key)
+	if hit != null:
+		return hit
+	var blockers = BLOCKS_HIGH if high else BLOCKS_LOW
+	var clear = true
+	for cell in hex_line(from, to):
+		if cell == from or cell == to:
+			continue
+		if world.get_terrain_name(cell) in blockers:
+			clear = false
+			break
+	sight_cache[key] = clear
+	return clear
+
+
+# Hexes on the straight line between two cells (both ends included).
+# The line is nudged a little so it never runs exactly along an edge.
+func hex_line(from: Vector2i, to: Vector2i) -> Array:
+	var a = world.offset_to_cube(from)
+	var b = world.offset_to_cube(to)
+	var n = world.hex_distance(from, to)
+	var result = []
+	var ax = a.x + 1e-6
+	var ay = a.y + 2e-6
+	var az = a.z - 3e-6
+	for i in n + 1:
+		var t = float(i) / float(max(n, 1))
+		var x = lerpf(ax, b.x + 1e-6, t)
+		var y = lerpf(ay, b.y + 2e-6, t)
+		var z = lerpf(az, b.z - 3e-6, t)
+		var rx = roundi(x)
+		var ry = roundi(y)
+		var rz = roundi(z)
+		var dx = absf(rx - x)
+		var dy = absf(ry - y)
+		var dz = absf(rz - z)
+		if dx > dy and dx > dz:
+			rx = -ry - rz
+		elif dy > dz:
+			ry = -rx - rz
+		# Back to odd-r offset: row = r (y), column = q + (r - (r & 1)) / 2.
+		result.append(Vector2i(rx + (ry - (ry & 1)) / 2, ry))
+	return result
 
 
 func is_visible_to(unit, nation) -> bool:
