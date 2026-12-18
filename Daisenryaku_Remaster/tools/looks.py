@@ -190,6 +190,11 @@ put("PULS", launcher_on(truck(L=0.62, axles=4, cab="cabover", cab_l=0.15), "box"
 put("Fajr-5", launcher_on(truck(L=0.62, axles=3, cab="bonnet", cab_l=0.17), "tubes", 2, 2, 0.02, 0.34, 25, 0.12, y=0.05))
 put("KN-25 MLRS", launcher_on(truck(L=0.66, axles=4, cab="bonnet", cab_l=0.17), "tubes", 2, 3, 0.022, 0.36, 30, 0.12, y=0.06))
 put("Polonez MLRS", launcher_on(truck(L=0.66, axles=4, cab="bonnet", cab_l=0.17), "box", 2, 4, 0.017, 0.32, 25, 0.12, y=0.06))
+# Precision (HIMARS-class) launchers.
+put("Homar-A", launcher_on(truck(L=0.58, axles=3, cab="cabover", cab_l=0.15, cab_h=0.115), "box", 2, 3, 0.018, 0.27, 28, 0.1, y=0.065))
+put("HIMARS (ZSU)", launcher_on(truck(L=0.54, axles=3, cab="cabover", cab_l=0.14, cab_h=0.105, bed="armored"), "box", 2, 3, 0.017, 0.26, 32, 0.1, y=0.06))
+put("Tornado-S", launcher_on(truck(L=0.70, axles=4, cab="bonnet", cab_l=0.19, cab_h=0.1), "tubes", 3, 4, 0.013, 0.38, 28, 0.13, y=0.055))
+put("PCH-191", launcher_on(truck(L=0.70, axles=4, cab="cabover", cab_l=0.15, cab_h=0.11), "box", 2, 3, 0.014, 0.36, 22, 0.12, pods=2, y=0.065, pod_gap=0.008))
 
 # ---- Air defense ----
 d = truck(L=0.38, W=0.2, axles=2, cab="bonnet", cab_l=0.18, cab_h=0.08, jacks=False)
@@ -381,6 +386,211 @@ put("Gyurza-M Gunboat", ship(L=0.36, beam=0.09, blocks=[[0.0,0.26,0.75,0.05,0.12
 put("Sa'ar 4.5 Missile Boat", ship(L=0.44, beam=0.08, blocks=[[-0.04,0.22,0.7,0.06,0.12]], masts=[[-0.04,0.12,"lattice"]], vls=(), funnels=(), canisters=(0.2,), helideck=False, radar="dish"), "navy")
 put("Seraj Fast Attack Craft", ship(L=0.32, beam=0.08, blocks=[[0.0,0.2,0.65,0.04,0.2]], masts=[[0.0,0.06,"lattice"]], guns=(-0.3,), vls=(), funnels=(), helideck=False, radar="", gun_size=0.6), "navy")
 put("Nampo-class Corvette", ship(L=0.46, beam=0.09, blocks=[[-0.04,0.24,0.7,0.06,0.12]], masts=[[-0.04,0.12,"lattice"]], vls=(), funnels=(0.12,), canisters=(0.18,), helideck=False, radar="dish"), "navy")
+
+# Reconnaissance / scout vehicles: small, light 4x4s (Type 87 is a 6x6 with a turret).
+put("M1127 Stryker RV", apc(L=0.5, axles=4, H=0.105, mast=True, slat=False, antennas=3))
+put("BRDM-2", apc(L=0.4, axles=2, H=0.095, nose="boat", rws=False, glacis=0.4, turret={"type":"ifv","l":0.08,"w":0.08,"h":0.035,"z":-0.01,"x":0.0,"taper":0.3,"atgm":False,"bustle":False,"cupola":False,"antennas":1}, gun={"len":0.08,"r":0.005,"brake":False}))
+put("Fennek", apc(L=0.38, W=0.2, axles=2, H=0.075, nose="wedge", glacis=0.45, mast=True))
+put("Jackal", apc(L=0.4, W=0.21, axles=2, H=0.06, nose="wedge", glacis=0.5, rear_door=False, clear=0.065, wheel_r=0.042))
+put("CSK-181 Mengshi", apc(L=0.4, W=0.21, axles=2, H=0.085, nose="flat", glacis=0.35, rear_door=False))
+put("Type 87 RCV", ifv(L=0.48, W=0.22, H=0.1, tracked=False, axles=3, tl=0.12, tw=0.11, th=0.045, gun=0.16, gr=0.006, nose="boat", mast=True))
+put("VBL", apc(L=0.34, W=0.19, axles=2, H=0.08, nose="wedge", glacis=0.42))
+put("BRDM-2M-98", apc(L=0.41, axles=2, H=0.095, nose="boat", glacis=0.42, rws=True))
+put("Kozak-2", apc(L=0.42, W=0.21, axles=2, H=0.1, nose="wedge", glacis=0.38))
+put("Ze'ev Recon", apc(L=0.38, W=0.2, axles=2, H=0.055, nose="wedge", glacis=0.48, rear_door=False, clear=0.06, wheel_r=0.04))
+put("Safir jeep", apc(L=0.32, W=0.17, axles=2, H=0.05, nose="wedge", glacis=0.5, rear_door=False, clear=0.055, wheel_r=0.034, stowage=False))
+put("KPA BRDM-2", apc(L=0.4, axles=2, H=0.097, nose="boat", rws=False, glacis=0.38, turret={"type":"ifv","l":0.085,"w":0.08,"h":0.038,"z":-0.01,"x":0.0,"taper":0.25,"atgm":False,"bustle":False,"cupola":False,"antennas":1}, gun={"len":0.09,"r":0.005,"brake":False}))
+
+# ---- Supply trucks ----
+for n, kw in [
+    ("M977 HEMTT", dict(L=0.62, axles=4, cab="cabover", cab_l=0.15, cab_h=0.11, bed="tanker")),
+    ("KamAZ-5350 Supply", dict(L=0.58, axles=3, cab="cabover", cab_l=0.14, cab_h=0.11, bed="cargo", H=0.07)),
+    ("Rheinmetall HX Supply", dict(L=0.6, axles=3, cab="cabover", cab_l=0.15, cab_h=0.115, bed="cargo", H=0.08)),
+    ("MAN SV Supply", dict(L=0.58, axles=3, cab="cabover", cab_l=0.15, cab_h=0.11, bed="tanker")),
+    ("Shaanxi SX2190 Supply", dict(L=0.58, axles=3, cab="cabover", cab_l=0.14, cab_h=0.1, bed="cargo", H=0.075)),
+    ("Type 73 Heavy Truck", dict(L=0.56, axles=3, cab="cabover", cab_l=0.13, cab_h=0.1, bed="cargo", H=0.07)),
+    ("TRM 10000 Supply", dict(L=0.56, axles=3, cab="bonnet", cab_l=0.17, cab_h=0.1, bed="cargo", H=0.07)),
+    ("Jelcz 662 Supply", dict(L=0.6, axles=3, cab="cabover", cab_l=0.15, cab_h=0.11, bed="tanker")),
+    ("KrAZ-6322 Supply", dict(L=0.6, axles=3, cab="bonnet", cab_l=0.18, cab_h=0.1, bed="tanker")),
+    ("Actros Supply Truck", dict(L=0.58, axles=3, cab="cabover", cab_l=0.15, cab_h=0.115, bed="cargo", H=0.075)),
+    ("Zafar Supply Truck", dict(L=0.54, axles=2, cab="bonnet", cab_l=0.17, cab_h=0.1, bed="cargo", H=0.07)),
+    ("MAZ-6317 Supply", dict(L=0.6, axles=3, cab="bonnet", cab_l=0.18, cab_h=0.105, bed="tanker")),
+    ("Sungri-58 Supply", dict(L=0.5, axles=2, cab="bonnet", cab_l=0.16, cab_h=0.09, bed="cargo", H=0.06)),
+]:
+    put(n, truck(jacks=False, **kw))
+
+# ---- Air-to-air refueling tankers ----
+TANKER = dict(wing="swept", L=0.72, span=0.74, chord=0.17, sweep=0.16, tip_chord=0.06, tails=1, engines=0, intake="pods", bomber=True,
+              engine_pods=2, fuse_w=0.05, fuse_h=0.05, vtail_h=0.11, stores=0)
+put("KC-46 Pegasus", jet(**TANKER), "air", pal="air_us")
+put("KC-46A (JASDF)", jet(**dict(TANKER, L=0.71)), "air", pal="air_us")
+put("Voyager KC2", jet(**dict(TANKER, L=0.76, span=0.78)), "air", pal="air_eu")
+put("A330 Phenix", jet(**dict(TANKER, L=0.76, span=0.78, fuse_w=0.052)), "air", pal="air_eu")
+put("KC-707 Re'em", jet(**dict(TANKER, L=0.7, engine_pods=4, sweep=0.18)), "air", pal="air_desert")
+put("Boeing 707 Tanker (IRIAF)", jet(**dict(TANKER, L=0.7, engine_pods=4, sweep=0.18, fuse_h=0.048)), "air", pal="air_desert")
+PROP = dict(wing="straight", L=0.64, span=0.74, chord=0.15, tip_chord=0.08, tails=1, engines=0, intake="pods", bomber=True, props=True,
+            engine_pods=0, fuse_w=0.055, fuse_h=0.058, vtail_h=0.12, stores=0)
+put("KC-130J Hercules", jet(**PROP), "air", pal="air_us_dark")
+put("A400M Atlas", jet(**dict(PROP, L=0.68, span=0.78, sweep=0.04)), "air", pal="air_eu")
+put("Il-78M Midas", jet(**dict(TANKER, L=0.74, engine_pods=4, wing="swept", sweep=0.15, fuse_w=0.058, fuse_h=0.058)), "air", pal="air_ru_grey")
+put("YY-20A", jet(**dict(TANKER, L=0.74, engine_pods=4, sweep=0.15, fuse_w=0.058, fuse_h=0.06)), "air", pal="air_cn")
+
+# ---- Transport and scout helicopters ----
+put("UH-60M Black Hawk", heli(style="utility", blades=4, L=0.46, R=0.27, bw=0.05, bh=0.055))
+put("UH-60JA", heli(style="utility", blades=4, L=0.46, R=0.27, bw=0.05, bh=0.056, stubs=False))
+put("UH-60 Yanshuf", heli(style="utility", blades=4, L=0.46, R=0.27, bw=0.05, bh=0.055), pal="heli_sand")
+put("NH90 TTH", heli(style="utility", blades=4, L=0.46, R=0.26, bw=0.055, bh=0.06))
+put("NH90 Caiman", heli(style="utility", blades=4, L=0.46, R=0.26, bw=0.055, bh=0.061, tail_rotor="std"))
+put("Merlin HC4", heli(style="utility", blades=5, L=0.52, R=0.29, bw=0.055, bh=0.062), pal="heli_grey")
+put("Z-20", heli(style="utility", blades=5, L=0.46, R=0.27, bw=0.05, bh=0.056))
+put("Mi-8AMTSh Terminator", heli(style="utility", blades=5, L=0.54, R=0.3, bw=0.058, bh=0.064, stubs=True, stub_span=0.1))
+put("Mi-8MSB-V", heli(style="utility", blades=5, L=0.54, R=0.3, bw=0.058, bh=0.063, stubs=True, stub_span=0.1))
+put("Mi-8MTV-5", heli(style="utility", blades=5, L=0.54, R=0.3, bw=0.057, bh=0.064, stubs=True, stub_span=0.09))
+put("KPA Mi-8T", heli(style="utility", blades=5, L=0.53, R=0.3, bw=0.056, bh=0.062, stubs=True, stub_span=0.08))
+put("W-3 Sokol", heli(style="utility", blades=4, L=0.44, R=0.26, bw=0.048, bh=0.055, stubs=True, stub_span=0.08))
+put("Bell 214 Isfahan", heli(style="utility", blades=2, L=0.46, R=0.28, bw=0.046, bh=0.054), pal="heli_sand")
+put("Mi-26 Halo", heli(style="utility", blades=8, L=0.64, R=0.36, bw=0.068, bh=0.075))
+put("CH-53G", heli(style="utility", blades=6, L=0.6, R=0.33, bw=0.062, bh=0.07))
+put("CH-53 Yasur", heli(style="utility", blades=6, L=0.6, R=0.33, bw=0.062, bh=0.068), pal="heli_sand")
+put("Z-8G", heli(style="utility", blades=6, L=0.58, R=0.32, bw=0.06, bh=0.068))
+put("CH-47F Chinook", heli(style="chinook", blades=3, L=0.6, R=0.27, bw=0.055, bh=0.065, tail_rotor="none"))
+put("Chinook HC6", heli(style="chinook", blades=3, L=0.6, R=0.27, bw=0.055, bh=0.066, tail_rotor="none"))
+put("CH-47JA", heli(style="chinook", blades=3, L=0.62, R=0.27, bw=0.056, bh=0.066, tail_rotor="none"))
+put("OH-58D Kiowa Warrior", heli(style="light", blades=4, L=0.34, R=0.22, bw=0.038, bh=0.045, stubs=True, stub_span=0.06, mast_radar=True))
+put("Ka-226 Recon", heli(style="coax", blades=3, L=0.32, R=0.2, bw=0.042, bh=0.05, tail_rotor="none", stubs=False, nose_sensor=False))
+put("H145M LUH", heli(style="light", blades=4, L=0.38, R=0.23, bw=0.044, bh=0.05, stubs=True, stub_span=0.07, tail_rotor="fenestron"))
+put("Gazelle AH1", heli(style="light", blades=3, L=0.33, R=0.21, bw=0.04, bh=0.045, tail_rotor="fenestron", stubs=False))
+put("Z-11WB", heli(style="light", blades=3, L=0.34, R=0.21, bw=0.04, bh=0.046, stubs=True, stub_span=0.06))
+put("OH-1 Ninja", heli(style="tandem", blades=4, L=0.36, R=0.22, bw=0.032, bh=0.045, tail_rotor="fenestron", stubs=True, stub_span=0.06))
+put("AS555 Fennec", heli(style="light", blades=3, L=0.36, R=0.21, bw=0.042, bh=0.047, stubs=True, stub_span=0.06))
+put("SW-4 Puszczyk", heli(style="light", blades=3, L=0.32, R=0.2, bw=0.038, bh=0.044, stubs=True, stub_span=0.05))
+put("Mi-2MSB", heli(style="light", blades=3, L=0.36, R=0.22, bw=0.044, bh=0.05, stubs=True, stub_span=0.07))
+put("Bell 206 Saifan", heli(style="light", blades=2, L=0.34, R=0.21, bw=0.038, bh=0.045, stubs=True, stub_span=0.05), pal="heli_sand")
+put("Shahed 285", heli(style="light", blades=2, L=0.33, R=0.2, bw=0.036, bh=0.044, stubs=True, stub_span=0.05), pal="heli_sand")
+put("KPA MD 500", heli(style="light", blades=5, L=0.3, R=0.19, bw=0.04, bh=0.044, stubs=True, stub_span=0.05))
+
+# ---- Navy expansion (tools/naval_units.py) ----
+# Older and newer surface ships.
+put("Spruance-class Destroyer", ship(L=0.7, blocks=[[-0.12,0.2,0.8,0.09,0.06],[0.14,0.2,0.75,0.08,0.06]], masts=[[-0.1,0.15,"lattice"],[0.1,0.13,"lattice"]], guns=(-0.32,0.33), vls=(), funnels=(-0.02,0.2), canisters=(0.26,)), "navy")
+put("Oliver Hazard Perry Frigate", ship(L=0.58, blocks=[[0.0,0.42,0.85,0.08,0.04]], masts=[[-0.1,0.16,"lattice"]], guns=(0.0,), vls=(), funnels=(0.1,), canisters=(-0.34,)), "navy")
+put("Arleigh Burke Flight III", ship(L=0.68, blocks=[[-0.12,0.18,0.82,0.09,0.15],[0.12,0.16,0.7,0.05,0.1]], masts=[[-0.08,0.12,"pyramid"]], vls=(-0.24,0.28), funnels=(0.05,0.18),
+    aegis=True, aegis_z=-0.12, ciws=[[0.0,0.36,0.04]], radar=""), "navy")
+put("Constellation-class Frigate", ship(L=0.64, blocks=[[-0.08,0.26,0.84,0.09,0.08]], masts=[[-0.1,0.13,"enclosed"]], vls=(-0.24,), funnels=(0.12,), canisters=(0.04,), aegis=True, aegis_z=-0.1, radar=""), "navy")
+put("Udaloy-class Destroyer", ship(L=0.7, blocks=[[-0.12,0.2,0.78,0.08,0.1],[0.12,0.18,0.7,0.06,0.1]], masts=[[-0.08,0.17,"lattice"],[0.1,0.14,"lattice"]], guns=(-0.34,-0.28), vls=(), funnels=(0.0,0.14),
+    canisters=(-0.16,), radar="dish"), "navy")
+put("Slava-class Cruiser", ship(L=0.74, beam=0.13, blocks=[[-0.06,0.24,0.72,0.1,0.1]], masts=[[-0.06,0.18,"pyramid"]], guns=(-0.33,), vls=(0.22,), funnels=(0.1,),
+    canisters=(-0.2,-0.12), radar="dish"), "navy")
+put("Admiral Gorshkov Frigate", ship(L=0.62, blocks=[[-0.06,0.28,0.8,0.09,0.12]], masts=[[-0.06,0.16,"pyramid"]], vls=(-0.24,-0.18), funnels=(0.1,), aegis=True, aegis_z=-0.08, radar=""), "navy")
+put("Type 42 Destroyer", ship(L=0.62, blocks=[[-0.06,0.24,0.75,0.08,0.12],[0.14,0.1,0.6,0.05,0.1]], masts=[[-0.08,0.15,"lattice"],[0.08,0.11,"lattice"]], vls=(), funnels=(0.04,),
+    radar="dish", canisters=()), "navy")
+put("Type 051 Luda Destroyer", ship(L=0.66, blocks=[[-0.1,0.16,0.7,0.07,0.15],[0.12,0.12,0.6,0.05,0.1]], masts=[[-0.08,0.16,"lattice"]], guns=(-0.32,0.32), vls=(), funnels=(0.0,0.1),
+    canisters=(-0.18,0.2), radar="dish", helideck=False), "navy")
+put("Type 054A Frigate", ship(L=0.6, blocks=[[-0.06,0.3,0.82,0.09,0.08]], masts=[[-0.08,0.13,"enclosed"]], vls=(-0.24,), funnels=(0.1,), canisters=(0.0,), radar="bar"), "navy")
+put("Hatsuyuki-class Destroyer", ship(L=0.62, blocks=[[-0.08,0.22,0.75,0.08,0.1],[0.12,0.12,0.65,0.05,0.1]], masts=[[-0.06,0.15,"lattice"]], vls=(), funnels=(0.08,),
+    canisters=(0.0,), radar="dish"), "navy")
+put("Akizuki-class Destroyer", ship(L=0.68, blocks=[[-0.1,0.22,0.8,0.09,0.1],[0.12,0.16,0.7,0.06,0.1]], masts=[[-0.08,0.14,"enclosed"],[0.1,0.1,"enclosed"]], vls=(-0.24,), funnels=(0.02,0.14),
+    aegis=True, aegis_z=-0.1, radar=""), "navy")
+put("Georges Leygues Frigate", ship(L=0.62, blocks=[[-0.08,0.24,0.75,0.08,0.12]], masts=[[-0.04,0.18,"lattice"]], vls=(), funnels=(0.06,), canisters=(0.18,), radar="dish"), "navy")
+put("FDI Amiral Ronarc'h", ship(L=0.6, blocks=[[-0.06,0.3,0.85,0.1,0.06]], masts=[[-0.1,0.16,"enclosed"]], vls=(-0.24,), funnels=(), canisters=(0.06,), radar=""), "navy")
+put("Lutjens-class Destroyer", ship(L=0.64, blocks=[[-0.08,0.2,0.72,0.07,0.1]], masts=[[-0.08,0.15,"lattice"],[0.12,0.13,"lattice"]], guns=(-0.32,0.32), vls=(), funnels=(0.0,0.16),
+    canisters=(0.24,), radar="dish", helideck=False), "navy")
+put("Bremen-class Frigate", ship(L=0.6, blocks=[[-0.06,0.28,0.78,0.08,0.1]], masts=[[-0.06,0.15,"lattice"]], vls=(), funnels=(0.06,), canisters=(-0.18,)), "navy")
+put("Sachsen-class Frigate", ship(L=0.64, blocks=[[-0.08,0.24,0.8,0.1,0.08],[0.12,0.14,0.7,0.06,0.08]], masts=[[-0.1,0.15,"enclosed"]], vls=(-0.24,), funnels=(0.04,), canisters=(0.0,), radar="", aegis=True, aegis_z=-0.1), "navy")
+put("ORP Pulaski (Perry)", ship(L=0.58, blocks=[[0.0,0.42,0.85,0.08,0.04]], masts=[[-0.1,0.15,"lattice"]], guns=(0.02,), vls=(), funnels=(0.12,), canisters=(-0.34,)), "navy")
+put("Island-class Patrol Boat", ship(L=0.34, beam=0.08, blocks=[[-0.06,0.26,0.75,0.05,0.12]], masts=[[-0.06,0.07,"lattice"]], guns=(-0.32,), vls=(), funnels=(), helideck=False, radar="bar", gun_size=0.6), "navy")
+put("Sa'ar 5 Corvette", ship(L=0.52, beam=0.1, blocks=[[-0.04,0.3,0.8,0.08,0.08]], masts=[[-0.06,0.13,"pyramid"]], vls=(-0.22,), canisters=(0.14,), funnels=(), radar="bar"), "navy")
+put("Alvand-class Frigate", ship(L=0.52, blocks=[[-0.04,0.24,0.7,0.07,0.12]], masts=[[-0.04,0.13,"lattice"]], vls=(), funnels=(0.1,), canisters=(0.22,), radar="dish", helideck=False), "navy")
+put("Shahid Soleimani Corvette", ship(L=0.5, beam=0.12, blocks=[[-0.02,0.32,0.8,0.07,0.06]], masts=[[-0.04,0.12,"enclosed"]], vls=(-0.2,0.24), funnels=(), canisters=(), radar=""), "navy")
+put("Choe Hyon-class Destroyer", ship(L=0.7, blocks=[[-0.1,0.24,0.8,0.1,0.1],[0.14,0.14,0.7,0.06,0.1]], masts=[[-0.08,0.14,"enclosed"]], vls=(-0.26,0.26), funnels=(0.06,), aegis=True, aegis_z=-0.1, radar=""), "navy")
+
+# Drone boat: a tiny low hull.
+put("Magura V5 Sea Drone", ship(L=0.24, beam=0.06, blocks=[[0.08,0.18,0.6,0.02,0.3]], masts=[[0.1,0.025,"enclosed"]], mast_base=0.02, guns=(), vls=(), funnels=(), helideck=False, radar="", freeboard=0.02), "navy", pal="navy_dark")
+
+# Submarines.
+def sub(L=0.6, R=0.035, sail_z=-0.18, sail_h=0.05, sail_l=0.09, **kw):
+    d = {"kind":"sub","L":L,"R":R,"sail_z":sail_z,"sail_h":sail_h,"sail_l":sail_l}
+    d.update(kw); return d
+put("Los Angeles-class Submarine", sub(L=0.68, R=0.034, sail_z=-0.2, sail_h=0.052), pal="sub_black")
+put("Virginia-class Submarine", sub(L=0.7, R=0.036, sail_z=-0.22, sail_h=0.05, sail_l=0.1, sail_planes=False, pumpjet=True), pal="sub_black")
+put("Kilo-class Submarine", sub(L=0.5, R=0.04, sail_z=-0.08, sail_h=0.04, sail_l=0.12, sail_planes=False), pal="sub_black")
+put("Akula-class Submarine", sub(L=0.7, R=0.042, sail_z=-0.08, sail_h=0.045, sail_l=0.14, sail_planes=False, pumpjet=False), pal="sub_black")
+put("Yasen-M Submarine", sub(L=0.72, R=0.042, sail_z=-0.16, sail_h=0.045, sail_l=0.13, sail_planes=False, hatches=[0.02, 0.08]), pal="sub_black")
+put("Trafalgar-class Submarine", sub(L=0.6, R=0.038, sail_z=-0.16, sail_h=0.05, sail_l=0.08, sail_planes=False, pumpjet=True), pal="sub_black")
+put("Astute-class Submarine", sub(L=0.66, R=0.042, sail_z=-0.2, sail_h=0.05, sail_l=0.1, sail_planes=False, pumpjet=True), pal="sub_black")
+put("Type 035 Ming Submarine", sub(L=0.52, R=0.035, sail_z=-0.06, sail_h=0.05, sail_l=0.1, sail_planes=False), pal="sub_black")
+put("Type 039A Yuan Submarine", sub(L=0.52, R=0.04, sail_z=-0.12, sail_h=0.048, sail_l=0.1), pal="sub_black")
+put("Type 093 Shang Submarine", sub(L=0.68, R=0.042, sail_z=-0.18, sail_h=0.05, sail_l=0.11), pal="sub_black")
+put("Oyashio-class Submarine", sub(L=0.56, R=0.04, sail_z=-0.16, sail_h=0.055, sail_l=0.1), pal="sub_black")
+put("Soryu-class Submarine", sub(L=0.58, R=0.04, sail_z=-0.16, sail_h=0.055, sail_l=0.1, x_tail=True), pal="sub_black")
+put("Taigei-class Submarine", sub(L=0.6, R=0.041, sail_z=-0.17, sail_h=0.05, sail_l=0.1, x_tail=True), pal="sub_black")
+put("Rubis-class Submarine", sub(L=0.5, R=0.036, sail_z=-0.14, sail_h=0.05, sail_l=0.08), pal="sub_black")
+put("Suffren-class Submarine", sub(L=0.62, R=0.042, sail_z=-0.18, sail_h=0.048, sail_l=0.1, x_tail=True, pumpjet=True), pal="sub_black")
+put("Type 206 Submarine", sub(L=0.42, R=0.032, sail_z=-0.08, sail_h=0.04, sail_l=0.08, sail_planes=False), pal="sub_black")
+put("Type 212A Submarine", sub(L=0.5, R=0.04, sail_z=-0.16, sail_h=0.05, sail_l=0.12, sail_planes=False, x_tail=True), pal="sub_black")
+put("ORP Orzel (Kilo)", sub(L=0.5, R=0.04, sail_z=-0.08, sail_h=0.042, sail_l=0.12, sail_planes=False), pal="sub_black")
+put("Dolphin-class Submarine", sub(L=0.52, R=0.038, sail_z=-0.14, sail_h=0.05, sail_l=0.1, sail_planes=False), pal="sub_black")
+put("Dolphin II Submarine", sub(L=0.56, R=0.04, sail_z=-0.15, sail_h=0.052, sail_l=0.1, sail_planes=False, x_tail=True), pal="sub_black")
+put("Ghadir Midget Submarine", sub(L=0.34, R=0.028, sail_z=-0.04, sail_h=0.035, sail_l=0.08, sail_planes=False), pal="sub_black")
+put("Kilo-class Tareq", sub(L=0.5, R=0.04, sail_z=-0.08, sail_h=0.04, sail_l=0.12, sail_planes=False, x_tail=False, pumpjet=False, R2=1), pal="sub_black")
+put("Fateh-class Submarine", sub(L=0.44, R=0.036, sail_z=-0.1, sail_h=0.045, sail_l=0.1), pal="sub_black")
+put("Romeo-class Submarine", sub(L=0.52, R=0.034, sail_z=-0.04, sail_h=0.05, sail_l=0.11, sail_planes=False), pal="sub_black")
+put("Sang-O Submarine", sub(L=0.36, R=0.034, sail_z=-0.02, sail_h=0.04, sail_l=0.08, sail_planes=False), pal="sub_black")
+put("Hero Kim Kun Ok", sub(L=0.56, R=0.042, sail_z=-0.06, sail_h=0.06, sail_l=0.16, sail_planes=False, hatches=[-0.02, 0.06, 0.14]), pal="sub_black")
+
+# Carriers.
+def flattop(L=0.74, beam=0.12, deck_w=0.2, angle=9.0, ski_jump=False, islands=None, parked=4, helo_only=False, radar="bar", **kw):
+    d = {"kind":"carrier","L":L,"beam":beam,"deck_w":deck_w,"angle":angle,"ski_jump":ski_jump,"islands":islands or [[0.15,0.16,0.08]],
+         "parked":parked,"helo_only":helo_only,"radar":radar}
+    d.update(kw); return d
+put("Nimitz-class Carrier", flattop(L=0.76, deck_w=0.22, islands=[[0.12,0.12,0.09]], parked=6), "navy")
+put("Gerald R. Ford-class Carrier", flattop(L=0.78, deck_w=0.23, islands=[[0.22,0.1,0.085]], parked=6, radar=""), "navy")
+put("America-class Assault Ship", flattop(L=0.7, deck_w=0.18, angle=0.0, islands=[[0.08,0.16,0.09]], parked=4, helo_only=True), "navy")
+put("Admiral Kuznetsov", flattop(L=0.74, deck_w=0.2, ski_jump=True, islands=[[0.08,0.16,0.1]], parked=4, radar="dish"), "navy", pal="navy_blue")
+put("Invincible-class Carrier", flattop(L=0.66, deck_w=0.15, angle=0.0, ski_jump=True, islands=[[0.06,0.2,0.08]], parked=3), "navy")
+put("Queen Elizabeth-class Carrier", flattop(L=0.76, deck_w=0.2, angle=0.0, ski_jump=True, islands=[[-0.08,0.1,0.09],[0.18,0.1,0.08]], parked=5), "navy")
+put("Liaoning", flattop(L=0.74, deck_w=0.2, ski_jump=True, islands=[[0.08,0.15,0.1]], parked=4, radar=""), "navy")
+put("Shandong", flattop(L=0.74, deck_w=0.21, ski_jump=True, islands=[[0.1,0.13,0.1]], parked=5, radar=""), "navy")
+put("Fujian", flattop(L=0.78, deck_w=0.23, islands=[[0.18,0.1,0.09]], parked=6, radar=""), "navy")
+put("Izumo-class Carrier", flattop(L=0.7, deck_w=0.18, angle=0.0, islands=[[0.06,0.2,0.08]], parked=3, helo_only=True, radar=""), "navy")
+put("Clemenceau-class Carrier", flattop(L=0.68, deck_w=0.18, angle=8.0, islands=[[0.06,0.12,0.09]], parked=4, radar="dish"), "navy")
+put("Charles de Gaulle", flattop(L=0.7, deck_w=0.2, angle=8.5, islands=[[0.0,0.14,0.08]], parked=5), "navy")
+put("Makran Forward Base Ship", flattop(L=0.72, beam=0.14, deck_w=0.16, angle=0.0, islands=[[-0.3,0.18,0.1]], parked=2, helo_only=True, radar="dish"), "navy")
+
+# Naval helicopters (grey, with a search radar under the nose).
+for n, kw in [
+    ("MH-60R Seahawk", dict(style="utility", blades=4, L=0.46, R=0.27, bw=0.05, bh=0.056, stubs=True, stub_span=0.09, nose_sensor=True)),
+    ("SH-60B Seahawk", dict(style="utility", blades=4, L=0.46, R=0.27, bw=0.05, bh=0.055, stubs=True, stub_span=0.08)),
+    ("Ka-27PL Helix", dict(style="coax", blades=3, L=0.42, R=0.26, bw=0.06, bh=0.064, tail_rotor="none", stubs=False)),
+    ("Ka-29 Helix-B", dict(style="coax", blades=3, L=0.42, R=0.26, bw=0.062, bh=0.066, tail_rotor="none", stubs=True, stub_span=0.1)),
+    ("Merlin HM2", dict(style="utility", blades=5, L=0.52, R=0.29, bw=0.055, bh=0.062, nose_sensor=True)),
+    ("Wildcat HMA2", dict(style="light", blades=4, L=0.4, R=0.25, bw=0.05, bh=0.056, stubs=True, stub_span=0.09, nose_sensor=True, mast_radar=False)),
+    ("Z-9C", dict(style="light", blades=4, L=0.38, R=0.23, bw=0.046, bh=0.052, tail_rotor="fenestron", stubs=True, stub_span=0.07, nose_sensor=True)),
+    ("Z-18F", dict(style="utility", blades=6, L=0.58, R=0.32, bw=0.062, bh=0.07, nose_sensor=True)),
+    ("SH-60K", dict(style="utility", blades=4, L=0.47, R=0.27, bw=0.052, bh=0.058, stubs=True, stub_span=0.09, nose_sensor=True)),
+    ("NH90 Caiman Marine", dict(style="utility", blades=4, L=0.46, R=0.26, bw=0.055, bh=0.06, stubs=True, stub_span=0.08, nose_sensor=True)),
+    ("AS565 Panther", dict(style="light", blades=4, L=0.38, R=0.22, bw=0.044, bh=0.05, tail_rotor="fenestron", stubs=True, stub_span=0.06, nose_sensor=True)),
+    ("Sea Lynx Mk88A", dict(style="light", blades=4, L=0.39, R=0.24, bw=0.048, bh=0.054, stubs=True, stub_span=0.07)),
+    ("NH90 Sea Lion", dict(style="utility", blades=4, L=0.46, R=0.26, bw=0.055, bh=0.062, nose_sensor=True)),
+    ("Mi-14PL Haze (Poland)", dict(style="utility", blades=5, L=0.54, R=0.3, bw=0.06, bh=0.06, nose_sensor=True, stubs=False)),
+    ("AW101 Merlin (Poland)", dict(style="utility", blades=5, L=0.52, R=0.29, bw=0.056, bh=0.062, stubs=True, stub_span=0.08, nose_sensor=True)),
+    ("Mi-14PL Haze", dict(style="utility", blades=5, L=0.54, R=0.3, bw=0.06, bh=0.061, nose_sensor=False, stubs=False)),
+    ("AS565 Atalef", dict(style="light", blades=4, L=0.38, R=0.22, bw=0.044, bh=0.051, tail_rotor="fenestron", stubs=True, stub_span=0.07)),
+    ("SH-3D Sea King (IRIN)", dict(style="utility", blades=5, L=0.54, R=0.3, bw=0.058, bh=0.062, stubs=False)),
+]:
+    put(n, heli(**kw), pal="heli_grey")
+
+# Carrier jets.
+put("F/A-18E Super Hornet", jet(**dict(EAG, L=0.56, span=0.4, chord=0.22, sweep=0.12, lerx=True, cant=20, intake="side", stores=4)), "air", pal="air_us")
+put("F-35C Lightning II", jet(**dict(STEALTH, engines=1, span=0.4, chord=0.28)), "air", pal="air_stealth")
+put("F-14B Tomcat", jet(**dict(EAG, L=0.62, span=0.5, sweep=0.18, chord=0.18, seats=2, cant=5, stores=4)), "air", pal="air_us")
+put("Su-33 Flanker-D", jet(**dict(SU27, canards=True, L=0.6)), "air", pal="air_ru_grey")
+put("MiG-29K", jet(**dict(SU27, L=0.5, span=0.35, cant=8, stores=4)), "air", pal="air_ru_blue")
+put("J-15 Flying Shark", jet(**dict(SU27, canards=True, L=0.6, stores=4)), "air", pal="air_cn")
+put("J-35", jet(**dict(STEALTH, L=0.56, span=0.38, cant=22)), "air", pal="air_stealth")
+put("Rafale M", jet(**dict(TYPH, L=0.5, intake="side", stores=4)), "air", pal="air_eu")
+put("Super Etendard", jet(**dict(wing="swept", L=0.46, span=0.3, engines=1, tails=1, intake="side", chord=0.16, sweep=0.14, tip_chord=0.05, stores=2)), "air", pal="air_eu")
+put("Sea Harrier FA2", jet(**dict(wing="swept", L=0.44, span=0.3, engines=1, tails=1, intake="side", chord=0.16, sweep=0.12, tip_chord=0.05, stores=3, dihedral=-8)), "air", pal="air_us_dark")
+put("F-35B (JMSDF)", jet(**dict(STEALTH, engines=1, fuse_w=0.037, stores=1)), "air", pal="air_us_dark")
 
 missing = [n for n in U if n not in L]
 print("missing", missing)

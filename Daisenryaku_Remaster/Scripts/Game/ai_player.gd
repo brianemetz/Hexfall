@@ -37,8 +37,36 @@ func play_turn(nation):
 	if world.game_over:
 		return
 
+	await clear_production_sites(nation)
 	build_units(nation)
 	await wait(STEP_DELAY)
+
+
+# A unit left standing on one of our factories, airports or ports would
+# block production there, so it steps off to the nearest free cell.
+func clear_production_sites(nation):
+	for prop in world.properties.values():
+		if prop.nation != nation or prop.produces == "":
+			continue
+		var unit = world.get_unit_at(prop.hex_position)
+		if unit == null or unit.nation != nation or not alive(unit) or not world.can_move(unit):
+			continue
+		if world.can_capture_now(unit):
+			continue
+		var cells = world.get_reachable_hexes(unit)
+		var best = null
+		var best_d = 999
+		for cell in cells:
+			if world.get_unit_at(cell) != null:
+				continue
+			if world.properties.has(cell) and world.properties[cell].produces != "":
+				continue
+			var d = world.hex_distance(cell, prop.hex_position)
+			if d > 0 and d < best_d:
+				best_d = d
+				best = cell
+		if best != null:
+			await move(unit, best)
 
 
 func wait(seconds):
@@ -62,9 +90,45 @@ func act(unit):
 		unit.finish_turn()
 		return
 
-	# 2. Resupply if it is badly needed and possible right here.
-	if needs_supply(unit) and world.can_supply_now(unit):
-		world.do_supply(unit)
+	# Supply trucks and tankers stay with the army instead of fighting.
+	if unit.supply_kind != "":
+		await act_supplier(unit)
+		return
+
+	# Transport helicopters ferry infantry to far-away objectives.
+	if unit.transport_capacity > 0:
+		await act_transport(unit)
+		return
+
+	# Carriers launch serviced aircraft and keep their distance.
+	if unit.carrier_capacity > 0:
+		await act_carrier(unit)
+		return
+
+	# Infantry far from its objective boards a waiting helicopter.
+	if unit.can_capture and world.can_board_now(unit) and capture_goal_distance(unit) > 6:
+		world.board_transport(unit)
+		return
+
+	# Submarines fight submerged.
+	if unit.is_submarine and not unit.submerged and world.can_toggle_dive(unit):
+		world.toggle_dive(unit)
+
+	# Aircraft low on fuel or ammo next to a carrier land on it.
+	if unit.is_flying() and needs_supply(unit) and world.can_embark_now(unit):
+		world.embark_on_carrier(unit)
+		return
+
+	# 2. Aircraft: stay landed at a base while resupplying, otherwise
+	# take off and pick a layer.
+	if unit.is_flying():
+		if unit.altitude == 0:
+			if needs_supply(unit) and on_supply_site(unit):
+				unit.finish_turn()
+				return
+			take_off(unit)
+		else:
+			pick_altitude(unit)
 
 	# 3. Attack from where we stand.
 	var target = best_target_from(unit, unit.hex_position)
@@ -106,8 +170,13 @@ func act(unit):
 	# Start capturing, or shoot if something came into range.
 	if world.can_capture_now(unit):
 		world.do_capture(unit)
-	elif needs_supply(unit) and world.can_supply_now(unit):
-		world.do_supply(unit)
+	elif unit.is_flying() and needs_supply(unit) and world.can_embark_now(unit):
+		world.embark_on_carrier(unit)
+		return
+	elif unit.is_flying() and needs_supply(unit) and on_supply_site(unit):
+		# Home base reached: land and resupply over the next turns.
+		while world.can_change_altitude(unit, -1):
+			world.change_altitude(unit, -1)
 	else:
 		target = best_target_from(unit, unit.hex_position)
 		if target:
@@ -115,8 +184,24 @@ func act(unit):
 			await world.wait_for_combat_scene()
 			await wait(STEP_DELAY)
 
+	# Ground units that could not fight and have enemies close dig in.
+	if alive(unit) and should_dig_in(unit):
+		unit.set_fortified(true)
+		print(unit.unit_name, " digs in")
+
 	if alive(unit):
 		unit.finish_turn()
+
+
+func should_dig_in(unit) -> bool:
+	if unit.category != "ground" or unit.attacked_this_turn or unit.action_points <= 0 or unit.supply_kind != "":
+		return false
+	if world.can_capture_now(unit) or (world.properties.has(unit.hex_position) and world.properties[unit.hex_position].capturing_nation == unit.nation):
+		return false
+	for enemy in world.get_units():
+		if world.is_enemy(enemy.nation, unit.nation) and world.hex_distance(enemy.hex_position, unit.hex_position) <= 3:
+			return true
+	return false
 
 
 func move(unit, cell):
@@ -124,6 +209,119 @@ func move(unit, cell):
 	world.move_unit_to_cell(unit, cell)
 	world.deselect_all_units()
 	await wait(unit.get_move_time(steps) + 0.05)
+
+
+# ------------------------------------------------------------
+# AIR LAYERS
+# ------------------------------------------------------------
+
+func on_supply_site(unit) -> bool:
+	var prop = world.properties.get(unit.hex_position)
+	return prop != null and prop.nation == unit.nation and world.is_supply_site(prop, unit)
+
+
+func take_off(unit):
+	while unit.altitude < 1 and world.can_change_altitude(unit, 1):
+		world.change_altitude(unit, 1)
+	pick_altitude(unit)
+
+
+# Danger to an aircraft at a layer: enemy air defense near it that can
+# reach that layer, weighted by how hard it hits there.
+func layer_danger(unit, layer: int) -> float:
+	var danger = 0.0
+	var saved = unit.altitude
+	unit.altitude = layer
+	for enemy in world.get_units():
+		if world.are_allies(enemy.nation, unit.nation) or enemy.is_flying():
+			continue
+		var reach = 0
+		for w in enemy.get_weapon_count():
+			if enemy.get_weapon_attack(w, "air") > 0 and enemy.get_weapon_ammo(w) > 0 and not world.altitude_blocks(enemy, unit, w):
+				reach = max(reach, enemy.get_weapon_range(w).y)
+		if reach == 0:
+			continue
+		var distance = world.hex_distance(enemy.hex_position, unit.hex_position)
+		if distance > reach + enemy.movement / 2 + 2:
+			continue
+		var best = 0.0
+		for w in enemy.get_weapon_count():
+			if enemy.get_weapon_attack(w, "air") > 0 and not world.altitude_blocks(enemy, unit, w):
+				best = max(best, enemy.get_weapon_attack(w, "air") * world.altitude_factor(enemy, unit, w))
+		danger += best
+	unit.altitude = saved
+	return danger
+
+
+# Climb or descend (one step at a time, free) toward the best layer:
+# low enough to hit hard, high enough to stay out of reach of guns, and
+# lower when fuel runs short.
+func pick_altitude(unit):
+	var best_layer = unit.altitude
+	var best_score = -INF
+	for layer in range(1, unit.max_altitude + 1):
+		if abs(layer - unit.altitude) > unit.altitude_steps_left:
+			continue
+		var score = -layer_danger(unit, layer)
+		# Attack value: low hits ground targets harder.
+		var strike = 1.0 if layer <= 1 else (0.9 if layer == 2 else 0.7)
+		if UnitCatalog.get_role(unit.unit_name) == "bomber":
+			strike = 1.0
+		score += strike * 40.0
+		# Fuel: higher layers burn more.
+		var fuel_left = float(unit.fuel) / max(unit.max_fuel, 1)
+		score -= unit.ALTITUDE_FUEL[layer] * (30.0 if fuel_left < 0.4 else 8.0)
+		if score > best_score:
+			best_score = score
+			best_layer = layer
+	while unit.altitude < best_layer and world.can_change_altitude(unit, 1):
+		world.change_altitude(unit, 1)
+	while unit.altitude > best_layer and world.can_change_altitude(unit, -1):
+		world.change_altitude(unit, -1)
+
+
+# ------------------------------------------------------------
+# SUPPLY VEHICLES
+# ------------------------------------------------------------
+
+# Move next to the friendly units that need supply most (or, if none
+# do, behind the main group). Supply itself happens at turn start.
+func act_supplier(unit):
+	if unit.is_flying() and unit.altitude == 0:
+		take_off(unit)
+	if not world.can_move(unit):
+		unit.finish_turn()
+		return
+	unit.reachable_cells = world.get_reachable_hexes(unit)
+	var best = unit.hex_position
+	var best_score = -INF
+	for cell in unit.reachable_cells.keys():
+		if world.get_unit_at(cell) and cell != unit.hex_position:
+			continue
+		var score = 0.0
+		for other in world.get_units():
+			if other.nation != unit.nation or other == unit:
+				continue
+			var fits = (other.is_flying() if unit.supply_kind == "air" else other.category == "ground")
+			if not fits:
+				continue
+			var d = world.hex_distance(cell, other.hex_position)
+			var need = 1.0 - min(float(other.fuel) / max(other.max_fuel, 1), float(other.ammo) / max(other.max_ammo, 1) if other.max_ammo > 0 else 1.0)
+			if d == 1:
+				score += 2.0 + need * 6.0
+			else:
+				score -= d * 0.05
+		# Stay out of enemy reach.
+		for enemy in world.get_units():
+			if world.is_enemy(enemy.nation, unit.nation) and world.hex_distance(cell, enemy.hex_position) <= 2:
+				score -= 4.0
+		if score > best_score:
+			best_score = score
+			best = cell
+	if best != unit.hex_position:
+		await move(unit, best)
+	if alive(unit):
+		unit.finish_turn()
 
 
 func needs_supply(unit) -> bool:
@@ -146,7 +344,7 @@ func best_target_from(unit, cell):
 	var best = null
 	var best_score = 0.0
 	for enemy in world.get_units():
-		if enemy.nation == unit.nation or not world.can_attack(unit, enemy):
+		if world.are_allies(enemy.nation, unit.nation) or not world.can_attack(unit, enemy):
 			continue
 		var score = attack_score(unit, enemy)
 		if score > best_score:
@@ -181,6 +379,11 @@ func attack_score(unit, enemy) -> float:
 func best_move_and_attack(unit) -> Dictionary:
 	var best = {}
 	var best_score = 0.0
+	# Submerged subs we have not found are not targets.
+	var hidden = {}
+	for enemy in world.get_units():
+		if world.is_hidden_sub(enemy, unit.nation):
+			hidden[enemy] = true
 	for cell in unit.reachable_cells.keys():
 		if cell == unit.hex_position:
 			continue
@@ -189,7 +392,7 @@ func best_move_and_attack(unit) -> Dictionary:
 		var target = null
 		var score = 0.0
 		for enemy in world.get_units():
-			if enemy.nation == unit.nation or not world.in_attack_range(unit, enemy):
+			if world.are_allies(enemy.nation, unit.nation) or hidden.has(enemy) or not world.in_attack_range(unit, enemy):
 				continue
 			var s = attack_score(unit, enemy)
 			if s > score:
@@ -217,8 +420,12 @@ func choose_goal(unit):
 	if needs_supply(unit):
 		for p in world.properties.values():
 			var occupant = world.get_unit_at(p.hex_position)
-			if p.nation == unit.nation and world.can_resupply(p, unit) and (occupant == null or occupant == unit):
+			if p.nation == unit.nation and world.is_supply_site(p, unit) and (occupant == null or occupant == unit):
 				candidates.append([p.hex_position, 0.6])
+		if unit.is_flying() and unit.carrier_ops:
+			for c in world.get_units():
+				if c.nation == unit.nation and c.carrier_capacity > c.cargo.size():
+					candidates.append([c.hex_position, 0.5])
 		var goal = pick_closest_goal(unit, candidates)
 		if goal != null:
 			return goal
@@ -227,10 +434,10 @@ func choose_goal(unit):
 	# Infantry: take property (capitals are worth a detour).
 	if unit.can_capture:
 		for prop in world.properties.values():
-			if prop.nation == unit.nation:
+			if world.are_allies(prop.nation, unit.nation):
 				continue
 			var occupant = world.get_unit_at(prop.hex_position)
-			if occupant and occupant != unit and occupant.nation == unit.nation and occupant.can_capture:
+			if occupant and occupant != unit and world.are_allies(occupant.nation, unit.nation) and occupant.can_capture:
 				continue
 			var weight = 1.0
 			if prop.property_type == "Capital":
@@ -245,10 +452,10 @@ func choose_goal(unit):
 
 	# Everyone else: enemies this unit can hurt, then enemy property.
 	for enemy in world.get_units():
-		if enemy.nation != unit.nation and unit.can_hurt(enemy.target_class):
+		if world.is_enemy(enemy.nation, unit.nation) and unit.can_hurt(enemy.get_target_class()) and not world.is_hidden_sub(enemy, unit.nation):
 			candidates.append([enemy.hex_position, 1.0])
 	for prop in world.properties.values():
-		if prop.nation != unit.nation and prop.nation != Nations.NEUTRAL:
+		if world.is_enemy(prop.nation, unit.nation):
 			candidates.append([prop.hex_position, 1.3 if prop.property_type != "Capital" else 0.9])
 	return pick_closest_goal(unit, candidates)
 
@@ -339,7 +546,7 @@ func best_cell_toward(unit, goal: Vector2i) -> Vector2i:
 		# Units that cannot capture should not park on property hexes
 		# (it blocks infantry and factories).
 		var prop = world.properties.get(cell)
-		if prop and not unit.can_capture and prop.nation != unit.nation:
+		if prop and not unit.can_capture and not world.are_allies(prop.nation, unit.nation):
 			score += 3.0
 		if prop and prop.nation == unit.nation and prop.produces != "" and cell != goal:
 			score += 1.5
@@ -348,6 +555,157 @@ func best_cell_toward(unit, goal: Vector2i) -> Vector2i:
 			best_score = score
 			best = cell
 	return best
+
+
+# ------------------------------------------------------------
+# TRANSPORT HELICOPTERS
+# ------------------------------------------------------------
+
+# Path cost from the infantry to its nearest capture objective.
+func capture_goal_distance(unit) -> float:
+	var best = INF
+	for prop in world.properties.values():
+		if world.are_allies(prop.nation, unit.nation):
+			continue
+		best = min(best, world.hex_distance(unit.hex_position, prop.hex_position))
+	return best
+
+
+# Loaded: fly toward the nearest property worth taking, land on flat
+# ground near it and set the troops down. Empty: go to infantry that is
+# far from any objective, land next to it and wait for it to board.
+func act_transport(unit):
+	if not unit.cargo.is_empty() and unit.is_landed():
+		var goal = nearest_capture_target(unit)
+		while not unit.cargo.is_empty() and world.can_unload_now(unit):
+			var cells = world.unload_cells(unit)
+			if goal != null:
+				cells.sort_custom(func(a, b): return world.hex_distance(a, goal) < world.hex_distance(b, goal))
+			world.unload_to(unit, cells[0])
+			await wait(STEP_DELAY)
+		if unit.cargo.is_empty():
+			unit.finish_turn()
+			return
+	var goal = null
+	if not unit.cargo.is_empty():
+		goal = nearest_capture_target(unit)
+	else:
+		# Stay landed if troops next to us are about to board.
+		if unit.is_landed():
+			for other in world.get_units():
+				if other.nation == unit.nation and other.can_capture and world.hex_distance(other.hex_position, unit.hex_position) == 1 \
+						and not other.is_done() and capture_goal_distance(other) > 6:
+					unit.finish_turn()
+					return
+		var best_d = INF
+		for other in world.get_units():
+			if other.nation != unit.nation or not other.can_capture or capture_goal_distance(other) <= 6:
+				continue
+			var d = world.hex_distance(other.hex_position, unit.hex_position)
+			if d < best_d:
+				best_d = d
+				goal = other.hex_position
+	if goal == null:
+		if unit.is_flying() and unit.altitude == 0:
+			unit.finish_turn()
+			return
+		goal = choose_goal(unit)
+	if goal == null:
+		unit.finish_turn()
+		return
+	if unit.altitude == 0:
+		take_off(unit)
+	if not world.can_move(unit):
+		unit.finish_turn()
+		return
+	unit.reachable_cells = world.get_reachable_hexes(unit)
+	# Land on flat ground as close to the goal as possible, away from
+	# enemy units.
+	var best = unit.hex_position
+	var best_score = INF
+	for cell in unit.reachable_cells.keys():
+		if world.get_unit_at(cell) and cell != unit.hex_position:
+			continue
+		var score = float(world.hex_distance(cell, goal))
+		if not world.get_terrain_name(cell) in world.HELI_LANDING:
+			score += 2.5
+		for enemy in world.get_units():
+			if world.is_enemy(enemy.nation, unit.nation) and world.hex_distance(cell, enemy.hex_position) <= 2:
+				score += 3.0
+		if score < best_score:
+			best_score = score
+			best = cell
+	if best != unit.hex_position:
+		await move(unit, best)
+	if not alive(unit):
+		return
+	if world.hex_distance(unit.hex_position, goal) <= 3 or unit.cargo.is_empty():
+		while unit.altitude > 0 and world.can_change_altitude(unit, -1):
+			world.change_altitude(unit, -1)
+	if alive(unit):
+		unit.finish_turn()
+
+
+func nearest_capture_target(unit):
+	var best = null
+	var best_d = INF
+	for prop in world.properties.values():
+		if world.are_allies(prop.nation, unit.nation):
+			continue
+		var occupant = world.get_unit_at(prop.hex_position)
+		if occupant and world.are_allies(occupant.nation, unit.nation):
+			continue
+		var d = world.hex_distance(unit.hex_position, prop.hex_position) * (0.6 if prop.property_type == "Capital" else 1.0)
+		if d < best_d:
+			best_d = d
+			best = prop.hex_position
+	return best
+
+
+# ------------------------------------------------------------
+# CARRIERS
+# ------------------------------------------------------------
+
+func act_carrier(unit):
+	# Launch every serviced aircraft, toward the enemy.
+	var enemy_cell = null
+	var best_d = INF
+	for enemy in world.get_units():
+		if world.is_enemy(enemy.nation, unit.nation):
+			var d = world.hex_distance(enemy.hex_position, unit.hex_position)
+			if d < best_d:
+				best_d = d
+				enemy_cell = enemy.hex_position
+	while world.can_launch_now(unit) and world.next_launch(unit).get("ready", false):
+		var cells = world.unload_cells(unit)
+		if enemy_cell != null:
+			cells.sort_custom(func(a, b): return world.hex_distance(a, enemy_cell) < world.hex_distance(b, enemy_cell))
+		world.launch_to(unit, cells[0])
+		await wait(STEP_DELAY)
+	# Shoot at anything in reach, then stand off 4-5 hexes from the enemy.
+	var target = best_target_from(unit, unit.hex_position)
+	if target:
+		world.attack_unit(unit, target)
+		await world.wait_for_combat_scene()
+	if alive(unit) and world.can_move(unit) and enemy_cell != null:
+		unit.reachable_cells = world.get_reachable_hexes(unit)
+		var best = unit.hex_position
+		var best_score = INF
+		for cell in unit.reachable_cells.keys():
+			if world.get_unit_at(cell) and cell != unit.hex_position:
+				continue
+			var nearest_enemy = INF
+			for enemy in world.get_units():
+				if world.is_enemy(enemy.nation, unit.nation):
+					nearest_enemy = min(nearest_enemy, world.hex_distance(cell, enemy.hex_position))
+			var score = abs(nearest_enemy - 5.0) + (3.0 if nearest_enemy < 3 else 0.0)
+			if score < best_score:
+				best_score = score
+				best = cell
+		if best != unit.hex_position:
+			await move(unit, best)
+	if alive(unit):
+		unit.finish_turn()
 
 
 # ------------------------------------------------------------
@@ -365,7 +723,7 @@ func build_units(nation):
 	var my_infantry = world.get_units().filter(
 		func(u): return u.nation == nation and u.can_capture).size()
 	var enemy_air = world.get_units().filter(
-		func(u): return u.nation != nation and u.category == "air").size()
+		func(u): return world.is_enemy(u.nation, nation) and u.category == "air").size()
 
 	var sites = world.properties.values().filter(
 		func(p): return p.nation == nation and p.produces != "" and world.get_unit_at(p.hex_position) == null)
@@ -375,10 +733,12 @@ func build_units(nation):
 	for site in sites:
 		if not world.can_build_more(nation):
 			return
-		var role = pick_role(site.produces, my_infantry, enemy_air)
-		if role == "":
-			continue
-		var type_name = pick_unit(nation, role, world.funds[nation])
+		var type_name = pick_support(nation, site.produces)
+		if type_name == "":
+			var role = pick_role(site.produces, my_infantry, enemy_air)
+			if role == "":
+				continue
+			type_name = pick_unit(nation, role, world.funds[nation])
 		if type_name == "" or UnitCatalog.get_cost(type_name) > world.funds[nation]:
 			# Fall back to the cheapest thing this site can build.
 			var options = UnitCatalog.get_buildable(nation, site.produces)
@@ -393,11 +753,77 @@ func build_units(nation):
 			my_infantry += 1
 
 
+# Once the army is big enough, keep one supply truck per 8 ground units
+# and one tanker when we have 3+ aircraft.
+func pick_support(nation, produces) -> String:
+	var mine = world.get_units().filter(func(u): return u.nation == nation)
+	var kind = "ground" if produces == "ground" else ("air" if produces == "air" else "")
+	if produces == "naval":
+		return pick_ship(nation, mine)
+	if kind == "":
+		return ""
+	# A transport helicopter for every 6 infantry, from airports.
+	if produces == "air":
+		var infantry = mine.filter(func(u): return u.can_capture).size()
+		var lifts = mine.filter(func(u): return u.transport_capacity > 0).size()
+		if infantry >= 4 and lifts < infantry / 6 + 1 and rng.randf() < 0.5:
+			for type_name in UnitCatalog.get_buildable(nation, produces):
+				var d = UnitCatalog.get_data(type_name)
+				if d.has("transport") and not d.has("supply") and UnitCatalog.get_cost(type_name) <= world.funds[nation]:
+					return type_name
+	var have = mine.filter(func(u): return u.supply_kind == kind).size()
+	var served = mine.filter(func(u): return (u.category == "ground") if kind == "ground" else u.is_flying()).size()
+	var want = served / 8 if kind == "ground" else (1 if served >= 3 else 0)
+	if have >= want:
+		return ""
+	for type_name in UnitCatalog.get_buildable(nation, produces):
+		if UnitCatalog.get_data(type_name).get("supply", "") == kind and UnitCatalog.get_cost(type_name) <= world.funds[nation]:
+			return type_name
+	return ""
+
+
+# Ships by class: a balanced fleet, at most one carrier (only if we
+# have aircraft that can use it), submarines when the enemy has ships.
+const NAVAL_WEIGHTS = { "destroyer": 3, "frigate": 3, "submarine": 3, "corvette": 2, "cruiser": 1, "patrol": 1, "drone boat": 2, "carrier": 1 }
+
+
+func pick_ship(nation, mine) -> String:
+	var options = UnitCatalog.get_buildable(nation, "naval").filter(func(t): return UnitCatalog.get_cost(t) <= world.funds[nation])
+	if options.is_empty():
+		return ""
+	var carriers = mine.filter(func(u): return u.carrier_capacity > 0).size()
+	var flyers = mine.filter(func(u): return u.is_flying() and u.carrier_ops).size()
+	var by_class = {}
+	for t in options:
+		var cls = str(UnitCatalog.get_data(t).get("naval_class", "destroyer"))
+		if cls == "carrier" and (carriers >= 1 or flyers < 2):
+			continue
+		if not by_class.has(cls):
+			by_class[cls] = []
+		by_class[cls].append(t)
+	if by_class.is_empty():
+		return ""
+	var total = 0
+	for cls in by_class.keys():
+		total += NAVAL_WEIGHTS.get(cls, 1)
+	var roll = rng.randi_range(1, total)
+	for cls in by_class.keys():
+		roll -= NAVAL_WEIGHTS.get(cls, 1)
+		if roll <= 0:
+			var list = by_class[cls]
+			list.sort_custom(func(a, b): return UnitCatalog.get_cost(a) < UnitCatalog.get_cost(b))
+			return list[list.size() - 1] if rng.randf() < 0.6 else list[rng.randi_range(0, list.size() - 1)]
+	return ""
+
+
 # Among the units of a role, usually buy the best one we can afford, but
 # sometimes a cheaper one, so armies are mixed.
 func pick_unit(nation, role, money) -> String:
 	var affordable = []
 	for type_name in UnitCatalog.get_units_for_role(nation, role):
+		var data = UnitCatalog.get_data(type_name)
+		if data.has("supply") or data.has("transport"):
+			continue
 		if UnitCatalog.get_cost(type_name) <= money:
 			affordable.append(type_name)
 	if affordable.is_empty():

@@ -1,0 +1,803 @@
+{
+ "name": "Hexfall",
+ "description": "Every army that was lied to comes for the LANTERN relay at once.",
+ "campaign_only": true,
+ "starting_funds": 2000,
+ "map": [
+  "~~~~~~~~~~~~~~sffffWfg..................grf..w....gggg..gg",
+  "~~~~~~~~~~~~~~sffffffg................F.frg.......gggg..gg",
+  "~~~~~~~~~~~~~~sfWffffg.................=grr.......g.gggggg",
+  "~~~~~~~~~~~~~~sfffgggg.................=gfrg....w..ggggfgf",
+  "~~~~~~~~~~~~~~sPgg.......gff...g.g......=grg.......gg.gggg",
+  "~~~~~~~~~~~~~~s====w....gffffgffgg.=======B====C.......ggg",
+  "~~~~~~~~~~~~~~s...wCw..gfffffggffg.=...=.wr...=ggg........",
+  "~~~~~~~~~~~~~~s..w=ww..gffCffggffg=====.hhrrh.==========..",
+  "~~~~~~~~~~~~~~s...w=.ggffff=ggffgg=..g=.hhhrhw=.gg.ggggg=.",
+  "~~~~~~~~~~~~~~s...=.gfffggf=...gf=gff=gghhrrh=...gggffff=.",
+  "~~~~~~~~~~~~~~s...f=ffffggfg=..gf=gfff=ghhrrh=...gfgfgff=.",
+  "~~~~~~~~~~~~~ss...f=ffffggfg====Cggff=ffhMMrC.ggggfffgg=.w",
+  "~~~~~~~~~~~~~s..ggf.Afffffff=...ffggf=fhhMMrh.gfffffgg.=ww",
+  "~~~~~~~~~~~~~ss.ggf=.fggff==g.WWWgggfCfhhMMrrgffffgggg.=F.",
+  "~~~~~~~~~~~~~~s.gff=ffgWgf=fggWLLffgfffhhMMMrgfffffggg.=.h",
+  "~~~~~~~~~~~~~~s...=ffWL.==ffggfLWffffffhhhMrrffffffffg=..h",
+  "~~~~~~~~~~~~~~s....=.WLW=ffgfgffLLLWfgffhhhrfWWffff.gg=.hM",
+  "~~~~~~~~~~~~~~s...===LL=.ffgffffWhhg..g.hhhrfffffffgg=..MM",
+  "~~~~~~~~~~~~~~~s..=ww=F=gfffffffhhhh....hhhrffffffggg=..hM",
+  "~~~~~~~~~~~~~~~s.=wwww=.ffffffffhhhh.wwwww.rffffg..==..hhM",
+  "~~~~~~~~~~~~~~~s.=wwww==gfffffffhhhh.wwww..rffhff..=...w.w",
+  "~~~~~~~~~~~~~~ss=..ww=.=.fffg.ffhhhh..ww..grfffffg=...wwww",
+  "~~~~~~~~~~~~~~sP=..w.=..=ggg..ghhhMh.....grrffffgg=...wwww",
+  "~~~~~~~~~~~~~~s.....=...=gg....hMMMh.gffffrFfffg==....wwww",
+  "~~~~~~~~~~~~~~s.....=....==C...hhMMhfffffrrf=====.........",
+  "~~~~~~~~~~~~~~sw...=.....=.....whhhhfWWffrffg=..=.........",
+  "~~~~~~~~~~~~~~sww..=......=....whMhhfffffrrfg==..=.......w",
+  "~~~~~~~~~~~~~~s..C=.......=.gg..hhhhgCffffrf=.=..=........",
+  "~~~~~~~~~~~~~~~s..=........=.g...hh..=ffffrg=..=..K.......",
+  "~~~~~~~~~~~~~~~s.=.......ww=.g.......=gg==B=...=g=====A...",
+  "~~~~~~~~~~~~~~~s.=ggg....ww=.g........===grggg..==.......g",
+  "~~~~~~~~~~~~~~~s=gfffg..wh.=.g.......=...rrgggg.=......ggg",
+  "~~~~~~~~~~~~~~~sPffWff..hhh.=.........=.rr..g.g.=..ww.gfgg",
+  "~~~~~~~~~~~~~~~s=fffff..hhhh=.........F.r...ggg=..........",
+  "~~~~~~~~~~~~~~~s=fffff..hhhhCw..........r....C==..........",
+  "~~~~~~~~~~~~~~~sPffffg..hhhwww......w...r.................",
+  "~~~~~~~~~~~~~~~s=fggggg.hhhwww.....www.rr...www...........",
+  "~~~~~~~~~~~~~~~s=........h.ww....wwwwwrr.....w..h....wwwww",
+  "~~~~~~~~~~~~~~~sP.....www.....wwwwwwwwr.....h.whhh..h.wwww",
+  "~~~~~~~~~~~~~~~s....ww..w.....wwwwwwwrr......hhhhh..h.wwww"
+ ],
+ "slots": [
+  {
+   "default_nation": "USA",
+   "default_controller": "human",
+   "team": 0,
+   "funds": 2000
+  },
+  {
+   "default_nation": "Japan",
+   "default_controller": "ai",
+   "team": 0,
+   "funds": 900
+  },
+  {
+   "default_nation": "Russia",
+   "default_controller": "ai",
+   "team": 0,
+   "funds": 1100
+  },
+  {
+   "default_nation": "North Korea",
+   "default_controller": "ai",
+   "team": 1,
+   "funds": 2000
+  }
+ ],
+ "properties": [
+  {
+   "cell": [
+    22,
+    18
+   ],
+   "slot": 0
+  },
+  {
+   "cell": [
+    15,
+    22
+   ],
+   "slot": 0
+  },
+  {
+   "cell": [
+    15,
+    4
+   ],
+   "slot": 1
+  },
+  {
+   "cell": [
+    38,
+    1
+   ],
+   "slot": 2
+  },
+  {
+   "cell": [
+    47,
+    5
+   ],
+   "slot": 2
+  },
+  {
+   "cell": [
+    50,
+    28
+   ],
+   "slot": 3
+  },
+  {
+   "cell": [
+    38,
+    33
+   ],
+   "slot": 3
+  },
+  {
+   "cell": [
+    43,
+    23
+   ],
+   "slot": 3
+  },
+  {
+   "cell": [
+    56,
+    13
+   ],
+   "slot": 3
+  },
+  {
+   "cell": [
+    32,
+    11
+   ],
+   "slot": 3
+  },
+  {
+   "cell": [
+    44,
+    11
+   ],
+   "slot": 3
+  },
+  {
+   "cell": [
+    37,
+    27
+   ],
+   "slot": 3
+  },
+  {
+   "cell": [
+    45,
+    34
+   ],
+   "slot": 3
+  },
+  {
+   "cell": [
+    54,
+    29
+   ],
+   "slot": 3
+  },
+  {
+   "cell": [
+    16,
+    32
+   ],
+   "slot": 3
+  },
+  {
+   "cell": [
+    16,
+    38
+   ],
+   "slot": 3
+  }
+ ],
+ "units": [
+  {
+   "role": "naval",
+   "cell": [
+    7,
+    20
+   ],
+   "slot": 0,
+   "unit": "Nimitz-class Carrier",
+   "cargo": [
+    "F/A-18E Super Hornet",
+    "F/A-18E Super Hornet",
+    "F-35C Lightning II",
+    "MH-60R Seahawk"
+   ]
+  },
+  {
+   "role": "naval",
+   "cell": [
+    8,
+    20
+   ],
+   "slot": 0,
+   "unit": "America-class Assault Ship",
+   "cargo": [
+    "AH-1Z Viper"
+   ]
+  },
+  {
+   "role": "naval",
+   "cell": [
+    6,
+    20
+   ],
+   "slot": 0,
+   "unit": "Arleigh Burke Flight III"
+  },
+  {
+   "role": "naval",
+   "cell": [
+    6,
+    19
+   ],
+   "slot": 0,
+   "unit": "Arleigh Burke"
+  },
+  {
+   "role": "naval",
+   "cell": [
+    7,
+    19
+   ],
+   "slot": 0,
+   "unit": "Ticonderoga Cruiser"
+  },
+  {
+   "role": "naval",
+   "cell": [
+    6,
+    21
+   ],
+   "slot": 0,
+   "unit": "Virginia-class Submarine"
+  },
+  {
+   "role": "rotary",
+   "cell": [
+    17,
+    20
+   ],
+   "slot": 0,
+   "unit": "CH-47F Chinook",
+   "cargo": [
+    "US Army Rifle Squad",
+    "Army Rangers"
+   ]
+  },
+  {
+   "role": "rotary",
+   "cell": [
+    18,
+    20
+   ],
+   "slot": 0,
+   "unit": "UH-60M Black Hawk",
+   "cargo": [
+    "US Army Rifle Squad"
+   ]
+  },
+  {
+   "role": "armor",
+   "cell": [
+    16,
+    20
+   ],
+   "slot": 0,
+   "unit": "M1A2 SEPv3"
+  },
+  {
+   "role": "ifv",
+   "cell": [
+    16,
+    19
+   ],
+   "slot": 0,
+   "unit": "Stryker ICV"
+  },
+  {
+   "role": "infantry",
+   "cell": [
+    17,
+    19
+   ],
+   "slot": 0,
+   "unit": "US Army Rifle Squad"
+  },
+  {
+   "role": "artillery",
+   "cell": [
+    16,
+    21
+   ],
+   "slot": 0,
+   "unit": "M142 HIMARS"
+  },
+  {
+   "role": "ifv",
+   "cell": [
+    17,
+    21
+   ],
+   "slot": 0,
+   "unit": "M977 HEMTT"
+  },
+  {
+   "role": "air_defense",
+   "cell": [
+    19,
+    20
+   ],
+   "slot": 0,
+   "unit": "M1097 Avenger"
+  },
+  {
+   "role": "naval",
+   "cell": [
+    6,
+    5
+   ],
+   "slot": 1,
+   "unit": "Izumo-class Carrier",
+   "cargo": [
+    "F-35B (JMSDF)",
+    "SH-60K"
+   ]
+  },
+  {
+   "role": "naval",
+   "cell": [
+    7,
+    5
+   ],
+   "slot": 1,
+   "unit": "Maya-class Destroyer"
+  },
+  {
+   "role": "naval",
+   "cell": [
+    5,
+    5
+   ],
+   "slot": 1,
+   "unit": "Mogami-class Frigate"
+  },
+  {
+   "role": "naval",
+   "cell": [
+    6,
+    4
+   ],
+   "slot": 1,
+   "unit": "Soryu-class Submarine"
+  },
+  {
+   "role": "armor",
+   "cell": [
+    18,
+    5
+   ],
+   "slot": 1,
+   "unit": "Type 16 MCV"
+  },
+  {
+   "role": "infantry",
+   "cell": [
+    19,
+    5
+   ],
+   "slot": 1,
+   "unit": "JGSDF Rifle Squad"
+  },
+  {
+   "role": "armor",
+   "cell": [
+    40,
+    5
+   ],
+   "slot": 2,
+   "unit": "T-90M Proryv"
+  },
+  {
+   "role": "armor",
+   "cell": [
+    41,
+    5
+   ],
+   "slot": 2,
+   "unit": "T-72B3M"
+  },
+  {
+   "role": "ifv",
+   "cell": [
+    39,
+    5
+   ],
+   "slot": 2,
+   "unit": "BMP-3"
+  },
+  {
+   "role": "infantry",
+   "cell": [
+    40,
+    4
+   ],
+   "slot": 2,
+   "unit": "Motor Rifle Squad"
+  },
+  {
+   "role": "infantry",
+   "cell": [
+    41,
+    4
+   ],
+   "slot": 2,
+   "unit": "Motor Rifle Squad"
+  },
+  {
+   "role": "artillery",
+   "cell": [
+    40,
+    6
+   ],
+   "slot": 2,
+   "unit": "Tornado-S"
+  },
+  {
+   "role": "rotary",
+   "cell": [
+    41,
+    6
+   ],
+   "slot": 2,
+   "unit": "Ka-52 Alligator"
+  },
+  {
+   "role": "armor",
+   "cell": [
+    34,
+    21
+   ],
+   "slot": 3,
+   "unit": "Chonma-20"
+  },
+  {
+   "role": "armor",
+   "cell": [
+    35,
+    21
+   ],
+   "slot": 3,
+   "unit": "Chonma-20"
+  },
+  {
+   "role": "armor",
+   "cell": [
+    33,
+    21
+   ],
+   "slot": 3,
+   "unit": "Pokpung-ho"
+  },
+  {
+   "role": "armor",
+   "cell": [
+    34,
+    20
+   ],
+   "slot": 3,
+   "unit": "Pokpung-ho"
+  },
+  {
+   "role": "ifv",
+   "cell": [
+    35,
+    20
+   ],
+   "slot": 3,
+   "unit": "VTT-323"
+  },
+  {
+   "role": "ifv",
+   "cell": [
+    34,
+    22
+   ],
+   "slot": 3,
+   "unit": "M-2010 APC"
+  },
+  {
+   "role": "infantry",
+   "cell": [
+    35,
+    22
+   ],
+   "slot": 3,
+   "unit": "KPA Rifle Squad"
+  },
+  {
+   "role": "infantry",
+   "cell": [
+    36,
+    21
+   ],
+   "slot": 3,
+   "unit": "KPA Rifle Squad"
+  },
+  {
+   "role": "infantry",
+   "cell": [
+    36,
+    20
+   ],
+   "slot": 3,
+   "unit": "KPA Rifle Squad"
+  },
+  {
+   "role": "infantry",
+   "cell": [
+    36,
+    22
+   ],
+   "slot": 3,
+   "unit": "KPA Storm Corps"
+  },
+  {
+   "role": "infantry",
+   "cell": [
+    32,
+    21
+   ],
+   "slot": 3,
+   "unit": "KPA Storm Corps"
+  },
+  {
+   "role": "artillery",
+   "cell": [
+    33,
+    20
+   ],
+   "slot": 3,
+   "unit": "Koksan M1989"
+  },
+  {
+   "role": "artillery",
+   "cell": [
+    33,
+    22
+   ],
+   "slot": 3,
+   "unit": "Koksan M1989"
+  },
+  {
+   "role": "artillery",
+   "cell": [
+    33,
+    19
+   ],
+   "slot": 3,
+   "unit": "KN-25 MLRS"
+  },
+  {
+   "role": "air_defense",
+   "cell": [
+    34,
+    19
+   ],
+   "slot": 3,
+   "unit": "Pongae-5 SAM"
+  },
+  {
+   "role": "air_defense",
+   "cell": [
+    35,
+    19
+   ],
+   "slot": 3,
+   "unit": "Pongae-5 SAM"
+  },
+  {
+   "role": "air_defense",
+   "cell": [
+    33,
+    23
+   ],
+   "slot": 3,
+   "unit": "M1992 SPAAG"
+  },
+  {
+   "role": "ifv",
+   "cell": [
+    34,
+    23
+   ],
+   "slot": 3,
+   "unit": "Sungri-58 Supply"
+  },
+  {
+   "role": "rotary",
+   "cell": [
+    35,
+    23
+   ],
+   "slot": 3,
+   "unit": "Mi-24D Hind"
+  },
+  {
+   "role": "fixed_wing",
+   "cell": [
+    37,
+    21
+   ],
+   "slot": 3,
+   "unit": "MiG-29 Fulcrum"
+  },
+  {
+   "role": "naval",
+   "cell": [
+    11,
+    33
+   ],
+   "slot": 3,
+   "unit": "Choe Hyon-class Destroyer"
+  },
+  {
+   "role": "naval",
+   "cell": [
+    12,
+    33
+   ],
+   "slot": 3,
+   "unit": "Najin-class Frigate"
+  },
+  {
+   "role": "naval",
+   "cell": [
+    10,
+    33
+   ],
+   "slot": 3,
+   "unit": "Nampo-class Corvette"
+  },
+  {
+   "role": "naval",
+   "cell": [
+    11,
+    32
+   ],
+   "slot": 3,
+   "unit": "Sang-O Submarine"
+  },
+  {
+   "role": "naval",
+   "cell": [
+    12,
+    32
+   ],
+   "slot": 3,
+   "unit": "Romeo-class Submarine"
+  }
+ ],
+ "events": [
+  {
+   "turn": 1,
+   "speaker": "Gen. Marcus Hale-Whitaker",
+   "role": "Joint Task Force HEXFALL",
+   "nation_slot": 0,
+   "text": "Every radar on Earth has been lied to for four months. Today we turn them all off and go and look. Marines ashore, carriers in support, and nobody fires on a flag they cannot see with their own eyes."
+  },
+  {
+   "turn": 1,
+   "speaker": "Capt. Kenji Arai",
+   "role": "JS Izumo",
+   "nation_slot": 1,
+   "text": "Izumo group in position to the north-west. Our submarine will hunt theirs. We follow your lead, General."
+  },
+  {
+   "turn": 2,
+   "speaker": "Polkovnik Arkady Sokolov",
+   "role": "155th Guards Brigade",
+   "nation_slot": 2,
+   "text": "Sokolov here, coming over the northern hills. Strange war. Tell your pilots my tanks are the ones pointed at the enemy."
+  },
+  {
+   "turn": 3,
+   "speaker": "Maj. Anna Wrobel",
+   "role": "NATO liaison",
+   "nation_slot": 0,
+   "text": "The relay is under the headquarters at the far end of the coast. Take the headquarters and LANTERN goes dark."
+  },
+  {
+   "turn": 6,
+   "speaker": "Signals intercept",
+   "role": "LANTERN",
+   "nation_slot": 3,
+   "text": "...ALL NODES: AMERICAN FORCES HAVE TURNED ON THEIR RUSSIAN ALLIES. RUSSIAN UNITS, ENGAGE..."
+  },
+  {
+   "turn": 6,
+   "speaker": "Polkovnik Arkady Sokolov",
+   "role": "155th Guards Brigade",
+   "nation_slot": 2,
+   "text": "My screens say you are shooting at me. My eyes say you are not. I believe my eyes."
+  },
+  {
+   "turn": 10,
+   "speaker": "Signals intercept",
+   "role": "KPA Coastal Command",
+   "nation_slot": 3,
+   "text": "Coastal reserve to the beaches. Submarines, sortie.",
+   "units": [
+    {
+     "role": "armor",
+     "cell": [
+      51,
+      12
+     ],
+     "slot": 0,
+     "unit": "Pokpung-ho"
+    },
+    {
+     "role": "infantry",
+     "cell": [
+      52,
+      12
+     ],
+     "slot": 0,
+     "unit": "KPA Storm Corps"
+    },
+    {
+     "role": "infantry",
+     "cell": [
+      50,
+      12
+     ],
+     "slot": 0,
+     "unit": "KPA Rifle Squad"
+    },
+    {
+     "role": "artillery",
+     "cell": [
+      50,
+      11
+     ],
+     "slot": 0,
+     "unit": "Koksan M1989"
+    },
+    {
+     "role": "naval",
+     "cell": [
+      15,
+      36
+     ],
+     "slot": 0,
+     "unit": "Sang-O Submarine"
+    },
+    {
+     "role": "naval",
+     "cell": [
+      14,
+      36
+     ],
+     "slot": 0,
+     "unit": "Nampo-class Corvette"
+    }
+   ]
+  },
+  {
+   "turn": 14,
+   "speaker": "Senior Col. Liang Wei",
+   "role": "PLA Navy (observer)",
+   "nation_slot": 1,
+   "text": "This is Liang. My ships are standing off, as agreed. Good hunting. I want to see the face of the thing that nearly started our war."
+  },
+  {
+   "turn": 20,
+   "speaker": "Gen. Marcus Hale-Whitaker",
+   "role": "Joint Task Force HEXFALL",
+   "nation_slot": 0,
+   "text": "Six turns. Everything we have goes at the headquarters now."
+  }
+ ],
+ "objective": "Destroy the LANTERN relay within 26 turns: capture the North Korean headquarters or defeat its forces.",
+ "unit_cap": 55,
+ "turn_limit": 26,
+ "on_turn_limit": "slot0_loses"
+}

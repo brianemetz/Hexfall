@@ -37,7 +37,7 @@ static func list_scenarios() -> Array:
 			continue
 		var id = file_name.get_basename()
 		var data = load_scenario(id)
-		if data.is_empty():
+		if data.is_empty() or data.get("campaign_only", false):
 			continue
 		data["id"] = id
 		result.append(data)

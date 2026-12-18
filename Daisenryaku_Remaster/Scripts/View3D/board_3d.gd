@@ -28,32 +28,38 @@ const WATER_LEVEL = -0.06
 const SKIRT_BOTTOM = -0.7
 
 # Ground height, ground color, and what stands on the hex.
+# mat: surface type for the terrain shader's detail (see terrain.gdshader):
+# 0 grass, 1 sand, 2 rock, 3 snow, 4 paved, 5 mud, 6 earth, 7 river bed, 8 asphalt
 const TERRAIN_LOOK = {
-	"Plain":      { "h": 0.0,   "color": Color(0.38, 0.56, 0.26) },
-	"Road":       { "h": 0.0,   "color": Color(0.40, 0.55, 0.28), "road": true },
-	"Desert":     { "h": 0.0,   "color": Color(0.84, 0.73, 0.48) },
-	"Wasteland":  { "h": 0.0,   "color": Color(0.55, 0.47, 0.36) },
-	"Snowfield":  { "h": 0.0,   "color": Color(0.90, 0.92, 0.95) },
-	"Wetland":    { "h": -0.02, "color": Color(0.30, 0.43, 0.30), "reeds": true },
-	"Forest":     { "h": 0.0,   "color": Color(0.24, 0.38, 0.18), "trees": 6 },
-	"Grove":      { "h": 0.0,   "color": Color(0.33, 0.50, 0.23), "trees": 3 },
-	"SnowyGrove": { "h": 0.0,   "color": Color(0.88, 0.90, 0.93), "trees": 3, "snow": true },
-	"Hill":       { "h": 0.10,  "color": Color(0.46, 0.52, 0.28), "dome": 0.22 },
-	"SnowyHill":  { "h": 0.10,  "color": Color(0.86, 0.88, 0.92), "dome": 0.22 },
-	"Mountain":   { "h": 0.20,  "color": Color(0.47, 0.42, 0.35), "peak": 0.55 },
-	"Peaks":      { "h": 0.25,  "color": Color(0.44, 0.41, 0.38), "peak": 0.75, "snowcap": true },
-	"SnowyPeaks": { "h": 0.25,  "color": Color(0.82, 0.84, 0.88), "peak": 0.75, "snowcap": true },
-	"River":      { "h": -0.16, "color": Color(0.36, 0.34, 0.26), "water": true },
-	"Bridge":     { "h": -0.16, "color": Color(0.36, 0.34, 0.26), "water": true, "bridge": true },
-	"Lake":       { "h": -0.22, "color": Color(0.30, 0.40, 0.32), "water": true },
-	"Shallows":   { "h": -0.18, "color": Color(0.70, 0.66, 0.46), "water": true },
-	"DeepSea":    { "h": -0.45, "color": Color(0.08, 0.15, 0.24), "water": true },
-	"Capital":    { "h": 0.03,  "color": Color(0.52, 0.52, 0.50), "road": true },
-	"City":       { "h": 0.03,  "color": Color(0.50, 0.50, 0.48), "road": true },
-	"Factory":    { "h": 0.03,  "color": Color(0.46, 0.46, 0.44), "road": true },
-	"Airport":    { "h": 0.03,  "color": Color(0.46, 0.48, 0.46) },
-	"Port":       { "h": 0.03,  "color": Color(0.48, 0.48, 0.46), "road": true },
+	"Plain":      { "h": 0.0,   "color": Color(0.33, 0.40, 0.22), "mat": 0, "bump": 0.014, "bushes": 2 },
+	"Road":       { "h": 0.0,   "color": Color(0.35, 0.40, 0.24), "mat": 0, "road": true },
+	"Desert":     { "h": 0.0,   "color": Color(0.72, 0.62, 0.44), "mat": 1, "bump": 0.03, "rocks": 1 },
+	"Wasteland":  { "h": 0.0,   "color": Color(0.47, 0.40, 0.31), "mat": 6, "bump": 0.02, "rocks": 4 },
+	"Snowfield":  { "h": 0.0,   "color": Color(0.86, 0.88, 0.91), "mat": 3, "bump": 0.02 },
+	"Wetland":    { "h": -0.02, "color": Color(0.27, 0.33, 0.22), "mat": 5, "bump": 0.006, "reeds": true },
+	"Forest":     { "h": 0.0,   "color": Color(0.20, 0.25, 0.14), "mat": 6, "bump": 0.016, "trees": 8 },
+	"Grove":      { "h": 0.0,   "color": Color(0.29, 0.36, 0.19), "mat": 0, "bump": 0.014, "trees": 4, "broadleaf": true },
+	"SnowyGrove": { "h": 0.0,   "color": Color(0.84, 0.86, 0.89), "mat": 3, "bump": 0.016, "trees": 4, "snow": true },
+	"Hill":       { "h": 0.10,  "color": Color(0.38, 0.41, 0.24), "mat": 0, "dome": 0.24, "rocks": 2 },
+	"SnowyHill":  { "h": 0.10,  "color": Color(0.84, 0.86, 0.90), "mat": 3, "dome": 0.24, "rocks": 1 },
+	"Mountain":   { "h": 0.20,  "color": Color(0.42, 0.39, 0.34), "mat": 2, "peak": 0.55, "rocks": 3 },
+	"Peaks":      { "h": 0.25,  "color": Color(0.40, 0.38, 0.36), "mat": 2, "peak": 0.80, "snowcap": true, "rocks": 2 },
+	"SnowyPeaks": { "h": 0.25,  "color": Color(0.80, 0.82, 0.86), "mat": 3, "peak": 0.80, "snowcap": true },
+	"River":      { "h": -0.16, "color": Color(0.30, 0.29, 0.23), "mat": 7, "water": true },
+	"Bridge":     { "h": -0.16, "color": Color(0.30, 0.29, 0.23), "mat": 7, "water": true, "bridge": true },
+	"Lake":       { "h": -0.22, "color": Color(0.26, 0.31, 0.26), "mat": 7, "water": true },
+	"Shallows":   { "h": -0.18, "color": Color(0.58, 0.54, 0.40), "mat": 1, "water": true },
+	"DeepSea":    { "h": -0.45, "color": Color(0.07, 0.11, 0.15), "mat": 7, "water": true },
+	"Capital":    { "h": 0.03,  "color": Color(0.46, 0.46, 0.44), "mat": 4, "road": true },
+	"City":       { "h": 0.03,  "color": Color(0.45, 0.45, 0.43), "mat": 4, "road": true },
+	"Factory":    { "h": 0.03,  "color": Color(0.42, 0.42, 0.40), "mat": 4, "road": true },
+	"Airport":    { "h": 0.03,  "color": Color(0.42, 0.43, 0.41), "mat": 4 },
+	"Port":       { "h": 0.03,  "color": Color(0.43, 0.43, 0.41), "mat": 4, "road": true },
 }
+
+const ROCK_COLOR = Color(0.40, 0.37, 0.33)
+const SNOW_COLOR = Color(0.90, 0.92, 0.95)
+const HEX_RINGS = 4            # subdivisions of a land hex (sculpted surface)
 
 var world                      # the WorldMap node
 var tilemap: TileMapLayer
@@ -71,6 +77,9 @@ var cursor: MeshInstance3D
 var unit_views = {}            # Unit node -> view (Node3D)
 var property_views = {}        # Property node -> view (Node3D)
 var rng = RandomNumberGenerator.new()
+var height_noise := FastNoiseLite.new()
+var ridge_noise := FastNoiseLite.new()
+var current_mat = 0.0          # surface type written into UV.y
 var effects
 
 
@@ -79,6 +88,13 @@ func setup(world_map):
 	tilemap = world.tilemap
 	used_rect = tilemap.get_used_rect()
 	rng.seed = 1234
+	height_noise.seed = 1234
+	height_noise.frequency = 1.6
+	height_noise.fractal_octaves = 3
+	ridge_noise.seed = 99
+	ridge_noise.frequency = 2.4
+	ridge_noise.fractal_type = FastNoiseLite.FRACTAL_RIDGED
+	ridge_noise.fractal_octaves = 3
 
 	state_image = Image.create(max(used_rect.size.x, 1), max(used_rect.size.y, 1), false, Image.FORMAT_RGBA8)
 	state_image.fill(Color(1, 0, 0, 1))
@@ -87,6 +103,7 @@ func setup(world_map):
 	terrain_material = ShaderMaterial.new()
 	terrain_material.shader = TERRAIN_SHADER
 	terrain_material.set_shader_parameter("cell_state", state_texture)
+
 
 	water_material = ShaderMaterial.new()
 	water_material.shader = WATER_SHADER
@@ -153,30 +170,34 @@ func texel(cell: Vector2i) -> Vector2:
 func create_environment():
 	var env = Environment.new()
 	var sky_material = ProceduralSkyMaterial.new()
-	sky_material.sky_top_color = Color(0.32, 0.47, 0.68)
-	sky_material.sky_horizon_color = Color(0.70, 0.74, 0.78)
-	sky_material.ground_horizon_color = Color(0.42, 0.46, 0.50)
-	sky_material.ground_bottom_color = Color(0.12, 0.16, 0.2)
+	sky_material.sky_top_color = Color(0.04, 0.06, 0.11)
+	sky_material.sky_horizon_color = Color(0.17, 0.21, 0.28)
+	sky_material.ground_horizon_color = Color(0.12, 0.15, 0.20)
+	sky_material.ground_bottom_color = Color(0.03, 0.04, 0.07)
 	var sky = Sky.new()
 	sky.sky_material = sky_material
 	env.background_mode = Environment.BG_SKY
 	env.sky = sky
-	env.ambient_light_source = Environment.AMBIENT_SOURCE_SKY
+	# Ambient comes from a fixed cool color, not the (now dark) sky.
+	env.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
+	env.ambient_light_color = Color(0.50, 0.55, 0.62)
 	env.ambient_light_energy = 0.55
 	env.tonemap_mode = Environment.TONE_MAPPER_ACES
-	env.tonemap_exposure = 1.0
+	env.tonemap_exposure = 0.82
 	env.ssao_enabled = true
-	env.ssao_radius = 0.6
-	env.ssao_intensity = 1.4
+	env.ssao_radius = 0.5
+	env.ssao_intensity = 2.0
+	env.ssao_detail = 0.8
 	env.glow_enabled = true
-	env.glow_intensity = 0.35
+	env.glow_intensity = 0.2
 	env.glow_bloom = 0.0
 	env.fog_enabled = true
-	env.fog_light_color = Color(0.62, 0.68, 0.75)
-	env.fog_density = 0.0015
+	env.fog_light_color = Color(0.16, 0.20, 0.27)
+	env.fog_density = 0.006
+	env.fog_aerial_perspective = 0.4
 	env.adjustment_enabled = true
-	env.adjustment_saturation = 1.15
-	env.adjustment_contrast = 1.05
+	env.adjustment_saturation = 0.9
+	env.adjustment_contrast = 1.12
 
 	var world_env = WorldEnvironment.new()
 	world_env.environment = env
@@ -184,9 +205,9 @@ func create_environment():
 
 	var sun = DirectionalLight3D.new()
 	sun.name = "Sun"
-	sun.rotation_degrees = Vector3(-52, -35, 0)
+	sun.rotation_degrees = Vector3(-42, -35, 0)
 	sun.light_energy = 1.1
-	sun.light_color = Color(1.0, 0.96, 0.88)
+	sun.light_color = Color(1.0, 0.94, 0.84)
 	sun.shadow_enabled = true
 	sun.directional_shadow_max_distance = 45.0
 	sun.shadow_blur = 1.5
@@ -210,27 +231,45 @@ func build_terrain():
 	var st = SurfaceTool.new()
 	st.begin(Mesh.PRIMITIVE_TRIANGLES)
 	var trees = []
+	var broadleaf = []
 	var reeds = []
+	var rocks = []
+	var bushes = []
 
 	for cell in tilemap.get_used_cells():
 		var look = look_for(cell)
 		var center = cell_center(cell)
 		var color = look["color"]
 		# A little per-hex variation so the map does not look tiled.
-		var tint = rng.randf_range(-0.035, 0.035)
-		color = Color(color.r + tint, color.g + tint, color.b + tint * 0.5)
+		var tint = rng.randf_range(-0.025, 0.025)
+		color = Color(color.r + tint, color.g + tint * 0.9, color.b + tint * 0.6)
 		add_hex(st, cell, center, color, look)
 
 		if look.has("trees"):
 			for i in look["trees"]:
-				var offset = random_point_in_hex(0.36)
-				trees.append({ "pos": center + Vector3(offset.x, 0, offset.y), "cell": cell,
-					"scale": rng.randf_range(0.75, 1.15), "snow": look.get("snow", false) })
-		if look.get("reeds", false):
-			for i in 7:
 				var offset = random_point_in_hex(0.38)
-				reeds.append({ "pos": center + Vector3(offset.x, 0, offset.y), "cell": cell,
+				var item = { "pos": surface_point(cell, center, offset), "cell": cell,
+					"scale": rng.randf_range(0.7, 1.2), "snow": look.get("snow", false) }
+				# Groves are mostly broadleaf, forests mostly conifers.
+				if look.get("broadleaf", false) != (rng.randf() < 0.2):
+					broadleaf.append(item)
+				else:
+					trees.append(item)
+		if look.get("reeds", false):
+			for i in 9:
+				var offset = random_point_in_hex(0.4)
+				reeds.append({ "pos": surface_point(cell, center, offset), "cell": cell,
 					"scale": rng.randf_range(0.5, 0.9), "snow": false })
+		for i in int(look.get("rocks", 0)):
+			if rng.randf() < 0.75:
+				var offset = random_point_in_hex(0.4)
+				rocks.append({ "pos": surface_point(cell, center, offset), "cell": cell,
+					"scale": rng.randf_range(0.5, 1.4), "snow": look.get("mat", 0) == 3 })
+		for i in int(look.get("bushes", 0)):
+			if rng.randf() < 0.6 and not world.properties.has(cell):
+				var offset = random_point_in_hex(0.42)
+				bushes.append({ "pos": surface_point(cell, center, offset), "cell": cell,
+					"scale": rng.randf_range(0.6, 1.2), "snow": false })
 		if look.get("road", false):
 			add_roads(st, cell, center)
 		if look.get("bridge", false):
@@ -244,8 +283,14 @@ func build_terrain():
 
 	if not trees.is_empty():
 		add_child(make_scatter("Trees", make_tree_mesh(), trees))
+	if not broadleaf.is_empty():
+		add_child(make_scatter("Broadleaf", make_broadleaf_mesh(), broadleaf))
 	if not reeds.is_empty():
 		add_child(make_scatter("Reeds", make_reed_mesh(), reeds))
+	if not rocks.is_empty():
+		add_child(make_scatter("Rocks", make_rock_mesh(), rocks))
+	if not bushes.is_empty():
+		add_child(make_scatter("Bushes", make_bush_mesh(), bushes))
 
 
 func random_point_in_hex(radius: float) -> Vector2:
@@ -270,47 +315,127 @@ func add_tri(st: SurfaceTool, a: Vector3, b: Vector3, c: Vector3, ca: Color, cb:
 	for i in 3:
 		st.set_normal(normal)
 		st.set_color(colors[i])
-		st.set_uv(Vector2(rims[i], 0))
+		st.set_uv(Vector2(rims[i], current_mat))
 		st.set_uv2(uv2)
 		st.add_vertex(points[i])
 
 
-func add_hex(st: SurfaceTool, cell: Vector2i, center: Vector3, color: Color, look: Dictionary):
-	var rim_points = []
-	for corner in CORNERS:
-		rim_points.append(center + Vector3(corner.x, 0, corner.y))
+# Hex-shaped distance: 0 at the center, 1 on the rim (pointy-top hex).
+static func hex_r(local: Vector2) -> float:
+	return max(2.0 * abs(local.x), abs(local.x) + 2.0 * abs(local.y))
 
-	var top = center
-	var top_color = color
+
+# Ground height on a hex at a local offset from its center. The rim always
+# sits at the hex's base height, so neighbours of equal height join up.
+func surface_height(cell: Vector2i, look: Dictionary, local: Vector2) -> float:
+	var base = cell_height.get(cell, 0.0)
+	if look.get("water", false) or look.get("road", false) or look.get("mat", 0) == 4:
+		return base
+	var r = clamp(hex_r(local), 0.0, 1.0)
+	var world_p = Vector2(cell_center_flat(cell).x + local.x, cell_center_flat(cell).z + local.y)
+	var n = height_noise.get_noise_2dv(world_p)
 	if look.has("peak"):
-		top = center + Vector3(rng.randf_range(-0.06, 0.06), look["peak"], rng.randf_range(-0.06, 0.06))
-		top_color = Color(0.95, 0.96, 0.98) if look.get("snowcap", false) else color.darkened(0.1)
-		cell_top[cell] = top.y
-	elif look.has("dome"):
-		top = center + Vector3(0, look["dome"], 0)
-		top_color = color.lightened(0.06)
-		cell_top[cell] = center.y + look["dome"] * 0.8
+		# Ridged massif with a wandering summit.
+		var ridge = ridge_noise.get_noise_2dv(world_p * 1.3) * 0.5 + 0.5
+		var shape = pow(1.0 - r, 1.15)
+		return base + look["peak"] * shape * (0.62 + 0.55 * ridge) + n * 0.04 * (1.0 - r)
+	if look.has("dome"):
+		var dome = pow(cos(r * PI / 2.0), 1.4)
+		return base + look["dome"] * dome * (0.85 + 0.3 * n) + n * 0.02 * (1.0 - r)
+	var falloff = 1.0 - r * r * r
+	return base + n * float(look.get("bump", 0.01)) * falloff
 
+
+func cell_center_flat(cell: Vector2i) -> Vector3:
+	return to_3d(tilemap.map_to_local(cell), 0.0)
+
+
+func surface_point(cell: Vector2i, center: Vector3, offset: Vector2) -> Vector3:
+	var look = look_for(cell)
+	return Vector3(center.x + offset.x, surface_height(cell, look, offset), center.z + offset.y)
+
+
+func surface_color(cell: Vector2i, look: Dictionary, local: Vector2, height: float, color: Color) -> Color:
+	var world_p = cell_center_flat(cell)
+	var n = height_noise.get_noise_2d((world_p.x + local.x) * 2.3 + 40.0, (world_p.z + local.y) * 2.3)
+	var c = color * (1.0 + n * 0.10)
+	var base = cell_height.get(cell, 0.0)
+	if look.has("peak"):
+		var t = clamp((height - base) / look["peak"], 0.0, 1.0)
+		c = c.lerp(ROCK_COLOR * (0.9 + n * 0.15), clamp(t * 1.4, 0.0, 0.8))
+		if look.get("snowcap", false) and t > 0.62 + n * 0.12:
+			c = SNOW_COLOR
+	elif look.has("dome") and look.get("mat", 0) != 3:
+		var t = clamp((height - base) / look["dome"], 0.0, 1.0)
+		# Drier, browner grass toward the crest.
+		c = c.lerp(Color(0.45, 0.42, 0.28), t * 0.35)
+	c.a = 1.0
+	return c
+
+
+func add_hex(st: SurfaceTool, cell: Vector2i, center: Vector3, color: Color, look: Dictionary):
+	current_mat = float(look.get("mat", 0))
+	var rings = HEX_RINGS
+	if look.get("water", false) or look.get("road", false) or look.get("mat", 0) == 4:
+		rings = 1
+	elif look.has("peak"):
+		rings = 6
+	var eps = 0.02
+	cell_top[cell] = max(cell_height.get(cell, 0.0), 0.0)
+	if look.has("peak") or look.has("dome"):
+		cell_top[cell] = surface_height(cell, look, Vector2.ZERO) - (0.02 if look.has("peak") else 0.0)
+
+	# Each of the six sectors (center, corner i, corner i+1) is split into a
+	# triangular grid; vertex heights come from surface_height().
 	for i in 6:
-		var a = rim_points[i]
-		var b = rim_points[(i + 1) % 6]
-		if look.has("peak") or look.has("dome"):
-			# Split each face in two so peaks get a ridge, not a plain cone.
-			var mid = (a + b) / 2.0 + Vector3(0, (top.y - center.y) * 0.18, 0)
-			var mid_color = color.lerp(top_color, 0.25)
-			add_tri(st, top, a, mid, top_color, color, mid_color, Vector3(0.0, 1.0, 0.85), cell)
-			add_tri(st, top, mid, b, top_color, mid_color, color, Vector3(0.0, 0.85, 1.0), cell)
-		else:
-			add_tri(st, center, a, b, color, color, color, Vector3(0.0, 1.0, 1.0), cell)
+		var a = CORNERS[i]
+		var b = CORNERS[(i + 1) % 6]
+		var grid = []
+		for u in rings + 1:
+			var row = []
+			for v in u + 1:
+				var local = a * (float(u) / rings) + (b - a) * (float(v) / rings)
+				var h = surface_height(cell, look, local)
+				var p = Vector3(center.x + local.x, h, center.z + local.y)
+				# Smooth normal from the height field.
+				var hx = surface_height(cell, look, local + Vector2(eps, 0)) - surface_height(cell, look, local - Vector2(eps, 0))
+				var hz = surface_height(cell, look, local + Vector2(0, eps)) - surface_height(cell, look, local - Vector2(0, eps))
+				var normal = Vector3(-hx / (2.0 * eps), 1.0, -hz / (2.0 * eps)).normalized()
+				if rings == 1:
+					normal = Vector3.UP
+				row.append({ "p": p, "n": normal, "c": surface_color(cell, look, local, h, color), "r": float(u) / rings })
+			grid.append(row)
+		for u in rings:
+			for v in u + 1:
+				add_smooth_tri(st, grid[u][v], grid[u + 1][v], grid[u + 1][v + 1], cell)
+				if v < u:
+					add_smooth_tri(st, grid[u][v], grid[u + 1][v + 1], grid[u][v + 1], cell)
 
 	# Skirt: the side walls down to the base, so height steps look solid.
-	var side_color = Color(0.30, 0.25, 0.20) if not look.get("water", false) else Color(0.22, 0.24, 0.22)
+	var side_color = Color(0.27, 0.23, 0.19) if not look.get("water", false) else Color(0.20, 0.21, 0.19)
+	var saved = current_mat
+	current_mat = 6.0
 	for i in 6:
-		var a = rim_points[i]
-		var b = rim_points[(i + 1) % 6]
+		var a = center + Vector3(CORNERS[i].x, 0, CORNERS[i].y)
+		var b = center + Vector3(CORNERS[(i + 1) % 6].x, 0, CORNERS[(i + 1) % 6].y)
 		var a_low = Vector3(a.x, SKIRT_BOTTOM, a.z)
 		var b_low = Vector3(b.x, SKIRT_BOTTOM, b.z)
 		add_side(st, a, b, b_low, a_low, side_color, cell)
+	current_mat = saved
+
+
+func add_smooth_tri(st: SurfaceTool, a: Dictionary, b: Dictionary, c: Dictionary, cell: Vector2i):
+	var verts = [a, b, c]
+	var face = (c["p"] - a["p"]).cross(b["p"] - a["p"])
+	if face.y < 0:
+		verts = [a, c, b]
+	var uv2 = texel(cell)
+	for v in verts:
+		st.set_normal(v["n"])
+		st.set_color(v["c"])
+		st.set_uv(Vector2(v["r"], current_mat))
+		st.set_uv2(uv2)
+		st.add_vertex(v["p"])
 
 
 # Wall quad a-b (top edge) to c-d (bottom edge), facing away from `inside`.
@@ -328,14 +453,15 @@ func add_side(st: SurfaceTool, a: Vector3, b: Vector3, c: Vector3, d: Vector3, c
 	for p in order:
 		st.set_normal(normal)
 		st.set_color(color)
-		st.set_uv(Vector2(0, 0))
+		st.set_uv(Vector2(0, current_mat))
 		st.set_uv2(uv2)
 		st.add_vertex(p)
 
 
 # Road strips from the hex center toward neighboring road-like hexes.
 func add_roads(st: SurfaceTool, cell: Vector2i, center: Vector3):
-	var road_color = Color(0.24, 0.23, 0.22)
+	var road_color = Color(0.36, 0.35, 0.33)
+	current_mat = 8.0
 	var linked = 0
 	for neighbor in tilemap.get_surrounding_cells(cell):
 		if not cell_height.has(neighbor):
@@ -376,7 +502,8 @@ func add_bridge(st: SurfaceTool, cell: Vector2i, center: Vector3):
 		ends = [center + Vector3(-0.5, 0, 0), center + Vector3(0.5, 0, 0)]
 	var c = Vector3(center.x, deck_y, center.z)
 	for end in ends.slice(0, 2):
-		add_box_strip(st, c, end, 0.2, 0.05, Color(0.45, 0.36, 0.26), cell)
+		current_mat = 4.0
+		add_box_strip(st, c, end, 0.2, 0.05, Color(0.40, 0.39, 0.37), cell)
 	cell_top[cell] = deck_y
 
 
@@ -405,8 +532,10 @@ func make_scatter(node_name: String, mesh: Mesh, items: Array) -> MultiMeshInsta
 		var basis = Basis(Vector3.UP, rng.randf() * TAU).scaled(Vector3.ONE * item["scale"])
 		mm.set_instance_transform(i, Transform3D(basis, item["pos"]))
 		var t = texel(item["cell"])
-		mm.set_instance_custom_data(i, Color(t.x, t.y, 0, 0))
-		mm.set_instance_color(i, Color(0.95, 0.96, 1.0) if item["snow"] else Color(1, 1, 1))
+		mm.set_instance_custom_data(i, Color(t.x, t.y, 1.0 if item["snow"] else 0.0, 0))
+		var v = rng.randf_range(0.82, 1.12)
+		var tint = Color(v, v * rng.randf_range(0.96, 1.04), v * rng.randf_range(0.92, 1.0))
+		mm.set_instance_color(i, tint)
 	var instance = MultiMeshInstance3D.new()
 	instance.name = node_name
 	instance.multimesh = mm
@@ -418,22 +547,81 @@ func make_scatter(node_name: String, mesh: Mesh, items: Array) -> MultiMeshInsta
 
 
 func make_tree_mesh() -> Mesh:
+	# Conifer: trunk and three tiers of foliage with soft, outward normals.
 	var st = SurfaceTool.new()
 	st.begin(Mesh.PRIMITIVE_TRIANGLES)
-	add_cone(st, Vector3(0, 0, 0), 0.035, 0.14, Color(0.33, 0.22, 0.13), 6)
-	add_cone(st, Vector3(0, 0.08, 0), 0.15, 0.30, Color(0.17, 0.33, 0.15), 8)
-	add_cone(st, Vector3(0, 0.2, 0), 0.11, 0.24, Color(0.20, 0.38, 0.17), 8)
+	add_cone(st, Vector3(0, 0, 0), 0.022, 0.16, Color(0.26, 0.18, 0.12), 7)
+	add_cone(st, Vector3(0, 0.06, 0), 0.13, 0.22, Color(0.11, 0.19, 0.10), 11, true)
+	add_cone(st, Vector3(0, 0.15, 0), 0.105, 0.19, Color(0.12, 0.21, 0.11), 11, true)
+	add_cone(st, Vector3(0, 0.24, 0), 0.075, 0.17, Color(0.14, 0.23, 0.12), 10, true)
+	return st.commit()
+
+
+func make_broadleaf_mesh() -> Mesh:
+	# Broadleaf: a trunk and a cluster of lumpy foliage balls.
+	var st = SurfaceTool.new()
+	st.begin(Mesh.PRIMITIVE_TRIANGLES)
+	add_cone(st, Vector3(0, 0, 0), 0.025, 0.2, Color(0.28, 0.20, 0.13), 7)
+	var lumps = [[Vector3(0, 0.19, 0), 0.095], [Vector3(0.055, 0.16, 0.03), 0.07], [Vector3(-0.05, 0.17, -0.03), 0.075], [Vector3(0.01, 0.25, -0.02), 0.065]]
+	for k in lumps.size():
+		var color = Color(0.17, 0.26, 0.11).lerp(Color(0.24, 0.31, 0.13), float(k) / lumps.size())
+		add_blob(st, lumps[k][0], lumps[k][1], color, k * 7)
+	return st.commit()
+
+
+func make_rock_mesh() -> Mesh:
+	var st = SurfaceTool.new()
+	st.begin(Mesh.PRIMITIVE_TRIANGLES)
+	add_blob(st, Vector3(0, 0.0, 0), 0.035, Color(0.42, 0.40, 0.37), 3, Vector3(1.3, 0.6, 1.0))
+	add_blob(st, Vector3(0.035, 0.0, 0.02), 0.022, Color(0.38, 0.36, 0.33), 11, Vector3(1.1, 0.7, 1.2))
+	return st.commit()
+
+
+func make_bush_mesh() -> Mesh:
+	var st = SurfaceTool.new()
+	st.begin(Mesh.PRIMITIVE_TRIANGLES)
+	add_blob(st, Vector3(0, 0.012, 0), 0.03, Color(0.17, 0.23, 0.11), 5, Vector3(1.2, 0.7, 1.0))
+	add_blob(st, Vector3(0.03, 0.008, 0.012), 0.022, Color(0.20, 0.26, 0.12), 9, Vector3(1.0, 0.75, 1.1))
 	return st.commit()
 
 
 func make_reed_mesh() -> Mesh:
 	var st = SurfaceTool.new()
 	st.begin(Mesh.PRIMITIVE_TRIANGLES)
-	add_cone(st, Vector3(0, 0, 0), 0.04, 0.12, Color(0.42, 0.5, 0.26), 5)
+	for k in 5:
+		var a = TAU * k / 5.0
+		add_cone(st, Vector3(cos(a) * 0.02, 0, sin(a) * 0.02), 0.008, 0.09 + 0.03 * (k % 2), Color(0.40, 0.44, 0.25), 4)
 	return st.commit()
 
 
-static func add_cone(st: SurfaceTool, base: Vector3, radius: float, height: float, color: Color, sides: int):
+# A noisy low-poly sphere (rocks, foliage).
+static func add_blob(st: SurfaceTool, center: Vector3, radius: float, color: Color, seed: int, stretch := Vector3.ONE):
+	var lat = 5
+	var lon = 8
+	var pts = []
+	for i in lat + 1:
+		var row = []
+		var theta = PI * i / lat
+		for j in lon:
+			var phi = TAU * j / lon
+			var dir = Vector3(sin(theta) * cos(phi), cos(theta), sin(theta) * sin(phi))
+			var wobble = 1.0 + 0.18 * sin(seed * 12.9898 + i * 4.1 + j * 7.3)
+			row.append({ "p": center + dir * radius * wobble * stretch, "n": dir })
+		pts.append(row)
+	for i in lat:
+		for j in lon:
+			var a = pts[i][j]
+			var b = pts[i][(j + 1) % lon]
+			var c = pts[i + 1][j]
+			var d = pts[i + 1][(j + 1) % lon]
+			for tri in [[a, c, b], [b, c, d]]:
+				for v in tri:
+					st.set_normal(v["n"])
+					st.set_color(color.darkened(0.25 * (1.0 - (v["n"].y * 0.5 + 0.5))))
+					st.add_vertex(v["p"])
+
+
+static func add_cone(st: SurfaceTool, base: Vector3, radius: float, height: float, color: Color, sides: int, soft := false):
 	var tip = base + Vector3(0, height, 0)
 	for i in sides:
 		var a0 = TAU * i / sides
@@ -442,8 +630,16 @@ static func add_cone(st: SurfaceTool, base: Vector3, radius: float, height: floa
 		var p1 = base + Vector3(cos(a1) * radius, 0, sin(a1) * radius)
 		var normal = (p1 - tip).cross(p0 - tip).normalized()
 		for p in [tip, p0, p1]:
-			st.set_normal(normal)
-			st.set_color(color if p != tip else color.lightened(0.15))
+			if soft:
+				# Rounded normals (outward and up) so foliage shades softly.
+				var out = Vector3(p.x - base.x, 0, p.z - base.z)
+				if out.length() < 0.001:
+					out = Vector3.UP
+				st.set_normal((out.normalized() + Vector3.UP * 0.6).normalized())
+			else:
+				st.set_normal(normal)
+			# Darker underneath and inside, lighter at the tips.
+			st.set_color(color.darkened(0.3) if p != tip else color.lightened(0.12))
 			st.add_vertex(p)
 
 
@@ -520,6 +716,13 @@ func _process(delta):
 
 func sync_state():
 	var image = state_image
+	if not has_meta("territory_colors") and not world.nations.is_empty():
+		set_meta("territory_colors", true)
+		var team_colors = PackedVector3Array()
+		for i in 8:
+			var col = Nations.get_color(world.nations[i]) if i < world.nations.size() else Color.WHITE
+			team_colors.append(Vector3(col.r, col.g, col.b))
+		terrain_material.set_shader_parameter("territory_colors", team_colors)
 	var fog = world.fog
 	var fog_on = fog != null and fog.enabled and fog.viewer != ""
 	var targets = {}
@@ -537,7 +740,11 @@ func sync_state():
 			var r = 1.0 if (not fog_on or fog.visible_cells.has(cell)) else 0.0
 			var g = 1.0 if highlighted.has(cell) else 0.0
 			var b = 1.0 if targets.has(cell) else 0.0
-			var c = Color(r, g, b, 1)
+			# Alpha: territory owner as slot number (255 = nobody).
+			var owner = world.territory.get(cell, "")
+			var slot = world.nations.find(owner) if owner != "" else -1
+			var a = (float(slot) / 255.0) if slot >= 0 and slot < 8 else 1.0
+			var c = Color(r, g, b, a)
 			if image.get_pixel(x, y) != c:
 				image.set_pixel(x, y, c)
 				changed = true
@@ -624,10 +831,23 @@ func detect_combat():
 			arc = 0.08 + best * 0.03
 		var fly_time = 0.18 + best * 0.06 + arc * 0.4 + (0.25 if missile else 0.0)
 		var hit_at = target
+		var blast = [hit_at]
+		# Area weapons: every other hit near the target goes off with it,
+		# plus a few extra blasts in between to show the spread.
+		if world.last_combat.get("attacker") == shooter and int(world.last_combat.get("area", 0)) > 0:
+			for p in hit_points:
+				if p != target and p.distance_to(target) < 1.6:
+					blast.append(p)
+			for k in 4:
+				var a = k * TAU / 4.0 + 0.4
+				blast.append(target + Vector3(cos(a) * 0.45, -0.1, sin(a) * 0.4))
+		var on_hit = func():
+			for i in blast.size():
+				effects.explosion(blast[i], i == 0 or missile)
 		if missile:
-			effects.missile(from, target, arc, fly_time, func(): effects.explosion(hit_at, true))
+			effects.missile(from, target, arc, fly_time, on_hit)
 		else:
-			effects.projectile(from, target, arc, fly_time, func(): effects.explosion(hit_at))
+			effects.projectile(from, target, arc, fly_time, on_hit)
 
 
 static func shots_left(unit) -> int:

@@ -43,6 +43,9 @@ static func create_view(unit) -> Node3D:
 	model.scale *= 1.35
 	model_holder.add_child(model)
 
+	if GameSettings.team_colors:
+		apply_team_tint(view, model, Nations.get_color(unit.nation), Color.WHITE)
+
 	var team = MeshInstance3D.new()
 	team.name = "Team"
 	var st = Kit.begin()
@@ -145,9 +148,22 @@ static func update_view(view: Node3D, unit, board):
 	model_holder.rotation.y = lerp_angle(model_holder.rotation.y, facing, 0.25)
 
 	var hover = HOVER.get(role, 0.0)
+	# Flight layer: each step up lifts the aircraft higher above the map.
+	if hover > 0.0 and unit.get("altitude") != null:
+		# Layers: 0 landed (or skimming the surface), 1 low, 2 medium, 3 high.
+		var target = hover + 0.22 * (int(unit.altitude) - (1 if role == "rotary" else 2))
+		if int(unit.altitude) == 0:
+			target = 0.14 if unit.over_water else 0.045
+		hover = lerpf(float(view.get_meta("hover", target)), target, 0.08)
+		view.set_meta("hover", hover)
+		var stem = view.get_node_or_null("Stem")
+		if stem:
+			stem.scale.y = hover / HOVER[role]
+			stem.position.y = hover / 2.0
 	var t = Time.get_ticks_msec() / 1000.0
 	if hover > 0.0:
-		model_holder.position.y = hover + sin(t * 2.0 + view.position.x) * 0.04
+		var bob = 0.0 if unit.is_landed() else sin(t * 2.0 + view.position.x) * 0.04
+		model_holder.position.y = hover + bob
 		var rotor = model_holder.get_node_or_null("Body/Rotor")
 		if rotor:
 			rotor.rotation.y += 0.6
@@ -159,7 +175,11 @@ static func update_view(view: Node3D, unit, board):
 			tail_rotor.rotation.x += 0.9
 	elif role == "naval":
 		model_holder.rotation.z = sin(t * 1.3 + view.position.x) * 0.03
-		model_holder.position.y = sin(t * 1.7 + view.position.z) * 0.012
+		# Submerged submarines sink until only the top of the sail shows.
+		var depth = -0.055 if (unit.get("submerged") and unit.submerged) else 0.0
+		var sink = lerpf(float(view.get_meta("sink", depth)), depth, 0.06)
+		view.set_meta("sink", sink)
+		model_holder.position.y = sin(t * 1.7 + view.position.z) * 0.012 + sink
 		var wake = model_holder.get_node_or_null("Wake")
 		if wake:
 			var speed = clamp(moved.length() / 3.0, 0.0, 1.0)
@@ -183,6 +203,8 @@ static func update_view(view: Node3D, unit, board):
 		view.set_meta("shade", shade)
 		for material in body_materials(view, body):
 			material.albedo_color = shade
+		if GameSettings.team_colors:
+			apply_team_tint(view, body, Nations.get_color(unit.nation), shade)
 
 	var team = view.get_node("Team")
 	var pulse = 1.0
@@ -203,6 +225,31 @@ static func update_view(view: Node3D, unit, board):
 	hp.material_override.set_shader_parameter("fill_color", bar_color)
 
 	view.get_node("DugIn").visible = unit.fortified
+
+
+# Team colors: the vehicle's paint is blended toward its side's color so
+# friend and foe read at a glance (camouflage still shows through a bit).
+# Uses the material's detail layer, so it costs nothing extra to draw.
+const TEAM_TINT = 0.6
+static var _tint_textures = {}
+
+static func tint_texture(color: Color) -> Texture2D:
+	var key = color.to_html()
+	if not _tint_textures.has(key):
+		var image = Image.create(4, 4, false, Image.FORMAT_RGBA8)
+		image.fill(color)
+		_tint_textures[key] = ImageTexture.create_from_image(image)
+	return _tint_textures[key]
+
+
+static func apply_team_tint(view: Node3D, body: Node, nation_color: Color, shade: Color):
+	var paint = nation_color.lerp(Color(0.5, 0.5, 0.5), 0.15)
+	paint = Color(paint.r * shade.r, paint.g * shade.g, paint.b * shade.b, TEAM_TINT)
+	var texture = tint_texture(paint)
+	for material in body_materials(view, body):
+		material.detail_enabled = true
+		material.detail_blend_mode = BaseMaterial3D.BLEND_MODE_MIX
+		material.detail_albedo = texture
 
 
 # All StandardMaterial3D overrides in the model (cached), for dimming

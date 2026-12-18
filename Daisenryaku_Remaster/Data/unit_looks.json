@@ -2456,7 +2456,7 @@
     "len": 0.26,
     "elev": 25,
     "y": 0.06,
-    "z": 0.078,
+    "z": 0.0,
     "pods": 1,
     "pod_gap": 0.0
    },
@@ -2501,7 +2501,7 @@
     "len": 0.36,
     "elev": 20,
     "y": 0.05,
-    "z": 0.108,
+    "z": 0.0,
     "pods": 1,
     "pod_gap": 0.0
    },
@@ -2541,7 +2541,7 @@
     "len": 0.3,
     "elev": 25,
     "y": 0.05,
-    "z": 0.09,
+    "z": 0.0,
     "pods": 1,
     "pod_gap": 0.0
    },
@@ -2579,7 +2579,7 @@
     "len": 0.3,
     "elev": 30,
     "y": 0.05,
-    "z": 0.09,
+    "z": 0.0,
     "pods": 2,
     "pod_gap": 0.01
    },
@@ -2617,7 +2617,7 @@
     "len": 0.3,
     "elev": 20,
     "y": 0.05,
-    "z": 0.09,
+    "z": 0.0,
     "pods": 2,
     "pod_gap": 0.01
    },
@@ -2655,7 +2655,7 @@
     "len": 0.3,
     "elev": 35,
     "y": 0.05,
-    "z": 0.09,
+    "z": 0.0,
     "pods": 2,
     "pod_gap": 0.01
    },
@@ -2698,7 +2698,7 @@
     "len": 0.3,
     "elev": 25,
     "y": 0.06,
-    "z": 0.09,
+    "z": 0.0,
     "pods": 2,
     "pod_gap": 0.008
    },
@@ -2743,7 +2743,7 @@
     "len": 0.28,
     "elev": 20,
     "y": 0.06,
-    "z": 0.084,
+    "z": 0.0,
     "pods": 2,
     "pod_gap": 0.008
    },
@@ -2787,7 +2787,7 @@
     "len": 0.24,
     "elev": 15,
     "y": 0.05,
-    "z": 0.072,
+    "z": 0.0,
     "pods": 1,
     "pod_gap": 0.0
    },
@@ -2832,7 +2832,7 @@
     "len": 0.28,
     "elev": 30,
     "y": 0.06,
-    "z": 0.084,
+    "z": 0.0,
     "pods": 2,
     "pod_gap": 0.006
    },
@@ -2877,7 +2877,7 @@
     "len": 0.34,
     "elev": 25,
     "y": 0.05,
-    "z": 0.10200000000000001,
+    "z": 0.0,
     "pods": 1,
     "pod_gap": 0.0
    },
@@ -2921,7 +2921,7 @@
     "len": 0.36,
     "elev": 30,
     "y": 0.06,
-    "z": 0.108,
+    "z": 0.0,
     "pods": 1,
     "pod_gap": 0.0
    },
@@ -2966,13 +2966,192 @@
     "len": 0.32,
     "elev": 25,
     "y": 0.06,
-    "z": 0.096,
+    "z": 0.0,
     "pods": 1,
     "pod_gap": 0.0
    },
    "gun": {},
    "palette": "by_green",
    "seed": 93
+  },
+  "Homar-A": {
+   "kind": "ground",
+   "gear": "truck",
+   "L": 0.58,
+   "W": 0.22,
+   "H": 0.05,
+   "axles": 3,
+   "cab": "cabover",
+   "cab_l": 0.15,
+   "cab_h": 0.115,
+   "bed": "flat",
+   "wheel_r": 0.036,
+   "clear": 0.045,
+   "jacks": true,
+   "panel_z": -0.21499999999999997,
+   "panel_y": 0.162,
+   "axle_front": -0.20749999999999996,
+   "axle_back": 0.22999999999999998,
+   "turret": {
+    "type": "pedestal",
+    "z": 0.1,
+    "h": 0.02,
+    "cupola": false,
+    "sight": false,
+    "smoke": false,
+    "bustle": false,
+    "antennas": 0
+   },
+   "launcher": {
+    "style": "box",
+    "rows": 2,
+    "cols": 3,
+    "tube_r": 0.018,
+    "len": 0.27,
+    "elev": 28,
+    "y": 0.065,
+    "z": 0.0,
+    "pods": 1,
+    "pod_gap": 0.0
+   },
+   "gun": {},
+   "palette": "pl_green",
+   "seed": 39
+  },
+  "HIMARS (ZSU)": {
+   "kind": "ground",
+   "gear": "truck",
+   "L": 0.54,
+   "W": 0.22,
+   "H": 0.05,
+   "axles": 3,
+   "cab": "cabover",
+   "cab_l": 0.14,
+   "cab_h": 0.105,
+   "bed": "armored",
+   "wheel_r": 0.036,
+   "clear": 0.045,
+   "jacks": true,
+   "panel_z": -0.2,
+   "panel_y": 0.152,
+   "axle_front": -0.193,
+   "axle_back": 0.21000000000000002,
+   "turret": {
+    "type": "pedestal",
+    "z": 0.1,
+    "h": 0.02,
+    "cupola": false,
+    "sight": false,
+    "smoke": false,
+    "bustle": false,
+    "antennas": 0
+   },
+   "launcher": {
+    "style": "box",
+    "rows": 2,
+    "cols": 3,
+    "tube_r": 0.017,
+    "len": 0.26,
+    "elev": 32,
+    "y": 0.06,
+    "z": 0.0,
+    "pods": 1,
+    "pod_gap": 0.0
+   },
+   "gun": {},
+   "palette": "ua_digital",
+   "pattern": "digital",
+   "seed": 73
+  },
+  "Tornado-S": {
+   "kind": "ground",
+   "gear": "truck",
+   "L": 0.7,
+   "W": 0.22,
+   "H": 0.05,
+   "axles": 4,
+   "cab": "bonnet",
+   "cab_l": 0.19,
+   "cab_h": 0.1,
+   "bed": "flat",
+   "wheel_r": 0.036,
+   "clear": 0.045,
+   "jacks": true,
+   "panel_z": -0.255,
+   "panel_y": 0.14700000000000002,
+   "axle_front": -0.24549999999999997,
+   "axle_back": 0.29,
+   "turret": {
+    "type": "pedestal",
+    "z": 0.13,
+    "h": 0.02,
+    "cupola": false,
+    "sight": false,
+    "smoke": false,
+    "bustle": false,
+    "antennas": 0
+   },
+   "launcher": {
+    "style": "tubes",
+    "rows": 3,
+    "cols": 4,
+    "tube_r": 0.013,
+    "len": 0.38,
+    "elev": 28,
+    "y": 0.055,
+    "z": 0.0,
+    "pods": 1,
+    "pod_gap": 0.0
+   },
+   "gun": {},
+   "palette": "ru_green",
+   "pattern": "stripes",
+   "seed": 67
+  },
+  "PCH-191": {
+   "kind": "ground",
+   "gear": "truck",
+   "L": 0.7,
+   "W": 0.22,
+   "H": 0.05,
+   "axles": 4,
+   "cab": "cabover",
+   "cab_l": 0.15,
+   "cab_h": 0.11,
+   "bed": "flat",
+   "wheel_r": 0.036,
+   "clear": 0.045,
+   "jacks": true,
+   "panel_z": -0.27499999999999997,
+   "panel_y": 0.157,
+   "axle_front": -0.26749999999999996,
+   "axle_back": 0.29,
+   "turret": {
+    "type": "pedestal",
+    "z": 0.12,
+    "h": 0.02,
+    "cupola": false,
+    "sight": false,
+    "smoke": false,
+    "bustle": false,
+    "antennas": 0
+   },
+   "launcher": {
+    "style": "box",
+    "rows": 2,
+    "cols": 3,
+    "tube_r": 0.014,
+    "len": 0.36,
+    "elev": 22,
+    "y": 0.065,
+    "z": 0.0,
+    "pods": 2,
+    "pod_gap": 0.008
+   },
+   "gun": {},
+   "palette": "cn_digital",
+   "pattern": "digital",
+   "seed": 24
   },
   "M1097 Avenger": {
    "kind": "ground",
@@ -3010,7 +3189,7 @@
     "len": 0.12,
     "elev": 10,
     "y": 0.05,
-    "z": 0.036,
+    "z": 0.0,
     "pods": 1,
     "pod_gap": 0.0
    },
@@ -3365,7 +3544,7 @@
     "len": 0.12,
     "elev": 15,
     "y": 0.05,
-    "z": 0.036,
+    "z": 0.0,
     "pods": 1,
     "pod_gap": 0.0
    },
@@ -3594,7 +3773,7 @@
     "len": 0.22,
     "elev": 55,
     "y": 0.07,
-    "z": 0.066,
+    "z": 0.0,
     "pods": 1,
     "pod_gap": 0.0
    },
@@ -3639,7 +3818,7 @@
     "len": 0.36,
     "elev": 60,
     "y": 0.07,
-    "z": 0.108,
+    "z": 0.0,
     "pods": 1,
     "pod_gap": 0.0
    },
@@ -3683,7 +3862,7 @@
     "len": 0.16,
     "elev": 35,
     "y": 0.06,
-    "z": 0.048,
+    "z": 0.0,
     "pods": 1,
     "pod_gap": 0.0
    },
@@ -3727,7 +3906,7 @@
     "len": 0.34,
     "elev": 38,
     "y": 0.07,
-    "z": 0.10200000000000001,
+    "z": 0.0,
     "pods": 1,
     "pod_gap": 0.0
    },
@@ -3772,7 +3951,7 @@
     "len": 0.34,
     "elev": 38,
     "y": 0.07,
-    "z": 0.10200000000000001,
+    "z": 0.0,
     "pods": 1,
     "pod_gap": 0.0
    },
@@ -3816,7 +3995,7 @@
     "len": 0.48,
     "elev": 50,
     "y": 0.07,
-    "z": 0.144,
+    "z": 0.0,
     "pods": 1,
     "pod_gap": 0.0
    },
@@ -3861,7 +4040,7 @@
     "len": 0.44,
     "elev": 45,
     "y": 0.07,
-    "z": 0.132,
+    "z": 0.0,
     "pods": 1,
     "pod_gap": 0.0
    },
@@ -3906,7 +4085,7 @@
     "len": 0.46,
     "elev": 50,
     "y": 0.07,
-    "z": 0.138,
+    "z": 0.0,
     "pods": 1,
     "pod_gap": 0.0
    },
@@ -3951,7 +4130,7 @@
     "len": 0.24,
     "elev": 45,
     "y": 0.07,
-    "z": 0.072,
+    "z": 0.0,
     "pods": 1,
     "pod_gap": 0.0
    },
@@ -3995,7 +4174,7 @@
     "len": 0.26,
     "elev": 70,
     "y": 0.07,
-    "z": 0.078,
+    "z": 0.0,
     "pods": 1,
     "pod_gap": 0.0
    },
@@ -4039,7 +4218,7 @@
     "len": 0.3,
     "elev": 45,
     "y": 0.07,
-    "z": 0.09,
+    "z": 0.0,
     "pods": 1,
     "pod_gap": 0.0
    },
@@ -4083,7 +4262,7 @@
     "len": 0.32,
     "elev": 85,
     "y": 0.07,
-    "z": 0.096,
+    "z": 0.0,
     "pods": 1,
     "pod_gap": 0.0
    },
@@ -4127,7 +4306,7 @@
     "len": 0.28,
     "elev": 60,
     "y": 0.07,
-    "z": 0.084,
+    "z": 0.0,
     "pods": 1,
     "pod_gap": 0.0
    },
@@ -6954,6 +7133,3269 @@
    "radar": "dish",
    "palette": "navy_dark",
    "seed": 81
+  },
+  "M1127 Stryker RV": {
+   "kind": "ground",
+   "gear": "wheels",
+   "L": 0.5,
+   "W": 0.23,
+   "H": 0.105,
+   "nose": "boat",
+   "rear_door": true,
+   "glacis": 0.3,
+   "turret": {
+    "type": "rws",
+    "z": 0.0,
+    "x": 0.03
+   },
+   "gun": {
+    "len": 0.07,
+    "r": 0.004,
+    "y": 0.016,
+    "z": -0.02
+   },
+   "axles": 4,
+   "wheel_r": 0.038,
+   "clear": 0.05,
+   "mast": true,
+   "slat": false,
+   "antennas": 3,
+   "palette": "nato",
+   "seed": 92
+  },
+  "BRDM-2": {
+   "kind": "ground",
+   "gear": "wheels",
+   "L": 0.4,
+   "W": 0.23,
+   "H": 0.095,
+   "nose": "boat",
+   "rear_door": true,
+   "glacis": 0.4,
+   "turret": {
+    "type": "ifv",
+    "l": 0.08,
+    "w": 0.08,
+    "h": 0.035,
+    "z": -0.01,
+    "x": 0.0,
+    "taper": 0.3,
+    "atgm": false,
+    "bustle": false,
+    "cupola": false,
+    "antennas": 1
+   },
+   "gun": {
+    "len": 0.08,
+    "r": 0.005,
+    "brake": false
+   },
+   "axles": 2,
+   "wheel_r": 0.038,
+   "clear": 0.05,
+   "palette": "ru_green",
+   "pattern": "stripes",
+   "seed": 28
+  },
+  "Fennek": {
+   "kind": "ground",
+   "gear": "wheels",
+   "L": 0.38,
+   "W": 0.2,
+   "H": 0.075,
+   "nose": "wedge",
+   "rear_door": true,
+   "glacis": 0.45,
+   "turret": {
+    "type": "rws",
+    "z": 0.0,
+    "x": 0.03
+   },
+   "gun": {
+    "len": 0.07,
+    "r": 0.004,
+    "y": 0.016,
+    "z": -0.02
+   },
+   "axles": 2,
+   "wheel_r": 0.038,
+   "clear": 0.05,
+   "mast": true,
+   "palette": "de_flecktarn",
+   "seed": 74
+  },
+  "Jackal": {
+   "kind": "ground",
+   "gear": "wheels",
+   "L": 0.4,
+   "W": 0.21,
+   "H": 0.06,
+   "nose": "wedge",
+   "rear_door": false,
+   "glacis": 0.5,
+   "turret": {
+    "type": "rws",
+    "z": 0.0,
+    "x": 0.03
+   },
+   "gun": {
+    "len": 0.07,
+    "r": 0.004,
+    "y": 0.016,
+    "z": -0.02
+   },
+   "axles": 2,
+   "wheel_r": 0.042,
+   "clear": 0.065,
+   "palette": "uk_green",
+   "seed": 3
+  },
+  "CSK-181 Mengshi": {
+   "kind": "ground",
+   "gear": "wheels",
+   "L": 0.4,
+   "W": 0.21,
+   "H": 0.085,
+   "nose": "flat",
+   "rear_door": false,
+   "glacis": 0.35,
+   "turret": {
+    "type": "rws",
+    "z": 0.0,
+    "x": 0.03
+   },
+   "gun": {
+    "len": 0.07,
+    "r": 0.004,
+    "y": 0.016,
+    "z": -0.02
+   },
+   "axles": 2,
+   "wheel_r": 0.038,
+   "clear": 0.05,
+   "palette": "cn_digital",
+   "pattern": "digital",
+   "seed": 51
+  },
+  "Type 87 RCV": {
+   "kind": "ground",
+   "gear": "wheels",
+   "L": 0.48,
+   "W": 0.22,
+   "H": 0.1,
+   "glacis": 0.25,
+   "rear_door": true,
+   "nose": "boat",
+   "turret": {
+    "type": "ifv",
+    "l": 0.12,
+    "w": 0.11,
+    "h": 0.045,
+    "z": -0.03,
+    "x": 0.0,
+    "taper": 0.2,
+    "atgm": false,
+    "bustle": false,
+    "cupola": false,
+    "antennas": 2
+   },
+   "gun": {
+    "len": 0.16,
+    "r": 0.006,
+    "brake": false
+   },
+   "axles": 3,
+   "wheel_r": 0.038,
+   "clear": 0.05,
+   "mast": true,
+   "palette": "jp_green",
+   "seed": 35
+  },
+  "VBL": {
+   "kind": "ground",
+   "gear": "wheels",
+   "L": 0.34,
+   "W": 0.19,
+   "H": 0.08,
+   "nose": "wedge",
+   "rear_door": true,
+   "glacis": 0.42,
+   "turret": {
+    "type": "rws",
+    "z": 0.0,
+    "x": 0.03
+   },
+   "gun": {
+    "len": 0.07,
+    "r": 0.004,
+    "y": 0.016,
+    "z": -0.02
+   },
+   "axles": 2,
+   "wheel_r": 0.038,
+   "clear": 0.05,
+   "palette": "fr_ce",
+   "seed": 34
+  },
+  "BRDM-2M-98": {
+   "kind": "ground",
+   "gear": "wheels",
+   "L": 0.41,
+   "W": 0.23,
+   "H": 0.095,
+   "nose": "boat",
+   "rear_door": true,
+   "glacis": 0.42,
+   "turret": {
+    "type": "rws",
+    "z": 0.0,
+    "x": 0.03
+   },
+   "gun": {
+    "len": 0.07,
+    "r": 0.004,
+    "y": 0.016,
+    "z": -0.02
+   },
+   "axles": 2,
+   "wheel_r": 0.038,
+   "clear": 0.05,
+   "palette": "pl_green",
+   "seed": 17
+  },
+  "Kozak-2": {
+   "kind": "ground",
+   "gear": "wheels",
+   "L": 0.42,
+   "W": 0.21,
+   "H": 0.1,
+   "nose": "wedge",
+   "rear_door": true,
+   "glacis": 0.38,
+   "turret": {
+    "type": "rws",
+    "z": 0.0,
+    "x": 0.03
+   },
+   "gun": {
+    "len": 0.07,
+    "r": 0.004,
+    "y": 0.016,
+    "z": -0.02
+   },
+   "axles": 2,
+   "wheel_r": 0.038,
+   "clear": 0.05,
+   "palette": "ua_digital",
+   "pattern": "digital",
+   "seed": 75
+  },
+  "Ze'ev Recon": {
+   "kind": "ground",
+   "gear": "wheels",
+   "L": 0.38,
+   "W": 0.2,
+   "H": 0.055,
+   "nose": "wedge",
+   "rear_door": false,
+   "glacis": 0.48,
+   "turret": {
+    "type": "rws",
+    "z": 0.0,
+    "x": 0.03
+   },
+   "gun": {
+    "len": 0.07,
+    "r": 0.004,
+    "y": 0.016,
+    "z": -0.02
+   },
+   "axles": 2,
+   "wheel_r": 0.04,
+   "clear": 0.06,
+   "palette": "il_sinai",
+   "pattern": "plain",
+   "seed": 49
+  },
+  "Safir jeep": {
+   "kind": "ground",
+   "gear": "wheels",
+   "L": 0.32,
+   "W": 0.17,
+   "H": 0.05,
+   "nose": "wedge",
+   "rear_door": false,
+   "glacis": 0.5,
+   "turret": {
+    "type": "rws",
+    "z": 0.0,
+    "x": 0.03
+   },
+   "gun": {
+    "len": 0.07,
+    "r": 0.004,
+    "y": 0.016,
+    "z": -0.02
+   },
+   "axles": 2,
+   "wheel_r": 0.034,
+   "clear": 0.055,
+   "stowage": false,
+   "palette": "ir_desert",
+   "seed": 64
+  },
+  "KPA BRDM-2": {
+   "kind": "ground",
+   "gear": "wheels",
+   "L": 0.4,
+   "W": 0.23,
+   "H": 0.097,
+   "nose": "boat",
+   "rear_door": true,
+   "glacis": 0.38,
+   "turret": {
+    "type": "ifv",
+    "l": 0.085,
+    "w": 0.08,
+    "h": 0.038,
+    "z": -0.01,
+    "x": 0.0,
+    "taper": 0.25,
+    "atgm": false,
+    "bustle": false,
+    "cupola": false,
+    "antennas": 1
+   },
+   "gun": {
+    "len": 0.09,
+    "r": 0.005,
+    "brake": false
+   },
+   "axles": 2,
+   "wheel_r": 0.038,
+   "clear": 0.05,
+   "palette": "kp_olive",
+   "pattern": "plain",
+   "seed": 84
+  },
+  "M977 HEMTT": {
+   "kind": "ground",
+   "gear": "truck",
+   "L": 0.62,
+   "W": 0.22,
+   "H": 0.05,
+   "axles": 4,
+   "cab": "cabover",
+   "cab_l": 0.15,
+   "cab_h": 0.11,
+   "bed": "tanker",
+   "wheel_r": 0.036,
+   "clear": 0.045,
+   "jacks": false,
+   "panel_z": -0.235,
+   "panel_y": 0.157,
+   "axle_front": -0.22749999999999998,
+   "axle_back": 0.25,
+   "palette": "nato",
+   "seed": 90
+  },
+  "KamAZ-5350 Supply": {
+   "kind": "ground",
+   "gear": "truck",
+   "L": 0.58,
+   "W": 0.22,
+   "H": 0.07,
+   "axles": 3,
+   "cab": "cabover",
+   "cab_l": 0.14,
+   "cab_h": 0.11,
+   "bed": "cargo",
+   "wheel_r": 0.036,
+   "clear": 0.045,
+   "jacks": false,
+   "panel_z": -0.21999999999999997,
+   "panel_y": 0.157,
+   "axle_front": -0.21299999999999997,
+   "axle_back": 0.22999999999999998,
+   "palette": "ru_green",
+   "pattern": "stripes",
+   "seed": 40
+  },
+  "Rheinmetall HX Supply": {
+   "kind": "ground",
+   "gear": "truck",
+   "L": 0.6,
+   "W": 0.22,
+   "H": 0.08,
+   "axles": 3,
+   "cab": "cabover",
+   "cab_l": 0.15,
+   "cab_h": 0.115,
+   "bed": "cargo",
+   "wheel_r": 0.036,
+   "clear": 0.045,
+   "jacks": false,
+   "panel_z": -0.22499999999999998,
+   "panel_y": 0.162,
+   "axle_front": -0.21749999999999997,
+   "axle_back": 0.24,
+   "palette": "de_flecktarn",
+   "seed": 61
+  },
+  "MAN SV Supply": {
+   "kind": "ground",
+   "gear": "truck",
+   "L": 0.58,
+   "W": 0.22,
+   "H": 0.05,
+   "axles": 3,
+   "cab": "cabover",
+   "cab_l": 0.15,
+   "cab_h": 0.11,
+   "bed": "tanker",
+   "wheel_r": 0.036,
+   "clear": 0.045,
+   "jacks": false,
+   "panel_z": -0.21499999999999997,
+   "panel_y": 0.157,
+   "axle_front": -0.20749999999999996,
+   "axle_back": 0.22999999999999998,
+   "palette": "uk_green",
+   "seed": 72
+  },
+  "Shaanxi SX2190 Supply": {
+   "kind": "ground",
+   "gear": "truck",
+   "L": 0.58,
+   "W": 0.22,
+   "H": 0.075,
+   "axles": 3,
+   "cab": "cabover",
+   "cab_l": 0.14,
+   "cab_h": 0.1,
+   "bed": "cargo",
+   "wheel_r": 0.036,
+   "clear": 0.045,
+   "jacks": false,
+   "panel_z": -0.21999999999999997,
+   "panel_y": 0.14700000000000002,
+   "axle_front": -0.21299999999999997,
+   "axle_back": 0.22999999999999998,
+   "palette": "cn_digital",
+   "pattern": "digital",
+   "seed": 46
+  },
+  "Type 73 Heavy Truck": {
+   "kind": "ground",
+   "gear": "truck",
+   "L": 0.56,
+   "W": 0.22,
+   "H": 0.07,
+   "axles": 3,
+   "cab": "cabover",
+   "cab_l": 0.13,
+   "cab_h": 0.1,
+   "bed": "cargo",
+   "wheel_r": 0.036,
+   "clear": 0.045,
+   "jacks": false,
+   "panel_z": -0.21500000000000002,
+   "panel_y": 0.14700000000000002,
+   "axle_front": -0.20850000000000002,
+   "axle_back": 0.22000000000000003,
+   "palette": "jp_green",
+   "seed": 20
+  },
+  "TRM 10000 Supply": {
+   "kind": "ground",
+   "gear": "truck",
+   "L": 0.56,
+   "W": 0.22,
+   "H": 0.07,
+   "axles": 3,
+   "cab": "bonnet",
+   "cab_l": 0.17,
+   "cab_h": 0.1,
+   "bed": "cargo",
+   "wheel_r": 0.036,
+   "clear": 0.045,
+   "jacks": false,
+   "panel_z": -0.195,
+   "panel_y": 0.14700000000000002,
+   "axle_front": -0.1865,
+   "axle_back": 0.22000000000000003,
+   "palette": "fr_ce",
+   "seed": 12
+  },
+  "Jelcz 662 Supply": {
+   "kind": "ground",
+   "gear": "truck",
+   "L": 0.6,
+   "W": 0.22,
+   "H": 0.05,
+   "axles": 3,
+   "cab": "cabover",
+   "cab_l": 0.15,
+   "cab_h": 0.11,
+   "bed": "tanker",
+   "wheel_r": 0.036,
+   "clear": 0.045,
+   "jacks": false,
+   "panel_z": -0.22499999999999998,
+   "panel_y": 0.157,
+   "axle_front": -0.21749999999999997,
+   "axle_back": 0.24,
+   "palette": "pl_green",
+   "seed": 95
+  },
+  "KrAZ-6322 Supply": {
+   "kind": "ground",
+   "gear": "truck",
+   "L": 0.6,
+   "W": 0.22,
+   "H": 0.05,
+   "axles": 3,
+   "cab": "bonnet",
+   "cab_l": 0.18,
+   "cab_h": 0.1,
+   "bed": "tanker",
+   "wheel_r": 0.036,
+   "clear": 0.045,
+   "jacks": false,
+   "panel_z": -0.21,
+   "panel_y": 0.14700000000000002,
+   "axle_front": -0.20099999999999998,
+   "axle_back": 0.24,
+   "palette": "ua_digital",
+   "pattern": "digital",
+   "seed": 79
+  },
+  "Actros Supply Truck": {
+   "kind": "ground",
+   "gear": "truck",
+   "L": 0.58,
+   "W": 0.22,
+   "H": 0.075,
+   "axles": 3,
+   "cab": "cabover",
+   "cab_l": 0.15,
+   "cab_h": 0.115,
+   "bed": "cargo",
+   "wheel_r": 0.036,
+   "clear": 0.045,
+   "jacks": false,
+   "panel_z": -0.21499999999999997,
+   "panel_y": 0.162,
+   "axle_front": -0.20749999999999996,
+   "axle_back": 0.22999999999999998,
+   "palette": "il_sinai",
+   "pattern": "plain",
+   "seed": 78
+  },
+  "Zafar Supply Truck": {
+   "kind": "ground",
+   "gear": "truck",
+   "L": 0.54,
+   "W": 0.22,
+   "H": 0.07,
+   "axles": 2,
+   "cab": "bonnet",
+   "cab_l": 0.17,
+   "cab_h": 0.1,
+   "bed": "cargo",
+   "wheel_r": 0.036,
+   "clear": 0.045,
+   "jacks": false,
+   "panel_z": -0.185,
+   "panel_y": 0.14700000000000002,
+   "axle_front": -0.1765,
+   "axle_back": 0.21000000000000002,
+   "palette": "ir_desert",
+   "seed": 72
+  },
+  "MAZ-6317 Supply": {
+   "kind": "ground",
+   "gear": "truck",
+   "L": 0.6,
+   "W": 0.22,
+   "H": 0.05,
+   "axles": 3,
+   "cab": "bonnet",
+   "cab_l": 0.18,
+   "cab_h": 0.105,
+   "bed": "tanker",
+   "wheel_r": 0.036,
+   "clear": 0.045,
+   "jacks": false,
+   "panel_z": -0.21,
+   "panel_y": 0.152,
+   "axle_front": -0.20099999999999998,
+   "axle_back": 0.24,
+   "palette": "by_green",
+   "seed": 89
+  },
+  "Sungri-58 Supply": {
+   "kind": "ground",
+   "gear": "truck",
+   "L": 0.5,
+   "W": 0.22,
+   "H": 0.06,
+   "axles": 2,
+   "cab": "bonnet",
+   "cab_l": 0.16,
+   "cab_h": 0.09,
+   "bed": "cargo",
+   "wheel_r": 0.036,
+   "clear": 0.045,
+   "jacks": false,
+   "panel_z": -0.16999999999999998,
+   "panel_y": 0.137,
+   "axle_front": -0.16199999999999998,
+   "axle_back": 0.19,
+   "palette": "kp_olive",
+   "pattern": "plain",
+   "seed": 45
+  },
+  "KC-46 Pegasus": {
+   "kind": "jet",
+   "wing": "swept",
+   "L": 0.72,
+   "span": 0.74,
+   "engines": 0,
+   "tails": 1,
+   "cant": 15,
+   "chord": 0.17,
+   "sweep": 0.16,
+   "tip_chord": 0.06,
+   "intake": "pods",
+   "bomber": true,
+   "engine_pods": 2,
+   "fuse_w": 0.05,
+   "fuse_h": 0.05,
+   "vtail_h": 0.11,
+   "stores": 0,
+   "palette": "air_us",
+   "seed": 10
+  },
+  "KC-46A (JASDF)": {
+   "kind": "jet",
+   "wing": "swept",
+   "L": 0.71,
+   "span": 0.74,
+   "engines": 0,
+   "tails": 1,
+   "cant": 15,
+   "chord": 0.17,
+   "sweep": 0.16,
+   "tip_chord": 0.06,
+   "intake": "pods",
+   "bomber": true,
+   "engine_pods": 2,
+   "fuse_w": 0.05,
+   "fuse_h": 0.05,
+   "vtail_h": 0.11,
+   "stores": 0,
+   "palette": "air_us",
+   "seed": 78
+  },
+  "Voyager KC2": {
+   "kind": "jet",
+   "wing": "swept",
+   "L": 0.76,
+   "span": 0.78,
+   "engines": 0,
+   "tails": 1,
+   "cant": 15,
+   "chord": 0.17,
+   "sweep": 0.16,
+   "tip_chord": 0.06,
+   "intake": "pods",
+   "bomber": true,
+   "engine_pods": 2,
+   "fuse_w": 0.05,
+   "fuse_h": 0.05,
+   "vtail_h": 0.11,
+   "stores": 0,
+   "palette": "air_eu",
+   "seed": 9
+  },
+  "A330 Phenix": {
+   "kind": "jet",
+   "wing": "swept",
+   "L": 0.76,
+   "span": 0.78,
+   "engines": 0,
+   "tails": 1,
+   "cant": 15,
+   "chord": 0.17,
+   "sweep": 0.16,
+   "tip_chord": 0.06,
+   "intake": "pods",
+   "bomber": true,
+   "engine_pods": 2,
+   "fuse_w": 0.052,
+   "fuse_h": 0.05,
+   "vtail_h": 0.11,
+   "stores": 0,
+   "palette": "air_eu",
+   "seed": 41
+  },
+  "KC-707 Re'em": {
+   "kind": "jet",
+   "wing": "swept",
+   "L": 0.7,
+   "span": 0.74,
+   "engines": 0,
+   "tails": 1,
+   "cant": 15,
+   "chord": 0.17,
+   "sweep": 0.18,
+   "tip_chord": 0.06,
+   "intake": "pods",
+   "bomber": true,
+   "engine_pods": 4,
+   "fuse_w": 0.05,
+   "fuse_h": 0.05,
+   "vtail_h": 0.11,
+   "stores": 0,
+   "palette": "air_desert",
+   "seed": 28
+  },
+  "Boeing 707 Tanker (IRIAF)": {
+   "kind": "jet",
+   "wing": "swept",
+   "L": 0.7,
+   "span": 0.74,
+   "engines": 0,
+   "tails": 1,
+   "cant": 15,
+   "chord": 0.17,
+   "sweep": 0.18,
+   "tip_chord": 0.06,
+   "intake": "pods",
+   "bomber": true,
+   "engine_pods": 4,
+   "fuse_w": 0.05,
+   "fuse_h": 0.048,
+   "vtail_h": 0.11,
+   "stores": 0,
+   "palette": "air_desert",
+   "seed": 91
+  },
+  "KC-130J Hercules": {
+   "kind": "jet",
+   "wing": "straight",
+   "L": 0.64,
+   "span": 0.74,
+   "engines": 0,
+   "tails": 1,
+   "cant": 15,
+   "chord": 0.15,
+   "tip_chord": 0.08,
+   "intake": "pods",
+   "bomber": true,
+   "props": true,
+   "engine_pods": 0,
+   "fuse_w": 0.055,
+   "fuse_h": 0.058,
+   "vtail_h": 0.12,
+   "stores": 0,
+   "palette": "air_us_dark",
+   "seed": 80
+  },
+  "A400M Atlas": {
+   "kind": "jet",
+   "wing": "straight",
+   "L": 0.68,
+   "span": 0.78,
+   "engines": 0,
+   "tails": 1,
+   "cant": 15,
+   "chord": 0.15,
+   "tip_chord": 0.08,
+   "intake": "pods",
+   "bomber": true,
+   "props": true,
+   "engine_pods": 0,
+   "fuse_w": 0.055,
+   "fuse_h": 0.058,
+   "vtail_h": 0.12,
+   "stores": 0,
+   "sweep": 0.04,
+   "palette": "air_eu",
+   "seed": 74
+  },
+  "Il-78M Midas": {
+   "kind": "jet",
+   "wing": "swept",
+   "L": 0.74,
+   "span": 0.74,
+   "engines": 0,
+   "tails": 1,
+   "cant": 15,
+   "chord": 0.17,
+   "sweep": 0.15,
+   "tip_chord": 0.06,
+   "intake": "pods",
+   "bomber": true,
+   "engine_pods": 4,
+   "fuse_w": 0.058,
+   "fuse_h": 0.058,
+   "vtail_h": 0.11,
+   "stores": 0,
+   "palette": "air_ru_grey",
+   "seed": 48
+  },
+  "YY-20A": {
+   "kind": "jet",
+   "wing": "swept",
+   "L": 0.74,
+   "span": 0.74,
+   "engines": 0,
+   "tails": 1,
+   "cant": 15,
+   "chord": 0.17,
+   "sweep": 0.15,
+   "tip_chord": 0.06,
+   "intake": "pods",
+   "bomber": true,
+   "engine_pods": 4,
+   "fuse_w": 0.058,
+   "fuse_h": 0.06,
+   "vtail_h": 0.11,
+   "stores": 0,
+   "palette": "air_cn",
+   "seed": 11
+  },
+  "UH-60M Black Hawk": {
+   "kind": "heli",
+   "style": "utility",
+   "L": 0.46,
+   "rotor_r": 0.27,
+   "blades": 4,
+   "body_w": 0.05,
+   "body_h": 0.055,
+   "palette": "nato",
+   "seed": 46
+  },
+  "UH-60JA": {
+   "kind": "heli",
+   "style": "utility",
+   "L": 0.46,
+   "rotor_r": 0.27,
+   "blades": 4,
+   "body_w": 0.05,
+   "body_h": 0.056,
+   "stubs": false,
+   "palette": "jp_green",
+   "seed": 53
+  },
+  "UH-60 Yanshuf": {
+   "kind": "heli",
+   "style": "utility",
+   "L": 0.46,
+   "rotor_r": 0.27,
+   "blades": 4,
+   "body_w": 0.05,
+   "body_h": 0.055,
+   "palette": "heli_sand",
+   "seed": 52
+  },
+  "NH90 TTH": {
+   "kind": "heli",
+   "style": "utility",
+   "L": 0.46,
+   "rotor_r": 0.26,
+   "blades": 4,
+   "body_w": 0.055,
+   "body_h": 0.06,
+   "palette": "de_flecktarn",
+   "seed": 33
+  },
+  "NH90 Caiman": {
+   "kind": "heli",
+   "style": "utility",
+   "L": 0.46,
+   "rotor_r": 0.26,
+   "blades": 4,
+   "body_w": 0.055,
+   "body_h": 0.061,
+   "tail_rotor": "std",
+   "palette": "fr_ce",
+   "seed": 7
+  },
+  "Merlin HC4": {
+   "kind": "heli",
+   "style": "utility",
+   "L": 0.52,
+   "rotor_r": 0.29,
+   "blades": 5,
+   "body_w": 0.055,
+   "body_h": 0.062,
+   "palette": "heli_grey",
+   "seed": 88
+  },
+  "Z-20": {
+   "kind": "heli",
+   "style": "utility",
+   "L": 0.46,
+   "rotor_r": 0.27,
+   "blades": 5,
+   "body_w": 0.05,
+   "body_h": 0.056,
+   "palette": "cn_digital",
+   "pattern": "digital",
+   "seed": 54
+  },
+  "Mi-8AMTSh Terminator": {
+   "kind": "heli",
+   "style": "utility",
+   "L": 0.54,
+   "rotor_r": 0.3,
+   "blades": 5,
+   "body_w": 0.058,
+   "body_h": 0.064,
+   "stubs": true,
+   "stub_span": 0.1,
+   "palette": "ru_green",
+   "pattern": "stripes",
+   "seed": 6
+  },
+  "Mi-8MSB-V": {
+   "kind": "heli",
+   "style": "utility",
+   "L": 0.54,
+   "rotor_r": 0.3,
+   "blades": 5,
+   "body_w": 0.058,
+   "body_h": 0.063,
+   "stubs": true,
+   "stub_span": 0.1,
+   "palette": "ua_digital",
+   "pattern": "digital",
+   "seed": 61
+  },
+  "Mi-8MTV-5": {
+   "kind": "heli",
+   "style": "utility",
+   "L": 0.54,
+   "rotor_r": 0.3,
+   "blades": 5,
+   "body_w": 0.057,
+   "body_h": 0.064,
+   "stubs": true,
+   "stub_span": 0.09,
+   "palette": "by_green",
+   "seed": 34
+  },
+  "KPA Mi-8T": {
+   "kind": "heli",
+   "style": "utility",
+   "L": 0.53,
+   "rotor_r": 0.3,
+   "blades": 5,
+   "body_w": 0.056,
+   "body_h": 0.062,
+   "stubs": true,
+   "stub_span": 0.08,
+   "palette": "kp_olive",
+   "pattern": "plain",
+   "seed": 95
+  },
+  "W-3 Sokol": {
+   "kind": "heli",
+   "style": "utility",
+   "L": 0.44,
+   "rotor_r": 0.26,
+   "blades": 4,
+   "body_w": 0.048,
+   "body_h": 0.055,
+   "stubs": true,
+   "stub_span": 0.08,
+   "palette": "pl_green",
+   "seed": 18
+  },
+  "Bell 214 Isfahan": {
+   "kind": "heli",
+   "style": "utility",
+   "L": 0.46,
+   "rotor_r": 0.28,
+   "blades": 2,
+   "body_w": 0.046,
+   "body_h": 0.054,
+   "palette": "heli_sand",
+   "seed": 62
+  },
+  "Mi-26 Halo": {
+   "kind": "heli",
+   "style": "utility",
+   "L": 0.64,
+   "rotor_r": 0.36,
+   "blades": 8,
+   "body_w": 0.068,
+   "body_h": 0.075,
+   "palette": "ru_green",
+   "pattern": "stripes",
+   "seed": 38
+  },
+  "CH-53G": {
+   "kind": "heli",
+   "style": "utility",
+   "L": 0.6,
+   "rotor_r": 0.33,
+   "blades": 6,
+   "body_w": 0.062,
+   "body_h": 0.07,
+   "palette": "de_flecktarn",
+   "seed": 89
+  },
+  "CH-53 Yasur": {
+   "kind": "heli",
+   "style": "utility",
+   "L": 0.6,
+   "rotor_r": 0.33,
+   "blades": 6,
+   "body_w": 0.062,
+   "body_h": 0.068,
+   "palette": "heli_sand",
+   "seed": 96
+  },
+  "Z-8G": {
+   "kind": "heli",
+   "style": "utility",
+   "L": 0.58,
+   "rotor_r": 0.32,
+   "blades": 6,
+   "body_w": 0.06,
+   "body_h": 0.068,
+   "palette": "cn_digital",
+   "pattern": "digital",
+   "seed": 18
+  },
+  "CH-47F Chinook": {
+   "kind": "heli",
+   "style": "chinook",
+   "L": 0.6,
+   "rotor_r": 0.27,
+   "blades": 3,
+   "body_w": 0.055,
+   "body_h": 0.065,
+   "tail_rotor": "none",
+   "palette": "nato",
+   "seed": 92
+  },
+  "Chinook HC6": {
+   "kind": "heli",
+   "style": "chinook",
+   "L": 0.6,
+   "rotor_r": 0.27,
+   "blades": 3,
+   "body_w": 0.055,
+   "body_h": 0.066,
+   "tail_rotor": "none",
+   "palette": "uk_green",
+   "seed": 15
+  },
+  "CH-47JA": {
+   "kind": "heli",
+   "style": "chinook",
+   "L": 0.62,
+   "rotor_r": 0.27,
+   "blades": 3,
+   "body_w": 0.056,
+   "body_h": 0.066,
+   "tail_rotor": "none",
+   "palette": "jp_green",
+   "seed": 78
+  },
+  "OH-58D Kiowa Warrior": {
+   "kind": "heli",
+   "style": "light",
+   "L": 0.34,
+   "rotor_r": 0.22,
+   "blades": 4,
+   "body_w": 0.038,
+   "body_h": 0.045,
+   "stubs": true,
+   "stub_span": 0.06,
+   "mast_radar": true,
+   "palette": "nato",
+   "seed": 47
+  },
+  "Ka-226 Recon": {
+   "kind": "heli",
+   "style": "coax",
+   "L": 0.32,
+   "rotor_r": 0.2,
+   "blades": 3,
+   "body_w": 0.042,
+   "body_h": 0.05,
+   "tail_rotor": "none",
+   "stubs": false,
+   "nose_sensor": false,
+   "palette": "ru_green",
+   "pattern": "stripes",
+   "seed": 60
+  },
+  "H145M LUH": {
+   "kind": "heli",
+   "style": "light",
+   "L": 0.38,
+   "rotor_r": 0.23,
+   "blades": 4,
+   "body_w": 0.044,
+   "body_h": 0.05,
+   "stubs": true,
+   "stub_span": 0.07,
+   "tail_rotor": "fenestron",
+   "palette": "de_flecktarn",
+   "seed": 80
+  },
+  "Gazelle AH1": {
+   "kind": "heli",
+   "style": "light",
+   "L": 0.33,
+   "rotor_r": 0.21,
+   "blades": 3,
+   "body_w": 0.04,
+   "body_h": 0.045,
+   "tail_rotor": "fenestron",
+   "stubs": false,
+   "palette": "uk_green",
+   "seed": 48
+  },
+  "Z-11WB": {
+   "kind": "heli",
+   "style": "light",
+   "L": 0.34,
+   "rotor_r": 0.21,
+   "blades": 3,
+   "body_w": 0.04,
+   "body_h": 0.046,
+   "stubs": true,
+   "stub_span": 0.06,
+   "palette": "cn_digital",
+   "pattern": "digital",
+   "seed": 2
+  },
+  "OH-1 Ninja": {
+   "kind": "heli",
+   "style": "tandem",
+   "L": 0.36,
+   "rotor_r": 0.22,
+   "blades": 4,
+   "body_w": 0.032,
+   "body_h": 0.045,
+   "tail_rotor": "fenestron",
+   "stubs": true,
+   "stub_span": 0.06,
+   "palette": "jp_green",
+   "seed": 24
+  },
+  "AS555 Fennec": {
+   "kind": "heli",
+   "style": "light",
+   "L": 0.36,
+   "rotor_r": 0.21,
+   "blades": 3,
+   "body_w": 0.042,
+   "body_h": 0.047,
+   "stubs": true,
+   "stub_span": 0.06,
+   "palette": "fr_ce",
+   "seed": 21
+  },
+  "SW-4 Puszczyk": {
+   "kind": "heli",
+   "style": "light",
+   "L": 0.32,
+   "rotor_r": 0.2,
+   "blades": 3,
+   "body_w": 0.038,
+   "body_h": 0.044,
+   "stubs": true,
+   "stub_span": 0.05,
+   "palette": "pl_green",
+   "seed": 1
+  },
+  "Mi-2MSB": {
+   "kind": "heli",
+   "style": "light",
+   "L": 0.36,
+   "rotor_r": 0.22,
+   "blades": 3,
+   "body_w": 0.044,
+   "body_h": 0.05,
+   "stubs": true,
+   "stub_span": 0.07,
+   "palette": "ua_digital",
+   "pattern": "digital",
+   "seed": 89
+  },
+  "Bell 206 Saifan": {
+   "kind": "heli",
+   "style": "light",
+   "L": 0.34,
+   "rotor_r": 0.21,
+   "blades": 2,
+   "body_w": 0.038,
+   "body_h": 0.045,
+   "stubs": true,
+   "stub_span": 0.05,
+   "palette": "heli_sand",
+   "seed": 63
+  },
+  "Shahed 285": {
+   "kind": "heli",
+   "style": "light",
+   "L": 0.33,
+   "rotor_r": 0.2,
+   "blades": 2,
+   "body_w": 0.036,
+   "body_h": 0.044,
+   "stubs": true,
+   "stub_span": 0.05,
+   "palette": "heli_sand",
+   "seed": 94
+  },
+  "KPA MD 500": {
+   "kind": "heli",
+   "style": "light",
+   "L": 0.3,
+   "rotor_r": 0.19,
+   "blades": 5,
+   "body_w": 0.04,
+   "body_h": 0.044,
+   "stubs": true,
+   "stub_span": 0.05,
+   "palette": "kp_olive",
+   "pattern": "plain",
+   "seed": 69
+  },
+  "Spruance-class Destroyer": {
+   "kind": "ship",
+   "L": 0.7,
+   "beam": 0.11,
+   "freeboard": 0.05,
+   "blocks": [
+    [
+     -0.12,
+     0.2,
+     0.8,
+     0.09,
+     0.06
+    ],
+    [
+     0.14,
+     0.2,
+     0.75,
+     0.08,
+     0.06
+    ]
+   ],
+   "masts": [
+    [
+     -0.1,
+     0.15,
+     "lattice"
+    ],
+    [
+     0.1,
+     0.13,
+     "lattice"
+    ]
+   ],
+   "guns": [
+    -0.32,
+    0.33
+   ],
+   "vls": [],
+   "funnels": [
+    -0.02,
+    0.2
+   ],
+   "canisters": [
+    0.26
+   ],
+   "ciws": [],
+   "aegis": false,
+   "helideck": true,
+   "radar": "bar",
+   "palette": "navy_us",
+   "seed": 55
+  },
+  "Oliver Hazard Perry Frigate": {
+   "kind": "ship",
+   "L": 0.58,
+   "beam": 0.11,
+   "freeboard": 0.05,
+   "blocks": [
+    [
+     0.0,
+     0.42,
+     0.85,
+     0.08,
+     0.04
+    ]
+   ],
+   "masts": [
+    [
+     -0.1,
+     0.16,
+     "lattice"
+    ]
+   ],
+   "guns": [
+    0.0
+   ],
+   "vls": [],
+   "funnels": [
+    0.1
+   ],
+   "canisters": [
+    -0.34
+   ],
+   "ciws": [],
+   "aegis": false,
+   "helideck": true,
+   "radar": "bar",
+   "palette": "navy_us",
+   "seed": 29
+  },
+  "Arleigh Burke Flight III": {
+   "kind": "ship",
+   "L": 0.68,
+   "beam": 0.11,
+   "freeboard": 0.05,
+   "blocks": [
+    [
+     -0.12,
+     0.18,
+     0.82,
+     0.09,
+     0.15
+    ],
+    [
+     0.12,
+     0.16,
+     0.7,
+     0.05,
+     0.1
+    ]
+   ],
+   "masts": [
+    [
+     -0.08,
+     0.12,
+     "pyramid"
+    ]
+   ],
+   "guns": [
+    -0.3
+   ],
+   "vls": [
+    -0.24,
+    0.28
+   ],
+   "funnels": [
+    0.05,
+    0.18
+   ],
+   "canisters": [],
+   "ciws": [
+    [
+     0.0,
+     0.36,
+     0.04
+    ]
+   ],
+   "aegis": true,
+   "helideck": true,
+   "radar": "",
+   "aegis_z": -0.12,
+   "palette": "navy_us",
+   "seed": 7
+  },
+  "Constellation-class Frigate": {
+   "kind": "ship",
+   "L": 0.64,
+   "beam": 0.11,
+   "freeboard": 0.05,
+   "blocks": [
+    [
+     -0.08,
+     0.26,
+     0.84,
+     0.09,
+     0.08
+    ]
+   ],
+   "masts": [
+    [
+     -0.1,
+     0.13,
+     "enclosed"
+    ]
+   ],
+   "guns": [
+    -0.3
+   ],
+   "vls": [
+    -0.24
+   ],
+   "funnels": [
+    0.12
+   ],
+   "canisters": [
+    0.04
+   ],
+   "ciws": [],
+   "aegis": true,
+   "helideck": true,
+   "radar": "",
+   "aegis_z": -0.1,
+   "palette": "navy_us",
+   "seed": 51
+  },
+  "Udaloy-class Destroyer": {
+   "kind": "ship",
+   "L": 0.7,
+   "beam": 0.11,
+   "freeboard": 0.05,
+   "blocks": [
+    [
+     -0.12,
+     0.2,
+     0.78,
+     0.08,
+     0.1
+    ],
+    [
+     0.12,
+     0.18,
+     0.7,
+     0.06,
+     0.1
+    ]
+   ],
+   "masts": [
+    [
+     -0.08,
+     0.17,
+     "lattice"
+    ],
+    [
+     0.1,
+     0.14,
+     "lattice"
+    ]
+   ],
+   "guns": [
+    -0.34,
+    -0.28
+   ],
+   "vls": [],
+   "funnels": [
+    0.0,
+    0.14
+   ],
+   "canisters": [
+    -0.16
+   ],
+   "ciws": [],
+   "aegis": false,
+   "helideck": true,
+   "radar": "dish",
+   "palette": "navy_blue",
+   "seed": 62
+  },
+  "Slava-class Cruiser": {
+   "kind": "ship",
+   "L": 0.74,
+   "beam": 0.13,
+   "freeboard": 0.05,
+   "blocks": [
+    [
+     -0.06,
+     0.24,
+     0.72,
+     0.1,
+     0.1
+    ]
+   ],
+   "masts": [
+    [
+     -0.06,
+     0.18,
+     "pyramid"
+    ]
+   ],
+   "guns": [
+    -0.33
+   ],
+   "vls": [
+    0.22
+   ],
+   "funnels": [
+    0.1
+   ],
+   "canisters": [
+    -0.2,
+    -0.12
+   ],
+   "ciws": [],
+   "aegis": false,
+   "helideck": true,
+   "radar": "dish",
+   "palette": "navy_blue",
+   "seed": 39
+  },
+  "Admiral Gorshkov Frigate": {
+   "kind": "ship",
+   "L": 0.62,
+   "beam": 0.11,
+   "freeboard": 0.05,
+   "blocks": [
+    [
+     -0.06,
+     0.28,
+     0.8,
+     0.09,
+     0.12
+    ]
+   ],
+   "masts": [
+    [
+     -0.06,
+     0.16,
+     "pyramid"
+    ]
+   ],
+   "guns": [
+    -0.3
+   ],
+   "vls": [
+    -0.24,
+    -0.18
+   ],
+   "funnels": [
+    0.1
+   ],
+   "canisters": [],
+   "ciws": [],
+   "aegis": true,
+   "helideck": true,
+   "radar": "",
+   "aegis_z": -0.08,
+   "palette": "navy_blue",
+   "seed": 20
+  },
+  "Type 42 Destroyer": {
+   "kind": "ship",
+   "L": 0.62,
+   "beam": 0.11,
+   "freeboard": 0.05,
+   "blocks": [
+    [
+     -0.06,
+     0.24,
+     0.75,
+     0.08,
+     0.12
+    ],
+    [
+     0.14,
+     0.1,
+     0.6,
+     0.05,
+     0.1
+    ]
+   ],
+   "masts": [
+    [
+     -0.08,
+     0.15,
+     "lattice"
+    ],
+    [
+     0.08,
+     0.11,
+     "lattice"
+    ]
+   ],
+   "guns": [
+    -0.3
+   ],
+   "vls": [],
+   "funnels": [
+    0.04
+   ],
+   "canisters": [],
+   "ciws": [],
+   "aegis": false,
+   "helideck": true,
+   "radar": "dish",
+   "palette": "navy_dark",
+   "seed": 85
+  },
+  "Type 051 Luda Destroyer": {
+   "kind": "ship",
+   "L": 0.66,
+   "beam": 0.11,
+   "freeboard": 0.05,
+   "blocks": [
+    [
+     -0.1,
+     0.16,
+     0.7,
+     0.07,
+     0.15
+    ],
+    [
+     0.12,
+     0.12,
+     0.6,
+     0.05,
+     0.1
+    ]
+   ],
+   "masts": [
+    [
+     -0.08,
+     0.16,
+     "lattice"
+    ]
+   ],
+   "guns": [
+    -0.32,
+    0.32
+   ],
+   "vls": [],
+   "funnels": [
+    0.0,
+    0.1
+   ],
+   "canisters": [
+    -0.18,
+    0.2
+   ],
+   "ciws": [],
+   "aegis": false,
+   "helideck": false,
+   "radar": "dish",
+   "palette": "navy_light",
+   "seed": 20
+  },
+  "Type 054A Frigate": {
+   "kind": "ship",
+   "L": 0.6,
+   "beam": 0.11,
+   "freeboard": 0.05,
+   "blocks": [
+    [
+     -0.06,
+     0.3,
+     0.82,
+     0.09,
+     0.08
+    ]
+   ],
+   "masts": [
+    [
+     -0.08,
+     0.13,
+     "enclosed"
+    ]
+   ],
+   "guns": [
+    -0.3
+   ],
+   "vls": [
+    -0.24
+   ],
+   "funnels": [
+    0.1
+   ],
+   "canisters": [
+    0.0
+   ],
+   "ciws": [],
+   "aegis": false,
+   "helideck": true,
+   "radar": "bar",
+   "palette": "navy_light",
+   "seed": 88
+  },
+  "Hatsuyuki-class Destroyer": {
+   "kind": "ship",
+   "L": 0.62,
+   "beam": 0.11,
+   "freeboard": 0.05,
+   "blocks": [
+    [
+     -0.08,
+     0.22,
+     0.75,
+     0.08,
+     0.1
+    ],
+    [
+     0.12,
+     0.12,
+     0.65,
+     0.05,
+     0.1
+    ]
+   ],
+   "masts": [
+    [
+     -0.06,
+     0.15,
+     "lattice"
+    ]
+   ],
+   "guns": [
+    -0.3
+   ],
+   "vls": [],
+   "funnels": [
+    0.08
+   ],
+   "canisters": [
+    0.0
+   ],
+   "ciws": [],
+   "aegis": false,
+   "helideck": true,
+   "radar": "dish",
+   "palette": "navy_us",
+   "seed": 38
+  },
+  "Akizuki-class Destroyer": {
+   "kind": "ship",
+   "L": 0.68,
+   "beam": 0.11,
+   "freeboard": 0.05,
+   "blocks": [
+    [
+     -0.1,
+     0.22,
+     0.8,
+     0.09,
+     0.1
+    ],
+    [
+     0.12,
+     0.16,
+     0.7,
+     0.06,
+     0.1
+    ]
+   ],
+   "masts": [
+    [
+     -0.08,
+     0.14,
+     "enclosed"
+    ],
+    [
+     0.1,
+     0.1,
+     "enclosed"
+    ]
+   ],
+   "guns": [
+    -0.3
+   ],
+   "vls": [
+    -0.24
+   ],
+   "funnels": [
+    0.02,
+    0.14
+   ],
+   "canisters": [],
+   "ciws": [],
+   "aegis": true,
+   "helideck": true,
+   "radar": "",
+   "aegis_z": -0.1,
+   "palette": "navy_us",
+   "seed": 23
+  },
+  "Georges Leygues Frigate": {
+   "kind": "ship",
+   "L": 0.62,
+   "beam": 0.11,
+   "freeboard": 0.05,
+   "blocks": [
+    [
+     -0.08,
+     0.24,
+     0.75,
+     0.08,
+     0.12
+    ]
+   ],
+   "masts": [
+    [
+     -0.04,
+     0.18,
+     "lattice"
+    ]
+   ],
+   "guns": [
+    -0.3
+   ],
+   "vls": [],
+   "funnels": [
+    0.06
+   ],
+   "canisters": [
+    0.18
+   ],
+   "ciws": [],
+   "aegis": false,
+   "helideck": true,
+   "radar": "dish",
+   "palette": "navy_light",
+   "seed": 71
+  },
+  "FDI Amiral Ronarc'h": {
+   "kind": "ship",
+   "L": 0.6,
+   "beam": 0.11,
+   "freeboard": 0.05,
+   "blocks": [
+    [
+     -0.06,
+     0.3,
+     0.85,
+     0.1,
+     0.06
+    ]
+   ],
+   "masts": [
+    [
+     -0.1,
+     0.16,
+     "enclosed"
+    ]
+   ],
+   "guns": [
+    -0.3
+   ],
+   "vls": [
+    -0.24
+   ],
+   "funnels": [],
+   "canisters": [
+    0.06
+   ],
+   "ciws": [],
+   "aegis": false,
+   "helideck": true,
+   "radar": "",
+   "palette": "navy_light",
+   "seed": 82
+  },
+  "Lutjens-class Destroyer": {
+   "kind": "ship",
+   "L": 0.64,
+   "beam": 0.11,
+   "freeboard": 0.05,
+   "blocks": [
+    [
+     -0.08,
+     0.2,
+     0.72,
+     0.07,
+     0.1
+    ]
+   ],
+   "masts": [
+    [
+     -0.08,
+     0.15,
+     "lattice"
+    ],
+    [
+     0.12,
+     0.13,
+     "lattice"
+    ]
+   ],
+   "guns": [
+    -0.32,
+    0.32
+   ],
+   "vls": [],
+   "funnels": [
+    0.0,
+    0.16
+   ],
+   "canisters": [
+    0.24
+   ],
+   "ciws": [],
+   "aegis": false,
+   "helideck": false,
+   "radar": "dish",
+   "palette": "navy_light",
+   "seed": 47
+  },
+  "Bremen-class Frigate": {
+   "kind": "ship",
+   "L": 0.6,
+   "beam": 0.11,
+   "freeboard": 0.05,
+   "blocks": [
+    [
+     -0.06,
+     0.28,
+     0.78,
+     0.08,
+     0.1
+    ]
+   ],
+   "masts": [
+    [
+     -0.06,
+     0.15,
+     "lattice"
+    ]
+   ],
+   "guns": [
+    -0.3
+   ],
+   "vls": [],
+   "funnels": [
+    0.06
+   ],
+   "canisters": [
+    -0.18
+   ],
+   "ciws": [],
+   "aegis": false,
+   "helideck": true,
+   "radar": "bar",
+   "palette": "navy_light",
+   "seed": 75
+  },
+  "Sachsen-class Frigate": {
+   "kind": "ship",
+   "L": 0.64,
+   "beam": 0.11,
+   "freeboard": 0.05,
+   "blocks": [
+    [
+     -0.08,
+     0.24,
+     0.8,
+     0.1,
+     0.08
+    ],
+    [
+     0.12,
+     0.14,
+     0.7,
+     0.06,
+     0.08
+    ]
+   ],
+   "masts": [
+    [
+     -0.1,
+     0.15,
+     "enclosed"
+    ]
+   ],
+   "guns": [
+    -0.3
+   ],
+   "vls": [
+    -0.24
+   ],
+   "funnels": [
+    0.04
+   ],
+   "canisters": [
+    0.0
+   ],
+   "ciws": [],
+   "aegis": true,
+   "helideck": true,
+   "radar": "",
+   "aegis_z": -0.1,
+   "palette": "navy_light",
+   "seed": 64
+  },
+  "ORP Pulaski (Perry)": {
+   "kind": "ship",
+   "L": 0.58,
+   "beam": 0.11,
+   "freeboard": 0.05,
+   "blocks": [
+    [
+     0.0,
+     0.42,
+     0.85,
+     0.08,
+     0.04
+    ]
+   ],
+   "masts": [
+    [
+     -0.1,
+     0.15,
+     "lattice"
+    ]
+   ],
+   "guns": [
+    0.02
+   ],
+   "vls": [],
+   "funnels": [
+    0.12
+   ],
+   "canisters": [
+    -0.34
+   ],
+   "ciws": [],
+   "aegis": false,
+   "helideck": true,
+   "radar": "bar",
+   "palette": "navy_us",
+   "seed": 65
+  },
+  "Island-class Patrol Boat": {
+   "kind": "ship",
+   "L": 0.34,
+   "beam": 0.08,
+   "freeboard": 0.05,
+   "blocks": [
+    [
+     -0.06,
+     0.26,
+     0.75,
+     0.05,
+     0.12
+    ]
+   ],
+   "masts": [
+    [
+     -0.06,
+     0.07,
+     "lattice"
+    ]
+   ],
+   "guns": [
+    -0.32
+   ],
+   "vls": [],
+   "funnels": [],
+   "canisters": [],
+   "ciws": [],
+   "aegis": false,
+   "helideck": false,
+   "radar": "bar",
+   "gun_size": 0.6,
+   "palette": "navy_us",
+   "seed": 42
+  },
+  "Sa'ar 5 Corvette": {
+   "kind": "ship",
+   "L": 0.52,
+   "beam": 0.1,
+   "freeboard": 0.05,
+   "blocks": [
+    [
+     -0.04,
+     0.3,
+     0.8,
+     0.08,
+     0.08
+    ]
+   ],
+   "masts": [
+    [
+     -0.06,
+     0.13,
+     "pyramid"
+    ]
+   ],
+   "guns": [
+    -0.3
+   ],
+   "vls": [
+    -0.22
+   ],
+   "funnels": [],
+   "canisters": [
+    0.14
+   ],
+   "ciws": [],
+   "aegis": false,
+   "helideck": true,
+   "radar": "bar",
+   "palette": "navy_dark",
+   "seed": 10
+  },
+  "Alvand-class Frigate": {
+   "kind": "ship",
+   "L": 0.52,
+   "beam": 0.11,
+   "freeboard": 0.05,
+   "blocks": [
+    [
+     -0.04,
+     0.24,
+     0.7,
+     0.07,
+     0.12
+    ]
+   ],
+   "masts": [
+    [
+     -0.04,
+     0.13,
+     "lattice"
+    ]
+   ],
+   "guns": [
+    -0.3
+   ],
+   "vls": [],
+   "funnels": [
+    0.1
+   ],
+   "canisters": [
+    0.22
+   ],
+   "ciws": [],
+   "aegis": false,
+   "helideck": false,
+   "radar": "dish",
+   "palette": "navy_us",
+   "seed": 35
+  },
+  "Shahid Soleimani Corvette": {
+   "kind": "ship",
+   "L": 0.5,
+   "beam": 0.12,
+   "freeboard": 0.05,
+   "blocks": [
+    [
+     -0.02,
+     0.32,
+     0.8,
+     0.07,
+     0.06
+    ]
+   ],
+   "masts": [
+    [
+     -0.04,
+     0.12,
+     "enclosed"
+    ]
+   ],
+   "guns": [
+    -0.3
+   ],
+   "vls": [
+    -0.2,
+    0.24
+   ],
+   "funnels": [],
+   "canisters": [],
+   "ciws": [],
+   "aegis": false,
+   "helideck": true,
+   "radar": "",
+   "palette": "navy_us",
+   "seed": 8
+  },
+  "Choe Hyon-class Destroyer": {
+   "kind": "ship",
+   "L": 0.7,
+   "beam": 0.11,
+   "freeboard": 0.05,
+   "blocks": [
+    [
+     -0.1,
+     0.24,
+     0.8,
+     0.1,
+     0.1
+    ],
+    [
+     0.14,
+     0.14,
+     0.7,
+     0.06,
+     0.1
+    ]
+   ],
+   "masts": [
+    [
+     -0.08,
+     0.14,
+     "enclosed"
+    ]
+   ],
+   "guns": [
+    -0.3
+   ],
+   "vls": [
+    -0.26,
+    0.26
+   ],
+   "funnels": [
+    0.06
+   ],
+   "canisters": [],
+   "ciws": [],
+   "aegis": true,
+   "helideck": true,
+   "radar": "",
+   "aegis_z": -0.1,
+   "palette": "navy_dark",
+   "seed": 63
+  },
+  "Magura V5 Sea Drone": {
+   "kind": "ship",
+   "L": 0.24,
+   "beam": 0.06,
+   "freeboard": 0.02,
+   "blocks": [
+    [
+     0.08,
+     0.18,
+     0.6,
+     0.02,
+     0.3
+    ]
+   ],
+   "masts": [
+    [
+     0.1,
+     0.025,
+     "enclosed"
+    ]
+   ],
+   "guns": [],
+   "vls": [],
+   "funnels": [],
+   "canisters": [],
+   "ciws": [],
+   "aegis": false,
+   "helideck": false,
+   "radar": "",
+   "mast_base": 0.02,
+   "palette": "navy_dark",
+   "seed": 0
+  },
+  "Los Angeles-class Submarine": {
+   "kind": "sub",
+   "L": 0.68,
+   "R": 0.034,
+   "sail_z": -0.2,
+   "sail_h": 0.052,
+   "sail_l": 0.09,
+   "palette": "sub_black",
+   "seed": 73
+  },
+  "Virginia-class Submarine": {
+   "kind": "sub",
+   "L": 0.7,
+   "R": 0.036,
+   "sail_z": -0.22,
+   "sail_h": 0.05,
+   "sail_l": 0.1,
+   "sail_planes": false,
+   "pumpjet": true,
+   "palette": "sub_black",
+   "seed": 12
+  },
+  "Kilo-class Submarine": {
+   "kind": "sub",
+   "L": 0.5,
+   "R": 0.04,
+   "sail_z": -0.08,
+   "sail_h": 0.04,
+   "sail_l": 0.12,
+   "sail_planes": false,
+   "palette": "sub_black",
+   "seed": 31
+  },
+  "Akula-class Submarine": {
+   "kind": "sub",
+   "L": 0.7,
+   "R": 0.042,
+   "sail_z": -0.08,
+   "sail_h": 0.045,
+   "sail_l": 0.14,
+   "sail_planes": false,
+   "pumpjet": false,
+   "palette": "sub_black",
+   "seed": 63
+  },
+  "Yasen-M Submarine": {
+   "kind": "sub",
+   "L": 0.72,
+   "R": 0.042,
+   "sail_z": -0.16,
+   "sail_h": 0.045,
+   "sail_l": 0.13,
+   "sail_planes": false,
+   "hatches": [
+    0.02,
+    0.08
+   ],
+   "palette": "sub_black",
+   "seed": 49
+  },
+  "Trafalgar-class Submarine": {
+   "kind": "sub",
+   "L": 0.6,
+   "R": 0.038,
+   "sail_z": -0.16,
+   "sail_h": 0.05,
+   "sail_l": 0.08,
+   "sail_planes": false,
+   "pumpjet": true,
+   "palette": "sub_black",
+   "seed": 16
+  },
+  "Astute-class Submarine": {
+   "kind": "sub",
+   "L": 0.66,
+   "R": 0.042,
+   "sail_z": -0.2,
+   "sail_h": 0.05,
+   "sail_l": 0.1,
+   "sail_planes": false,
+   "pumpjet": true,
+   "palette": "sub_black",
+   "seed": 53
+  },
+  "Type 035 Ming Submarine": {
+   "kind": "sub",
+   "L": 0.52,
+   "R": 0.035,
+   "sail_z": -0.06,
+   "sail_h": 0.05,
+   "sail_l": 0.1,
+   "sail_planes": false,
+   "palette": "sub_black",
+   "seed": 19
+  },
+  "Type 039A Yuan Submarine": {
+   "kind": "sub",
+   "L": 0.52,
+   "R": 0.04,
+   "sail_z": -0.12,
+   "sail_h": 0.048,
+   "sail_l": 0.1,
+   "palette": "sub_black",
+   "seed": 79
+  },
+  "Type 093 Shang Submarine": {
+   "kind": "sub",
+   "L": 0.68,
+   "R": 0.042,
+   "sail_z": -0.18,
+   "sail_h": 0.05,
+   "sail_l": 0.11,
+   "palette": "sub_black",
+   "seed": 72
+  },
+  "Oyashio-class Submarine": {
+   "kind": "sub",
+   "L": 0.56,
+   "R": 0.04,
+   "sail_z": -0.16,
+   "sail_h": 0.055,
+   "sail_l": 0.1,
+   "palette": "sub_black",
+   "seed": 80
+  },
+  "Soryu-class Submarine": {
+   "kind": "sub",
+   "L": 0.58,
+   "R": 0.04,
+   "sail_z": -0.16,
+   "sail_h": 0.055,
+   "sail_l": 0.1,
+   "x_tail": true,
+   "palette": "sub_black",
+   "seed": 51
+  },
+  "Taigei-class Submarine": {
+   "kind": "sub",
+   "L": 0.6,
+   "R": 0.041,
+   "sail_z": -0.17,
+   "sail_h": 0.05,
+   "sail_l": 0.1,
+   "x_tail": true,
+   "palette": "sub_black",
+   "seed": 65
+  },
+  "Rubis-class Submarine": {
+   "kind": "sub",
+   "L": 0.5,
+   "R": 0.036,
+   "sail_z": -0.14,
+   "sail_h": 0.05,
+   "sail_l": 0.08,
+   "palette": "sub_black",
+   "seed": 36
+  },
+  "Suffren-class Submarine": {
+   "kind": "sub",
+   "L": 0.62,
+   "R": 0.042,
+   "sail_z": -0.18,
+   "sail_h": 0.048,
+   "sail_l": 0.1,
+   "x_tail": true,
+   "pumpjet": true,
+   "palette": "sub_black",
+   "seed": 26
+  },
+  "Type 206 Submarine": {
+   "kind": "sub",
+   "L": 0.42,
+   "R": 0.032,
+   "sail_z": -0.08,
+   "sail_h": 0.04,
+   "sail_l": 0.08,
+   "sail_planes": false,
+   "palette": "sub_black",
+   "seed": 82
+  },
+  "Type 212A Submarine": {
+   "kind": "sub",
+   "L": 0.5,
+   "R": 0.04,
+   "sail_z": -0.16,
+   "sail_h": 0.05,
+   "sail_l": 0.12,
+   "sail_planes": false,
+   "x_tail": true,
+   "palette": "sub_black",
+   "seed": 24
+  },
+  "ORP Orzel (Kilo)": {
+   "kind": "sub",
+   "L": 0.5,
+   "R": 0.04,
+   "sail_z": -0.08,
+   "sail_h": 0.042,
+   "sail_l": 0.12,
+   "sail_planes": false,
+   "palette": "sub_black",
+   "seed": 69
+  },
+  "Dolphin-class Submarine": {
+   "kind": "sub",
+   "L": 0.52,
+   "R": 0.038,
+   "sail_z": -0.14,
+   "sail_h": 0.05,
+   "sail_l": 0.1,
+   "sail_planes": false,
+   "palette": "sub_black",
+   "seed": 62
+  },
+  "Dolphin II Submarine": {
+   "kind": "sub",
+   "L": 0.56,
+   "R": 0.04,
+   "sail_z": -0.15,
+   "sail_h": 0.052,
+   "sail_l": 0.1,
+   "sail_planes": false,
+   "x_tail": true,
+   "palette": "sub_black",
+   "seed": 53
+  },
+  "Ghadir Midget Submarine": {
+   "kind": "sub",
+   "L": 0.34,
+   "R": 0.028,
+   "sail_z": -0.04,
+   "sail_h": 0.035,
+   "sail_l": 0.08,
+   "sail_planes": false,
+   "palette": "sub_black",
+   "seed": 84
+  },
+  "Kilo-class Tareq": {
+   "kind": "sub",
+   "L": 0.5,
+   "R": 0.04,
+   "sail_z": -0.08,
+   "sail_h": 0.04,
+   "sail_l": 0.12,
+   "sail_planes": false,
+   "x_tail": false,
+   "pumpjet": false,
+   "R2": 1,
+   "palette": "sub_black",
+   "seed": 96
+  },
+  "Fateh-class Submarine": {
+   "kind": "sub",
+   "L": 0.44,
+   "R": 0.036,
+   "sail_z": -0.1,
+   "sail_h": 0.045,
+   "sail_l": 0.1,
+   "palette": "sub_black",
+   "seed": 56
+  },
+  "Romeo-class Submarine": {
+   "kind": "sub",
+   "L": 0.52,
+   "R": 0.034,
+   "sail_z": -0.04,
+   "sail_h": 0.05,
+   "sail_l": 0.11,
+   "sail_planes": false,
+   "palette": "sub_black",
+   "seed": 27
+  },
+  "Sang-O Submarine": {
+   "kind": "sub",
+   "L": 0.36,
+   "R": 0.034,
+   "sail_z": -0.02,
+   "sail_h": 0.04,
+   "sail_l": 0.08,
+   "sail_planes": false,
+   "palette": "sub_black",
+   "seed": 25
+  },
+  "Hero Kim Kun Ok": {
+   "kind": "sub",
+   "L": 0.56,
+   "R": 0.042,
+   "sail_z": -0.06,
+   "sail_h": 0.06,
+   "sail_l": 0.16,
+   "sail_planes": false,
+   "hatches": [
+    -0.02,
+    0.06,
+    0.14
+   ],
+   "palette": "sub_black",
+   "seed": 9
+  },
+  "Nimitz-class Carrier": {
+   "kind": "carrier",
+   "L": 0.76,
+   "beam": 0.12,
+   "deck_w": 0.22,
+   "angle": 9.0,
+   "ski_jump": false,
+   "islands": [
+    [
+     0.12,
+     0.12,
+     0.09
+    ]
+   ],
+   "parked": 6,
+   "helo_only": false,
+   "radar": "bar",
+   "palette": "navy_us",
+   "seed": 78
+  },
+  "Gerald R. Ford-class Carrier": {
+   "kind": "carrier",
+   "L": 0.78,
+   "beam": 0.12,
+   "deck_w": 0.23,
+   "angle": 9.0,
+   "ski_jump": false,
+   "islands": [
+    [
+     0.22,
+     0.1,
+     0.085
+    ]
+   ],
+   "parked": 6,
+   "helo_only": false,
+   "radar": "",
+   "palette": "navy_us",
+   "seed": 34
+  },
+  "America-class Assault Ship": {
+   "kind": "carrier",
+   "L": 0.7,
+   "beam": 0.12,
+   "deck_w": 0.18,
+   "angle": 0.0,
+   "ski_jump": false,
+   "islands": [
+    [
+     0.08,
+     0.16,
+     0.09
+    ]
+   ],
+   "parked": 4,
+   "helo_only": true,
+   "radar": "bar",
+   "palette": "navy_us",
+   "seed": 14
+  },
+  "Admiral Kuznetsov": {
+   "kind": "carrier",
+   "L": 0.74,
+   "beam": 0.12,
+   "deck_w": 0.2,
+   "angle": 9.0,
+   "ski_jump": true,
+   "islands": [
+    [
+     0.08,
+     0.16,
+     0.1
+    ]
+   ],
+   "parked": 4,
+   "helo_only": false,
+   "radar": "dish",
+   "palette": "navy_blue",
+   "seed": 88
+  },
+  "Invincible-class Carrier": {
+   "kind": "carrier",
+   "L": 0.66,
+   "beam": 0.12,
+   "deck_w": 0.15,
+   "angle": 0.0,
+   "ski_jump": true,
+   "islands": [
+    [
+     0.06,
+     0.2,
+     0.08
+    ]
+   ],
+   "parked": 3,
+   "helo_only": false,
+   "radar": "bar",
+   "palette": "navy_dark",
+   "seed": 80
+  },
+  "Queen Elizabeth-class Carrier": {
+   "kind": "carrier",
+   "L": 0.76,
+   "beam": 0.12,
+   "deck_w": 0.2,
+   "angle": 0.0,
+   "ski_jump": true,
+   "islands": [
+    [
+     -0.08,
+     0.1,
+     0.09
+    ],
+    [
+     0.18,
+     0.1,
+     0.08
+    ]
+   ],
+   "parked": 5,
+   "helo_only": false,
+   "radar": "bar",
+   "palette": "navy_dark",
+   "seed": 54
+  },
+  "Liaoning": {
+   "kind": "carrier",
+   "L": 0.74,
+   "beam": 0.12,
+   "deck_w": 0.2,
+   "angle": 9.0,
+   "ski_jump": true,
+   "islands": [
+    [
+     0.08,
+     0.15,
+     0.1
+    ]
+   ],
+   "parked": 4,
+   "helo_only": false,
+   "radar": "",
+   "palette": "navy_light",
+   "seed": 61
+  },
+  "Shandong": {
+   "kind": "carrier",
+   "L": 0.74,
+   "beam": 0.12,
+   "deck_w": 0.21,
+   "angle": 9.0,
+   "ski_jump": true,
+   "islands": [
+    [
+     0.1,
+     0.13,
+     0.1
+    ]
+   ],
+   "parked": 5,
+   "helo_only": false,
+   "radar": "",
+   "palette": "navy_light",
+   "seed": 47
+  },
+  "Fujian": {
+   "kind": "carrier",
+   "L": 0.78,
+   "beam": 0.12,
+   "deck_w": 0.23,
+   "angle": 9.0,
+   "ski_jump": false,
+   "islands": [
+    [
+     0.18,
+     0.1,
+     0.09
+    ]
+   ],
+   "parked": 6,
+   "helo_only": false,
+   "radar": "",
+   "palette": "navy_light",
+   "seed": 7
+  },
+  "Izumo-class Carrier": {
+   "kind": "carrier",
+   "L": 0.7,
+   "beam": 0.12,
+   "deck_w": 0.18,
+   "angle": 0.0,
+   "ski_jump": false,
+   "islands": [
+    [
+     0.06,
+     0.2,
+     0.08
+    ]
+   ],
+   "parked": 3,
+   "helo_only": true,
+   "radar": "",
+   "palette": "navy_us",
+   "seed": 77
+  },
+  "Clemenceau-class Carrier": {
+   "kind": "carrier",
+   "L": 0.68,
+   "beam": 0.12,
+   "deck_w": 0.18,
+   "angle": 8.0,
+   "ski_jump": false,
+   "islands": [
+    [
+     0.06,
+     0.12,
+     0.09
+    ]
+   ],
+   "parked": 4,
+   "helo_only": false,
+   "radar": "dish",
+   "palette": "navy_light",
+   "seed": 27
+  },
+  "Charles de Gaulle": {
+   "kind": "carrier",
+   "L": 0.7,
+   "beam": 0.12,
+   "deck_w": 0.2,
+   "angle": 8.5,
+   "ski_jump": false,
+   "islands": [
+    [
+     0.0,
+     0.14,
+     0.08
+    ]
+   ],
+   "parked": 5,
+   "helo_only": false,
+   "radar": "bar",
+   "palette": "navy_light",
+   "seed": 27
+  },
+  "Makran Forward Base Ship": {
+   "kind": "carrier",
+   "L": 0.72,
+   "beam": 0.14,
+   "deck_w": 0.16,
+   "angle": 0.0,
+   "ski_jump": false,
+   "islands": [
+    [
+     -0.3,
+     0.18,
+     0.1
+    ]
+   ],
+   "parked": 2,
+   "helo_only": true,
+   "radar": "dish",
+   "palette": "navy_us",
+   "seed": 20
+  },
+  "MH-60R Seahawk": {
+   "kind": "heli",
+   "style": "utility",
+   "L": 0.46,
+   "rotor_r": 0.27,
+   "blades": 4,
+   "body_w": 0.05,
+   "body_h": 0.056,
+   "stubs": true,
+   "stub_span": 0.09,
+   "nose_sensor": true,
+   "palette": "heli_grey",
+   "seed": 45
+  },
+  "SH-60B Seahawk": {
+   "kind": "heli",
+   "style": "utility",
+   "L": 0.46,
+   "rotor_r": 0.27,
+   "blades": 4,
+   "body_w": 0.05,
+   "body_h": 0.055,
+   "stubs": true,
+   "stub_span": 0.08,
+   "palette": "heli_grey",
+   "seed": 96
+  },
+  "Ka-27PL Helix": {
+   "kind": "heli",
+   "style": "coax",
+   "L": 0.42,
+   "rotor_r": 0.26,
+   "blades": 3,
+   "body_w": 0.06,
+   "body_h": 0.064,
+   "tail_rotor": "none",
+   "stubs": false,
+   "palette": "heli_grey",
+   "seed": 13
+  },
+  "Ka-29 Helix-B": {
+   "kind": "heli",
+   "style": "coax",
+   "L": 0.42,
+   "rotor_r": 0.26,
+   "blades": 3,
+   "body_w": 0.062,
+   "body_h": 0.066,
+   "tail_rotor": "none",
+   "stubs": true,
+   "stub_span": 0.1,
+   "palette": "heli_grey",
+   "seed": 49
+  },
+  "Merlin HM2": {
+   "kind": "heli",
+   "style": "utility",
+   "L": 0.52,
+   "rotor_r": 0.29,
+   "blades": 5,
+   "body_w": 0.055,
+   "body_h": 0.062,
+   "nose_sensor": true,
+   "palette": "heli_grey",
+   "seed": 43
+  },
+  "Wildcat HMA2": {
+   "kind": "heli",
+   "style": "light",
+   "L": 0.4,
+   "rotor_r": 0.25,
+   "blades": 4,
+   "body_w": 0.05,
+   "body_h": 0.056,
+   "stubs": true,
+   "stub_span": 0.09,
+   "nose_sensor": true,
+   "mast_radar": false,
+   "palette": "heli_grey",
+   "seed": 27
+  },
+  "Z-9C": {
+   "kind": "heli",
+   "style": "light",
+   "L": 0.38,
+   "rotor_r": 0.23,
+   "blades": 4,
+   "body_w": 0.046,
+   "body_h": 0.052,
+   "tail_rotor": "fenestron",
+   "stubs": true,
+   "stub_span": 0.07,
+   "nose_sensor": true,
+   "palette": "heli_grey",
+   "seed": 64
+  },
+  "Z-18F": {
+   "kind": "heli",
+   "style": "utility",
+   "L": 0.58,
+   "rotor_r": 0.32,
+   "blades": 6,
+   "body_w": 0.062,
+   "body_h": 0.07,
+   "nose_sensor": true,
+   "palette": "heli_grey",
+   "seed": 10
+  },
+  "SH-60K": {
+   "kind": "heli",
+   "style": "utility",
+   "L": 0.47,
+   "rotor_r": 0.27,
+   "blades": 4,
+   "body_w": 0.052,
+   "body_h": 0.058,
+   "stubs": true,
+   "stub_span": 0.09,
+   "nose_sensor": true,
+   "palette": "heli_grey",
+   "seed": 46
+  },
+  "NH90 Caiman Marine": {
+   "kind": "heli",
+   "style": "utility",
+   "L": 0.46,
+   "rotor_r": 0.26,
+   "blades": 4,
+   "body_w": 0.055,
+   "body_h": 0.06,
+   "stubs": true,
+   "stub_span": 0.08,
+   "nose_sensor": true,
+   "palette": "heli_grey",
+   "seed": 36
+  },
+  "AS565 Panther": {
+   "kind": "heli",
+   "style": "light",
+   "L": 0.38,
+   "rotor_r": 0.22,
+   "blades": 4,
+   "body_w": 0.044,
+   "body_h": 0.05,
+   "tail_rotor": "fenestron",
+   "stubs": true,
+   "stub_span": 0.06,
+   "nose_sensor": true,
+   "palette": "heli_grey",
+   "seed": 8
+  },
+  "Sea Lynx Mk88A": {
+   "kind": "heli",
+   "style": "light",
+   "L": 0.39,
+   "rotor_r": 0.24,
+   "blades": 4,
+   "body_w": 0.048,
+   "body_h": 0.054,
+   "stubs": true,
+   "stub_span": 0.07,
+   "palette": "heli_grey",
+   "seed": 47
+  },
+  "NH90 Sea Lion": {
+   "kind": "heli",
+   "style": "utility",
+   "L": 0.46,
+   "rotor_r": 0.26,
+   "blades": 4,
+   "body_w": 0.055,
+   "body_h": 0.062,
+   "nose_sensor": true,
+   "palette": "heli_grey",
+   "seed": 80
+  },
+  "Mi-14PL Haze (Poland)": {
+   "kind": "heli",
+   "style": "utility",
+   "L": 0.54,
+   "rotor_r": 0.3,
+   "blades": 5,
+   "body_w": 0.06,
+   "body_h": 0.06,
+   "nose_sensor": true,
+   "stubs": false,
+   "palette": "heli_grey",
+   "seed": 45
+  },
+  "AW101 Merlin (Poland)": {
+   "kind": "heli",
+   "style": "utility",
+   "L": 0.52,
+   "rotor_r": 0.29,
+   "blades": 5,
+   "body_w": 0.056,
+   "body_h": 0.062,
+   "stubs": true,
+   "stub_span": 0.08,
+   "nose_sensor": true,
+   "palette": "heli_grey",
+   "seed": 65
+  },
+  "Mi-14PL Haze": {
+   "kind": "heli",
+   "style": "utility",
+   "L": 0.54,
+   "rotor_r": 0.3,
+   "blades": 5,
+   "body_w": 0.06,
+   "body_h": 0.061,
+   "nose_sensor": false,
+   "stubs": false,
+   "palette": "heli_grey",
+   "seed": 34
+  },
+  "AS565 Atalef": {
+   "kind": "heli",
+   "style": "light",
+   "L": 0.38,
+   "rotor_r": 0.22,
+   "blades": 4,
+   "body_w": 0.044,
+   "body_h": 0.051,
+   "tail_rotor": "fenestron",
+   "stubs": true,
+   "stub_span": 0.07,
+   "palette": "heli_grey",
+   "seed": 46
+  },
+  "SH-3D Sea King (IRIN)": {
+   "kind": "heli",
+   "style": "utility",
+   "L": 0.54,
+   "rotor_r": 0.3,
+   "blades": 5,
+   "body_w": 0.058,
+   "body_h": 0.062,
+   "stubs": false,
+   "palette": "heli_grey",
+   "seed": 69
+  },
+  "F/A-18E Super Hornet": {
+   "kind": "jet",
+   "wing": "trap",
+   "L": 0.56,
+   "span": 0.4,
+   "engines": 2,
+   "tails": 2,
+   "cant": 20,
+   "chord": 0.22,
+   "sweep": 0.12,
+   "tip_chord": 0.07,
+   "intake": "side",
+   "stores": 4,
+   "fuse_w": 0.036,
+   "lerx": true,
+   "palette": "air_us",
+   "seed": 59
+  },
+  "F-35C Lightning II": {
+   "kind": "jet",
+   "wing": "trap",
+   "L": 0.52,
+   "span": 0.4,
+   "engines": 1,
+   "tails": 2,
+   "cant": 25,
+   "chord": 0.28,
+   "sweep": 0.1,
+   "tip_chord": 0.06,
+   "intake": "side",
+   "stealth": true,
+   "stores": 0,
+   "palette": "air_stealth",
+   "seed": 6
+  },
+  "F-14B Tomcat": {
+   "kind": "jet",
+   "wing": "trap",
+   "L": 0.62,
+   "span": 0.5,
+   "engines": 2,
+   "tails": 2,
+   "cant": 5,
+   "chord": 0.18,
+   "sweep": 0.18,
+   "tip_chord": 0.07,
+   "intake": "side",
+   "stores": 4,
+   "fuse_w": 0.036,
+   "seats": 2,
+   "palette": "air_us",
+   "seed": 96
+  },
+  "Su-33 Flanker-D": {
+   "kind": "jet",
+   "wing": "swept",
+   "L": 0.6,
+   "span": 0.4,
+   "engines": 2,
+   "tails": 2,
+   "cant": 0,
+   "chord": 0.22,
+   "sweep": 0.14,
+   "tip_chord": 0.05,
+   "intake": "under",
+   "lerx": true,
+   "tip_missiles": true,
+   "nose": 0.14,
+   "stores": 3,
+   "canards": true,
+   "palette": "air_ru_grey",
+   "seed": 22
+  },
+  "MiG-29K": {
+   "kind": "jet",
+   "wing": "swept",
+   "L": 0.5,
+   "span": 0.35,
+   "engines": 2,
+   "tails": 2,
+   "cant": 8,
+   "chord": 0.22,
+   "sweep": 0.14,
+   "tip_chord": 0.05,
+   "intake": "under",
+   "lerx": true,
+   "tip_missiles": true,
+   "nose": 0.14,
+   "stores": 4,
+   "palette": "air_ru_blue",
+   "seed": 41
+  },
+  "J-15 Flying Shark": {
+   "kind": "jet",
+   "wing": "swept",
+   "L": 0.6,
+   "span": 0.4,
+   "engines": 2,
+   "tails": 2,
+   "cant": 0,
+   "chord": 0.22,
+   "sweep": 0.14,
+   "tip_chord": 0.05,
+   "intake": "under",
+   "lerx": true,
+   "tip_missiles": true,
+   "nose": 0.14,
+   "stores": 4,
+   "canards": true,
+   "palette": "air_cn",
+   "seed": 71
+  },
+  "J-35": {
+   "kind": "jet",
+   "wing": "trap",
+   "L": 0.56,
+   "span": 0.38,
+   "engines": 2,
+   "tails": 2,
+   "cant": 22,
+   "chord": 0.26,
+   "sweep": 0.1,
+   "tip_chord": 0.06,
+   "intake": "side",
+   "stealth": true,
+   "stores": 0,
+   "palette": "air_stealth",
+   "seed": 42
+  },
+  "Rafale M": {
+   "kind": "jet",
+   "wing": "delta",
+   "L": 0.5,
+   "span": 0.34,
+   "engines": 2,
+   "tails": 1,
+   "cant": 15,
+   "chord": 0.3,
+   "canards": true,
+   "intake": "side",
+   "stores": 4,
+   "palette": "air_eu",
+   "seed": 36
+  },
+  "Super Etendard": {
+   "kind": "jet",
+   "wing": "swept",
+   "L": 0.46,
+   "span": 0.3,
+   "engines": 1,
+   "tails": 1,
+   "cant": 15,
+   "intake": "side",
+   "chord": 0.16,
+   "sweep": 0.14,
+   "tip_chord": 0.05,
+   "stores": 2,
+   "palette": "air_eu",
+   "seed": 81
+  },
+  "Sea Harrier FA2": {
+   "kind": "jet",
+   "wing": "swept",
+   "L": 0.44,
+   "span": 0.3,
+   "engines": 1,
+   "tails": 1,
+   "cant": 15,
+   "intake": "side",
+   "chord": 0.16,
+   "sweep": 0.12,
+   "tip_chord": 0.05,
+   "stores": 3,
+   "dihedral": -8,
+   "palette": "air_us_dark",
+   "seed": 39
+  },
+  "F-35B (JMSDF)": {
+   "kind": "jet",
+   "wing": "trap",
+   "L": 0.52,
+   "span": 0.34,
+   "engines": 1,
+   "tails": 2,
+   "cant": 25,
+   "chord": 0.26,
+   "sweep": 0.1,
+   "tip_chord": 0.06,
+   "intake": "side",
+   "stealth": true,
+   "stores": 1,
+   "fuse_w": 0.037,
+   "palette": "air_us_dark",
+   "seed": 77
   }
  }
 }

@@ -1,0 +1,642 @@
+{
+ "name": "Ghosts in the Wire",
+ "description": "Hold the island chain in the fog with a US carrier group at your back.",
+ "campaign_only": true,
+ "starting_funds": 1500,
+ "map": [
+  "~ssssffsssfss~~~~~~~~sssffffffffs~~ssssss~ssffggghhh.fff",
+  "ssssfssssssss~~~~~~~~sssfgggg.gs~~~s~~~~sssfffg.hhhh.fff",
+  "..sfffffffssss~~~~~~~~~~s......s~~s~~~~~~sfsfg..hhMhgfff",
+  "g..ssfffffsffsss~~~~~~~~sC..sss~~~sss~~~~sssfg..whMhgfg.",
+  ".....fffgffffs..ss~~~~~~s...sss~~~~~s~~~~~~sfg...hMh..gg",
+  "gggg.g..fffff.f..s~~~~~~sg..ss~~~~~~~~~~~~~sfg....hh..gg",
+  "hgggg....ffffff..ss~~~~ssg.ss~~~~~~~~~~~~~ssg.....hhw..g",
+  "hggggg...gffhfg...s~sssgsg.ss~~~~~~~~~~~~s.........hwh.g",
+  "h.ggCf....gghfg..ssssssgfsssss~~~~~~~~~~~~s.......hhhh..",
+  ".gfg==...w....g..ssssfgCgss..s~~~~~~~~~~~ss..======h....",
+  "ggg..g=..wwwh....==PfssfgsswCsssss~~~~~~~s..=Aw..hh=h...",
+  "fg....=..wwhh...=.gfffffff.sssswPs~~~~~~~s.=ww...hhCh...",
+  "hhg.gg.=.whhh...=.gffffffg.sss..ss~~~~~~~s.=wwhhhh.h=g.s",
+  "hhhgffg=.whhw..=ffgggfggffssssssss~~s~ssss=whhhhhhgh==gs",
+  "hhfgfffg=hhh...=fffffgggffgss~~~~~s~~~s..wP.hhMMhhhhgf=s",
+  "hhgfffff=Khhw.==P====g..gfgss~~~~~~~~sss.=wwhhMMhhhhffPf",
+  ".ghfffff=======.s.fff=..gfssss~~~~~~~s...=wwhhMMhfggffff",
+  "..ffffff=.ww==..sssfg=..gsssss~~~~~~~ss.=.wwhhhhhgfgffff",
+  "g..gf...=..wwF..sssfggCssss~~~~~~~~ss~s..=wwMh.Khgggfggg",
+  "g......=..www....ssgg=.gffs~~~~~~~~~~ss===wwhhh==gg.g...",
+  "ss.....=...ww....s~s.s=.gfs~~~~~~~ssss=A.w=.wwhhh=..g...",
+  "ss....=.....w...s~~s.=w..Cs~~~~~~ssg==..ws=.ww..h==.gg..",
+  "s.....=..w..w....s~s.=w..fs~~~~~~ssP=.wwwws=======.Cggg.",
+  "s....=...........ssss=ww.s~~~~~~sss......s.=w.....h.gggg",
+  ".ggfg=...........ss.==wwss~~~~~~sss........Fh.......gffg",
+  "ggfff=...........ss=wwwws~~~~~~~sfs..ggg..=ghgg.....ffff",
+  "ffffF=......g...sssCwwwss~~~~~~~s.g...ggg.f=gffg...fffff",
+  "fffff========....ssswws~~~~~~~~~s.ggCggssss=fffhhhhggfff",
+  "ffff....=.ffg=...ssswss~~~~~~~~~s.gggg.s~s.=fffhhhhhhfff",
+  "ffff...=..ffgC..s~s.ss~~~~~~~~~~s.fgfgs~~sF.fgfhhhhhhfff",
+  "ffgfg..=..gfg....s~sssss~~~~~~~~sffffggsss..g.ghhh.gffff",
+  "fff...==w..fg....s~~ssss~~~~~~~~sssssssssss.....h..ggfff",
+  "ffg..w=w==..g....s~~~sss~~~~~~~~~~~~~~~~~s~s.........fff",
+  "fgg.wAwsw=.....s.s~~~~sss~~~ss~~~~~~~~~~~~~s..wwww...fff",
+  "ffg.wwwsw.Pggsssss~~~ssss~~sss~~ss~~~~~s~~~s..ww.....fff",
+  "gfg.wwww.sgfs~~~~~~~ssss~~~s~sss.s~~~~~~~~~s..s.....ffff",
+  ".....ws.ssssss~~~~~~sssss~~~~~ss.s~~~~~~~~~~ssss....ffff",
+  "....w....sssfs~~~~~~~~~~~~~~~~sss~~~~~~~~~~~s.ggwww.gfff"
+ ],
+ "slots": [
+  {
+   "default_nation": "Japan",
+   "default_controller": "human",
+   "team": 0,
+   "funds": 1500
+  },
+  {
+   "default_nation": "USA",
+   "default_controller": "ai",
+   "team": 0,
+   "funds": 900
+  },
+  {
+   "default_nation": "China",
+   "default_controller": "ai",
+   "team": 1,
+   "funds": 2000
+  }
+ ],
+ "properties": [
+  {
+   "cell": [
+    9,
+    15
+   ],
+   "slot": 0
+  },
+  {
+   "cell": [
+    4,
+    26
+   ],
+   "slot": 0
+  },
+  {
+   "cell": [
+    13,
+    18
+   ],
+   "slot": 0
+  },
+  {
+   "cell": [
+    4,
+    8
+   ],
+   "slot": 0
+  },
+  {
+   "cell": [
+    13,
+    29
+   ],
+   "slot": 0
+  },
+  {
+   "cell": [
+    5,
+    33
+   ],
+   "slot": 0
+  },
+  {
+   "cell": [
+    16,
+    15
+   ],
+   "slot": 0
+  },
+  {
+   "cell": [
+    10,
+    34
+   ],
+   "slot": 1
+  },
+  {
+   "cell": [
+    47,
+    18
+   ],
+   "slot": 2
+  },
+  {
+   "cell": [
+    42,
+    29
+   ],
+   "slot": 2
+  },
+  {
+   "cell": [
+    43,
+    24
+   ],
+   "slot": 2
+  },
+  {
+   "cell": [
+    51,
+    11
+   ],
+   "slot": 2
+  },
+  {
+   "cell": [
+    51,
+    22
+   ],
+   "slot": 2
+  },
+  {
+   "cell": [
+    45,
+    10
+   ],
+   "slot": 2
+  },
+  {
+   "cell": [
+    54,
+    15
+   ],
+   "slot": 2
+  },
+  {
+   "cell": [
+    42,
+    14
+   ],
+   "slot": 2
+  }
+ ],
+ "units": [
+  {
+   "role": "armor",
+   "cell": [
+    12,
+    18
+   ],
+   "slot": 0,
+   "unit": "Type 10"
+  },
+  {
+   "role": "armor",
+   "cell": [
+    11,
+    18
+   ],
+   "slot": 0,
+   "unit": "Type 16 MCV"
+  },
+  {
+   "role": "ifv",
+   "cell": [
+    11,
+    17
+   ],
+   "slot": 0,
+   "unit": "Type 89 IFV"
+  },
+  {
+   "role": "infantry",
+   "cell": [
+    12,
+    17
+   ],
+   "slot": 0,
+   "unit": "JGSDF Rifle Squad"
+  },
+  {
+   "role": "infantry",
+   "cell": [
+    11,
+    19
+   ],
+   "slot": 0,
+   "unit": "JGSDF Rifle Squad"
+  },
+  {
+   "role": "infantry",
+   "cell": [
+    12,
+    19
+   ],
+   "slot": 0,
+   "unit": "Special Forces Group"
+  },
+  {
+   "role": "artillery",
+   "cell": [
+    14,
+    18
+   ],
+   "slot": 0,
+   "unit": "Type 99 SPH"
+  },
+  {
+   "role": "air_defense",
+   "cell": [
+    13,
+    17
+   ],
+   "slot": 0,
+   "unit": "Type 03 Chu-SAM"
+  },
+  {
+   "role": "ifv",
+   "cell": [
+    13,
+    19
+   ],
+   "slot": 0,
+   "unit": "Type 73 Heavy Truck"
+  },
+  {
+   "role": "rotary",
+   "cell": [
+    13,
+    18
+   ],
+   "slot": 0,
+   "unit": "AH-64DJP"
+  },
+  {
+   "role": "rotary",
+   "cell": [
+    10,
+    18
+   ],
+   "slot": 0,
+   "unit": "UH-60JA"
+  },
+  {
+   "role": "fixed_wing",
+   "cell": [
+    10,
+    17
+   ],
+   "slot": 0,
+   "unit": "F-15J Eagle"
+  },
+  {
+   "role": "naval",
+   "cell": [
+    23,
+    18
+   ],
+   "slot": 0,
+   "unit": "Maya-class Destroyer"
+  },
+  {
+   "role": "naval",
+   "cell": [
+    24,
+    18
+   ],
+   "slot": 0,
+   "unit": "Mogami-class Frigate"
+  },
+  {
+   "role": "naval",
+   "cell": [
+    25,
+    18
+   ],
+   "slot": 0,
+   "unit": "Taigei-class Submarine"
+  },
+  {
+   "role": "rotary",
+   "cell": [
+    10,
+    19
+   ],
+   "slot": 0,
+   "unit": "SH-60K"
+  },
+  {
+   "role": "naval",
+   "cell": [
+    16,
+    35
+   ],
+   "slot": 1,
+   "unit": "Gerald R. Ford-class Carrier",
+   "cargo": [
+    "F/A-18E Super Hornet",
+    "F-35C Lightning II",
+    "MH-60R Seahawk"
+   ]
+  },
+  {
+   "role": "naval",
+   "cell": [
+    17,
+    35
+   ],
+   "slot": 1,
+   "unit": "Arleigh Burke Flight III"
+  },
+  {
+   "role": "naval",
+   "cell": [
+    15,
+    35
+   ],
+   "slot": 1,
+   "unit": "Constellation-class Frigate"
+  },
+  {
+   "role": "naval",
+   "cell": [
+    16,
+    34
+   ],
+   "slot": 1,
+   "unit": "Virginia-class Submarine"
+  },
+  {
+   "role": "armor",
+   "cell": [
+    44,
+    18
+   ],
+   "slot": 2,
+   "unit": "ZTZ-99A"
+  },
+  {
+   "role": "armor",
+   "cell": [
+    45,
+    18
+   ],
+   "slot": 2,
+   "unit": "Type 15 Light Tank"
+  },
+  {
+   "role": "ifv",
+   "cell": [
+    43,
+    18
+   ],
+   "slot": 2,
+   "unit": "ZBD-04A"
+  },
+  {
+   "role": "infantry",
+   "cell": [
+    43,
+    17
+   ],
+   "slot": 2,
+   "unit": "PLA Marines"
+  },
+  {
+   "role": "infantry",
+   "cell": [
+    44,
+    17
+   ],
+   "slot": 2,
+   "unit": "PLA Marines"
+  },
+  {
+   "role": "infantry",
+   "cell": [
+    43,
+    19
+   ],
+   "slot": 2,
+   "unit": "PLA Infantry Squad"
+  },
+  {
+   "role": "artillery",
+   "cell": [
+    44,
+    19
+   ],
+   "slot": 2,
+   "unit": "PHL-16"
+  },
+  {
+   "role": "air_defense",
+   "cell": [
+    46,
+    18
+   ],
+   "slot": 2,
+   "unit": "HQ-9"
+  },
+  {
+   "role": "rotary",
+   "cell": [
+    45,
+    17
+   ],
+   "slot": 2,
+   "unit": "Z-10"
+  },
+  {
+   "role": "rotary",
+   "cell": [
+    45,
+    19
+   ],
+   "slot": 2,
+   "unit": "Z-8G",
+   "cargo": [
+    "PLA Marines",
+    "PLA Marines"
+   ]
+  },
+  {
+   "role": "fixed_wing",
+   "cell": [
+    42,
+    18
+   ],
+   "slot": 2,
+   "unit": "J-16"
+  },
+  {
+   "role": "naval",
+   "cell": [
+    36,
+    18
+   ],
+   "slot": 2,
+   "unit": "Shandong",
+   "cargo": [
+    "J-15 Flying Shark",
+    "J-15 Flying Shark",
+    "Z-18F"
+   ]
+  },
+  {
+   "role": "naval",
+   "cell": [
+    37,
+    18
+   ],
+   "slot": 2,
+   "unit": "Type 055 Cruiser"
+  },
+  {
+   "role": "naval",
+   "cell": [
+    35,
+    18
+   ],
+   "slot": 2,
+   "unit": "Type 052D Destroyer"
+  },
+  {
+   "role": "naval",
+   "cell": [
+    35,
+    17
+   ],
+   "slot": 2,
+   "unit": "Type 054A Frigate"
+  },
+  {
+   "role": "naval",
+   "cell": [
+    36,
+    17
+   ],
+   "slot": 2,
+   "unit": "Type 039A Yuan Submarine"
+  },
+  {
+   "role": "naval",
+   "cell": [
+    35,
+    19
+   ],
+   "slot": 2,
+   "unit": "Type 093 Shang Submarine"
+  }
+ ],
+ "events": [
+  {
+   "turn": 1,
+   "speaker": "Cdr. Haruto Sato",
+   "role": "JMSDF Escort Flotilla 2",
+   "nation_slot": 0,
+   "text": "Fog over the whole chain. Every contact could be a ghost. Trust sonar and your own pilots, not the screen."
+  },
+  {
+   "turn": 1,
+   "speaker": "Capt. Dana Reyes",
+   "role": "USS Gerald R. Ford",
+   "nation_slot": 1,
+   "text": "Ford is on station to the south. I have Hornets and a Lightning on deck and a Seahawk for their submarines. Tell me where you need them."
+  },
+  {
+   "turn": 3,
+   "speaker": "Senior Col. Liang Wei",
+   "role": "PLA Navy, East Sea Fleet",
+   "nation_slot": 2,
+   "text": "This is the PLA Navy. Japanese forces have fired on our survey ships. We are entering the islands to protect our citizens."
+  },
+  {
+   "turn": 4,
+   "speaker": "Cdr. Haruto Sato",
+   "role": "JMSDF Escort Flotilla 2",
+   "nation_slot": 0,
+   "text": "There were no survey ships. Our destroyers were in port. Someone showed Beijing an attack that never happened."
+  },
+  {
+   "turn": 8,
+   "speaker": "Senior Col. Liang Wei",
+   "role": "PLA Navy, East Sea Fleet",
+   "nation_slot": 2,
+   "text": "Second landing group, go.",
+   "units": [
+    {
+     "role": "rotary",
+     "cell": [
+      47,
+      7
+     ],
+     "slot": 0,
+     "unit": "Z-8G",
+     "cargo": [
+      "PLA Marines",
+      "PLA Marines"
+     ]
+    },
+    {
+     "role": "armor",
+     "cell": [
+      48,
+      7
+     ],
+     "slot": 0,
+     "unit": "Type 15 Light Tank"
+    },
+    {
+     "role": "infantry",
+     "cell": [
+      46,
+      7
+     ],
+     "slot": 0,
+     "unit": "PLA Marines"
+    },
+    {
+     "role": "naval",
+     "cell": [
+      38,
+      6
+     ],
+     "slot": 0,
+     "unit": "Type 056A Corvette"
+    },
+    {
+     "role": "naval",
+     "cell": [
+      39,
+      6
+     ],
+     "slot": 0,
+     "unit": "Type 054A Frigate"
+    }
+   ]
+  },
+  {
+   "turn": 9,
+   "speaker": "Capt. Dana Reyes",
+   "role": "USS Gerald R. Ford",
+   "nation_slot": 1,
+   "text": "We pulled a fragment off a downed J-16's datalink. MERIDIAN traffic, re-signed by a relay that is not one of ours or theirs. It calls itself LANTERN."
+  },
+  {
+   "turn": 12,
+   "speaker": "Senior Col. Liang Wei",
+   "role": "PLA Navy, East Sea Fleet",
+   "nation_slot": 2,
+   "text": "Japanese commander. My radar shows your fleet in two places at once. Is yours lying too?"
+  },
+  {
+   "turn": 14,
+   "speaker": "Cdr. Haruto Sato",
+   "role": "JMSDF Escort Flotilla 2",
+   "nation_slot": 0,
+   "text": "Liang is pulling back. He asked for a direct line. For the first time in this war, somebody wants to talk."
+  }
+ ],
+ "objective": "Hold out for 14 turns, or defeat the Chinese landing force.",
+ "unit_cap": 50,
+ "turn_limit": 14,
+ "on_turn_limit": "slot0_wins"
+}

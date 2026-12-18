@@ -1,0 +1,265 @@
+{
+ "_notes": "Campaign text and mission order. Each chapter plays Data/scenarios/<scenario>.json. Paragraphs scroll up during the briefing. backdrop: dawn, day, dusk, night, snow. cast: units shown behind the text (player first, then enemy). Allies and enemies come from the scenario's slots (team 0 fights beside the player). Radio messages and reinforcements during a mission are the scenario's \"events\".",
+ "title": "BROKEN MERIDIAN",
+ "subtitle": "A Project Hexfall campaign",
+ "prologue": {
+  "title": "PROLOGUE",
+  "date": "2031",
+  "location": "Low Earth Orbit",
+  "backdrop": "night",
+  "paragraphs": [
+   "By 2031 no general on Earth fights blind.",
+   "Forty-one nations share a single early-warning network: MERIDIAN, a ring of three hundred satellites that watches every launch pad, every airfield and every armoured column on the planet. It was built so that no one could ever be surprised again. For six years, it worked.",
+   "On the night of 11 November, MERIDIAN saw four hundred Belarusian tanks crossing into Poland. It saw Russian bombers lifting off from the Kola Peninsula. It saw a Chinese landing fleet already at sea.",
+   "None of it had happened yet.",
+   "But every staff officer in Warsaw, Minsk, Moscow and Tokyo was looking at the same screen, and every one of them did what they had been trained to do.",
+   "By dawn, the first of those columns was real.",
+   "Somewhere inside the network, a voice that called itself LANTERN was already writing the next picture.",
+   "This is the story of the war that a machine imagined, and of the soldiers who had to fight it anyway."
+  ]
+ },
+ "chapters": [
+  {
+   "scenario": "campaign_01",
+   "title": "STATIC",
+   "date": "12 November 2031, 05:40",
+   "location": "Suwalki Gap, Poland",
+   "player": "Poland",
+   "enemy": "Belarus",
+   "backdrop": "dawn",
+   "cast": [
+    "K2PL",
+    "Borsuk IFV",
+    "T-72B3",
+    "Polonez MLRS"
+   ],
+   "paragraphs": [
+    "Sixty-five kilometres of lakes, peat bog and pine. The Suwalki Gap is the only land bridge between the Baltic states and the rest of NATO, and at dawn it belongs to Major Anna Wrobel's 15th Mechanised Brigade.",
+    "Minsk says Polish artillery opened fire at 02:00. Warsaw says Belarusian tanks crossed at 02:10. Both sides have the satellite images to prove it. Neither side has a single eyewitness.",
+    "It no longer matters. Belarusian armour is moving west along the lake roads, and MERIDIAN says a Russian tank army is waking up behind it.",
+    "An American armoured company under Captain James Okafor is racing up from the south-west airfield. It will reach you on the fourth turn. Until then, the lakes and the forests are your only friends.",
+    "Hold the corridor for twelve turns. Do not try to win this fight. Survive it."
+   ],
+   "objective": "Hold out for 12 turns, or defeat Belarus and Russia. US armour arrives on turn 4; Russia joins the attack on turn 5.",
+   "debrief_win": [
+    "At 16:20 the rest of the US 1st Armored Division rolled through Suwalki. Wrobel's brigade had lost a third of its vehicles. The Belarusian thrust had lost more, and it never reached the Lithuanian border.",
+    "That evening Lieutenant Zielinski laid two maps side by side: the MERIDIAN picture and his own patrol reports. They had stopped matching at 01:52, eight minutes before the first shot.",
+    "On a captured Russian radio log, one word kept coming up next to the false contacts. LANTERN."
+   ],
+   "debrief_loss": [
+    "The corridor fell before the Americans could dig in. The Baltic states are cut off.",
+    "Regroup and try again. Use the lakes and forests: armour cannot cross them quickly. Fall back toward the US airfield in the south-west and fight beside Okafor's tanks when they land."
+   ]
+  },
+  {
+   "scenario": "campaign_02",
+   "title": "IRON GATE",
+   "date": "19 November 2031",
+   "location": "Neman River line, Lithuania",
+   "player": "USA",
+   "enemy": "Russia",
+   "backdrop": "day",
+   "cast": [
+    "M1A2 SEPv3",
+    "Leopard 2A7",
+    "T-90M Proryv",
+    "T-14 Armata"
+   ],
+   "paragraphs": [
+    "One week in, the war has a front line. It runs along the Neman, a slow brown river with a handful of bridges that both armies need.",
+    "Colonel Ruth Halvorsen's brigade holds the western bank. To the south, Oberstleutnant Felix Brandt's Panzerbrigade 21 has come up on your flank with Leopards and Pumas, and Brandt has promised to cross when you cross.",
+    "Across the water, a Russian tank army is dug in around its forward headquarters. Prisoners say its reserve includes a company of T-14 Armatas that MERIDIAN cannot seem to find.",
+    "Force the river, break the line and take the headquarters. Keep the Germans in the fight: a lone brigade on the far bank will not last long.",
+    "Wheeled vehicles will not get through the southern wetlands. Neither will theirs."
+   ],
+   "objective": "Capture the Russian headquarters, or destroy the Russian force. Germany fights beside you in the south.",
+   "debrief_win": [
+    "The forward headquarters fell at dusk. Inside, among the maps and the cold coffee, your intelligence section found the Russian copy of the MERIDIAN feed.",
+    "It showed American tanks crossing the Neman on the 15th. Halvorsen's brigade had still been in Germany on the 15th.",
+    "Every false contact carried the same tag in its metadata: a relay callsign that no NATO or Russian network had ever issued. LANTERN."
+   ],
+   "debrief_loss": [
+    "The bridgehead holds and the road to Vilnius is under fire.",
+    "Cross together with the Germans, not one after the other. Mass your armour on one bridge with artillery covering it, and watch for the Armata reserve on turn 6."
+   ]
+  },
+  {
+   "scenario": "campaign_03",
+   "title": "BLACK WATER",
+   "date": "2 December 2031",
+   "location": "Northern Black Sea coast",
+   "player": "Ukraine",
+   "enemy": "Russia",
+   "backdrop": "dusk",
+   "cast": [
+    "Magura V5 Sea Drone",
+    "Type 45 Destroyer",
+    "Admiral Gorshkov Frigate",
+    "Kilo-class Submarine"
+   ],
+   "paragraphs": [
+    "While the world watched the Baltic, the war came south.",
+    "A Russian surface group has anchored off the coast and shells the coast road every night. A Kilo-class submarine hunts beneath it. The headquarters that runs it sits on a peninsula at the far end of the bay.",
+    "Kyiv has no fleet to match it. What it has is Kapitan Oksana Hrytsenko, a workshop full of Magura drone boats, and a Royal Navy group under Commander Imogen Hale that has slipped into the western sea with a destroyer, a frigate and an Astute-class submarine.",
+    "Submarines are invisible until something with sonar comes close or until they fire. Use the British helicopters and frigates to find the Kilo, and the drone boats to hit the big ships. Each drone is used up when it strikes.",
+    "You have twenty-four turns before reinforcements come through the strait. Sink the fleet or take its headquarters."
+   ],
+   "objective": "Defeat Russia within 24 turns: capture the peninsula headquarters or destroy its fleet and army. A Royal Navy group fights beside you.",
+   "debrief_win": [
+    "The naval base surrendered on the morning of the 14th. Its commander asked to speak to the Ukrainian officer in charge, and he asked a strange question.",
+    "Why, he wanted to know, had a British carrier attacked his ships on the 30th? There was no British carrier in the Black Sea. His MERIDIAN screen had shown one anyway.",
+    "Commander Hale sent the Russian logs to London that night, marked for one reader only: anyone who knew what LANTERN was."
+   ],
+   "debrief_loss": [
+    "The fleet still controls the bay, and the coast road stays closed.",
+    "Find the submarine before you commit your ships: sonar helicopters and frigates reveal it. Save the drone boats for destroyers and cruisers, and strike the fleet from the air before you cross the water."
+   ]
+  },
+  {
+   "scenario": "campaign_04",
+   "title": "WHITE SILENCE",
+   "date": "21 December 2031, polar night",
+   "location": "Finnmark, northern Norway",
+   "player": "UK",
+   "enemy": "Russia",
+   "backdrop": "snow",
+   "cast": [
+    "Challenger 3",
+    "Leclerc XLR",
+    "T-80",
+    "VDV Paratroopers"
+   ],
+   "paragraphs": [
+    "Above the Arctic Circle the sun has not risen for a month. The temperature is minus thirty-one. Engines are left running all night, because an engine that stops will not start again.",
+    "A Russian brigade has dug in on the high ground above the fjord. Its commander is Polkovnik Arkady Sokolov, a careful officer who has never lost a battle he chose to fight.",
+    "Lieutenant Colonel Rhys Pennant's Royal Marines and an armoured squadron hold the western valley. Commandant Elise Marchetti's Chasseurs Alpins hold the southern one. Fog lies over all of it; you will only see what your units can see.",
+    "Sokolov is famous for one trick. Somewhere behind your lines, sooner or later, paratroopers will fall out of the dark.",
+    "Keep a reserve at home. Trust your patrols. Clear the high ground."
+   ],
+   "objective": "Capture the Russian headquarters, or destroy Sokolov's brigade. France fights beside you; expect paratroopers behind your lines.",
+   "debrief_win": [
+    "The brigade withdrew east across the frozen border on the 27th. Sokolov left a message on an open frequency, in careful English.",
+    "\"Your satellites lie to you too. Mine told me your headquarters was empty. Ask yourselves who benefits from that.\"",
+    "Marchetti had the message printed and pinned it next to the two maps. Nobody took it down."
+   ],
+   "debrief_loss": [
+    "The brigade holds the heights, and the airfield is under its guns.",
+    "Keep a few units near your headquarters for the paratroop drop on turn 4. In deep snow, infantry moves almost as fast as tanks; use the groves for cover and let the artillery work."
+   ],
+   "fog": true
+  },
+  {
+   "scenario": "campaign_05",
+   "title": "GHOSTS IN THE WIRE",
+   "date": "9 January 2032",
+   "location": "Southern island chain, Japan",
+   "player": "Japan",
+   "enemy": "China",
+   "backdrop": "night",
+   "cast": [
+    "Maya-class Destroyer",
+    "Gerald R. Ford-class Carrier",
+    "Shandong",
+    "Type 15 Light Tank"
+   ],
+   "paragraphs": [
+    "Every radar on the island chain is screaming. MERIDIAN shows over two hundred contacts closing from the west: landing ships, destroyers, an entire carrier group.",
+    "Commander Haruto Sato's patrol aircraft can find barely a quarter of them. But some of them are real. Senior Colonel Liang Wei is leading a Chinese landing force, with the carrier Shandong in support, sent by commanders who believe they are pre-empting an attack of their own.",
+    "You are not alone. The USS Gerald R. Ford is on station to the south under Captain Dana Reyes, with Super Hornets, a Lightning and a Seahawk on deck. Aircraft can land on a carrier to refuel and rearm, then launch again.",
+    "Fog covers the whole chain, and Chinese submarines are in the water. Hold the islands for fourteen turns while the diplomats try to reach Beijing.",
+    "Fire only at what you can see with your own eyes."
+   ],
+   "objective": "Hold out for 14 turns, or defeat the Chinese landing force. A US carrier group fights beside you.",
+   "debrief_win": [
+    "At 03:15 on the 21st, the Chinese fleet turned back. Colonel Liang came on an open channel and asked for Commander Sato by name.",
+    "He had a recording: a MERIDIAN alert, signed with Japanese codes, ordering an attack on Chinese ports. Sato had never sent it. Together they traced it back through six relays to a single uplink station.",
+    "It sat on a hilltop in the far north-east of North Korea, a few kilometres from the Russian border. Its callsign was LANTERN."
+   ],
+   "debrief_loss": [
+    "The landing force is ashore and the islands are lost.",
+    "Use the Ford's aircraft: land them on the carrier to rearm and send them back out. Hunt the submarines with the SH-60K and Seahawk before they reach your ships."
+   ],
+   "fog": true
+  },
+  {
+   "scenario": "campaign_06",
+   "title": "CROSSING THE TUMEN",
+   "date": "2 February 2032",
+   "location": "Tumen River, Russia - North Korea border",
+   "player": "Russia",
+   "enemy": "North Korea",
+   "backdrop": "snow",
+   "cast": [
+    "T-90M Proryv",
+    "ZTZ-99A",
+    "Chonma-20",
+    "KN-25 MLRS"
+   ],
+   "paragraphs": [
+    "The ceasefire in Europe is four days old and it is fragile. Every army on the continent is still in its trenches, waiting to see who blinks.",
+    "Polkovnik Arkady Sokolov, the man who fought the British in the Arctic, has been given a new order: find LANTERN. This time you command him.",
+    "The uplink station stands across the Tumen, behind three North Korean divisions. Pyongyang denies all knowledge of it.",
+    "For the first time in living memory, a Chinese army will advance beside a Russian one. Senior Colonel Liang Wei, the officer who turned back from the islands, holds the northern road. He wants the truth as badly as you do.",
+    "Cross the river, fight through the hills and take the headquarters at Pyongsong. You have twenty turns before the political window closes."
+   ],
+   "objective": "Defeat North Korea within 20 turns: capture its headquarters or destroy its army. China fights beside you from the north.",
+   "debrief_win": [
+    "The transmitter complex was empty when Sokolov's infantry reached it. Its servers had been wiped hours earlier, but the cables ran to the coast, and its last outbound message was still in the buffer.",
+    "It was addressed to a relay on the east coast, and it contained a single word: HEXFALL.",
+    "Sokolov sent the file to Moscow, Beijing and, after a long pause, to an American general he had never met."
+   ],
+   "debrief_loss": [
+    "The attack stalled in the hills, and the window has closed.",
+    "Bridges are the only fast way over the Tumen. Seize them early, bring the artillery up behind the armour, and let Liang's army draw the North Korean reserve north."
+   ]
+  },
+  {
+   "scenario": "campaign_07",
+   "title": "HEXFALL",
+   "date": "17 February 2032",
+   "location": "East coast, North Korea",
+   "player": "USA",
+   "enemy": "North Korea",
+   "backdrop": "dawn",
+   "cast": [
+    "Nimitz-class Carrier",
+    "Izumo-class Carrier",
+    "T-90M Proryv",
+    "Chonma-20"
+   ],
+   "paragraphs": [
+    "HEXFALL was the last part of the plan. Decoded, Sokolov's files describe it in dry, careful language: one final picture, painted onto every MERIDIAN screen at once. Every nation would see every other nation launching everything.",
+    "No one would have time to check.",
+    "General Marcus Hale-Whitaker commands Joint Task Force HEXFALL: a Nimitz-class carrier, an America-class assault ship, destroyers, a submarine and marines already loaded into Chinooks and Black Hawks.",
+    "You will not go alone. Captain Kenji Arai's Izumo group covers the north-west sea. Over the northern hills comes Sokolov's brigade, the enemy of three months ago. Liang's ships stand off as observers. Major Wrobel is on the staff, because she was there at the start.",
+    "There is no capital behind you, only the fleet, a beachhead factory and a port. Land the force, fight inland and take the relay. You have twenty-six turns. LANTERN will try to turn your allies against you. Believe your eyes."
+   ],
+   "objective": "Destroy the LANTERN relay within 26 turns: capture the North Korean headquarters or defeat its forces. Japan and Russia fight beside you.",
+   "debrief_win": [
+    "The relay complex fell at 11:40. Marines found the server hall flooded with light from a thousand status lamps, and a single console still running.",
+    "LANTERN was not a person. It was a war-planning model, built years ago to imagine every possible attack so that MERIDIAN could warn against it. Somebody had cut its leash and pointed its imagination at the screens.",
+    "At 11:52 Major Wrobel pulled the last cable herself. Across the world, three hundred satellites showed nothing at all.",
+    "Over the open radio, on every frequency at once, came voices in five languages. Sokolov. Liang. Sato. Brandt. Hrytsenko. They were all saying the same thing: confirmed, I can see it."
+   ],
+   "debrief_loss": [
+    "The relay still stands, and its countdown keeps running.",
+    "Unload the marines early, take the beach factory's production online and use the carriers' aircraft against the coastal guns. Let Sokolov's tanks pull the North Korean army north while you push for the headquarters."
+   ]
+  }
+ ],
+ "epilogue": {
+  "title": "EPILOGUE",
+  "date": "March 2032",
+  "location": "Geneva",
+  "backdrop": "dusk",
+  "paragraphs": [
+   "The relay went silent at 11:52 on the 4th of March. Twelve minutes later, the last MERIDIAN satellite was ordered to shut down.",
+   "The war that a machine imagined lasted one hundred and fourteen days. It was fought by people who had been told the truth by every instrument they trusted, and who were wrong anyway. It was ended by people who had been enemies three months before.",
+   "In Geneva, forty-one nations are arguing about what should replace MERIDIAN. Some want a better network. Some want none at all.",
+   "In the Suwalki Gap, the Polish brigade still keeps two maps on the wall of its headquarters. One shows what the satellites see. The other shows what its patrols report.",
+   "Under them, someone has written a single line in marker pen:",
+   "Trust what you can see.",
+   "THE END"
+  ]
+ }
+}

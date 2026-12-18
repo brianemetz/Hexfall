@@ -1,0 +1,653 @@
+{
+ "name": "Black Water",
+ "description": "Break the blockade: sink the Russian fleet or take their headquarters on the peninsula.",
+ "campaign_only": true,
+ "starting_funds": 1500,
+ "map": [
+  "fffg.....ww.............www...gggg.ww.wwwhh.hhhhhMMh",
+  "fffg......w.............wwww..=======.www.h.hhhhhh.h",
+  "ffff...===========............Agfg.g.=..hhh.WLghh=Fh",
+  "fffghh=.h..ww..=g=............gfffffgC=.whh.LWgg=hhw",
+  "gfgh=K=.hhhhhhh=hhF...........gffffg...=wwwwLW===hhh",
+  "ggg=hhhhhMhhhh=hhh========F...ggggg....=======wwwwhw",
+  "...=hhMMhhhhhh=hhhh.g...hw...gffhhh..www.=.wwwwwwwww",
+  "...=.hMMhhhh.=hhhhhhLhhhhhhhhhhhhMhh.wwww=.wwwwwwwww",
+  ".gg.=.hMhhh..=.hMMhLLLMhMMhhhhhM..Mh..w.w.=wwwwwwwww",
+  "...g=.hhhhh..=.hMMMMLhhhhMhMhhh.C.Mh......=.wwwwwwww",
+  "...gg=hhhhh.hh=hhhMMMhhhhhhhhhhhhhhhh......=wwwww...",
+  "...==C=hhhhhhh=======FhfhhCfg.gg..hh..gg...=wwww..g.",
+  "...=gfh=hhhhMM.Chhhhhh=Wfffffgfgggg..gffg..w=....ggg",
+  "..=.gfh=hhhhMM.hhfhhh=WWffffffffgg...fff==========Cg",
+  "..=.hhhh=ghhMMMhhffff=ffffffffgffhCh.gff=hFh.=.=hhhg",
+  ".=..hhff===hhMMhgfff=ffffffffgggh=hhhgf=hhhhw=Phhhhg",
+  ".C.hhhfffffAhhhhgggf=fgggggggg..h=hhggfPssshsws.hhhs",
+  "...hhhffff=fhhhhffg=gg..C...g...=hhhgg=ghssssssssss~",
+  "ww.hhgffff=fhhhffg.=............=hhhhhh=ss~~~~~~~~~~",
+  "www.hgfff=fffffffh=...g....g...=..hhMhh=sss~~~~~~~~~",
+  "ww...fffff=fffffhh=............=...hhhhh==Cs~~~~~~~s",
+  "hh.ggfffff=fWfffg======.......=....ghhhh.=.s~~~~~~sh",
+  "h..gfffffgg=WWff.=gggg.Chh..w.C=...ggghhh=.s~~~~~~~s",
+  "fggfgff=====fW==PPfhh..hhMhhwww====gggfg=.s~~~~~~~sf",
+  "gfffgP==ffffP==ffsfgghhhhhMhhw.....==Kfff=ss~~~~~~~s",
+  "ffffssssfffssssssssssssssMMshh.......==f=..s~~~~~~~~",
+  "fssss~~~ssss~~~~~~~~~~~~~ssssssss.s.s.s==..s~~~~~~~~",
+  "s~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~sssssssssss~~~~~~~~~",
+  "~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~",
+  "~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~",
+  "~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~",
+  "~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~",
+  "~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~",
+  "~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~",
+  "~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~",
+  "~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~"
+ ],
+ "slots": [
+  {
+   "default_nation": "Ukraine",
+   "default_controller": "human",
+   "team": 0,
+   "funds": 1500
+  },
+  {
+   "default_nation": "UK",
+   "default_controller": "ai",
+   "team": 0,
+   "funds": 900
+  },
+  {
+   "default_nation": "Russia",
+   "default_controller": "ai",
+   "team": 1,
+   "funds": 1900
+  }
+ ],
+ "properties": [
+  {
+   "cell": [
+    5,
+    4
+   ],
+   "slot": 0
+  },
+  {
+   "cell": [
+    18,
+    4
+   ],
+   "slot": 0
+  },
+  {
+   "cell": [
+    21,
+    11
+   ],
+   "slot": 0
+  },
+  {
+   "cell": [
+    1,
+    16
+   ],
+   "slot": 0
+  },
+  {
+   "cell": [
+    15,
+    12
+   ],
+   "slot": 0
+  },
+  {
+   "cell": [
+    5,
+    11
+   ],
+   "slot": 0
+  },
+  {
+   "cell": [
+    11,
+    16
+   ],
+   "slot": 0
+  },
+  {
+   "cell": [
+    16,
+    23
+   ],
+   "slot": 0
+  },
+  {
+   "cell": [
+    17,
+    23
+   ],
+   "slot": 0
+  },
+  {
+   "cell": [
+    5,
+    24
+   ],
+   "slot": 1
+  },
+  {
+   "cell": [
+    37,
+    24
+   ],
+   "slot": 2
+  },
+  {
+   "cell": [
+    42,
+    14
+   ],
+   "slot": 2
+  },
+  {
+   "cell": [
+    50,
+    2
+   ],
+   "slot": 2
+  },
+  {
+   "cell": [
+    42,
+    20
+   ],
+   "slot": 2
+  },
+  {
+   "cell": [
+    37,
+    3
+   ],
+   "slot": 2
+  },
+  {
+   "cell": [
+    50,
+    13
+   ],
+   "slot": 2
+  },
+  {
+   "cell": [
+    30,
+    2
+   ],
+   "slot": 2
+  },
+  {
+   "cell": [
+    46,
+    15
+   ],
+   "slot": 2
+  },
+  {
+   "cell": [
+    39,
+    16
+   ],
+   "slot": 2
+  }
+ ],
+ "units": [
+  {
+   "role": "armor",
+   "cell": [
+    15,
+    19
+   ],
+   "slot": 0,
+   "unit": "T-84 Oplot"
+  },
+  {
+   "role": "armor",
+   "cell": [
+    16,
+    19
+   ],
+   "slot": 0,
+   "unit": "T-64BV"
+  },
+  {
+   "role": "ifv",
+   "cell": [
+    14,
+    19
+   ],
+   "slot": 0,
+   "unit": "BMP-2"
+  },
+  {
+   "role": "ifv",
+   "cell": [
+    15,
+    18
+   ],
+   "slot": 0,
+   "unit": "BTR-4 Bucephalus"
+  },
+  {
+   "role": "infantry",
+   "cell": [
+    16,
+    18
+   ],
+   "slot": 0,
+   "unit": "ZSU Mechanized Squad"
+  },
+  {
+   "role": "infantry",
+   "cell": [
+    15,
+    20
+   ],
+   "slot": 0,
+   "unit": "ZSU Mechanized Squad"
+  },
+  {
+   "role": "infantry",
+   "cell": [
+    16,
+    20
+   ],
+   "slot": 0,
+   "unit": "SSO Special Ops Team"
+  },
+  {
+   "role": "artillery",
+   "cell": [
+    17,
+    19
+   ],
+   "slot": 0,
+   "unit": "HIMARS (ZSU)"
+  },
+  {
+   "role": "artillery",
+   "cell": [
+    17,
+    18
+   ],
+   "slot": 0,
+   "unit": "2S22 Bohdana"
+  },
+  {
+   "role": "air_defense",
+   "cell": [
+    17,
+    20
+   ],
+   "slot": 0,
+   "unit": "Buk-M1"
+  },
+  {
+   "role": "ifv",
+   "cell": [
+    13,
+    19
+   ],
+   "slot": 0,
+   "unit": "KrAZ-6322 Supply"
+  },
+  {
+   "role": "rotary",
+   "cell": [
+    14,
+    18
+   ],
+   "slot": 0,
+   "unit": "Mi-24P"
+  },
+  {
+   "role": "naval",
+   "cell": [
+    15,
+    30
+   ],
+   "slot": 0,
+   "unit": "Magura V5 Sea Drone"
+  },
+  {
+   "role": "naval",
+   "cell": [
+    16,
+    30
+   ],
+   "slot": 0,
+   "unit": "Magura V5 Sea Drone"
+  },
+  {
+   "role": "naval",
+   "cell": [
+    14,
+    30
+   ],
+   "slot": 0,
+   "unit": "Magura V5 Sea Drone"
+  },
+  {
+   "role": "naval",
+   "cell": [
+    14,
+    29
+   ],
+   "slot": 0,
+   "unit": "Island-class Patrol Boat"
+  },
+  {
+   "role": "naval",
+   "cell": [
+    15,
+    29
+   ],
+   "slot": 0,
+   "unit": "Gyurza-M Gunboat"
+  },
+  {
+   "role": "naval",
+   "cell": [
+    5,
+    31
+   ],
+   "slot": 1,
+   "unit": "Type 45 Destroyer"
+  },
+  {
+   "role": "naval",
+   "cell": [
+    6,
+    31
+   ],
+   "slot": 1,
+   "unit": "Type 23 Frigate"
+  },
+  {
+   "role": "naval",
+   "cell": [
+    4,
+    31
+   ],
+   "slot": 1,
+   "unit": "Astute-class Submarine"
+  },
+  {
+   "role": "rotary",
+   "cell": [
+    1,
+    25
+   ],
+   "slot": 1,
+   "unit": "Merlin HM2"
+  },
+  {
+   "role": "rotary",
+   "cell": [
+    2,
+    25
+   ],
+   "slot": 1,
+   "unit": "Wildcat HMA2"
+  },
+  {
+   "role": "armor",
+   "cell": [
+    36,
+    14
+   ],
+   "slot": 2,
+   "unit": "T-72B3M"
+  },
+  {
+   "role": "armor",
+   "cell": [
+    37,
+    14
+   ],
+   "slot": 2,
+   "unit": "T-90M Proryv"
+  },
+  {
+   "role": "ifv",
+   "cell": [
+    35,
+    14
+   ],
+   "slot": 2,
+   "unit": "BMP-3"
+  },
+  {
+   "role": "ifv",
+   "cell": [
+    35,
+    13
+   ],
+   "slot": 2,
+   "unit": "BTR-90"
+  },
+  {
+   "role": "infantry",
+   "cell": [
+    36,
+    13
+   ],
+   "slot": 2,
+   "unit": "Motor Rifle Squad"
+  },
+  {
+   "role": "infantry",
+   "cell": [
+    35,
+    15
+   ],
+   "slot": 2,
+   "unit": "Motor Rifle Squad"
+  },
+  {
+   "role": "artillery",
+   "cell": [
+    36,
+    15
+   ],
+   "slot": 2,
+   "unit": "2S19 Msta"
+  },
+  {
+   "role": "artillery",
+   "cell": [
+    38,
+    14
+   ],
+   "slot": 2,
+   "unit": "Tornado-S"
+  },
+  {
+   "role": "air_defense",
+   "cell": [
+    37,
+    13
+   ],
+   "slot": 2,
+   "unit": "S-400 Triumf"
+  },
+  {
+   "role": "rotary",
+   "cell": [
+    37,
+    15
+   ],
+   "slot": 2,
+   "unit": "Ka-52 Alligator"
+  },
+  {
+   "role": "fixed_wing",
+   "cell": [
+    34,
+    14
+   ],
+   "slot": 2,
+   "unit": "Su-34 Fullback"
+  },
+  {
+   "role": "naval",
+   "cell": [
+    31,
+    30
+   ],
+   "slot": 2,
+   "unit": "Admiral Gorshkov Frigate"
+  },
+  {
+   "role": "naval",
+   "cell": [
+    32,
+    30
+   ],
+   "slot": 2,
+   "unit": "Buyan-M Corvette"
+  },
+  {
+   "role": "naval",
+   "cell": [
+    30,
+    30
+   ],
+   "slot": 2,
+   "unit": "Kilo-class Submarine"
+  },
+  {
+   "role": "naval",
+   "cell": [
+    30,
+    29
+   ],
+   "slot": 2,
+   "unit": "Udaloy-class Destroyer"
+  },
+  {
+   "role": "rotary",
+   "cell": [
+    34,
+    13
+   ],
+   "slot": 2,
+   "unit": "Ka-27PL Helix"
+  }
+ ],
+ "events": [
+  {
+   "turn": 1,
+   "speaker": "Kapitan Oksana Hrytsenko",
+   "role": "Unmanned Systems Forces",
+   "nation_slot": 0,
+   "text": "The fleet thinks the sea is theirs. My boats cost less than one of their anchors. Line them up, pick a hull, and do not miss."
+  },
+  {
+   "turn": 1,
+   "speaker": "Cdr. Imogen Hale",
+   "role": "HMS Dauntless",
+   "nation_slot": 1,
+   "text": "Royal Navy group on station to the south-west. Astute is already under. If you find their submarine, we will finish it."
+  },
+  {
+   "turn": 3,
+   "speaker": "Kapitan Oksana Hrytsenko",
+   "role": "Unmanned Systems Forces",
+   "nation_slot": 0,
+   "text": "Their Kilo is somewhere off the cape. Surface ships cannot see it. Get a sonar helicopter or a frigate close and it will show itself."
+  },
+  {
+   "turn": 6,
+   "speaker": "Signals intercept",
+   "role": "Black Sea Fleet",
+   "nation_slot": 2,
+   "text": "...LANTERN warns of a British carrier. Deploying second division to intercept...",
+   "units": [
+    {
+     "role": "naval",
+     "cell": [
+      46,
+      33
+     ],
+     "slot": 0,
+     "unit": "Slava-class Cruiser"
+    },
+    {
+     "role": "naval",
+     "cell": [
+      47,
+      33
+     ],
+     "slot": 0,
+     "unit": "Buyan-M Corvette"
+    },
+    {
+     "role": "naval",
+     "cell": [
+      45,
+      33
+     ],
+     "slot": 0,
+     "unit": "Kilo-class Submarine"
+    }
+   ]
+  },
+  {
+   "turn": 7,
+   "speaker": "Cdr. Imogen Hale",
+   "role": "HMS Dauntless",
+   "nation_slot": 1,
+   "text": "There is no British carrier in the Black Sea. Whoever LANTERN is, they want the Russians chasing shadows and us under their guns."
+  },
+  {
+   "turn": 12,
+   "speaker": "Kapitan Oksana Hrytsenko",
+   "role": "Unmanned Systems Forces",
+   "nation_slot": 0,
+   "text": "New boats are out of the workshop. Spend them well.",
+   "funds": [
+    [
+     0,
+     400
+    ]
+   ],
+   "units": [
+    {
+     "role": "naval",
+     "cell": [
+      15,
+      28
+     ],
+     "slot": 0,
+     "unit": "Magura V5 Sea Drone"
+    },
+    {
+     "role": "naval",
+     "cell": [
+      16,
+      28
+     ],
+     "slot": 0,
+     "unit": "Magura V5 Sea Drone"
+    }
+   ]
+  },
+  {
+   "turn": 18,
+   "speaker": "Cdr. Imogen Hale",
+   "role": "HMS Dauntless",
+   "nation_slot": 1,
+   "text": "Six turns left on the clock before the fleet gets reinforcements through the strait. Finish it."
+  }
+ ],
+ "objective": "Defeat Russia within 24 turns: take its headquarters or destroy its fleet and army.",
+ "unit_cap": 50,
+ "turn_limit": 24,
+ "on_turn_limit": "slot0_loses"
+}

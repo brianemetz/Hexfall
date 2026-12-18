@@ -1,0 +1,565 @@
+{
+ "name": "White Silence",
+ "description": "In the fog of the high north, break Polkovnik Sokolov's brigade before it breaks you.",
+ "campaign_only": true,
+ "starting_funds": 1500,
+ "map": [
+  "*********.GGGGGGGGGrr....G.GGGG.*.G.*******GGGGG",
+  "***.******GGGGGGGGGrGGG.G.*.GGG.*..********GGGGG",
+  "***..HHHHH.GGGGGGGGrGGGGG...GGGG====*****=CGGGGH",
+  "**GGHSHSHHHHHGGGG=CrGGGG..GG.C==*GG======*.GGHH.",
+  "*CGHSHSSHSSSHHGGG=rrGGGG...*********=******GGHHH",
+  "G=GHHSSSSSS.FHHG=GrGGGGGGH*********=**********HH",
+  "GG=HHHSSSSSSH=HG=rrGGGG.HHH********F************",
+  "GG=HHHSSSSSHH=H=GrGHGGHHHHHHH****H=************.",
+  ".GG=HHSSSSSHHH==rr.HHHHSSHHHHH*H*HH=************",
+  "*.GKHHSSSSSHHH=Br**HHHH..HHHHH*HH*=*************",
+  "**G=HHSSSSSHHH=r=**HHHH.FHHHH*****=*************",
+  "**=*HHHHHHHHH=Hr=*HHHHHH*********=**************",
+  "**=**GHGHHHGG=.r*=HHH************=G.************",
+  "**=**GHGHHGG=..rH==HH*******C***.=G.************",
+  "***=*GHGGGGG==.rHHH=*********=****=.************",
+  "***=*.HGGGG=G=rrHSH=*********=***=************HH",
+  ".***=.GGGGG=HrB.SSSH=.*******.===F*************H",
+  "***F.GGGGG=GHrCLLL.CGG.******=***=======...*..*H",
+  "****=GGGGG=**rHHLLHH=GGG****C=****=**GGGK..GGGHH",
+  "****====A==**rrHLLH=GGGGG********=*..GGG=..GGHHH",
+  "****=GGGHH*=*rrGGGG=GGGGG********=***GGGG=GGGGH.",
+  "****=GGGHHH==B.GGG=GGGGGG*******=****GGGG=GGGHH.",
+  "****=GGGHGGGGr=GGG=GGGG.***.****A****GGGGG=GGGH*",
+  "****=GGGGGGLGrCGG=GGGGG.*...*********.GG..===CH*",
+  "****FGGGGGGLrrG=GG=GGG..***************...**..**",
+  "****.GGGGGGLLGG===AGG.**.****************.GG..**",
+  "****.GGGGGGGLGGGGGLLLL**.****************.GGG.**",
+  "****.GGGGGGGrrGGGGGLLLGGG.******LL********HHH***",
+  "****GGGGGGGGHrGGGG.**GGG.********LL*************",
+  "***.GGGGGGG..rrGGG.**GGG************************",
+  "***.GGGGGG..**r********C****C**********.G.******",
+  "***.GGGHGG****r********************H**..GGGG.***",
+  "***.GHHHHH****rr*******************HHH.G.GGGG.**",
+  "****GHGHHHH****r*******************HHHGGGGGG.*.*"
+ ],
+ "slots": [
+  {
+   "default_nation": "UK",
+   "default_controller": "human",
+   "team": 0,
+   "funds": 1500
+  },
+  {
+   "default_nation": "France",
+   "default_controller": "ai",
+   "team": 0,
+   "funds": 900
+  },
+  {
+   "default_nation": "Russia",
+   "default_controller": "ai",
+   "team": 1,
+   "funds": 1900
+  }
+ ],
+ "properties": [
+  {
+   "cell": [
+    3,
+    9
+   ],
+   "slot": 0
+  },
+  {
+   "cell": [
+    3,
+    17
+   ],
+   "slot": 0
+  },
+  {
+   "cell": [
+    12,
+    5
+   ],
+   "slot": 0
+  },
+  {
+   "cell": [
+    1,
+    4
+   ],
+   "slot": 0
+  },
+  {
+   "cell": [
+    14,
+    17
+   ],
+   "slot": 0
+  },
+  {
+   "cell": [
+    8,
+    19
+   ],
+   "slot": 0
+  },
+  {
+   "cell": [
+    4,
+    24
+   ],
+   "slot": 1
+  },
+  {
+   "cell": [
+    14,
+    23
+   ],
+   "slot": 1
+  },
+  {
+   "cell": [
+    40,
+    18
+   ],
+   "slot": 2
+  },
+  {
+   "cell": [
+    35,
+    6
+   ],
+   "slot": 2
+  },
+  {
+   "cell": [
+    33,
+    16
+   ],
+   "slot": 2
+  },
+  {
+   "cell": [
+    45,
+    23
+   ],
+   "slot": 2
+  },
+  {
+   "cell": [
+    29,
+    3
+   ],
+   "slot": 2
+  },
+  {
+   "cell": [
+    42,
+    2
+   ],
+   "slot": 2
+  },
+  {
+   "cell": [
+    32,
+    22
+   ],
+   "slot": 2
+  }
+ ],
+ "units": [
+  {
+   "role": "armor",
+   "cell": [
+    13,
+    12
+   ],
+   "slot": 0,
+   "unit": "Challenger 3"
+  },
+  {
+   "role": "armor",
+   "cell": [
+    14,
+    12
+   ],
+   "slot": 0,
+   "unit": "Challenger 2"
+  },
+  {
+   "role": "ifv",
+   "cell": [
+    12,
+    12
+   ],
+   "slot": 0,
+   "unit": "Warrior IFV"
+  },
+  {
+   "role": "ifv",
+   "cell": [
+    12,
+    11
+   ],
+   "slot": 0,
+   "unit": "Ajax"
+  },
+  {
+   "role": "infantry",
+   "cell": [
+    13,
+    11
+   ],
+   "slot": 0,
+   "unit": "British Infantry Section"
+  },
+  {
+   "role": "infantry",
+   "cell": [
+    12,
+    13
+   ],
+   "slot": 0,
+   "unit": "British Infantry Section"
+  },
+  {
+   "role": "infantry",
+   "cell": [
+    13,
+    13
+   ],
+   "slot": 0,
+   "unit": "SAS Patrol"
+  },
+  {
+   "role": "artillery",
+   "cell": [
+    14,
+    11
+   ],
+   "slot": 0,
+   "unit": "AS90"
+  },
+  {
+   "role": "artillery",
+   "cell": [
+    14,
+    13
+   ],
+   "slot": 0,
+   "unit": "M270A2 MLRS"
+  },
+  {
+   "role": "air_defense",
+   "cell": [
+    11,
+    12
+   ],
+   "slot": 0,
+   "unit": "Sky Sabre"
+  },
+  {
+   "role": "ifv",
+   "cell": [
+    11,
+    11
+   ],
+   "slot": 0,
+   "unit": "MAN SV Supply"
+  },
+  {
+   "role": "rotary",
+   "cell": [
+    15,
+    12
+   ],
+   "slot": 0,
+   "unit": "Apache AH1"
+  },
+  {
+   "role": "rotary",
+   "cell": [
+    11,
+    13
+   ],
+   "slot": 0,
+   "unit": "Merlin HC4"
+  },
+  {
+   "role": "armor",
+   "cell": [
+    14,
+    26
+   ],
+   "slot": 1,
+   "unit": "Leclerc XLR"
+  },
+  {
+   "role": "ifv",
+   "cell": [
+    15,
+    26
+   ],
+   "slot": 1,
+   "unit": "VBCI"
+  },
+  {
+   "role": "infantry",
+   "cell": [
+    13,
+    26
+   ],
+   "slot": 1,
+   "unit": "Chasseurs Squad"
+  },
+  {
+   "role": "infantry",
+   "cell": [
+    13,
+    25
+   ],
+   "slot": 1,
+   "unit": "Chasseurs Squad"
+  },
+  {
+   "role": "infantry",
+   "cell": [
+    14,
+    25
+   ],
+   "slot": 1,
+   "unit": "Legion Etrangere Section"
+  },
+  {
+   "role": "artillery",
+   "cell": [
+    14,
+    27
+   ],
+   "slot": 1,
+   "unit": "CAESAR"
+  },
+  {
+   "role": "rotary",
+   "cell": [
+    13,
+    27
+   ],
+   "slot": 1,
+   "unit": "Tigre HAD"
+  },
+  {
+   "role": "armor",
+   "cell": [
+    31,
+    16
+   ],
+   "slot": 2,
+   "unit": "T-80"
+  },
+  {
+   "role": "armor",
+   "cell": [
+    32,
+    16
+   ],
+   "slot": 2,
+   "unit": "T-80"
+  },
+  {
+   "role": "armor",
+   "cell": [
+    30,
+    16
+   ],
+   "slot": 2,
+   "unit": "T-72B3M"
+  },
+  {
+   "role": "ifv",
+   "cell": [
+    30,
+    15
+   ],
+   "slot": 2,
+   "unit": "BMP-3"
+  },
+  {
+   "role": "ifv",
+   "cell": [
+    31,
+    15
+   ],
+   "slot": 2,
+   "unit": "BMP-3"
+  },
+  {
+   "role": "ifv",
+   "cell": [
+    30,
+    17
+   ],
+   "slot": 2,
+   "unit": "BTR-90"
+  },
+  {
+   "role": "infantry",
+   "cell": [
+    31,
+    17
+   ],
+   "slot": 2,
+   "unit": "Motor Rifle Squad"
+  },
+  {
+   "role": "infantry",
+   "cell": [
+    32,
+    15
+   ],
+   "slot": 2,
+   "unit": "Motor Rifle Squad"
+  },
+  {
+   "role": "infantry",
+   "cell": [
+    32,
+    17
+   ],
+   "slot": 2,
+   "unit": "VDV Paratroopers"
+  },
+  {
+   "role": "artillery",
+   "cell": [
+    29,
+    16
+   ],
+   "slot": 2,
+   "unit": "BM-30 Smerch"
+  },
+  {
+   "role": "artillery",
+   "cell": [
+    29,
+    15
+   ],
+   "slot": 2,
+   "unit": "2S19 Msta"
+  },
+  {
+   "role": "air_defense",
+   "cell": [
+    29,
+    17
+   ],
+   "slot": 2,
+   "unit": "2K22 Tunguska"
+  },
+  {
+   "role": "ifv",
+   "cell": [
+    30,
+    14
+   ],
+   "slot": 2,
+   "unit": "KamAZ-5350 Supply"
+  },
+  {
+   "role": "rotary",
+   "cell": [
+    33,
+    16
+   ],
+   "slot": 2,
+   "unit": "Mi-28"
+  },
+  {
+   "role": "rotary",
+   "cell": [
+    31,
+    14
+   ],
+   "slot": 2,
+   "unit": "Ka-226 Recon"
+  }
+ ],
+ "events": [
+  {
+   "turn": 1,
+   "speaker": "Lt. Col. Rhys Pennant",
+   "role": "Royal Marines",
+   "nation_slot": 0,
+   "text": "Visibility under a kilometre and falling. You will not see Sokolov's tanks until they are on top of you, so put scouts out front and keep the guns fed."
+  },
+  {
+   "turn": 2,
+   "speaker": "Commandant Elise Marchetti",
+   "role": "27e Brigade d'Infanterie de Montagne",
+   "nation_slot": 1,
+   "text": "Chasseurs are in the southern valley. Mountains are our home ground. We will hold the left."
+  },
+  {
+   "turn": 4,
+   "speaker": "Signals intercept",
+   "role": "Polkovnik Arkady Sokolov",
+   "nation_slot": 2,
+   "text": "...Sokolov to all units. The drop is away. Their headquarters is lightly held; MERIDIAN shows nothing but trucks...",
+   "units": [
+    {
+     "role": "rotary",
+     "cell": [
+      9,
+      5
+     ],
+     "slot": 0,
+     "unit": "Mi-8AMTSh Terminator",
+     "cargo": [
+      "VDV Paratroopers",
+      "VDV Paratroopers"
+     ]
+    },
+    {
+     "role": "infantry",
+     "cell": [
+      11,
+      5
+     ],
+     "slot": 0,
+     "unit": "VDV Paratroopers"
+    },
+    {
+     "role": "infantry",
+     "cell": [
+      8,
+      4
+     ],
+     "slot": 0,
+     "unit": "VDV Paratroopers"
+    }
+   ]
+  },
+  {
+   "turn": 4,
+   "speaker": "Lt. Col. Rhys Pennant",
+   "role": "Royal Marines",
+   "nation_slot": 0,
+   "text": "Paratroopers behind us, north of the headquarters. Turn something round, now."
+  },
+  {
+   "turn": 8,
+   "speaker": "Commandant Elise Marchetti",
+   "role": "27e Brigade d'Infanterie de Montagne",
+   "nation_slot": 1,
+   "text": "We took a Russian signaller. He says Sokolov stopped trusting his own satellite pictures a week ago. He has been fighting with his eyes, like us."
+  },
+  {
+   "turn": 12,
+   "speaker": "Lt. Col. Rhys Pennant",
+   "role": "Royal Marines",
+   "nation_slot": 0,
+   "text": "Their supply line runs through the valley towns. Cut it and the tanks will stop where they stand."
+  }
+ ],
+ "objective": "Capture the Russian headquarters, or destroy Sokolov's brigade.",
+ "unit_cap": 50
+}

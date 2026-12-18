@@ -1,0 +1,313 @@
+{
+ "name": "Frozen Frontier",
+ "description": "Snowfields, frozen lakes and snowy pine forest under the peaks. Slow going for everyone.",
+ "starting_funds": 2000,
+ "map": [
+  "H********..G*rrHSSSSHHHHHHSSSSHrr*G..********H",
+  "HH*******..***rHSSHHHH..HHHHSSHr***..*******HH",
+  "HHH*******F**rr.HHHGGHGGHGGHHH.rr**F*******HHH",
+  "HHHH*****=***r**.GGGHHGGHHGGG.**r***=*****HHHH",
+  "HHSHHH***=**rr***.*.HHGGHH.*.***rr**=***HHHSHH",
+  "HHHLLL***=**r******..A..A..******r**=***LLLHHH",
+  "..HHLHHH**Crr***C*GGG=**=GGG*C***rrC**HHHLHH..",
+  ".HHLLSHHHHBr******GGG=**=GGG******rBHHHHSLLHH.",
+  "..HHSSHSSSr=***H**...*==*...**H***=rSSSHSSHH..",
+  "GGHHSSHSSSH=*********=**=*********=HSSSHSSHHGG",
+  "GGGHHHSSSSHH====..****==****..====HHSSSSHHHGGG",
+  "GGG*HHSSSSHCGGG=.GGGGG==GGGGG.=GGGCHSSSSHH*GGG",
+  "GGG.SSSHHHHH=GGGCGGGGG==GGGGGCGGG=HHHHHSSS.GGG",
+  "GGGHSHSHHHHH=.GGGGGCG=GG=GCGGGGG.=HHHHHSHSHGGG",
+  "GGGHHHSSSSSHH=GGGGGGG=GG=GGGGGGG=HHSSSSSHHHGGG",
+  "...HHrSSSSSH=GGGGGGGG=GG=GGGGGGGG=HSSSSSrHH...",
+  "..**HrSSSSSH=GGHHHHGGG==GGGHHHHGG=HSSSSSrH**..",
+  "****HrSSSSS=GGGHHHHGGG==GGGHHHHGGG=SSSSSrH****",
+  "****rrSSSSH=GGGHHHHGGG..GGGHHHHGGG=HSSSSrr****",
+  "**KBr.HHSS=HHGHHHHHGG.**.GGHHHHHGHH=SSHH.rBK**",
+  "**=r==.LHH=HHHGGHHHHG.**.GHHHHGGHHH=HHL.==r=**",
+  "*=*rGALGG=HHHHGGHHHHCGGGGCHHHHGGHHHH=GGLAGr*=*",
+  "*=*rGLLLGH=HHHG.HHGG.GGGG.GGHH.GHHH=HGLLLGr*=*",
+  "*=*rrLLGHHCHHH.**H****GG****H**.HHHCHHGLLrr*=*",
+  "**CrrLLHHHH=G.******************.G=HHHHLLrrC**",
+  "**BrLLLHSH=GG.******************.GG=HSHLLLrB**",
+  "**r=GLLHHH=GGH******************HGG=HHHLLG=r**",
+  "**r=GGHHH=GGHH******************HHGG=HHHGG=r**",
+  "**rr=GHHH=....******************....=HHHG=rr**",
+  "**rr=F===G.****HHHH********HHHH****.G===F=rr**",
+  "**r*GGGG=G*****HHHH***..***HHHH*****G=GGGG*r**",
+  "**r*GGGG=G**HF*HSSH***GG***HSSH*FH**G=GGGG*r**",
+  "..r.GGGG.C***HHHSSH***GG***HSSHHH***C.GGGG.r..",
+  "**rrGGGGG.****HHHHHH**GG**HHHHHH****.GGGGGrr**"
+ ],
+ "slots": [
+  {
+   "default_nation": "UK",
+   "default_controller": "human"
+  },
+  {
+   "default_nation": "Russia",
+   "default_controller": "ai"
+  }
+ ],
+ "properties": [
+  {
+   "cell": [
+    2,
+    19
+   ],
+   "slot": 0
+  },
+  {
+   "cell": [
+    2,
+    24
+   ],
+   "slot": 0
+  },
+  {
+   "cell": [
+    5,
+    21
+   ],
+   "slot": 0
+  },
+  {
+   "cell": [
+    5,
+    29
+   ],
+   "slot": 0
+  },
+  {
+   "cell": [
+    10,
+    2
+   ],
+   "slot": 0
+  },
+  {
+   "cell": [
+    10,
+    6
+   ],
+   "slot": 0
+  },
+  {
+   "cell": [
+    10,
+    23
+   ],
+   "slot": 0
+  },
+  {
+   "cell": [
+    35,
+    2
+   ],
+   "slot": 1
+  },
+  {
+   "cell": [
+    35,
+    6
+   ],
+   "slot": 1
+  },
+  {
+   "cell": [
+    35,
+    23
+   ],
+   "slot": 1
+  },
+  {
+   "cell": [
+    40,
+    21
+   ],
+   "slot": 1
+  },
+  {
+   "cell": [
+    40,
+    29
+   ],
+   "slot": 1
+  },
+  {
+   "cell": [
+    43,
+    19
+   ],
+   "slot": 1
+  },
+  {
+   "cell": [
+    43,
+    24
+   ],
+   "slot": 1
+  }
+ ],
+ "units": [
+  {
+   "role": "infantry",
+   "cell": [
+    1,
+    19
+   ],
+   "slot": 0
+  },
+  {
+   "role": "infantry",
+   "cell": [
+    2,
+    18
+   ],
+   "slot": 0
+  },
+  {
+   "role": "infantry",
+   "cell": [
+    3,
+    18
+   ],
+   "slot": 0
+  },
+  {
+   "role": "armor",
+   "cell": [
+    2,
+    20
+   ],
+   "slot": 0
+  },
+  {
+   "role": "armor",
+   "cell": [
+    4,
+    20
+   ],
+   "slot": 0
+  },
+  {
+   "role": "ifv",
+   "cell": [
+    0,
+    19
+   ],
+   "slot": 0
+  },
+  {
+   "role": "ifv",
+   "cell": [
+    1,
+    18
+   ],
+   "slot": 0
+  },
+  {
+   "role": "artillery",
+   "cell": [
+    1,
+    20
+   ],
+   "slot": 0
+  },
+  {
+   "role": "air_defense",
+   "cell": [
+    1,
+    17
+   ],
+   "slot": 0
+  },
+  {
+   "role": "rotary",
+   "cell": [
+    2,
+    17
+   ],
+   "slot": 0
+  },
+  {
+   "role": "infantry",
+   "cell": [
+    44,
+    19
+   ],
+   "slot": 1
+  },
+  {
+   "role": "infantry",
+   "cell": [
+    43,
+    18
+   ],
+   "slot": 1
+  },
+  {
+   "role": "infantry",
+   "cell": [
+    44,
+    18
+   ],
+   "slot": 1
+  },
+  {
+   "role": "armor",
+   "cell": [
+    43,
+    20
+   ],
+   "slot": 1
+  },
+  {
+   "role": "armor",
+   "cell": [
+    44,
+    20
+   ],
+   "slot": 1
+  },
+  {
+   "role": "ifv",
+   "cell": [
+    45,
+    19
+   ],
+   "slot": 1
+  },
+  {
+   "role": "ifv",
+   "cell": [
+    45,
+    18
+   ],
+   "slot": 1
+  },
+  {
+   "role": "artillery",
+   "cell": [
+    45,
+    20
+   ],
+   "slot": 1
+  },
+  {
+   "role": "air_defense",
+   "cell": [
+    42,
+    18
+   ],
+   "slot": 1
+  },
+  {
+   "role": "rotary",
+   "cell": [
+    42,
+    17
+   ],
+   "slot": 1
+  }
+ ]
+}

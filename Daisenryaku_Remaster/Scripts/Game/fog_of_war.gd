@@ -32,6 +32,12 @@ func setup(world_map, is_enabled: bool):
 
 
 static func get_vision(unit) -> int:
+	# Aircraft see further the higher they fly (+1 per layer).
+	var lift = max(int(unit.altitude) - 1, 0) if unit.get("altitude") != null and unit.category == "air" else 0
+	return base_vision(unit) + lift
+
+
+static func base_vision(unit) -> int:
 	if UnitCatalog.has_type(unit.unit_name):
 		var data = UnitCatalog.get_data(unit.unit_name)
 		var extra = int(data.get("vision_add", 0))
@@ -45,10 +51,10 @@ static func get_vision(unit) -> int:
 func compute_visible(nation) -> Dictionary:
 	var cells = {}
 	for unit in world.get_units():
-		if unit.nation == nation:
+		if world.are_allies(unit.nation, nation):
 			add_radius(cells, unit.hex_position, get_vision(unit))
 	for prop in world.properties.values():
-		if prop.nation == nation:
+		if world.are_allies(prop.nation, nation) and prop.nation != Nations.NEUTRAL:
 			add_radius(cells, prop.hex_position, PROPERTY_VISION)
 	return cells
 
@@ -62,7 +68,12 @@ func add_radius(cells: Dictionary, center: Vector2i, radius: int):
 
 
 func is_visible_to(unit, nation) -> bool:
-	if not enabled or unit.nation == nation:
+	if world.are_allies(unit.nation, nation):
+		return true
+	# Submerged submarines need sonar, fog of war or not.
+	if world.is_hidden_sub(unit, nation):
+		return false
+	if not enabled:
 		return true
 	if unit in revealed_units:
 		return true
@@ -79,7 +90,7 @@ func recompute(new_viewer):
 		visible_cells = {}
 
 	for unit in world.get_units():
-		unit.visible = (not enabled) or viewer == "" or is_visible_to(unit, viewer)
+		unit.visible = viewer == "" or is_visible_to(unit, viewer)
 	queue_redraw()
 
 

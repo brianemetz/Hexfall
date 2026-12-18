@@ -23,6 +23,11 @@ static var battle_scenes = true
 # Path of a save file to load when the map starts ("" = new game).
 static var load_path = ""
 
+# Campaign: index of the chapter being played (-1 = not a campaign game),
+# and "win" / "loss" when a mission ends, for the debriefing.
+static var campaign_chapter = -1
+static var campaign_result = ""
+
 
 static func reset_defaults():
 	scenario_id = "sandbox"
@@ -32,3 +37,5 @@ static func reset_defaults():
 	]
 	fog_of_war = false
 	load_path = ""
+	campaign_chapter = -1
+	campaign_result = ""

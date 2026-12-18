@@ -53,6 +53,36 @@ var fortified = false             # Dig In: extra defense until its next turn
 var weapon_name = "Main gun"
 var extra_weapons = []            # up to 4 extra weapons: {name, attack, ammo, min_range, max_range}
 var extra_ammo = []               # ammo left for each extra weapon
+var main_area = 0                 # 1 = main weapon also hits the hexes around the target
+var is_scout = false              # recon unit: spots for friendly artillery
+# Aircraft layers: 0 = on the ground (landed) or, for helicopters over
+# water, at the SURFACE; 1 = low, 2 = medium, 3 = high (jets only).
+# Higher layers burn more fuel per hex but are out of reach of guns.
+const ALTITUDE_NAMES = ["LANDED", "LOW", "MEDIUM", "HIGH"]
+const ALTITUDE_FUEL = [1.0, 1.0, 1.5, 2.0]   # fuel per hex moved, by layer
+const ALTITUDE_STEPS = 2                     # layer changes allowed per turn
+var altitude = 0
+var max_altitude = 0
+var over_water = false            # set by the map: layer 0 over water = SURFACE
+var altitude_steps_left = ALTITUDE_STEPS
+var has_changed_altitude = false  # kept for old saves
+var is_helicopter = false
+# Transport helicopters carry infantry; cargo holds saved unit states.
+var transport_capacity = 0
+var cargo = []
+# Supply vehicles: "ground" (trucks) or "air" (tankers).
+var supply_kind = ""
+# Aircraft carriers hold aircraft in cargo (like transports hold troops).
+var carrier_capacity = 0
+var carrier_ops = false           # jet that can land on a carrier (helicopters always can)
+# Submarines: submerged they are hit as "sub" (only anti-submarine
+# weapons reach them) and stay hidden unless enemy sonar is close.
+var is_submarine = false
+var submerged = false
+var sonar = 0                     # radius in hexes for finding submerged subs
+var naval_class = ""              # corvette / frigate / destroyer / cruiser / submarine / carrier ...
+var year = 0                      # year it entered service
+var expendable = false            # explosive drone: destroyed by its own attack
 var targeted = false              # can be attacked by the selected unit (3D view marks it)
 
 var _catalog_applied = false
@@ -90,6 +120,27 @@ func apply_catalog(type_name: String):
 	can_capture = data["can_capture"]
 	weapon_name = data.get("weapon", "Main gun")
 	extra_weapons = data.get("weapons", [])
+	main_area = int(data.get("area", 0))
+	is_scout = bool(data.get("scout", false))
+	# Helicopters fly up to medium and start low; jets and bombers use
+	# all three layers and start at medium. Both can land (layer 0).
+	is_helicopter = data.get("icon", "") == "rotary"
+	if category == "air":
+		max_altitude = int(data.get("max_altitude", 2 if is_helicopter else 3))
+		altitude = int(data.get("start_altitude", 1 if is_helicopter else 2))
+	else:
+		max_altitude = 0
+		altitude = 0
+	transport_capacity = int(data.get("transport", 0))
+	supply_kind = str(data.get("supply", ""))
+	carrier_capacity = int(data.get("carrier", 0))
+	carrier_ops = bool(data.get("carrier_ops", false)) or is_helicopter
+	is_submarine = bool(data.get("submarine", false))
+	submerged = is_submarine
+	sonar = int(data.get("sonar", 0))
+	naval_class = str(data.get("naval_class", ""))
+	year = int(data.get("year", 0))
+	expendable = bool(data.get("expendable", false))
 	refill_extra_ammo()
 
 	attack_vs = {}
@@ -138,6 +189,54 @@ func get_weapon_ammo(weapon: int) -> int:
 
 func get_weapon_max_ammo(weapon: int) -> int:
 	return max_ammo if weapon <= 0 else int(extra_weapons[weapon - 1].get("ammo", 0))
+
+
+# Splash radius in hexes (0 = single target). Rocket salvos and cluster
+# munitions also hit the units around the target.
+func get_weapon_area(weapon: int) -> int:
+	return main_area if weapon <= 0 else int(extra_weapons[weapon - 1].get("area", 0))
+
+
+func is_flying() -> bool:
+	return category == "air"
+
+
+# In the air (not landed). A helicopter hovering at the surface over
+# water counts as airborne.
+func is_airborne() -> bool:
+	return is_flying() and (altitude > 0 or over_water)
+
+
+func is_landed() -> bool:
+	return is_flying() and altitude == 0 and not over_water
+
+
+func get_altitude_name() -> String:
+	if is_submarine:
+		return "SUBMERGED" if submerged else "SURFACED"
+	if not is_flying():
+		return ""
+	if altitude == 0:
+		return "SURFACE" if over_water else "LANDED"
+	return ALTITUDE_NAMES[clampi(altitude, 0, 3)]
+
+
+# Fuel burned per hex at the current layer.
+func fuel_per_hex() -> float:
+	return ALTITUDE_FUEL[clampi(altitude, 0, 3)] if is_flying() else 1.0
+
+
+# How the unit is hit right now: a landed aircraft is just a parked
+# vehicle and is hit like armor.
+func get_target_class() -> String:
+	if is_submarine and submerged:
+		return "sub"
+	return "hard" if is_landed() else target_class
+
+
+# Cargo slots: troops for transport helicopters, aircraft for carriers.
+func cargo_capacity() -> int:
+	return max(transport_capacity, carrier_capacity)
 
 
 func get_weapon_name(weapon: int) -> String:
@@ -253,6 +352,8 @@ func reset_turn():
 	attacked_this_turn = false
 	has_captured = false
 	has_supplied = false
+	has_changed_altitude = false
+	altitude_steps_left = ALTITUDE_STEPS
 	fortified = false
 	refresh_look()
 

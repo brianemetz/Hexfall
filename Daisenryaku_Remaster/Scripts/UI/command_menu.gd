@@ -48,6 +48,9 @@ func open_for(unit, commands: Array):
 	visible = true
 
 	ap_label.text = "AP " + str(unit.action_points) + " / " + str(unit.max_action_points)
+	if unit.has_method("is_flying") and unit.is_flying():
+		ap_label.text += "  ·  " + unit.get_altitude_name()
+	commands = commands.filter(func(c): return not c.get("hidden", false))
 
 	var count = commands.size()
 	for i in count:

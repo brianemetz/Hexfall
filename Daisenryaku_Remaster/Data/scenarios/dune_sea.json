@@ -1,0 +1,311 @@
+{
+ "name": "Dune Sea",
+ "description": "Open desert and broken wasteland between rocky ridges. Oases are the only cover; fuel matters.",
+ "starting_funds": 2000,
+ "map": [
+  "^^^^^^MMMhhhhhw.wddddddddddddddw.whhhhhMMM^^^^^^",
+  "^^MMMM..Mhhhww..wwddddddddddddww..wwhhhM..MMMM^^",
+  "^MhhhhhChhh......wwddddddddddww......hhhChhhhhM^",
+  "^.hh..=.....W......wwddddddww......W.....=..hh.^",
+  "M.C==..=...WLL.....wwwCddCwww.....LLW...=..==C.M",
+  "M.hw====....L=C...wddddwwddddw...C=L....====wh.M",
+  "MMhh....===C.=....wdddwwwwdddw....=.C===....hhMM",
+  "hMhd....=...=.....CdddwwwwdddC.....=...=....dhMh",
+  "hhhd.....=..=.....wddddddddddw.....=..=.....dhhh",
+  "hhhwww...=.=.w..wwddddddddddddww..w.=.=...wwwhhh",
+  "hhhwddddw.==wdwwwddddddddddddddwwwdw==.wddddwhhh",
+  "hhhwddddwdA.wwwddddddddddddddddddwww.Adwddddwhhh",
+  "hhhhdddddd=wwwwddddddddddddddddddwwww=ddddddhhhh",
+  ".hhddddddd=w..wddddddddddddddddddw..w=dddddddhh.",
+  "...wddddddd=...WLLddddddddddddLLW...=dddddddw...",
+  "..wddddddd=....WwL.wwdCddCdww.LwW....=dddddddw..",
+  "..wddddddd=wwww..W...ww==ww...W..wwww=dddddddw..",
+  "..Kdddddd=====........wwww........=====ddddddK..",
+  "ww==ddddd=ddwwC..................Cwwdd=ddddd==ww",
+  "d=w=====Fddddd=......A....A......=dddddF=====w=d",
+  "dd=w=dddddddddd=................=dddddddddd=w=dd",
+  "dw==ddddddddddw=................=wdddddddddd==wd",
+  "hhh=hhdddwhhhhw=................=whhhhwdddhh=hhh",
+  "hhhFhhhddwhhMhh=...h..hhhh..h...=hhMhhwddhhhFhhh",
+  "hhhh.Mhwwwhhhhh=hhhh.hhMMhh.hhhh=hhhhhwwwhM.hhhh",
+  "hhhMMMhhhhMMhhh=hhhwhhhhhhhhwhhh=hhhMMhhhhMMMhhh",
+  "hhMMMMhhhhMMMhh=h..h.FhMMhF.h..h=hhMMMhhhhMMMMhh",
+  ".whMhhhhhhhhhh=hww.wwhMMMMhww.wwh=hhhhhhhhhhMhw.",
+  "wwhhMMMMMMhhhh=wwwwwwwhMMhwwwwwww=hhhhMMMMMMhhww",
+  "dwdhMMMMMMhhhwCw.wdhdw.hh.wdhdw.wCwhhhMMMMMMhdwd",
+  "wdddhMMMMMhhhh....hhwhhhhhhwhh....hhhhMMMMMhdddw",
+  "wdddhhMMMMhhhhhhh..hhhMMMMhhh..hhhhhhhMMMMhhdddw"
+ ],
+ "slots": [
+  {
+   "default_nation": "Israel",
+   "default_controller": "human"
+  },
+  {
+   "default_nation": "Iran",
+   "default_controller": "ai"
+  }
+ ],
+ "properties": [
+  {
+   "cell": [
+    2,
+    4
+   ],
+   "slot": 0
+  },
+  {
+   "cell": [
+    2,
+    17
+   ],
+   "slot": 0
+  },
+  {
+   "cell": [
+    3,
+    23
+   ],
+   "slot": 0
+  },
+  {
+   "cell": [
+    7,
+    2
+   ],
+   "slot": 0
+  },
+  {
+   "cell": [
+    8,
+    19
+   ],
+   "slot": 0
+  },
+  {
+   "cell": [
+    10,
+    11
+   ],
+   "slot": 0
+  },
+  {
+   "cell": [
+    11,
+    6
+   ],
+   "slot": 0
+  },
+  {
+   "cell": [
+    36,
+    6
+   ],
+   "slot": 1
+  },
+  {
+   "cell": [
+    37,
+    11
+   ],
+   "slot": 1
+  },
+  {
+   "cell": [
+    39,
+    19
+   ],
+   "slot": 1
+  },
+  {
+   "cell": [
+    40,
+    2
+   ],
+   "slot": 1
+  },
+  {
+   "cell": [
+    44,
+    23
+   ],
+   "slot": 1
+  },
+  {
+   "cell": [
+    45,
+    4
+   ],
+   "slot": 1
+  },
+  {
+   "cell": [
+    45,
+    17
+   ],
+   "slot": 1
+  }
+ ],
+ "units": [
+  {
+   "role": "infantry",
+   "cell": [
+    3,
+    17
+   ],
+   "slot": 0
+  },
+  {
+   "role": "infantry",
+   "cell": [
+    1,
+    17
+   ],
+   "slot": 0
+  },
+  {
+   "role": "infantry",
+   "cell": [
+    2,
+    16
+   ],
+   "slot": 0
+  },
+  {
+   "role": "armor",
+   "cell": [
+    3,
+    16
+   ],
+   "slot": 0
+  },
+  {
+   "role": "armor",
+   "cell": [
+    2,
+    18
+   ],
+   "slot": 0
+  },
+  {
+   "role": "ifv",
+   "cell": [
+    3,
+    18
+   ],
+   "slot": 0
+  },
+  {
+   "role": "ifv",
+   "cell": [
+    4,
+    17
+   ],
+   "slot": 0
+  },
+  {
+   "role": "artillery",
+   "cell": [
+    4,
+    16
+   ],
+   "slot": 0
+  },
+  {
+   "role": "air_defense",
+   "cell": [
+    4,
+    18
+   ],
+   "slot": 0
+  },
+  {
+   "role": "rotary",
+   "cell": [
+    0,
+    17
+   ],
+   "slot": 0
+  },
+  {
+   "role": "infantry",
+   "cell": [
+    46,
+    17
+   ],
+   "slot": 1
+  },
+  {
+   "role": "infantry",
+   "cell": [
+    44,
+    17
+   ],
+   "slot": 1
+  },
+  {
+   "role": "infantry",
+   "cell": [
+    45,
+    16
+   ],
+   "slot": 1
+  },
+  {
+   "role": "armor",
+   "cell": [
+    46,
+    16
+   ],
+   "slot": 1
+  },
+  {
+   "role": "armor",
+   "cell": [
+    45,
+    18
+   ],
+   "slot": 1
+  },
+  {
+   "role": "ifv",
+   "cell": [
+    46,
+    18
+   ],
+   "slot": 1
+  },
+  {
+   "role": "ifv",
+   "cell": [
+    47,
+    17
+   ],
+   "slot": 1
+  },
+  {
+   "role": "artillery",
+   "cell": [
+    47,
+    16
+   ],
+   "slot": 1
+  },
+  {
+   "role": "air_defense",
+   "cell": [
+    47,
+    18
+   ],
+   "slot": 1
+  },
+  {
+   "role": "rotary",
+   "cell": [
+    43,
+    17
+   ],
+   "slot": 1
+  }
+ ]
+}

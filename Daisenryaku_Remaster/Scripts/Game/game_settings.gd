@@ -7,6 +7,7 @@ extends RefCounted
 const PATH = "user://settings.cfg"
 
 static var master_volume = 0.8     # 0.0 - 1.0
+static var team_colors = true      # 3D units painted in their side's color
 static var _loaded = false
 
 
@@ -15,6 +16,7 @@ static func load_and_apply():
 		var config = ConfigFile.new()
 		if config.load(PATH) == OK:
 			master_volume = clampf(float(config.get_value("audio", "master_volume", master_volume)), 0.0, 1.0)
+			team_colors = bool(config.get_value("video", "team_colors", team_colors))
 		_loaded = true
 	apply()
 
@@ -29,6 +31,7 @@ static func save():
 	var config = ConfigFile.new()
 	config.load(PATH)
 	config.set_value("audio", "master_volume", master_volume)
+	config.set_value("video", "team_colors", team_colors)
 	config.save(PATH)
 
 

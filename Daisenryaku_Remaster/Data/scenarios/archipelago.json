@@ -1,0 +1,329 @@
+{
+ "name": "Archipelago",
+ "description": "A chain of islands across open sea. Ports, ships and aircraft decide who holds the middle.",
+ "starting_funds": 2200,
+ "map": [
+  ".hhhMMMMMhM..gffffssffffffffffssffffg..MhMMMMMhhh.",
+  "..hhhhhhhhhC.gfffssffffffffffffssfffg.Chhhhhhhhh..",
+  "..hhhhhhhhhh..gfC..g.ss~ss~ss.g..Cfg..hhhhhhhhhh..",
+  ".Cghhhffhhhhgs~ss...F~~~~~~~~F...ss~sghhhhffhhhgC.",
+  ".=.hhffffghhs~~~s.ww.s~~~~~~s.ww.s~~~shhgffffhh.=.",
+  "=.ggffhhh.gf~~~~~swwwwws~~swwwwws~~~~~fg.hhhffgg.=",
+  ".=.gffhhh.gg~~~~~~swwwws~~swwwws~~~~~~gg.hhhffg.=.",
+  ".=..fhhhh.Cg~~~~~~~~sww.~~.wws~~~~~~~~gC.hhhhf..=.",
+  "..=gg.hhh.g=~~~~~~~~ssss~~ssss~~~~~~~~=g.hhh.gg=..",
+  "sg=hh..h.f=fs~~~~~~ss~s~~~~s~ss~~~~~~sf=f.h..hh=gs",
+  "sfg=....fff=ss.ss~~~~~~~~~~~~~~~~ss.ss=fff....=gfs",
+  "fCg=...gfffPsgg..s~~~~~~~~~~~~~~s..ggsPfffg...=gCf",
+  "ff==....fff=fggCs~~~~~~~~~~~~~~~~sCggf=fff....==ff",
+  "ffg=g..ggf=hggsss~~~~~~~~~~~~~~~~sssggh=fgg..g=gff",
+  "ffg.=ggggg=h..ss.~~~~~~~~~~~~~~~~.ss..h=ggggg=.gff",
+  "fffgK...g=.h..ssss~~~~~~~~~~~~~~ssss..h.=g...Kgfff",
+  "ffffg=====Ch..Csss~~~~~~~~~~~~~~sssC..hC=====gffff",
+  "ssff=.hh....s...s~~~~~~~~~~~~~~~~s...s....hh.=ffss",
+  "~~s.=hhMhh.gs...s~~~~~~~~~~~~~~~~s...sg.hhMhh=.s~~",
+  "~~s=.hhhhhgf~~~~~~~~~~~~~~~~~~~~~~~~~~fghhhhh.=s~~",
+  "s~s=.hhhh.ff~~~~~~~~~~~~~~~~~~~~~~~~~~ff.hhhh.=s~s",
+  "s~s=..hhh==A~~~~~~s~~ss~~~~ss~~s~~~~~~A==hhh..=s~s",
+  "sss=======gg~~~~~~~~~s~~~~~~s~~~~~~~~~gg=======sss",
+  "~ssC=.hhhh..~~~~~~~~~ss~~~~ss~~~~~~~~~..hhhh.=Css~",
+  "ss...=..fgg.~~~~~~~~~ss~~~~ss~~~~~~~~~.ggf..=...ss",
+  "....h=.gffCs~~~~~~~~~sss~~sss~~~~~~~~~sCffg.=h....",
+  "..ggf=gffffs~~~~~~~ssss~~~~ssss~~~~~~~sffffg=fgg..",
+  "..ff=ffffffs~~~~~~~sgggs~~sgggs~~~~~~~sffffff=ff..",
+  ".gfff=ffffff~~~~~~~sffgg~~ggffs~~~~~~~ffffff=fffg.",
+  ".ffff=ffffff~~~~~~~sggggssggggs~~~~~~~ffffff=ffff.",
+  "fffgg.Fgffff~~~~~~~~ss..ss..ss~~~~~~~~ffffgF.ggfff",
+  "sfff.=..ffff~~~~~~~~sP..ss..Ps~~~~~~~~ffff..=.fffs",
+  "fffg..=gffffs~~~~~~~....ss....~~~~~~~sffffg=..gfff",
+  "sfgg.w==FffffAs~~~~~s..ssss..s~~~~~sAffffF==w.ggfs",
+  "s~sgg..ggfhhfff.s..~~ss~ss~ss~~..s.fffhhfgg..ggs~s",
+  "s~~sfgggghhhfff....ssss~ss~ssss....fffhhhggggfs~~s"
+ ],
+ "slots": [
+  {
+   "default_nation": "Japan",
+   "default_controller": "human"
+  },
+  {
+   "default_nation": "China",
+   "default_controller": "ai"
+  }
+ ],
+ "properties": [
+  {
+   "cell": [
+    1,
+    3
+   ],
+   "slot": 0
+  },
+  {
+   "cell": [
+    1,
+    11
+   ],
+   "slot": 0
+  },
+  {
+   "cell": [
+    3,
+    23
+   ],
+   "slot": 0
+  },
+  {
+   "cell": [
+    4,
+    15
+   ],
+   "slot": 0
+  },
+  {
+   "cell": [
+    6,
+    30
+   ],
+   "slot": 0
+  },
+  {
+   "cell": [
+    8,
+    33
+   ],
+   "slot": 0
+  },
+  {
+   "cell": [
+    11,
+    21
+   ],
+   "slot": 0
+  },
+  {
+   "cell": [
+    21,
+    31
+   ],
+   "slot": 0
+  },
+  {
+   "cell": [
+    28,
+    31
+   ],
+   "slot": 1
+  },
+  {
+   "cell": [
+    38,
+    21
+   ],
+   "slot": 1
+  },
+  {
+   "cell": [
+    41,
+    33
+   ],
+   "slot": 1
+  },
+  {
+   "cell": [
+    43,
+    30
+   ],
+   "slot": 1
+  },
+  {
+   "cell": [
+    45,
+    15
+   ],
+   "slot": 1
+  },
+  {
+   "cell": [
+    46,
+    23
+   ],
+   "slot": 1
+  },
+  {
+   "cell": [
+    48,
+    3
+   ],
+   "slot": 1
+  },
+  {
+   "cell": [
+    48,
+    11
+   ],
+   "slot": 1
+  }
+ ],
+ "units": [
+  {
+   "role": "infantry",
+   "cell": [
+    5,
+    15
+   ],
+   "slot": 0
+  },
+  {
+   "role": "infantry",
+   "cell": [
+    3,
+    15
+   ],
+   "slot": 0
+  },
+  {
+   "role": "infantry",
+   "cell": [
+    4,
+    14
+   ],
+   "slot": 0
+  },
+  {
+   "role": "armor",
+   "cell": [
+    5,
+    14
+   ],
+   "slot": 0
+  },
+  {
+   "role": "armor",
+   "cell": [
+    4,
+    16
+   ],
+   "slot": 0
+  },
+  {
+   "role": "ifv",
+   "cell": [
+    5,
+    16
+   ],
+   "slot": 0
+  },
+  {
+   "role": "ifv",
+   "cell": [
+    6,
+    15
+   ],
+   "slot": 0
+  },
+  {
+   "role": "artillery",
+   "cell": [
+    6,
+    14
+   ],
+   "slot": 0
+  },
+  {
+   "role": "air_defense",
+   "cell": [
+    6,
+    16
+   ],
+   "slot": 0
+  },
+  {
+   "role": "rotary",
+   "cell": [
+    2,
+    15
+   ],
+   "slot": 0
+  },
+  {
+   "role": "infantry",
+   "cell": [
+    46,
+    15
+   ],
+   "slot": 1
+  },
+  {
+   "role": "infantry",
+   "cell": [
+    44,
+    15
+   ],
+   "slot": 1
+  },
+  {
+   "role": "infantry",
+   "cell": [
+    45,
+    14
+   ],
+   "slot": 1
+  },
+  {
+   "role": "armor",
+   "cell": [
+    46,
+    14
+   ],
+   "slot": 1
+  },
+  {
+   "role": "armor",
+   "cell": [
+    45,
+    16
+   ],
+   "slot": 1
+  },
+  {
+   "role": "ifv",
+   "cell": [
+    46,
+    16
+   ],
+   "slot": 1
+  },
+  {
+   "role": "ifv",
+   "cell": [
+    47,
+    15
+   ],
+   "slot": 1
+  },
+  {
+   "role": "artillery",
+   "cell": [
+    47,
+    14
+   ],
+   "slot": 1
+  },
+  {
+   "role": "air_defense",
+   "cell": [
+    47,
+    16
+   ],
+   "slot": 1
+  },
+  {
+   "role": "rotary",
+   "cell": [
+    43,
+    15
+   ],
+   "slot": 1
+  }
+ ]
+}

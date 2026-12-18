@@ -4,6 +4,8 @@ extends Control
 # fog of war), Load Game, Quit. Built in code like the HUD.
 
 const WORLD_MAP = "res://world_map.tscn"
+const CAMPAIGN = "res://Scenes/campaign.tscn"
+const UNIT_VIEWER = "res://Scenes/unit_viewer.tscn"
 const GAME_TITLE = "PROJECT HEXFALL"      # working title - rename freely
 const SUBTITLE = "Modern combined-arms hex strategy"
 
@@ -18,6 +20,7 @@ var battle_check: CheckBox
 var start_button: Button
 var warning: Label
 var description: Label
+var sound
 
 
 func _ready():
@@ -26,6 +29,16 @@ func _ready():
 	GameSettings.load_and_apply()
 	GameSession.load_path = ""
 	scenarios = ScenarioLoader.list_scenarios()
+
+	# Menu music and button sounds. Every sound is optional: a missing file
+	# simply plays nothing.
+	sound = preload("res://Scripts/Game/sound_manager.gd").new()
+	if "autostart_ambient" in sound:
+		sound.autostart_ambient = false
+	add_child(sound)
+	if sound.has_method("play_music"):
+		sound.play_music("menu_music")
+	get_tree().node_added.connect(hook_button_sounds)
 
 	var background = ColorRect.new()
 	background.color = Color(0.035, 0.05, 0.07)
@@ -57,16 +70,23 @@ func _ready():
 	spacer.custom_minimum_size.y = 30
 	left.add_child(spacer)
 
-	var new_game = UIStyle.button("New Game", true, 260)
+	var campaign = UIStyle.button("Campaign", true, 260)
+	campaign.pressed.connect(func(): get_tree().change_scene_to_file(CAMPAIGN))
+	left.add_child(campaign)
+	var new_game = UIStyle.button("Skirmish", true, 260)
 	new_game.pressed.connect(show_new_game)
 	left.add_child(new_game)
 	var load_game = UIStyle.button("Load Game", false, 260)
 	load_game.pressed.connect(show_load)
 	left.add_child(load_game)
+	var viewer = UIStyle.button("Unit Viewer", false, 260)
+	viewer.pressed.connect(func(): get_tree().change_scene_to_file(UNIT_VIEWER))
+	left.add_child(viewer)
 	var settings = UIStyle.button("Settings", false, 260)
 	settings.pressed.connect(show_settings)
 	left.add_child(settings)
 	var quit = UIStyle.button("Quit", false, 260)
+	quit.set_meta("sound", "back")
 	quit.pressed.connect(func(): get_tree().quit())
 	left.add_child(quit)
 
@@ -86,6 +106,20 @@ func _ready():
 	show_new_game()
 
 
+# Every button in the menu clicks when pressed and ticks on hover.
+func hook_button_sounds(node):
+	if not node is BaseButton or not is_ancestor_of(node) or node.has_meta("sound_hooked"):
+		return
+	node.set_meta("sound_hooked", true)
+	node.mouse_entered.connect(func(): play_ui("hover"))
+	node.pressed.connect(func(): play_ui(node.get_meta("sound", "click")))
+
+
+func play_ui(sound_name):
+	if sound:
+		sound.play(sound_name)
+
+
 func clear_page():
 	# Remove the old page right away (queue_free alone leaves it in the tree
 	# until the end of the frame, so a new "Players" box would clash with it).
@@ -101,7 +135,7 @@ func clear_page():
 
 func show_new_game():
 	clear_page()
-	page.add_child(UIStyle.label("NEW GAME", 22, UIStyle.ACCENT))
+	page.add_child(UIStyle.label("SKIRMISH", 22, UIStyle.ACCENT))
 	page.add_child(UIStyle.label("Scenario", 13, UIStyle.TEXT_DIM))
 
 	var list = HFlowContainer.new()
@@ -193,6 +227,19 @@ func select_scenario(data):
 		controller.select(1 if slot.get("default_controller", "human") == "ai" else 0)
 		row.add_child(controller)
 
+		# Teams (3+ players): players on the same team are allies.
+		var team = OptionButton.new()
+		team.tooltip_text = "Team: players on the same team are allies"
+		for t in data["slots"].size():
+			team.add_item("Team " + str(t + 1))
+		team.select(clamp(int(slot.get("team", i)), 0, data["slots"].size() - 1))
+		team.visible = data["slots"].size() > 2
+		team.item_selected.connect(func(_t): validate())
+		if team.visible:
+			doctrine.custom_minimum_size.x = 160
+			nation.custom_minimum_size.x = 150
+		row.add_child(team)
+
 		players_box.add_child(row)
 
 		var summary = UIStyle.label("", 12, UIStyle.TEXT_DIM)
@@ -219,7 +266,7 @@ func select_scenario(data):
 			validate()
 		nation.item_selected.connect(fill_doctrines)
 		doctrine.item_selected.connect(show_summary)
-		slot_rows.append({ "nation": nation, "doctrine": doctrine, "controller": controller })
+		slot_rows.append({ "nation": nation, "doctrine": doctrine, "controller": controller, "team": team })
 		fill_doctrines.call()
 	validate()
 
@@ -233,6 +280,7 @@ func chosen_players() -> Array:
 			"nation": row["nation"].get_item_metadata(row["nation"].selected),
 			"doctrine": max(row["doctrine"].selected, 0),
 			"controller": "ai" if row["controller"].selected == 1 else "human",
+			"team": row["team"].selected,
 		})
 	return players
 
@@ -245,11 +293,19 @@ func validate():
 			start_button.disabled = true
 			return
 		seen[p["nation"]] = true
+	var teams = {}
+	for p in chosen_players():
+		teams[p["team"]] = true
+	if teams.size() < 2:
+		warning.text = "At least two teams are needed."
+		start_button.disabled = true
+		return
 	warning.text = ""
 	start_button.disabled = false
 
 
 func start_game():
+	GameSession.campaign_chapter = -1
 	GameSession.scenario_id = selected_scenario["id"]
 	GameSession.players = chosen_players()
 	GameSession.fog_of_war = fog_check.button_pressed
@@ -271,6 +327,14 @@ func show_settings():
 	row.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
 	page.add_child(row)
 	page.add_child(UIStyle.label("Press M in game to mute or unmute quickly.", 13, UIStyle.TEXT_DIM))
+	var team_check = CheckBox.new()
+	team_check.text = "Team-colored units (paint 3D units in their side's color)"
+	team_check.button_pressed = GameSettings.team_colors
+	team_check.add_theme_color_override("font_color", UIStyle.TEXT)
+	team_check.toggled.connect(func(on):
+		GameSettings.team_colors = on
+		GameSettings.save())
+	page.add_child(team_check)
 
 
 # ------------------------------------------------------------

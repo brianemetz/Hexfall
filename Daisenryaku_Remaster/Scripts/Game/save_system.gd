@@ -18,15 +18,7 @@ static func save_game(world, save_name := "") -> String:
 
 	var units = []
 	for unit in world.get_units():
-		units.append({
-			"type": unit.unit_name, "nation": unit.nation,
-			"cell": [unit.hex_position.x, unit.hex_position.y],
-			"hp": unit.hp, "fuel": unit.fuel, "ammo": unit.ammo, "weapon_ammo": unit.extra_ammo.duplicate(),
-			"action_points": unit.action_points,
-			"has_moved": unit.has_moved, "has_attacked": unit.has_attacked,
-			"has_captured": unit.has_captured, "has_supplied": unit.has_supplied,
-			"fortified": unit.fortified,
-		})
+		units.append(unit_state(unit))
 
 	var props = []
 	for prop in world.properties.values():
@@ -49,6 +41,7 @@ static func save_game(world, save_name := "") -> String:
 		"scenario_name": world.scenario.get("name", ""),
 		"players": GameSession.players,
 		"fog_of_war": GameSession.fog_of_war,
+		"campaign_chapter": GameSession.campaign_chapter,
 		"turn_number": world.turn_number,
 		"current_side": world.current_side,
 		"funds": world.funds,
@@ -110,6 +103,8 @@ static func prepare_load(path: String) -> bool:
 	GameSession.scenario_id = data["scenario_id"]
 	GameSession.players = data["players"]
 	GameSession.fog_of_war = data.get("fog_of_war", false)
+	GameSession.campaign_chapter = int(data.get("campaign_chapter", -1))
+	GameSession.campaign_result = ""
 	GameSession.load_path = path
 	return true
 
@@ -152,17 +147,44 @@ static func apply_to_world(world, path: String) -> bool:
 			push_warning("Unknown unit type in save: " + entry["type"])
 			continue
 		var unit = world.spawn_unit(entry["type"], Vector2i(int(entry["cell"][0]), int(entry["cell"][1])))
-		unit.hp = int(entry["hp"])
-		unit.fuel = int(entry["fuel"])
-		unit.ammo = int(entry["ammo"])
-		var saved_ammo = entry.get("weapon_ammo", [])
-		for i in min(saved_ammo.size(), unit.extra_ammo.size()):
-			unit.extra_ammo[i] = int(saved_ammo[i])
-		unit.action_points = int(entry["action_points"])
-		unit.has_moved = entry["has_moved"]
-		unit.has_attacked = entry["has_attacked"]
-		unit.has_captured = entry.get("has_captured", false)
-		unit.has_supplied = entry.get("has_supplied", false)
-		unit.set_fortified(entry.get("fortified", false))
+		apply_state(unit, entry)
+		world.update_over_water(unit)
 		unit.refresh_look()
 	return true
+
+
+# One unit's state as plain data (also used for troops riding in a
+# transport helicopter).
+static func unit_state(unit) -> Dictionary:
+	return {
+		"type": unit.unit_name, "nation": unit.nation,
+		"cell": [unit.hex_position.x, unit.hex_position.y],
+		"hp": unit.hp, "fuel": unit.fuel, "ammo": unit.ammo, "weapon_ammo": unit.extra_ammo.duplicate(),
+		"action_points": unit.action_points,
+		"has_moved": unit.has_moved, "has_attacked": unit.has_attacked,
+		"has_captured": unit.has_captured, "has_supplied": unit.has_supplied,
+		"fortified": unit.fortified,
+		"altitude": unit.altitude, "altitude_steps": unit.altitude_steps_left,
+		"cargo": unit.cargo.duplicate(true),
+		"submerged": unit.submerged,
+	}
+
+
+static func apply_state(unit, entry: Dictionary):
+	unit.hp = int(entry["hp"])
+	unit.fuel = int(entry["fuel"])
+	unit.ammo = int(entry["ammo"])
+	var saved_ammo = entry.get("weapon_ammo", [])
+	for i in min(saved_ammo.size(), unit.extra_ammo.size()):
+		unit.extra_ammo[i] = int(saved_ammo[i])
+	unit.action_points = int(entry["action_points"])
+	unit.has_moved = entry["has_moved"]
+	unit.has_attacked = entry["has_attacked"]
+	unit.has_captured = entry.get("has_captured", false)
+	unit.has_supplied = entry.get("has_supplied", false)
+	unit.set_fortified(entry.get("fortified", false))
+	unit.altitude = clampi(int(entry.get("altitude", unit.altitude)), 0, unit.max_altitude)
+	unit.altitude_steps_left = int(entry.get("altitude_steps", unit.ALTITUDE_STEPS))
+	unit.cargo = entry.get("cargo", []).duplicate(true)
+	unit.submerged = bool(entry.get("submerged", unit.submerged)) and unit.is_submarine
+	unit.refresh_look()

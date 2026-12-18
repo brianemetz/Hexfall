@@ -1,0 +1,313 @@
+{
+ "name": "Mountain Pass",
+ "description": "A high range splits the map; only a few passes get armour through. Helicopters and artillery shine.",
+ "starting_funds": 2000,
+ "map": [
+  "gg......hrh..SSMMhffffffffhMMSS..hrh......gg",
+  "ggg.....hrrC.SSMMhfCffffCfhMMSS.Crrh.....ggg",
+  "ggfgg..hhMr..SSMMhhg=gg=ghhMMSS..rMhh..ggfgg",
+  "fgfffhhh.MrSSSSSMhhh=..=hhhMSSSSSrM.hhhfffgf",
+  "fffffhh.FrrMSSSSMMhhh==hhhMMSSSSMrrF.hhfffff",
+  "fffffhh=.rSSSSSSSMhh=ff=hhMSSSSSSSr.=hhfffff",
+  "ffffggh=MMSSSSSSSMhh=ff=hhMSSSSSSSMM=hggffff",
+  "ffffff=hhMSSSSSSSSM=ffff=MSSSSSSSSMhh=ffffff",
+  "ffffff=hhMSSSSSSSS.=ffff=.SSSSSSSSMhh=ffffff",
+  "fffff=fhhrrSSSSSS.ChffffhC.SSSSSSrrhhf=fffff",
+  "gfffff=hrrMSSSSSSM=hffffh=MSSSSSSMrrh=fffffg",
+  "ggffff=frhMSSSSSMh=ffffff=hMSSSSSMhrf=ffffgg",
+  "gffffffArhhMSSSSMhf=ffff=fhMSSSSMhhrAffffffg",
+  "ffWWWf=frfhMMSSMhff=ffff=ffhMSSMMhfrf=fWWWff",
+  "fgWLLW=rrffhMMMhhfff=ff=fffhhMMMhffrr=WLLWgf",
+  "gLLLWf=rrffhMMhhhfff=ff=fffhhhMMhffrr=fWLLLg",
+  "gWLLffg=rrfghMhhgffff==ffffghhMhgfrr=gffLLWg",
+  "ffWggffC=B=====hgffCf==fCffgh=====B=CffggWff",
+  "fffffgg=grrhhLL=gffffffffffg=LLhhrrg=ggfffff",
+  "fffffg=..grhLLAhgffffffffffghALLhrg..=gfffff",
+  "fffKfg==ggrrLLL=gffffffffffg=LLLrrgg==gfKfff",
+  "fff=f==CgghrMMM==FffffffffF==MMMrhggC==f=fff",
+  "ffff==ggf.hrMMMh=gffffffffg=hMMMrh.fgg==ffff",
+  "ffff=fggg.hrrMhh=gffffffffg=hhMrrh.gggf=ffff",
+  "fffff=ffhhhhrrhh=.gffffffg.=hhrrhhhhff=fffff",
+  "fffffFffhhhMMrhh=...gggg...=hhrMMhhhffFfffff",
+  "ffgfff=fhhhMhrC==...gggg...==CrhMhhhf=fffgff",
+  "fffggg=g.hhhhrh......gg......hrhhhh.g=gggfff",
+  "fffgg..==hh.rrMhw...gggg...whMrr.hh==..ggfff",
+  "fffg..ww==C.SSMh...g....g...hMSS.C==ww..gfff",
+  "fff...ww..h.rSMh............hMSr.h..ww...fff",
+  "fff...ww..hrrMMh..g......g..hMMrrh..ww...fff",
+  "ffgg..www.hrMMhfC.g......g.CfhMMrh.www..ggff",
+  "fffg.www...rhhhg............ghhhr...www.gfff"
+ ],
+ "slots": [
+  {
+   "default_nation": "Germany",
+   "default_controller": "human"
+  },
+  {
+   "default_nation": "Belarus",
+   "default_controller": "ai"
+  }
+ ],
+ "properties": [
+  {
+   "cell": [
+    3,
+    20
+   ],
+   "slot": 0
+  },
+  {
+   "cell": [
+    5,
+    25
+   ],
+   "slot": 0
+  },
+  {
+   "cell": [
+    7,
+    12
+   ],
+   "slot": 0
+  },
+  {
+   "cell": [
+    7,
+    17
+   ],
+   "slot": 0
+  },
+  {
+   "cell": [
+    7,
+    21
+   ],
+   "slot": 0
+  },
+  {
+   "cell": [
+    8,
+    4
+   ],
+   "slot": 0
+  },
+  {
+   "cell": [
+    10,
+    29
+   ],
+   "slot": 0
+  },
+  {
+   "cell": [
+    33,
+    29
+   ],
+   "slot": 1
+  },
+  {
+   "cell": [
+    35,
+    4
+   ],
+   "slot": 1
+  },
+  {
+   "cell": [
+    36,
+    12
+   ],
+   "slot": 1
+  },
+  {
+   "cell": [
+    36,
+    17
+   ],
+   "slot": 1
+  },
+  {
+   "cell": [
+    36,
+    21
+   ],
+   "slot": 1
+  },
+  {
+   "cell": [
+    38,
+    25
+   ],
+   "slot": 1
+  },
+  {
+   "cell": [
+    40,
+    20
+   ],
+   "slot": 1
+  }
+ ],
+ "units": [
+  {
+   "role": "infantry",
+   "cell": [
+    4,
+    20
+   ],
+   "slot": 0
+  },
+  {
+   "role": "infantry",
+   "cell": [
+    2,
+    20
+   ],
+   "slot": 0
+  },
+  {
+   "role": "infantry",
+   "cell": [
+    2,
+    19
+   ],
+   "slot": 0
+  },
+  {
+   "role": "armor",
+   "cell": [
+    3,
+    19
+   ],
+   "slot": 0
+  },
+  {
+   "role": "armor",
+   "cell": [
+    2,
+    21
+   ],
+   "slot": 0
+  },
+  {
+   "role": "ifv",
+   "cell": [
+    3,
+    21
+   ],
+   "slot": 0
+  },
+  {
+   "role": "ifv",
+   "cell": [
+    5,
+    20
+   ],
+   "slot": 0
+  },
+  {
+   "role": "artillery",
+   "cell": [
+    4,
+    19
+   ],
+   "slot": 0
+  },
+  {
+   "role": "air_defense",
+   "cell": [
+    4,
+    21
+   ],
+   "slot": 0
+  },
+  {
+   "role": "rotary",
+   "cell": [
+    1,
+    20
+   ],
+   "slot": 0
+  },
+  {
+   "role": "infantry",
+   "cell": [
+    41,
+    20
+   ],
+   "slot": 1
+  },
+  {
+   "role": "infantry",
+   "cell": [
+    39,
+    20
+   ],
+   "slot": 1
+  },
+  {
+   "role": "infantry",
+   "cell": [
+    39,
+    19
+   ],
+   "slot": 1
+  },
+  {
+   "role": "armor",
+   "cell": [
+    40,
+    19
+   ],
+   "slot": 1
+  },
+  {
+   "role": "armor",
+   "cell": [
+    39,
+    21
+   ],
+   "slot": 1
+  },
+  {
+   "role": "ifv",
+   "cell": [
+    40,
+    21
+   ],
+   "slot": 1
+  },
+  {
+   "role": "ifv",
+   "cell": [
+    42,
+    20
+   ],
+   "slot": 1
+  },
+  {
+   "role": "artillery",
+   "cell": [
+    41,
+    19
+   ],
+   "slot": 1
+  },
+  {
+   "role": "air_defense",
+   "cell": [
+    41,
+    21
+   ],
+   "slot": 1
+  },
+  {
+   "role": "rotary",
+   "cell": [
+    38,
+    20
+   ],
+   "slot": 1
+  }
+ ]
+}

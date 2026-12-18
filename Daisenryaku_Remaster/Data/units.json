@@ -8,7 +8,12 @@
     "min_range / max_range: attack distance in hexes. move_and_fire false = cannot attack after moving and cannot counterattack.",
     "fuel_per_turn: fuel burned at the start of each of its turns (aircraft crash at 0 fuel).",
     "'class' is a short description shown in the build menu and unit card.",
-    "'weapon' names the main weapon (uses 'attack', 'ammo', ranges). 'weapons' lists up to 4 extra weapons, each with its own attack, ammo and range; when several can hit a target the player picks one."
+    "'weapon' names the main weapon (uses 'attack', 'ammo', ranges). 'weapons' lists up to 4 extra weapons, each with its own attack, ammo and range; when several can hit a target the player picks one.",
+    "'area': 1 on a weapon (main or extra) makes it hit enemy units in the hexes around the target for half damage (rocket salvos, cluster munitions).",
+    "'scout': true marks a reconnaissance unit; friendly artillery gets +20% against targets within 3 hexes of it. 'vision' overrides the sight radius.",
+    "'supply': 'ground' (trucks: refuel and rearm adjacent ground units and landed helicopters) or 'air' (tankers: refuel adjacent airborne aircraft). 'transport': number of infantry units a helicopter can carry.",
+    "'expendable': true = the unit is destroyed when it attacks (explosive drones).",
+    "'naval_class': patrol / corvette / frigate / destroyer / cruiser / submarine / carrier / drone boat. 'year': year it entered service. 'submarine': true dives (hit as 'sub', hidden unless enemy 'sonar' is within that many hexes, or a unit is adjacent). 'carrier': aircraft it can hold; 'carrier_ops': true lets a jet land on one (helicopters always can). Attack key 'sub' = damage against submerged submarines."
   ],
   "units": {
     "US Army Rifle Squad": {
@@ -340,7 +345,8 @@
           },
           "ammo": 1,
           "min_range": 2,
-          "max_range": 4
+          "max_range": 4,
+          "area": 1
         }
       ]
     },
@@ -387,7 +393,8 @@
           },
           "ammo": 1,
           "min_range": 2,
-          "max_range": 4
+          "max_range": 4,
+          "area": 1
         }
       ]
     },
@@ -788,13 +795,17 @@
         {
           "name": "ASW torpedoes",
           "attack": {
-            "naval": 76
+            "naval": 76,
+            "sub": 87
           },
           "ammo": 2,
           "min_range": 1,
           "max_range": 1
         }
-      ]
+      ],
+      "naval_class": "destroyer",
+      "year": 1991,
+      "sonar": 2
     },
     "Sovremenny": {
       "nation": "Russia",
@@ -853,13 +864,17 @@
         {
           "name": "ASW torpedoes",
           "attack": {
-            "naval": 81
+            "naval": 81,
+            "sub": 93
           },
           "ammo": 2,
           "min_range": 1,
           "max_range": 1
         }
-      ]
+      ],
+      "naval_class": "destroyer",
+      "year": 1980,
+      "sonar": 2
     },
     "Panzergrenadier Squad": {
       "nation": "Germany",
@@ -1046,7 +1061,8 @@
           },
           "ammo": 1,
           "min_range": 2,
-          "max_range": 5
+          "max_range": 5,
+          "area": 1
         }
       ]
     },
@@ -1277,13 +1293,17 @@
         {
           "name": "ASW torpedoes",
           "attack": {
-            "naval": 72
+            "naval": 72,
+            "sub": 83
           },
           "ammo": 2,
           "min_range": 1,
           "max_range": 1
         }
-      ]
+      ],
+      "naval_class": "frigate",
+      "year": 2019,
+      "sonar": 3
     },
     "British Infantry Section": {
       "nation": "UK",
@@ -1470,7 +1490,8 @@
           },
           "ammo": 1,
           "min_range": 2,
-          "max_range": 4
+          "max_range": 4,
+          "area": 1
         }
       ]
     },
@@ -1701,13 +1722,17 @@
         {
           "name": "ASW torpedoes",
           "attack": {
-            "naval": 72
+            "naval": 72,
+            "sub": 83
           },
           "ammo": 2,
           "min_range": 1,
           "max_range": 1
         }
-      ]
+      ],
+      "naval_class": "destroyer",
+      "year": 2009,
+      "sonar": 2
     },
     "PLA Infantry Squad": {
       "nation": "China",
@@ -1894,7 +1919,8 @@
           },
           "ammo": 1,
           "min_range": 2,
-          "max_range": 4
+          "max_range": 4,
+          "area": 1
         }
       ]
     },
@@ -2125,13 +2151,17 @@
         {
           "name": "ASW torpedoes",
           "attack": {
-            "naval": 79
+            "naval": 79,
+            "sub": 91
           },
           "ammo": 2,
           "min_range": 1,
           "max_range": 1
         }
-      ]
+      ],
+      "naval_class": "destroyer",
+      "year": 2014,
+      "sonar": 2
     },
     "JGSDF Rifle Squad": {
       "nation": "Japan",
@@ -2318,7 +2348,8 @@
           },
           "ammo": 1,
           "min_range": 2,
-          "max_range": 4
+          "max_range": 4,
+          "area": 1
         }
       ]
     },
@@ -2549,13 +2580,17 @@
         {
           "name": "ASW torpedoes",
           "attack": {
-            "naval": 76
+            "naval": 76,
+            "sub": 87
           },
           "ammo": 2,
           "min_range": 1,
           "max_range": 1
         }
-      ]
+      ],
+      "naval_class": "destroyer",
+      "year": 1993,
+      "sonar": 2
     },
     "Chasseurs Squad": {
       "nation": "France",
@@ -2743,7 +2778,8 @@
           },
           "ammo": 1,
           "min_range": 2,
-          "max_range": 4
+          "max_range": 4,
+          "area": 1
         }
       ]
     },
@@ -2974,13 +3010,17 @@
         {
           "name": "ASW torpedoes",
           "attack": {
-            "naval": 76
+            "naval": 76,
+            "sub": 87
           },
           "ammo": 2,
           "min_range": 1,
           "max_range": 1
         }
-      ]
+      ],
+      "naval_class": "frigate",
+      "year": 2012,
+      "sonar": 3
     },
     "Polish Rifle Squad": {
       "nation": "Poland",
@@ -3168,7 +3208,8 @@
           },
           "ammo": 1,
           "min_range": 2,
-          "max_range": 4
+          "max_range": 4,
+          "area": 1
         }
       ]
     },
@@ -3399,13 +3440,17 @@
         {
           "name": "ASW torpedoes",
           "attack": {
-            "naval": 73
+            "naval": 73,
+            "sub": 84
           },
           "ammo": 2,
           "min_range": 1,
           "max_range": 1
         }
-      ]
+      ],
+      "naval_class": "frigate",
+      "year": 2029,
+      "sonar": 3
     },
     "ZSU Mechanized Squad": {
       "nation": "Ukraine",
@@ -3593,7 +3638,8 @@
           },
           "ammo": 1,
           "min_range": 2,
-          "max_range": 4
+          "max_range": 4,
+          "area": 1
         }
       ]
     },
@@ -3824,13 +3870,17 @@
         {
           "name": "ASW torpedoes",
           "attack": {
-            "naval": 70
+            "naval": 70,
+            "sub": 80
           },
           "ammo": 2,
           "min_range": 1,
           "max_range": 1
         }
-      ]
+      ],
+      "naval_class": "frigate",
+      "year": 1993,
+      "sonar": 3
     },
     "Golani Squad": {
       "nation": "Israel",
@@ -4018,7 +4068,8 @@
           },
           "ammo": 1,
           "min_range": 2,
-          "max_range": 4
+          "max_range": 4,
+          "area": 1
         }
       ]
     },
@@ -4249,13 +4300,17 @@
         {
           "name": "ASW torpedoes",
           "attack": {
-            "naval": 79
+            "naval": 79,
+            "sub": 91
           },
           "ammo": 2,
           "min_range": 1,
           "max_range": 1
         }
-      ]
+      ],
+      "naval_class": "corvette",
+      "year": 2020,
+      "sonar": 2
     },
     "Artesh Rifle Squad": {
       "nation": "Iran",
@@ -4443,7 +4498,8 @@
           },
           "ammo": 1,
           "min_range": 2,
-          "max_range": 4
+          "max_range": 4,
+          "area": 1
         }
       ]
     },
@@ -4674,13 +4730,17 @@
         {
           "name": "ASW torpedoes",
           "attack": {
-            "naval": 67
+            "naval": 67,
+            "sub": 77
           },
           "ammo": 2,
           "min_range": 1,
           "max_range": 1
         }
-      ]
+      ],
+      "naval_class": "frigate",
+      "year": 2010,
+      "sonar": 3
     },
     "Belarusian Rifle Squad": {
       "nation": "Belarus",
@@ -4868,7 +4928,8 @@
           },
           "ammo": 1,
           "min_range": 3,
-          "max_range": 6
+          "max_range": 6,
+          "area": 1
         }
       ]
     },
@@ -5099,13 +5160,17 @@
         {
           "name": "ASW torpedoes",
           "attack": {
-            "naval": 39
+            "naval": 39,
+            "sub": 45
           },
           "ammo": 2,
           "min_range": 1,
           "max_range": 1
         }
-      ]
+      ],
+      "naval_class": "patrol",
+      "year": 1967,
+      "sonar": 2
     },
     "KPA Rifle Squad": {
       "nation": "North Korea",
@@ -5293,7 +5358,8 @@
           },
           "ammo": 1,
           "min_range": 3,
-          "max_range": 6
+          "max_range": 6,
+          "area": 1
         }
       ]
     },
@@ -5524,13 +5590,17 @@
         {
           "name": "ASW torpedoes",
           "attack": {
-            "naval": 63
+            "naval": 63,
+            "sub": 72
           },
           "ammo": 2,
           "min_range": 1,
           "max_range": 1
         }
-      ]
+      ],
+      "naval_class": "frigate",
+      "year": 1973,
+      "sonar": 3
     },
     "Army Rangers": {
       "nation": "USA",
@@ -5748,8 +5818,20 @@
           "ammo": 1,
           "min_range": 3,
           "max_range": 7
+        },
+        {
+          "name": "ATACMS ballistic missile",
+          "attack": {
+            "soft": 112,
+            "hard": 104,
+            "naval": 62
+          },
+          "ammo": 1,
+          "min_range": 4,
+          "max_range": 9
         }
-      ]
+      ],
+      "area": 1
     },
     "MIM-104 Patriot": {
       "nation": "USA",
@@ -6240,8 +6322,21 @@
           "ammo": 2,
           "min_range": 2,
           "max_range": 5
+        },
+        {
+          "name": "Lightweight torpedoes",
+          "attack": {
+            "naval": 40,
+            "sub": 46
+          },
+          "ammo": 2,
+          "min_range": 1,
+          "max_range": 1
         }
-      ]
+      ],
+      "naval_class": "corvette",
+      "year": 2008,
+      "sonar": 2
     },
     "Ticonderoga Cruiser": {
       "nation": "USA",
@@ -6300,13 +6395,17 @@
         {
           "name": "ASW torpedoes",
           "attack": {
-            "naval": 91
+            "naval": 91,
+            "sub": 105
           },
           "ammo": 2,
           "min_range": 1,
           "max_range": 1
         }
-      ]
+      ],
+      "naval_class": "cruiser",
+      "year": 1983,
+      "sonar": 2
     },
     "VDV Paratroopers": {
       "nation": "Russia",
@@ -6583,7 +6682,8 @@
           "min_range": 3,
           "max_range": 7
         }
-      ]
+      ],
+      "area": 1
     },
     "S-400 Triumf": {
       "nation": "Russia",
@@ -7074,8 +7174,21 @@
           "ammo": 2,
           "min_range": 2,
           "max_range": 5
+        },
+        {
+          "name": "Lightweight torpedoes",
+          "attack": {
+            "naval": 40,
+            "sub": 46
+          },
+          "ammo": 2,
+          "min_range": 1,
+          "max_range": 1
         }
-      ]
+      ],
+      "naval_class": "corvette",
+      "year": 2014,
+      "sonar": 2
     },
     "Kirov-class Cruiser": {
       "nation": "Russia",
@@ -7134,13 +7247,17 @@
         {
           "name": "ASW torpedoes",
           "attack": {
-            "naval": 97
+            "naval": 97,
+            "sub": 112
           },
           "ammo": 2,
           "min_range": 1,
           "max_range": 1
         }
-      ]
+      ],
+      "naval_class": "cruiser",
+      "year": 1980,
+      "sonar": 2
     },
     "KSK Commandos": {
       "nation": "Germany",
@@ -7357,7 +7474,8 @@
           "min_range": 3,
           "max_range": 7
         }
-      ]
+      ],
+      "area": 1
     },
     "IRIS-T SLM": {
       "nation": "Germany",
@@ -7572,8 +7690,21 @@
           "ammo": 2,
           "min_range": 2,
           "max_range": 5
+        },
+        {
+          "name": "Lightweight torpedoes",
+          "attack": {
+            "naval": 40,
+            "sub": 46
+          },
+          "ammo": 2,
+          "min_range": 1,
+          "max_range": 1
         }
-      ]
+      ],
+      "naval_class": "corvette",
+      "year": 2008,
+      "sonar": 2
     },
     "SAS Patrol": {
       "nation": "UK",
@@ -7733,7 +7864,8 @@
           "min_range": 3,
           "max_range": 7
         }
-      ]
+      ],
+      "area": 1
     },
     "Sky Sabre": {
       "nation": "UK",
@@ -7853,7 +7985,7 @@
       "move_and_fire": true,
       "can_capture": false,
       "vision": 5,
-      "class": "stealth fighter",
+      "class": "STOVL stealth fighter",
       "weapon": "Internal cannon",
       "weapons": [
         {
@@ -7894,7 +8026,8 @@
           "min_range": 1,
           "max_range": 1
         }
-      ]
+      ],
+      "carrier_ops": true
     },
     "Tornado GR4": {
       "nation": "UK",
@@ -8006,7 +8139,9 @@
           "min_range": 2,
           "max_range": 5
         }
-      ]
+      ],
+      "naval_class": "frigate",
+      "year": 1990
     },
     "Type 26 Frigate": {
       "nation": "UK",
@@ -8065,13 +8200,17 @@
         {
           "name": "ASW torpedoes",
           "attack": {
-            "naval": 86
+            "naval": 86,
+            "sub": 99
           },
           "ammo": 2,
           "min_range": 1,
           "max_range": 1
         }
-      ]
+      ],
+      "naval_class": "frigate",
+      "year": 2028,
+      "sonar": 3
     },
     "PLA Marines": {
       "nation": "China",
@@ -8278,7 +8417,8 @@
           "min_range": 3,
           "max_range": 7
         }
-      ]
+      ],
+      "area": 1
     },
     "HQ-9": {
       "nation": "China",
@@ -8598,8 +8738,21 @@
           "ammo": 2,
           "min_range": 2,
           "max_range": 5
+        },
+        {
+          "name": "Lightweight torpedoes",
+          "attack": {
+            "naval": 40,
+            "sub": 46
+          },
+          "ammo": 2,
+          "min_range": 1,
+          "max_range": 1
         }
-      ]
+      ],
+      "naval_class": "corvette",
+      "year": 2013,
+      "sonar": 2
     },
     "Type 055 Cruiser": {
       "nation": "China",
@@ -8658,13 +8811,17 @@
         {
           "name": "ASW torpedoes",
           "attack": {
-            "naval": 95
+            "naval": 95,
+            "sub": 109
           },
           "ammo": 2,
           "min_range": 1,
           "max_range": 1
         }
-      ]
+      ],
+      "naval_class": "cruiser",
+      "year": 2020,
+      "sonar": 2
     },
     "Special Forces Group": {
       "nation": "Japan",
@@ -8871,7 +9028,8 @@
           "min_range": 3,
           "max_range": 7
         }
-      ]
+      ],
+      "area": 1
     },
     "Type 03 Chu-SAM": {
       "nation": "Japan",
@@ -9134,7 +9292,9 @@
           "min_range": 2,
           "max_range": 5
         }
-      ]
+      ],
+      "naval_class": "frigate",
+      "year": 2022
     },
     "Maya-class Destroyer": {
       "nation": "Japan",
@@ -9193,13 +9353,17 @@
         {
           "name": "ASW torpedoes",
           "attack": {
-            "naval": 91
+            "naval": 91,
+            "sub": 105
           },
           "ammo": 2,
           "min_range": 1,
           "max_range": 1
         }
-      ]
+      ],
+      "naval_class": "destroyer",
+      "year": 2020,
+      "sonar": 2
     },
     "Legion Etrangere Section": {
       "nation": "France",
@@ -9408,7 +9572,8 @@
           "min_range": 3,
           "max_range": 7
         }
-      ]
+      ],
+      "area": 1
     },
     "SAMP/T Mamba": {
       "nation": "France",
@@ -9613,8 +9778,21 @@
           "ammo": 2,
           "min_range": 2,
           "max_range": 5
+        },
+        {
+          "name": "Lightweight torpedoes",
+          "attack": {
+            "naval": 40,
+            "sub": 46
+          },
+          "ammo": 2,
+          "min_range": 1,
+          "max_range": 1
         }
-      ]
+      ],
+      "naval_class": "corvette",
+      "year": 2012,
+      "sonar": 2
     },
     "Horizon-class Destroyer": {
       "nation": "France",
@@ -9673,13 +9851,17 @@
         {
           "name": "ASW torpedoes",
           "attack": {
-            "naval": 91
+            "naval": 91,
+            "sub": 105
           },
           "ammo": 2,
           "min_range": 1,
           "max_range": 1
         }
-      ]
+      ],
+      "naval_class": "destroyer",
+      "year": 2008,
+      "sonar": 2
     },
     "GROM Operators": {
       "nation": "Poland",
@@ -9898,7 +10080,8 @@
           "min_range": 3,
           "max_range": 7
         }
-      ]
+      ],
+      "area": 1
     },
     "Wisla Patriot": {
       "nation": "Poland",
@@ -10160,8 +10343,21 @@
           "ammo": 2,
           "min_range": 2,
           "max_range": 5
+        },
+        {
+          "name": "Lightweight torpedoes",
+          "attack": {
+            "naval": 40,
+            "sub": 46
+          },
+          "ammo": 2,
+          "min_range": 1,
+          "max_range": 1
         }
-      ]
+      ],
+      "naval_class": "corvette",
+      "year": 1987,
+      "sonar": 2
     },
     "SSO Special Ops Team": {
       "nation": "Ukraine",
@@ -10380,7 +10576,8 @@
           "min_range": 3,
           "max_range": 7
         }
-      ]
+      ],
+      "area": 1
     },
     "S-300PS": {
       "nation": "Ukraine",
@@ -10585,7 +10782,9 @@
           "min_range": 2,
           "max_range": 5
         }
-      ]
+      ],
+      "naval_class": "patrol",
+      "year": 2016
     },
     "Sayeret Matkal": {
       "nation": "Israel",
@@ -10804,7 +11003,8 @@
           "min_range": 3,
           "max_range": 7
         }
-      ]
+      ],
+      "area": 1
     },
     "David's Sling": {
       "nation": "Israel",
@@ -11020,7 +11220,9 @@
           "min_range": 2,
           "max_range": 5
         }
-      ]
+      ],
+      "naval_class": "patrol",
+      "year": 1994
     },
     "IRGC Takavar": {
       "nation": "Iran",
@@ -11181,7 +11383,8 @@
           "min_range": 3,
           "max_range": 7
         }
-      ]
+      ],
+      "area": 1
     },
     "Herz-9 SHORAD": {
       "nation": "Iran",
@@ -11397,7 +11600,9 @@
           "min_range": 2,
           "max_range": 5
         }
-      ]
+      ],
+      "naval_class": "patrol",
+      "year": 2013
     },
     "38th Air Assault Brigade": {
       "nation": "Belarus",
@@ -11460,7 +11665,7 @@
       "max_range": 1,
       "move_and_fire": true,
       "can_capture": false,
-      "class": "armored personnel carrier",
+      "class": "armored scout car",
       "weapon": "Autocannon",
       "weapons": [
         {
@@ -11472,7 +11677,9 @@
           "min_range": 1,
           "max_range": 1
         }
-      ]
+      ],
+      "scout": true,
+      "vision": 6
     },
     "T-72BM": {
       "nation": "Belarus",
@@ -11565,7 +11772,8 @@
           },
           "ammo": 1,
           "min_range": 2,
-          "max_range": 5
+          "max_range": 5,
+          "area": 1
         }
       ]
     },
@@ -11956,7 +12164,8 @@
           "min_range": 3,
           "max_range": 7
         }
-      ]
+      ],
+      "area": 1
     },
     "M1992 SPAAG": {
       "nation": "North Korea",
@@ -12220,7 +12429,7046 @@
           "min_range": 2,
           "max_range": 5
         }
+      ],
+      "naval_class": "patrol",
+      "year": 1975
+    },
+    "Homar-A": {
+      "nation": "Poland",
+      "category": "ground",
+      "icon": "artillery",
+      "cost": 640,
+      "target_class": "soft",
+      "move_type": "wheeled",
+      "movement": 7,
+      "hp": 100,
+      "defense": 24,
+      "fuel": 50,
+      "ammo": 2,
+      "fuel_per_turn": 0,
+      "attack": {
+        "soft": 96,
+        "hard": 72,
+        "air": 0,
+        "naval": 40
+      },
+      "min_range": 3,
+      "max_range": 7,
+      "move_and_fire": false,
+      "can_capture": false,
+      "class": "precision rocket artillery",
+      "weapon": "GMLRS guided rockets",
+      "weapons": [
+        {
+          "name": "ATACMS ballistic missile",
+          "attack": {
+            "soft": 112,
+            "hard": 104,
+            "naval": 62
+          },
+          "ammo": 1,
+          "min_range": 4,
+          "max_range": 9
+        }
+      ],
+      "area": 1
+    },
+    "HIMARS (ZSU)": {
+      "nation": "Ukraine",
+      "category": "ground",
+      "icon": "artillery",
+      "cost": 620,
+      "target_class": "soft",
+      "move_type": "wheeled",
+      "movement": 7,
+      "hp": 100,
+      "defense": 24,
+      "fuel": 50,
+      "ammo": 2,
+      "fuel_per_turn": 0,
+      "attack": {
+        "soft": 96,
+        "hard": 72,
+        "air": 0,
+        "naval": 40
+      },
+      "min_range": 3,
+      "max_range": 7,
+      "move_and_fire": false,
+      "can_capture": false,
+      "class": "precision rocket artillery",
+      "weapon": "GMLRS guided rockets",
+      "weapons": [
+        {
+          "name": "ATACMS (cluster)",
+          "attack": {
+            "soft": 124,
+            "hard": 70,
+            "naval": 30
+          },
+          "ammo": 1,
+          "min_range": 4,
+          "max_range": 9,
+          "area": 1
+        }
+      ],
+      "area": 1
+    },
+    "Tornado-S": {
+      "nation": "Russia",
+      "category": "ground",
+      "icon": "artillery",
+      "cost": 660,
+      "target_class": "soft",
+      "move_type": "wheeled",
+      "movement": 6,
+      "hp": 100,
+      "defense": 24,
+      "fuel": 50,
+      "ammo": 2,
+      "fuel_per_turn": 0,
+      "attack": {
+        "soft": 112,
+        "hard": 62,
+        "air": 0,
+        "naval": 38
+      },
+      "min_range": 3,
+      "max_range": 8,
+      "move_and_fire": false,
+      "can_capture": false,
+      "class": "precision rocket artillery",
+      "weapon": "300mm guided rockets",
+      "weapons": [
+        {
+          "name": "9M544 cluster rockets",
+          "attack": {
+            "soft": 126,
+            "hard": 48
+          },
+          "ammo": 1,
+          "min_range": 3,
+          "max_range": 8,
+          "area": 1
+        }
+      ],
+      "area": 1
+    },
+    "PCH-191": {
+      "nation": "China",
+      "category": "ground",
+      "icon": "artillery",
+      "cost": 680,
+      "target_class": "soft",
+      "move_type": "wheeled",
+      "movement": 6,
+      "hp": 100,
+      "defense": 24,
+      "fuel": 50,
+      "ammo": 2,
+      "fuel_per_turn": 0,
+      "attack": {
+        "soft": 104,
+        "hard": 74,
+        "air": 0,
+        "naval": 46
+      },
+      "min_range": 3,
+      "max_range": 8,
+      "move_and_fire": false,
+      "can_capture": false,
+      "class": "precision rocket artillery",
+      "weapon": "370mm guided rockets",
+      "weapons": [
+        {
+          "name": "Fire Dragon 480 missile",
+          "attack": {
+            "soft": 115,
+            "hard": 108,
+            "naval": 70
+          },
+          "ammo": 1,
+          "min_range": 4,
+          "max_range": 10
+        }
+      ],
+      "area": 1
+    },
+    "M1127 Stryker RV": {
+      "nation": "USA",
+      "category": "ground",
+      "icon": "ifv",
+      "cost": 200,
+      "target_class": "hard",
+      "move_type": "wheeled",
+      "movement": 8,
+      "hp": 80,
+      "defense": 24,
+      "fuel": 70,
+      "ammo": 6,
+      "fuel_per_turn": 0,
+      "attack": {
+        "soft": 38,
+        "hard": 10,
+        "air": 6,
+        "naval": 0
+      },
+      "min_range": 1,
+      "max_range": 1,
+      "move_and_fire": true,
+      "can_capture": false,
+      "class": "reconnaissance vehicle",
+      "weapon": "M2 .50 cal HMG",
+      "weapons": [
+        {
+          "name": "Machine gun",
+          "attack": {
+            "soft": 30
+          },
+          "ammo": 9,
+          "min_range": 1,
+          "max_range": 1
+        },
+        {
+          "name": "Javelin ATGM",
+          "attack": {
+            "hard": 70,
+            "soft": 20
+          },
+          "ammo": 3,
+          "min_range": 1,
+          "max_range": 1
+        }
+      ],
+      "scout": true,
+      "vision": 6
+    },
+    "BRDM-2": {
+      "nation": "Russia",
+      "category": "ground",
+      "icon": "ifv",
+      "cost": 150,
+      "target_class": "hard",
+      "move_type": "wheeled",
+      "movement": 8,
+      "hp": 65,
+      "defense": 16,
+      "fuel": 70,
+      "ammo": 6,
+      "fuel_per_turn": 0,
+      "attack": {
+        "soft": 36,
+        "hard": 14,
+        "air": 6,
+        "naval": 0
+      },
+      "min_range": 1,
+      "max_range": 1,
+      "move_and_fire": true,
+      "can_capture": false,
+      "class": "scout car",
+      "weapon": "14.5mm KPVT",
+      "weapons": [
+        {
+          "name": "Machine gun",
+          "attack": {
+            "soft": 30
+          },
+          "ammo": 9,
+          "min_range": 1,
+          "max_range": 1
+        }
+      ],
+      "scout": true,
+      "vision": 6
+    },
+    "Fennek": {
+      "nation": "Germany",
+      "category": "ground",
+      "icon": "ifv",
+      "cost": 190,
+      "target_class": "hard",
+      "move_type": "wheeled",
+      "movement": 8,
+      "hp": 65,
+      "defense": 20,
+      "fuel": 70,
+      "ammo": 6,
+      "fuel_per_turn": 0,
+      "attack": {
+        "soft": 40,
+        "hard": 10,
+        "air": 0,
+        "naval": 0
+      },
+      "min_range": 1,
+      "max_range": 1,
+      "move_and_fire": true,
+      "can_capture": false,
+      "class": "reconnaissance vehicle",
+      "weapon": "GMG 40mm",
+      "weapons": [
+        {
+          "name": "Machine gun",
+          "attack": {
+            "soft": 30
+          },
+          "ammo": 9,
+          "min_range": 1,
+          "max_range": 1
+        },
+        {
+          "name": "Spike-LR ATGM",
+          "attack": {
+            "hard": 68,
+            "soft": 18
+          },
+          "ammo": 2,
+          "min_range": 1,
+          "max_range": 1
+        }
+      ],
+      "scout": true,
+      "vision": 7
+    },
+    "Jackal": {
+      "nation": "UK",
+      "category": "ground",
+      "icon": "ifv",
+      "cost": 160,
+      "target_class": "hard",
+      "move_type": "wheeled",
+      "movement": 9,
+      "hp": 60,
+      "defense": 12,
+      "fuel": 70,
+      "ammo": 6,
+      "fuel_per_turn": 0,
+      "attack": {
+        "soft": 40,
+        "hard": 10,
+        "air": 6,
+        "naval": 0
+      },
+      "min_range": 1,
+      "max_range": 1,
+      "move_and_fire": true,
+      "can_capture": false,
+      "class": "patrol vehicle",
+      "weapon": "HMG .50 cal",
+      "weapons": [
+        {
+          "name": "Machine gun",
+          "attack": {
+            "soft": 30
+          },
+          "ammo": 9,
+          "min_range": 1,
+          "max_range": 1
+        },
+        {
+          "name": "GMG 40mm",
+          "attack": {
+            "soft": 34,
+            "hard": 12
+          },
+          "ammo": 4,
+          "min_range": 1,
+          "max_range": 1
+        }
+      ],
+      "scout": true,
+      "vision": 6
+    },
+    "CSK-181 Mengshi": {
+      "nation": "China",
+      "category": "ground",
+      "icon": "ifv",
+      "cost": 170,
+      "target_class": "hard",
+      "move_type": "wheeled",
+      "movement": 8,
+      "hp": 70,
+      "defense": 18,
+      "fuel": 70,
+      "ammo": 6,
+      "fuel_per_turn": 0,
+      "attack": {
+        "soft": 38,
+        "hard": 10,
+        "air": 6,
+        "naval": 0
+      },
+      "min_range": 1,
+      "max_range": 1,
+      "move_and_fire": true,
+      "can_capture": false,
+      "class": "reconnaissance vehicle",
+      "weapon": "QJZ-89 HMG",
+      "weapons": [
+        {
+          "name": "Machine gun",
+          "attack": {
+            "soft": 30
+          },
+          "ammo": 9,
+          "min_range": 1,
+          "max_range": 1
+        },
+        {
+          "name": "HJ-8 ATGM",
+          "attack": {
+            "hard": 62,
+            "soft": 16
+          },
+          "ammo": 2,
+          "min_range": 1,
+          "max_range": 1
+        }
+      ],
+      "scout": true,
+      "vision": 6
+    },
+    "Type 87 RCV": {
+      "nation": "Japan",
+      "category": "ground",
+      "icon": "ifv",
+      "cost": 210,
+      "target_class": "hard",
+      "move_type": "wheeled",
+      "movement": 7,
+      "hp": 85,
+      "defense": 26,
+      "fuel": 70,
+      "ammo": 6,
+      "fuel_per_turn": 0,
+      "attack": {
+        "soft": 40,
+        "hard": 24,
+        "air": 8,
+        "naval": 0
+      },
+      "min_range": 1,
+      "max_range": 1,
+      "move_and_fire": true,
+      "can_capture": false,
+      "class": "reconnaissance combat vehicle",
+      "weapon": "25mm autocannon",
+      "weapons": [
+        {
+          "name": "Machine gun",
+          "attack": {
+            "soft": 30
+          },
+          "ammo": 9,
+          "min_range": 1,
+          "max_range": 1
+        }
+      ],
+      "scout": true,
+      "vision": 6
+    },
+    "VBL": {
+      "nation": "France",
+      "category": "ground",
+      "icon": "ifv",
+      "cost": 160,
+      "target_class": "hard",
+      "move_type": "wheeled",
+      "movement": 8,
+      "hp": 60,
+      "defense": 16,
+      "fuel": 70,
+      "ammo": 6,
+      "fuel_per_turn": 0,
+      "attack": {
+        "soft": 32,
+        "hard": 6,
+        "air": 0,
+        "naval": 0
+      },
+      "min_range": 1,
+      "max_range": 1,
+      "move_and_fire": true,
+      "can_capture": false,
+      "class": "light armored car",
+      "weapon": "ANF1 MG",
+      "weapons": [
+        {
+          "name": "Machine gun",
+          "attack": {
+            "soft": 30
+          },
+          "ammo": 9,
+          "min_range": 1,
+          "max_range": 1
+        },
+        {
+          "name": "MILAN ATGM",
+          "attack": {
+            "hard": 64,
+            "soft": 16
+          },
+          "ammo": 2,
+          "min_range": 1,
+          "max_range": 1
+        }
+      ],
+      "scout": true,
+      "vision": 6
+    },
+    "BRDM-2M-98": {
+      "nation": "Poland",
+      "category": "ground",
+      "icon": "ifv",
+      "cost": 170,
+      "target_class": "hard",
+      "move_type": "wheeled",
+      "movement": 8,
+      "hp": 65,
+      "defense": 16,
+      "fuel": 70,
+      "ammo": 6,
+      "fuel_per_turn": 0,
+      "attack": {
+        "soft": 36,
+        "hard": 14,
+        "air": 6,
+        "naval": 0
+      },
+      "min_range": 1,
+      "max_range": 1,
+      "move_and_fire": true,
+      "can_capture": false,
+      "class": "scout car",
+      "weapon": "14.5mm KPVT",
+      "weapons": [
+        {
+          "name": "Machine gun",
+          "attack": {
+            "soft": 30
+          },
+          "ammo": 9,
+          "min_range": 1,
+          "max_range": 1
+        },
+        {
+          "name": "Spike ATGM",
+          "attack": {
+            "hard": 66,
+            "soft": 16
+          },
+          "ammo": 2,
+          "min_range": 1,
+          "max_range": 1
+        }
+      ],
+      "scout": true,
+      "vision": 6
+    },
+    "Kozak-2": {
+      "nation": "Ukraine",
+      "category": "ground",
+      "icon": "ifv",
+      "cost": 170,
+      "target_class": "hard",
+      "move_type": "wheeled",
+      "movement": 8,
+      "hp": 70,
+      "defense": 20,
+      "fuel": 70,
+      "ammo": 6,
+      "fuel_per_turn": 0,
+      "attack": {
+        "soft": 36,
+        "hard": 10,
+        "air": 6,
+        "naval": 0
+      },
+      "min_range": 1,
+      "max_range": 1,
+      "move_and_fire": true,
+      "can_capture": false,
+      "class": "armored scout car",
+      "weapon": "NSV 12.7mm HMG",
+      "weapons": [
+        {
+          "name": "Machine gun",
+          "attack": {
+            "soft": 30
+          },
+          "ammo": 9,
+          "min_range": 1,
+          "max_range": 1
+        },
+        {
+          "name": "Stugna-P ATGM",
+          "attack": {
+            "hard": 68,
+            "soft": 18
+          },
+          "ammo": 2,
+          "min_range": 1,
+          "max_range": 1
+        }
+      ],
+      "scout": true,
+      "vision": 6
+    },
+    "Ze'ev Recon": {
+      "nation": "Israel",
+      "category": "ground",
+      "icon": "ifv",
+      "cost": 180,
+      "target_class": "hard",
+      "move_type": "wheeled",
+      "movement": 9,
+      "hp": 60,
+      "defense": 14,
+      "fuel": 70,
+      "ammo": 6,
+      "fuel_per_turn": 0,
+      "attack": {
+        "soft": 38,
+        "hard": 10,
+        "air": 6,
+        "naval": 0
+      },
+      "min_range": 1,
+      "max_range": 1,
+      "move_and_fire": true,
+      "can_capture": false,
+      "class": "reconnaissance vehicle",
+      "weapon": "Samson RWS 12.7mm",
+      "weapons": [
+        {
+          "name": "Machine gun",
+          "attack": {
+            "soft": 30
+          },
+          "ammo": 9,
+          "min_range": 1,
+          "max_range": 1
+        },
+        {
+          "name": "Spike-ER drone link",
+          "attack": {
+            "hard": 64,
+            "soft": 30
+          },
+          "ammo": 2,
+          "min_range": 1,
+          "max_range": 2
+        }
+      ],
+      "scout": true,
+      "vision": 7
+    },
+    "Safir jeep": {
+      "nation": "Iran",
+      "category": "ground",
+      "icon": "ifv",
+      "cost": 120,
+      "target_class": "soft",
+      "move_type": "wheeled",
+      "movement": 9,
+      "hp": 50,
+      "defense": 8,
+      "fuel": 70,
+      "ammo": 6,
+      "fuel_per_turn": 0,
+      "attack": {
+        "soft": 34,
+        "hard": 8,
+        "air": 6,
+        "naval": 0
+      },
+      "min_range": 1,
+      "max_range": 1,
+      "move_and_fire": true,
+      "can_capture": false,
+      "class": "light scout jeep",
+      "weapon": "DShK 12.7mm",
+      "weapons": [
+        {
+          "name": "Machine gun",
+          "attack": {
+            "soft": 30
+          },
+          "ammo": 9,
+          "min_range": 1,
+          "max_range": 1
+        },
+        {
+          "name": "Toophan ATGM",
+          "attack": {
+            "hard": 56,
+            "soft": 14
+          },
+          "ammo": 2,
+          "min_range": 1,
+          "max_range": 1
+        }
+      ],
+      "scout": true,
+      "vision": 6
+    },
+    "KPA BRDM-2": {
+      "nation": "North Korea",
+      "category": "ground",
+      "icon": "ifv",
+      "cost": 140,
+      "target_class": "hard",
+      "move_type": "wheeled",
+      "movement": 8,
+      "hp": 65,
+      "defense": 16,
+      "fuel": 70,
+      "ammo": 6,
+      "fuel_per_turn": 0,
+      "attack": {
+        "soft": 36,
+        "hard": 14,
+        "air": 6,
+        "naval": 0
+      },
+      "min_range": 1,
+      "max_range": 1,
+      "move_and_fire": true,
+      "can_capture": false,
+      "class": "scout car",
+      "weapon": "14.5mm KPVT",
+      "weapons": [
+        {
+          "name": "Machine gun",
+          "attack": {
+            "soft": 30
+          },
+          "ammo": 9,
+          "min_range": 1,
+          "max_range": 1
+        },
+        {
+          "name": "Bulsae ATGM",
+          "attack": {
+            "hard": 58,
+            "soft": 14
+          },
+          "ammo": 2,
+          "min_range": 1,
+          "max_range": 1
+        }
+      ],
+      "scout": true,
+      "vision": 6
+    },
+    "M977 HEMTT": {
+      "nation": "USA",
+      "category": "ground",
+      "icon": "ifv",
+      "cost": 240,
+      "target_class": "soft",
+      "move_type": "wheeled",
+      "movement": 7,
+      "hp": 70,
+      "defense": 8,
+      "fuel": 90,
+      "ammo": 0,
+      "fuel_per_turn": 0,
+      "attack": {
+        "soft": 0,
+        "hard": 0,
+        "air": 0,
+        "naval": 0
+      },
+      "min_range": 1,
+      "max_range": 1,
+      "move_and_fire": true,
+      "can_capture": false,
+      "class": "supply truck",
+      "weapon": "None",
+      "weapons": [],
+      "supply": "ground",
+      "vision": 2
+    },
+    "KC-130J Hercules": {
+      "nation": "USA",
+      "category": "air",
+      "icon": "bomber",
+      "cost": 880,
+      "target_class": "air",
+      "move_type": "air",
+      "movement": 10,
+      "hp": 90,
+      "defense": 15,
+      "fuel": 120,
+      "ammo": 0,
+      "fuel_per_turn": 5,
+      "attack": {
+        "soft": 0,
+        "hard": 0,
+        "air": 0,
+        "naval": 0
+      },
+      "min_range": 1,
+      "max_range": 1,
+      "move_and_fire": true,
+      "can_capture": false,
+      "class": "aerial refueling tanker",
+      "weapon": "None",
+      "weapons": [],
+      "supply": "air",
+      "vision": 4
+    },
+    "KC-46 Pegasus": {
+      "nation": "USA",
+      "category": "air",
+      "icon": "bomber",
+      "cost": 1050,
+      "target_class": "air",
+      "move_type": "air",
+      "movement": 12,
+      "hp": 90,
+      "defense": 15,
+      "fuel": 120,
+      "ammo": 0,
+      "fuel_per_turn": 5,
+      "attack": {
+        "soft": 0,
+        "hard": 0,
+        "air": 0,
+        "naval": 0
+      },
+      "min_range": 1,
+      "max_range": 1,
+      "move_and_fire": true,
+      "can_capture": false,
+      "class": "aerial refueling tanker",
+      "weapon": "None",
+      "weapons": [],
+      "supply": "air",
+      "vision": 4
+    },
+    "UH-60M Black Hawk": {
+      "nation": "USA",
+      "category": "air",
+      "icon": "rotary",
+      "cost": 500,
+      "target_class": "air",
+      "move_type": "air",
+      "movement": 9,
+      "hp": 90,
+      "defense": 22,
+      "fuel": 70,
+      "ammo": 6,
+      "fuel_per_turn": 4,
+      "attack": {
+        "soft": 34,
+        "hard": 8,
+        "air": 4,
+        "naval": 0
+      },
+      "min_range": 1,
+      "max_range": 1,
+      "move_and_fire": true,
+      "can_capture": false,
+      "class": "transport helicopter",
+      "weapon": "Door guns",
+      "weapons": [],
+      "transport": 1
+    },
+    "CH-47F Chinook": {
+      "nation": "USA",
+      "category": "air",
+      "icon": "rotary",
+      "cost": 620,
+      "target_class": "air",
+      "move_type": "air",
+      "movement": 8,
+      "hp": 110,
+      "defense": 20,
+      "fuel": 70,
+      "ammo": 6,
+      "fuel_per_turn": 4,
+      "attack": {
+        "soft": 34,
+        "hard": 8,
+        "air": 4,
+        "naval": 0
+      },
+      "min_range": 1,
+      "max_range": 1,
+      "move_and_fire": true,
+      "can_capture": false,
+      "class": "heavy transport helicopter",
+      "weapon": "Door guns",
+      "weapons": [],
+      "transport": 2
+    },
+    "OH-58D Kiowa Warrior": {
+      "nation": "USA",
+      "category": "air",
+      "icon": "rotary",
+      "cost": 420,
+      "target_class": "air",
+      "move_type": "air",
+      "movement": 11,
+      "hp": 75,
+      "defense": 24,
+      "fuel": 60,
+      "ammo": 6,
+      "fuel_per_turn": 3,
+      "attack": {
+        "soft": 40,
+        "hard": 12,
+        "air": 6,
+        "naval": 6
+      },
+      "min_range": 1,
+      "max_range": 1,
+      "move_and_fire": true,
+      "can_capture": false,
+      "class": "scout helicopter",
+      "weapon": ".50 cal / 20mm gun",
+      "weapons": [
+        {
+          "name": "AGM-114 Hellfire",
+          "attack": {
+            "hard": 95,
+            "naval": 30
+          },
+          "ammo": 2,
+          "min_range": 1,
+          "max_range": 2
+        }
+      ],
+      "scout": true,
+      "vision": 7
+    },
+    "KamAZ-5350 Supply": {
+      "nation": "Russia",
+      "category": "ground",
+      "icon": "ifv",
+      "cost": 220,
+      "target_class": "soft",
+      "move_type": "wheeled",
+      "movement": 7,
+      "hp": 70,
+      "defense": 8,
+      "fuel": 90,
+      "ammo": 0,
+      "fuel_per_turn": 0,
+      "attack": {
+        "soft": 0,
+        "hard": 0,
+        "air": 0,
+        "naval": 0
+      },
+      "min_range": 1,
+      "max_range": 1,
+      "move_and_fire": true,
+      "can_capture": false,
+      "class": "supply truck",
+      "weapon": "None",
+      "weapons": [],
+      "supply": "ground",
+      "vision": 2
+    },
+    "Il-78M Midas": {
+      "nation": "Russia",
+      "category": "air",
+      "icon": "bomber",
+      "cost": 940,
+      "target_class": "air",
+      "move_type": "air",
+      "movement": 10,
+      "hp": 90,
+      "defense": 15,
+      "fuel": 120,
+      "ammo": 0,
+      "fuel_per_turn": 5,
+      "attack": {
+        "soft": 0,
+        "hard": 0,
+        "air": 0,
+        "naval": 0
+      },
+      "min_range": 1,
+      "max_range": 1,
+      "move_and_fire": true,
+      "can_capture": false,
+      "class": "aerial refueling tanker",
+      "weapon": "None",
+      "weapons": [],
+      "supply": "air",
+      "vision": 4
+    },
+    "Mi-8AMTSh Terminator": {
+      "nation": "Russia",
+      "category": "air",
+      "icon": "rotary",
+      "cost": 520,
+      "target_class": "air",
+      "move_type": "air",
+      "movement": 9,
+      "hp": 90,
+      "defense": 22,
+      "fuel": 70,
+      "ammo": 6,
+      "fuel_per_turn": 4,
+      "attack": {
+        "soft": 40,
+        "hard": 10,
+        "air": 4,
+        "naval": 0
+      },
+      "min_range": 1,
+      "max_range": 1,
+      "move_and_fire": true,
+      "can_capture": false,
+      "class": "transport helicopter",
+      "weapon": "Door guns",
+      "weapons": [
+        {
+          "name": "Rocket pods",
+          "attack": {
+            "soft": 70,
+            "hard": 30
+          },
+          "ammo": 2,
+          "min_range": 1,
+          "max_range": 1
+        }
+      ],
+      "transport": 1
+    },
+    "Mi-26 Halo": {
+      "nation": "Russia",
+      "category": "air",
+      "icon": "rotary",
+      "cost": 640,
+      "target_class": "air",
+      "move_type": "air",
+      "movement": 7,
+      "hp": 120,
+      "defense": 18,
+      "fuel": 70,
+      "ammo": 6,
+      "fuel_per_turn": 4,
+      "attack": {
+        "soft": 34,
+        "hard": 8,
+        "air": 4,
+        "naval": 0
+      },
+      "min_range": 1,
+      "max_range": 1,
+      "move_and_fire": true,
+      "can_capture": false,
+      "class": "heavy transport helicopter",
+      "weapon": "Door guns",
+      "weapons": [],
+      "transport": 2
+    },
+    "Ka-226 Recon": {
+      "nation": "Russia",
+      "category": "air",
+      "icon": "rotary",
+      "cost": 380,
+      "target_class": "air",
+      "move_type": "air",
+      "movement": 11,
+      "hp": 75,
+      "defense": 24,
+      "fuel": 60,
+      "ammo": 6,
+      "fuel_per_turn": 3,
+      "attack": {
+        "soft": 40,
+        "hard": 12,
+        "air": 6,
+        "naval": 6
+      },
+      "min_range": 1,
+      "max_range": 1,
+      "move_and_fire": true,
+      "can_capture": false,
+      "class": "scout helicopter",
+      "weapon": ".50 cal / 20mm gun",
+      "weapons": [
+        {
+          "name": "9M120 Ataka",
+          "attack": {
+            "hard": 80,
+            "naval": 26
+          },
+          "ammo": 2,
+          "min_range": 1,
+          "max_range": 2
+        }
+      ],
+      "scout": true,
+      "vision": 7
+    },
+    "Rheinmetall HX Supply": {
+      "nation": "Germany",
+      "category": "ground",
+      "icon": "ifv",
+      "cost": 240,
+      "target_class": "soft",
+      "move_type": "wheeled",
+      "movement": 7,
+      "hp": 70,
+      "defense": 8,
+      "fuel": 90,
+      "ammo": 0,
+      "fuel_per_turn": 0,
+      "attack": {
+        "soft": 0,
+        "hard": 0,
+        "air": 0,
+        "naval": 0
+      },
+      "min_range": 1,
+      "max_range": 1,
+      "move_and_fire": true,
+      "can_capture": false,
+      "class": "supply truck",
+      "weapon": "None",
+      "weapons": [],
+      "supply": "ground",
+      "vision": 2
+    },
+    "A400M Atlas": {
+      "nation": "Germany",
+      "category": "air",
+      "icon": "bomber",
+      "cost": 920,
+      "target_class": "air",
+      "move_type": "air",
+      "movement": 10,
+      "hp": 90,
+      "defense": 15,
+      "fuel": 120,
+      "ammo": 0,
+      "fuel_per_turn": 5,
+      "attack": {
+        "soft": 0,
+        "hard": 0,
+        "air": 0,
+        "naval": 0
+      },
+      "min_range": 1,
+      "max_range": 1,
+      "move_and_fire": true,
+      "can_capture": false,
+      "class": "aerial refueling tanker",
+      "weapon": "None",
+      "weapons": [],
+      "supply": "air",
+      "vision": 4
+    },
+    "NH90 TTH": {
+      "nation": "Germany",
+      "category": "air",
+      "icon": "rotary",
+      "cost": 500,
+      "target_class": "air",
+      "move_type": "air",
+      "movement": 9,
+      "hp": 90,
+      "defense": 22,
+      "fuel": 70,
+      "ammo": 6,
+      "fuel_per_turn": 4,
+      "attack": {
+        "soft": 34,
+        "hard": 8,
+        "air": 4,
+        "naval": 0
+      },
+      "min_range": 1,
+      "max_range": 1,
+      "move_and_fire": true,
+      "can_capture": false,
+      "class": "transport helicopter",
+      "weapon": "Door guns",
+      "weapons": [],
+      "transport": 1
+    },
+    "CH-53G": {
+      "nation": "Germany",
+      "category": "air",
+      "icon": "rotary",
+      "cost": 620,
+      "target_class": "air",
+      "move_type": "air",
+      "movement": 8,
+      "hp": 110,
+      "defense": 20,
+      "fuel": 70,
+      "ammo": 6,
+      "fuel_per_turn": 4,
+      "attack": {
+        "soft": 34,
+        "hard": 8,
+        "air": 4,
+        "naval": 0
+      },
+      "min_range": 1,
+      "max_range": 1,
+      "move_and_fire": true,
+      "can_capture": false,
+      "class": "heavy transport helicopter",
+      "weapon": "Door guns",
+      "weapons": [],
+      "transport": 2
+    },
+    "H145M LUH": {
+      "nation": "Germany",
+      "category": "air",
+      "icon": "rotary",
+      "cost": 400,
+      "target_class": "air",
+      "move_type": "air",
+      "movement": 11,
+      "hp": 75,
+      "defense": 24,
+      "fuel": 60,
+      "ammo": 6,
+      "fuel_per_turn": 3,
+      "attack": {
+        "soft": 40,
+        "hard": 12,
+        "air": 6,
+        "naval": 6
+      },
+      "min_range": 1,
+      "max_range": 1,
+      "move_and_fire": true,
+      "can_capture": false,
+      "class": "scout helicopter",
+      "weapon": ".50 cal / 20mm gun",
+      "weapons": [
+        {
+          "name": "Rocket pods",
+          "attack": {
+            "soft": 64,
+            "hard": 34
+          },
+          "ammo": 2,
+          "min_range": 1,
+          "max_range": 2
+        }
+      ],
+      "scout": true,
+      "vision": 7
+    },
+    "MAN SV Supply": {
+      "nation": "UK",
+      "category": "ground",
+      "icon": "ifv",
+      "cost": 230,
+      "target_class": "soft",
+      "move_type": "wheeled",
+      "movement": 7,
+      "hp": 70,
+      "defense": 8,
+      "fuel": 90,
+      "ammo": 0,
+      "fuel_per_turn": 0,
+      "attack": {
+        "soft": 0,
+        "hard": 0,
+        "air": 0,
+        "naval": 0
+      },
+      "min_range": 1,
+      "max_range": 1,
+      "move_and_fire": true,
+      "can_capture": false,
+      "class": "supply truck",
+      "weapon": "None",
+      "weapons": [],
+      "supply": "ground",
+      "vision": 2
+    },
+    "Voyager KC2": {
+      "nation": "UK",
+      "category": "air",
+      "icon": "bomber",
+      "cost": 1020,
+      "target_class": "air",
+      "move_type": "air",
+      "movement": 12,
+      "hp": 90,
+      "defense": 15,
+      "fuel": 120,
+      "ammo": 0,
+      "fuel_per_turn": 5,
+      "attack": {
+        "soft": 0,
+        "hard": 0,
+        "air": 0,
+        "naval": 0
+      },
+      "min_range": 1,
+      "max_range": 1,
+      "move_and_fire": true,
+      "can_capture": false,
+      "class": "aerial refueling tanker",
+      "weapon": "None",
+      "weapons": [],
+      "supply": "air",
+      "vision": 4
+    },
+    "Merlin HC4": {
+      "nation": "UK",
+      "category": "air",
+      "icon": "rotary",
+      "cost": 510,
+      "target_class": "air",
+      "move_type": "air",
+      "movement": 9,
+      "hp": 90,
+      "defense": 22,
+      "fuel": 70,
+      "ammo": 6,
+      "fuel_per_turn": 4,
+      "attack": {
+        "soft": 34,
+        "hard": 8,
+        "air": 4,
+        "naval": 0
+      },
+      "min_range": 1,
+      "max_range": 1,
+      "move_and_fire": true,
+      "can_capture": false,
+      "class": "transport helicopter",
+      "weapon": "Door guns",
+      "weapons": [],
+      "transport": 1
+    },
+    "Chinook HC6": {
+      "nation": "UK",
+      "category": "air",
+      "icon": "rotary",
+      "cost": 630,
+      "target_class": "air",
+      "move_type": "air",
+      "movement": 8,
+      "hp": 110,
+      "defense": 20,
+      "fuel": 70,
+      "ammo": 6,
+      "fuel_per_turn": 4,
+      "attack": {
+        "soft": 34,
+        "hard": 8,
+        "air": 4,
+        "naval": 0
+      },
+      "min_range": 1,
+      "max_range": 1,
+      "move_and_fire": true,
+      "can_capture": false,
+      "class": "heavy transport helicopter",
+      "weapon": "Door guns",
+      "weapons": [],
+      "transport": 2
+    },
+    "Gazelle AH1": {
+      "nation": "UK",
+      "category": "air",
+      "icon": "rotary",
+      "cost": 360,
+      "target_class": "air",
+      "move_type": "air",
+      "movement": 11,
+      "hp": 75,
+      "defense": 24,
+      "fuel": 60,
+      "ammo": 6,
+      "fuel_per_turn": 3,
+      "attack": {
+        "soft": 40,
+        "hard": 12,
+        "air": 6,
+        "naval": 6
+      },
+      "min_range": 1,
+      "max_range": 1,
+      "move_and_fire": true,
+      "can_capture": false,
+      "class": "scout helicopter",
+      "weapon": ".50 cal / 20mm gun",
+      "weapons": [
+        {
+          "name": "Rocket pods",
+          "attack": {
+            "soft": 60,
+            "hard": 30
+          },
+          "ammo": 2,
+          "min_range": 1,
+          "max_range": 2
+        }
+      ],
+      "scout": true,
+      "vision": 7
+    },
+    "Shaanxi SX2190 Supply": {
+      "nation": "China",
+      "category": "ground",
+      "icon": "ifv",
+      "cost": 210,
+      "target_class": "soft",
+      "move_type": "wheeled",
+      "movement": 7,
+      "hp": 70,
+      "defense": 8,
+      "fuel": 90,
+      "ammo": 0,
+      "fuel_per_turn": 0,
+      "attack": {
+        "soft": 0,
+        "hard": 0,
+        "air": 0,
+        "naval": 0
+      },
+      "min_range": 1,
+      "max_range": 1,
+      "move_and_fire": true,
+      "can_capture": false,
+      "class": "supply truck",
+      "weapon": "None",
+      "weapons": [],
+      "supply": "ground",
+      "vision": 2
+    },
+    "YY-20A": {
+      "nation": "China",
+      "category": "air",
+      "icon": "bomber",
+      "cost": 980,
+      "target_class": "air",
+      "move_type": "air",
+      "movement": 11,
+      "hp": 90,
+      "defense": 15,
+      "fuel": 120,
+      "ammo": 0,
+      "fuel_per_turn": 5,
+      "attack": {
+        "soft": 0,
+        "hard": 0,
+        "air": 0,
+        "naval": 0
+      },
+      "min_range": 1,
+      "max_range": 1,
+      "move_and_fire": true,
+      "can_capture": false,
+      "class": "aerial refueling tanker",
+      "weapon": "None",
+      "weapons": [],
+      "supply": "air",
+      "vision": 4
+    },
+    "Z-20": {
+      "nation": "China",
+      "category": "air",
+      "icon": "rotary",
+      "cost": 490,
+      "target_class": "air",
+      "move_type": "air",
+      "movement": 9,
+      "hp": 90,
+      "defense": 22,
+      "fuel": 70,
+      "ammo": 6,
+      "fuel_per_turn": 4,
+      "attack": {
+        "soft": 34,
+        "hard": 8,
+        "air": 4,
+        "naval": 0
+      },
+      "min_range": 1,
+      "max_range": 1,
+      "move_and_fire": true,
+      "can_capture": false,
+      "class": "transport helicopter",
+      "weapon": "Door guns",
+      "weapons": [],
+      "transport": 1
+    },
+    "Z-8G": {
+      "nation": "China",
+      "category": "air",
+      "icon": "rotary",
+      "cost": 580,
+      "target_class": "air",
+      "move_type": "air",
+      "movement": 8,
+      "hp": 110,
+      "defense": 18,
+      "fuel": 70,
+      "ammo": 6,
+      "fuel_per_turn": 4,
+      "attack": {
+        "soft": 34,
+        "hard": 8,
+        "air": 4,
+        "naval": 0
+      },
+      "min_range": 1,
+      "max_range": 1,
+      "move_and_fire": true,
+      "can_capture": false,
+      "class": "heavy transport helicopter",
+      "weapon": "Door guns",
+      "weapons": [],
+      "transport": 2
+    },
+    "Z-11WB": {
+      "nation": "China",
+      "category": "air",
+      "icon": "rotary",
+      "cost": 370,
+      "target_class": "air",
+      "move_type": "air",
+      "movement": 11,
+      "hp": 75,
+      "defense": 24,
+      "fuel": 60,
+      "ammo": 6,
+      "fuel_per_turn": 3,
+      "attack": {
+        "soft": 40,
+        "hard": 12,
+        "air": 6,
+        "naval": 6
+      },
+      "min_range": 1,
+      "max_range": 1,
+      "move_and_fire": true,
+      "can_capture": false,
+      "class": "scout helicopter",
+      "weapon": ".50 cal / 20mm gun",
+      "weapons": [
+        {
+          "name": "AKD-9 ATGM",
+          "attack": {
+            "hard": 70,
+            "naval": 22
+          },
+          "ammo": 2,
+          "min_range": 1,
+          "max_range": 2
+        }
+      ],
+      "scout": true,
+      "vision": 7
+    },
+    "Type 73 Heavy Truck": {
+      "nation": "Japan",
+      "category": "ground",
+      "icon": "ifv",
+      "cost": 230,
+      "target_class": "soft",
+      "move_type": "wheeled",
+      "movement": 7,
+      "hp": 70,
+      "defense": 8,
+      "fuel": 90,
+      "ammo": 0,
+      "fuel_per_turn": 0,
+      "attack": {
+        "soft": 0,
+        "hard": 0,
+        "air": 0,
+        "naval": 0
+      },
+      "min_range": 1,
+      "max_range": 1,
+      "move_and_fire": true,
+      "can_capture": false,
+      "class": "supply truck",
+      "weapon": "None",
+      "weapons": [],
+      "supply": "ground",
+      "vision": 2
+    },
+    "KC-46A (JASDF)": {
+      "nation": "Japan",
+      "category": "air",
+      "icon": "bomber",
+      "cost": 1050,
+      "target_class": "air",
+      "move_type": "air",
+      "movement": 12,
+      "hp": 90,
+      "defense": 15,
+      "fuel": 120,
+      "ammo": 0,
+      "fuel_per_turn": 5,
+      "attack": {
+        "soft": 0,
+        "hard": 0,
+        "air": 0,
+        "naval": 0
+      },
+      "min_range": 1,
+      "max_range": 1,
+      "move_and_fire": true,
+      "can_capture": false,
+      "class": "aerial refueling tanker",
+      "weapon": "None",
+      "weapons": [],
+      "supply": "air",
+      "vision": 4
+    },
+    "UH-60JA": {
+      "nation": "Japan",
+      "category": "air",
+      "icon": "rotary",
+      "cost": 500,
+      "target_class": "air",
+      "move_type": "air",
+      "movement": 9,
+      "hp": 90,
+      "defense": 22,
+      "fuel": 70,
+      "ammo": 6,
+      "fuel_per_turn": 4,
+      "attack": {
+        "soft": 34,
+        "hard": 8,
+        "air": 4,
+        "naval": 0
+      },
+      "min_range": 1,
+      "max_range": 1,
+      "move_and_fire": true,
+      "can_capture": false,
+      "class": "transport helicopter",
+      "weapon": "Door guns",
+      "weapons": [],
+      "transport": 1
+    },
+    "CH-47JA": {
+      "nation": "Japan",
+      "category": "air",
+      "icon": "rotary",
+      "cost": 620,
+      "target_class": "air",
+      "move_type": "air",
+      "movement": 8,
+      "hp": 110,
+      "defense": 20,
+      "fuel": 70,
+      "ammo": 6,
+      "fuel_per_turn": 4,
+      "attack": {
+        "soft": 34,
+        "hard": 8,
+        "air": 4,
+        "naval": 0
+      },
+      "min_range": 1,
+      "max_range": 1,
+      "move_and_fire": true,
+      "can_capture": false,
+      "class": "heavy transport helicopter",
+      "weapon": "Door guns",
+      "weapons": [],
+      "transport": 2
+    },
+    "OH-1 Ninja": {
+      "nation": "Japan",
+      "category": "air",
+      "icon": "rotary",
+      "cost": 420,
+      "target_class": "air",
+      "move_type": "air",
+      "movement": 11,
+      "hp": 75,
+      "defense": 24,
+      "fuel": 60,
+      "ammo": 6,
+      "fuel_per_turn": 3,
+      "attack": {
+        "soft": 40,
+        "hard": 12,
+        "air": 6,
+        "naval": 6
+      },
+      "min_range": 1,
+      "max_range": 1,
+      "move_and_fire": true,
+      "can_capture": false,
+      "class": "scout helicopter",
+      "weapon": ".50 cal / 20mm gun",
+      "weapons": [
+        {
+          "name": "Type 91 Kai SAM",
+          "attack": {
+            "air": 46
+          },
+          "ammo": 2,
+          "min_range": 1,
+          "max_range": 2
+        }
+      ],
+      "scout": true,
+      "vision": 7
+    },
+    "TRM 10000 Supply": {
+      "nation": "France",
+      "category": "ground",
+      "icon": "ifv",
+      "cost": 220,
+      "target_class": "soft",
+      "move_type": "wheeled",
+      "movement": 7,
+      "hp": 70,
+      "defense": 8,
+      "fuel": 90,
+      "ammo": 0,
+      "fuel_per_turn": 0,
+      "attack": {
+        "soft": 0,
+        "hard": 0,
+        "air": 0,
+        "naval": 0
+      },
+      "min_range": 1,
+      "max_range": 1,
+      "move_and_fire": true,
+      "can_capture": false,
+      "class": "supply truck",
+      "weapon": "None",
+      "weapons": [],
+      "supply": "ground",
+      "vision": 2
+    },
+    "A330 Phenix": {
+      "nation": "France",
+      "category": "air",
+      "icon": "bomber",
+      "cost": 1030,
+      "target_class": "air",
+      "move_type": "air",
+      "movement": 12,
+      "hp": 90,
+      "defense": 15,
+      "fuel": 120,
+      "ammo": 0,
+      "fuel_per_turn": 5,
+      "attack": {
+        "soft": 0,
+        "hard": 0,
+        "air": 0,
+        "naval": 0
+      },
+      "min_range": 1,
+      "max_range": 1,
+      "move_and_fire": true,
+      "can_capture": false,
+      "class": "aerial refueling tanker",
+      "weapon": "None",
+      "weapons": [],
+      "supply": "air",
+      "vision": 4
+    },
+    "NH90 Caiman": {
+      "nation": "France",
+      "category": "air",
+      "icon": "rotary",
+      "cost": 500,
+      "target_class": "air",
+      "move_type": "air",
+      "movement": 9,
+      "hp": 90,
+      "defense": 22,
+      "fuel": 70,
+      "ammo": 6,
+      "fuel_per_turn": 4,
+      "attack": {
+        "soft": 34,
+        "hard": 8,
+        "air": 4,
+        "naval": 0
+      },
+      "min_range": 1,
+      "max_range": 1,
+      "move_and_fire": true,
+      "can_capture": false,
+      "class": "transport helicopter",
+      "weapon": "Door guns",
+      "weapons": [],
+      "transport": 1
+    },
+    "AS555 Fennec": {
+      "nation": "France",
+      "category": "air",
+      "icon": "rotary",
+      "cost": 380,
+      "target_class": "air",
+      "move_type": "air",
+      "movement": 11,
+      "hp": 75,
+      "defense": 24,
+      "fuel": 60,
+      "ammo": 6,
+      "fuel_per_turn": 3,
+      "attack": {
+        "soft": 40,
+        "hard": 12,
+        "air": 6,
+        "naval": 6
+      },
+      "min_range": 1,
+      "max_range": 1,
+      "move_and_fire": true,
+      "can_capture": false,
+      "class": "scout helicopter",
+      "weapon": ".50 cal / 20mm gun",
+      "weapons": [
+        {
+          "name": "Rocket pods",
+          "attack": {
+            "soft": 62,
+            "hard": 30
+          },
+          "ammo": 2,
+          "min_range": 1,
+          "max_range": 2
+        }
+      ],
+      "scout": true,
+      "vision": 7
+    },
+    "Jelcz 662 Supply": {
+      "nation": "Poland",
+      "category": "ground",
+      "icon": "ifv",
+      "cost": 220,
+      "target_class": "soft",
+      "move_type": "wheeled",
+      "movement": 7,
+      "hp": 70,
+      "defense": 8,
+      "fuel": 90,
+      "ammo": 0,
+      "fuel_per_turn": 0,
+      "attack": {
+        "soft": 0,
+        "hard": 0,
+        "air": 0,
+        "naval": 0
+      },
+      "min_range": 1,
+      "max_range": 1,
+      "move_and_fire": true,
+      "can_capture": false,
+      "class": "supply truck",
+      "weapon": "None",
+      "weapons": [],
+      "supply": "ground",
+      "vision": 2
+    },
+    "W-3 Sokol": {
+      "nation": "Poland",
+      "category": "air",
+      "icon": "rotary",
+      "cost": 450,
+      "target_class": "air",
+      "move_type": "air",
+      "movement": 9,
+      "hp": 90,
+      "defense": 22,
+      "fuel": 70,
+      "ammo": 6,
+      "fuel_per_turn": 4,
+      "attack": {
+        "soft": 34,
+        "hard": 8,
+        "air": 4,
+        "naval": 0
+      },
+      "min_range": 1,
+      "max_range": 1,
+      "move_and_fire": true,
+      "can_capture": false,
+      "class": "transport helicopter",
+      "weapon": "Door guns",
+      "weapons": [
+        {
+          "name": "Rocket pods",
+          "attack": {
+            "soft": 70,
+            "hard": 30
+          },
+          "ammo": 2,
+          "min_range": 1,
+          "max_range": 1
+        }
+      ],
+      "transport": 1
+    },
+    "SW-4 Puszczyk": {
+      "nation": "Poland",
+      "category": "air",
+      "icon": "rotary",
+      "cost": 340,
+      "target_class": "air",
+      "move_type": "air",
+      "movement": 11,
+      "hp": 75,
+      "defense": 24,
+      "fuel": 60,
+      "ammo": 6,
+      "fuel_per_turn": 3,
+      "attack": {
+        "soft": 40,
+        "hard": 12,
+        "air": 6,
+        "naval": 6
+      },
+      "min_range": 1,
+      "max_range": 1,
+      "move_and_fire": true,
+      "can_capture": false,
+      "class": "scout helicopter",
+      "weapon": ".50 cal / 20mm gun",
+      "weapons": [
+        {
+          "name": "Rocket pods",
+          "attack": {
+            "soft": 56,
+            "hard": 26
+          },
+          "ammo": 2,
+          "min_range": 1,
+          "max_range": 2
+        }
+      ],
+      "scout": true,
+      "vision": 7
+    },
+    "KrAZ-6322 Supply": {
+      "nation": "Ukraine",
+      "category": "ground",
+      "icon": "ifv",
+      "cost": 200,
+      "target_class": "soft",
+      "move_type": "wheeled",
+      "movement": 7,
+      "hp": 70,
+      "defense": 8,
+      "fuel": 90,
+      "ammo": 0,
+      "fuel_per_turn": 0,
+      "attack": {
+        "soft": 0,
+        "hard": 0,
+        "air": 0,
+        "naval": 0
+      },
+      "min_range": 1,
+      "max_range": 1,
+      "move_and_fire": true,
+      "can_capture": false,
+      "class": "supply truck",
+      "weapon": "None",
+      "weapons": [],
+      "supply": "ground",
+      "vision": 2
+    },
+    "Mi-8MSB-V": {
+      "nation": "Ukraine",
+      "category": "air",
+      "icon": "rotary",
+      "cost": 460,
+      "target_class": "air",
+      "move_type": "air",
+      "movement": 9,
+      "hp": 90,
+      "defense": 22,
+      "fuel": 70,
+      "ammo": 6,
+      "fuel_per_turn": 4,
+      "attack": {
+        "soft": 38,
+        "hard": 10,
+        "air": 4,
+        "naval": 0
+      },
+      "min_range": 1,
+      "max_range": 1,
+      "move_and_fire": true,
+      "can_capture": false,
+      "class": "transport helicopter",
+      "weapon": "Door guns",
+      "weapons": [
+        {
+          "name": "Rocket pods",
+          "attack": {
+            "soft": 70,
+            "hard": 30
+          },
+          "ammo": 2,
+          "min_range": 1,
+          "max_range": 1
+        }
+      ],
+      "transport": 1
+    },
+    "Mi-2MSB": {
+      "nation": "Ukraine",
+      "category": "air",
+      "icon": "rotary",
+      "cost": 330,
+      "target_class": "air",
+      "move_type": "air",
+      "movement": 11,
+      "hp": 75,
+      "defense": 24,
+      "fuel": 60,
+      "ammo": 6,
+      "fuel_per_turn": 3,
+      "attack": {
+        "soft": 40,
+        "hard": 12,
+        "air": 6,
+        "naval": 6
+      },
+      "min_range": 1,
+      "max_range": 1,
+      "move_and_fire": true,
+      "can_capture": false,
+      "class": "scout helicopter",
+      "weapon": ".50 cal / 20mm gun",
+      "weapons": [
+        {
+          "name": "Rocket pods",
+          "attack": {
+            "soft": 58,
+            "hard": 26
+          },
+          "ammo": 2,
+          "min_range": 1,
+          "max_range": 2
+        }
+      ],
+      "scout": true,
+      "vision": 7
+    },
+    "Actros Supply Truck": {
+      "nation": "Israel",
+      "category": "ground",
+      "icon": "ifv",
+      "cost": 230,
+      "target_class": "soft",
+      "move_type": "wheeled",
+      "movement": 7,
+      "hp": 70,
+      "defense": 8,
+      "fuel": 90,
+      "ammo": 0,
+      "fuel_per_turn": 0,
+      "attack": {
+        "soft": 0,
+        "hard": 0,
+        "air": 0,
+        "naval": 0
+      },
+      "min_range": 1,
+      "max_range": 1,
+      "move_and_fire": true,
+      "can_capture": false,
+      "class": "supply truck",
+      "weapon": "None",
+      "weapons": [],
+      "supply": "ground",
+      "vision": 2
+    },
+    "KC-707 Re'em": {
+      "nation": "Israel",
+      "category": "air",
+      "icon": "bomber",
+      "cost": 900,
+      "target_class": "air",
+      "move_type": "air",
+      "movement": 11,
+      "hp": 90,
+      "defense": 15,
+      "fuel": 120,
+      "ammo": 0,
+      "fuel_per_turn": 5,
+      "attack": {
+        "soft": 0,
+        "hard": 0,
+        "air": 0,
+        "naval": 0
+      },
+      "min_range": 1,
+      "max_range": 1,
+      "move_and_fire": true,
+      "can_capture": false,
+      "class": "aerial refueling tanker",
+      "weapon": "None",
+      "weapons": [],
+      "supply": "air",
+      "vision": 4
+    },
+    "UH-60 Yanshuf": {
+      "nation": "Israel",
+      "category": "air",
+      "icon": "rotary",
+      "cost": 500,
+      "target_class": "air",
+      "move_type": "air",
+      "movement": 9,
+      "hp": 90,
+      "defense": 22,
+      "fuel": 70,
+      "ammo": 6,
+      "fuel_per_turn": 4,
+      "attack": {
+        "soft": 34,
+        "hard": 8,
+        "air": 4,
+        "naval": 0
+      },
+      "min_range": 1,
+      "max_range": 1,
+      "move_and_fire": true,
+      "can_capture": false,
+      "class": "transport helicopter",
+      "weapon": "Door guns",
+      "weapons": [],
+      "transport": 1
+    },
+    "CH-53 Yasur": {
+      "nation": "Israel",
+      "category": "air",
+      "icon": "rotary",
+      "cost": 600,
+      "target_class": "air",
+      "move_type": "air",
+      "movement": 8,
+      "hp": 110,
+      "defense": 20,
+      "fuel": 70,
+      "ammo": 6,
+      "fuel_per_turn": 4,
+      "attack": {
+        "soft": 34,
+        "hard": 8,
+        "air": 4,
+        "naval": 0
+      },
+      "min_range": 1,
+      "max_range": 1,
+      "move_and_fire": true,
+      "can_capture": false,
+      "class": "heavy transport helicopter",
+      "weapon": "Door guns",
+      "weapons": [],
+      "transport": 2
+    },
+    "Bell 206 Saifan": {
+      "nation": "Israel",
+      "category": "air",
+      "icon": "rotary",
+      "cost": 340,
+      "target_class": "air",
+      "move_type": "air",
+      "movement": 11,
+      "hp": 75,
+      "defense": 24,
+      "fuel": 60,
+      "ammo": 6,
+      "fuel_per_turn": 3,
+      "attack": {
+        "soft": 40,
+        "hard": 12,
+        "air": 6,
+        "naval": 6
+      },
+      "min_range": 1,
+      "max_range": 1,
+      "move_and_fire": true,
+      "can_capture": false,
+      "class": "scout helicopter",
+      "weapon": ".50 cal / 20mm gun",
+      "weapons": [
+        {
+          "name": "Spike-ER",
+          "attack": {
+            "hard": 76,
+            "naval": 24
+          },
+          "ammo": 2,
+          "min_range": 1,
+          "max_range": 2
+        }
+      ],
+      "scout": true,
+      "vision": 7
+    },
+    "Zafar Supply Truck": {
+      "nation": "Iran",
+      "category": "ground",
+      "icon": "ifv",
+      "cost": 190,
+      "target_class": "soft",
+      "move_type": "wheeled",
+      "movement": 7,
+      "hp": 70,
+      "defense": 8,
+      "fuel": 90,
+      "ammo": 0,
+      "fuel_per_turn": 0,
+      "attack": {
+        "soft": 0,
+        "hard": 0,
+        "air": 0,
+        "naval": 0
+      },
+      "min_range": 1,
+      "max_range": 1,
+      "move_and_fire": true,
+      "can_capture": false,
+      "class": "supply truck",
+      "weapon": "None",
+      "weapons": [],
+      "supply": "ground",
+      "vision": 2
+    },
+    "Boeing 707 Tanker (IRIAF)": {
+      "nation": "Iran",
+      "category": "air",
+      "icon": "bomber",
+      "cost": 820,
+      "target_class": "air",
+      "move_type": "air",
+      "movement": 10,
+      "hp": 90,
+      "defense": 15,
+      "fuel": 120,
+      "ammo": 0,
+      "fuel_per_turn": 5,
+      "attack": {
+        "soft": 0,
+        "hard": 0,
+        "air": 0,
+        "naval": 0
+      },
+      "min_range": 1,
+      "max_range": 1,
+      "move_and_fire": true,
+      "can_capture": false,
+      "class": "aerial refueling tanker",
+      "weapon": "None",
+      "weapons": [],
+      "supply": "air",
+      "vision": 4
+    },
+    "Bell 214 Isfahan": {
+      "nation": "Iran",
+      "category": "air",
+      "icon": "rotary",
+      "cost": 420,
+      "target_class": "air",
+      "move_type": "air",
+      "movement": 9,
+      "hp": 90,
+      "defense": 22,
+      "fuel": 70,
+      "ammo": 6,
+      "fuel_per_turn": 4,
+      "attack": {
+        "soft": 34,
+        "hard": 8,
+        "air": 4,
+        "naval": 0
+      },
+      "min_range": 1,
+      "max_range": 1,
+      "move_and_fire": true,
+      "can_capture": false,
+      "class": "transport helicopter",
+      "weapon": "Door guns",
+      "weapons": [],
+      "transport": 1
+    },
+    "Shahed 285": {
+      "nation": "Iran",
+      "category": "air",
+      "icon": "rotary",
+      "cost": 340,
+      "target_class": "air",
+      "move_type": "air",
+      "movement": 11,
+      "hp": 75,
+      "defense": 24,
+      "fuel": 60,
+      "ammo": 6,
+      "fuel_per_turn": 3,
+      "attack": {
+        "soft": 40,
+        "hard": 12,
+        "air": 6,
+        "naval": 6
+      },
+      "min_range": 1,
+      "max_range": 1,
+      "move_and_fire": true,
+      "can_capture": false,
+      "class": "scout helicopter",
+      "weapon": ".50 cal / 20mm gun",
+      "weapons": [
+        {
+          "name": "Toophan ATGM",
+          "attack": {
+            "hard": 66,
+            "naval": 20
+          },
+          "ammo": 2,
+          "min_range": 1,
+          "max_range": 2
+        }
+      ],
+      "scout": true,
+      "vision": 7
+    },
+    "MAZ-6317 Supply": {
+      "nation": "Belarus",
+      "category": "ground",
+      "icon": "ifv",
+      "cost": 200,
+      "target_class": "soft",
+      "move_type": "wheeled",
+      "movement": 7,
+      "hp": 70,
+      "defense": 8,
+      "fuel": 90,
+      "ammo": 0,
+      "fuel_per_turn": 0,
+      "attack": {
+        "soft": 0,
+        "hard": 0,
+        "air": 0,
+        "naval": 0
+      },
+      "min_range": 1,
+      "max_range": 1,
+      "move_and_fire": true,
+      "can_capture": false,
+      "class": "supply truck",
+      "weapon": "None",
+      "weapons": [],
+      "supply": "ground",
+      "vision": 2
+    },
+    "Mi-8MTV-5": {
+      "nation": "Belarus",
+      "category": "air",
+      "icon": "rotary",
+      "cost": 460,
+      "target_class": "air",
+      "move_type": "air",
+      "movement": 9,
+      "hp": 90,
+      "defense": 22,
+      "fuel": 70,
+      "ammo": 6,
+      "fuel_per_turn": 4,
+      "attack": {
+        "soft": 38,
+        "hard": 10,
+        "air": 4,
+        "naval": 0
+      },
+      "min_range": 1,
+      "max_range": 1,
+      "move_and_fire": true,
+      "can_capture": false,
+      "class": "transport helicopter",
+      "weapon": "Door guns",
+      "weapons": [
+        {
+          "name": "Rocket pods",
+          "attack": {
+            "soft": 70,
+            "hard": 30
+          },
+          "ammo": 2,
+          "min_range": 1,
+          "max_range": 1
+        }
+      ],
+      "transport": 1
+    },
+    "Sungri-58 Supply": {
+      "nation": "North Korea",
+      "category": "ground",
+      "icon": "ifv",
+      "cost": 170,
+      "target_class": "soft",
+      "move_type": "wheeled",
+      "movement": 7,
+      "hp": 70,
+      "defense": 8,
+      "fuel": 90,
+      "ammo": 0,
+      "fuel_per_turn": 0,
+      "attack": {
+        "soft": 0,
+        "hard": 0,
+        "air": 0,
+        "naval": 0
+      },
+      "min_range": 1,
+      "max_range": 1,
+      "move_and_fire": true,
+      "can_capture": false,
+      "class": "supply truck",
+      "weapon": "None",
+      "weapons": [],
+      "supply": "ground",
+      "vision": 2
+    },
+    "KPA Mi-8T": {
+      "nation": "North Korea",
+      "category": "air",
+      "icon": "rotary",
+      "cost": 400,
+      "target_class": "air",
+      "move_type": "air",
+      "movement": 9,
+      "hp": 90,
+      "defense": 22,
+      "fuel": 70,
+      "ammo": 6,
+      "fuel_per_turn": 4,
+      "attack": {
+        "soft": 34,
+        "hard": 8,
+        "air": 4,
+        "naval": 0
+      },
+      "min_range": 1,
+      "max_range": 1,
+      "move_and_fire": true,
+      "can_capture": false,
+      "class": "transport helicopter",
+      "weapon": "Door guns",
+      "weapons": [
+        {
+          "name": "Rocket pods",
+          "attack": {
+            "soft": 70,
+            "hard": 30
+          },
+          "ammo": 2,
+          "min_range": 1,
+          "max_range": 1
+        }
+      ],
+      "transport": 1
+    },
+    "KPA MD 500": {
+      "nation": "North Korea",
+      "category": "air",
+      "icon": "rotary",
+      "cost": 320,
+      "target_class": "air",
+      "move_type": "air",
+      "movement": 11,
+      "hp": 75,
+      "defense": 24,
+      "fuel": 60,
+      "ammo": 6,
+      "fuel_per_turn": 3,
+      "attack": {
+        "soft": 40,
+        "hard": 12,
+        "air": 6,
+        "naval": 6
+      },
+      "min_range": 1,
+      "max_range": 1,
+      "move_and_fire": true,
+      "can_capture": false,
+      "class": "scout helicopter",
+      "weapon": ".50 cal / 20mm gun",
+      "weapons": [
+        {
+          "name": "AT-3 Sagger",
+          "attack": {
+            "hard": 56,
+            "naval": 18
+          },
+          "ammo": 2,
+          "min_range": 1,
+          "max_range": 2
+        }
+      ],
+      "scout": true,
+      "vision": 7
+    },
+    "Spruance-class Destroyer": {
+      "nation": "USA",
+      "category": "naval",
+      "icon": "naval",
+      "cost": 880,
+      "target_class": "naval",
+      "move_type": "naval",
+      "movement": 7,
+      "hp": 100,
+      "defense": 60,
+      "fuel": 99,
+      "ammo": 8,
+      "fuel_per_turn": 1,
+      "attack": {
+        "soft": 43,
+        "hard": 39,
+        "air": 34,
+        "naval": 50
+      },
+      "min_range": 1,
+      "max_range": 3,
+      "move_and_fire": true,
+      "can_capture": false,
+      "class": "destroyer",
+      "naval_class": "destroyer",
+      "year": 1975,
+      "weapon": "Naval gun",
+      "weapons": [
+        {
+          "name": "Sea Sparrow SAM",
+          "attack": {
+            "air": 70
+          },
+          "ammo": 3,
+          "min_range": 1,
+          "max_range": 3
+        },
+        {
+          "name": "Harpoon anti-ship",
+          "attack": {
+            "naval": 86
+          },
+          "ammo": 2,
+          "min_range": 2,
+          "max_range": 5
+        },
+        {
+          "name": "Tomahawk land attack",
+          "attack": {
+            "soft": 51,
+            "hard": 44
+          },
+          "ammo": 1,
+          "min_range": 2,
+          "max_range": 6
+        },
+        {
+          "name": "ASW torpedoes",
+          "attack": {
+            "naval": 39,
+            "sub": 66
+          },
+          "ammo": 2,
+          "min_range": 1,
+          "max_range": 1
+        }
+      ],
+      "sonar": 2
+    },
+    "Oliver Hazard Perry Frigate": {
+      "nation": "USA",
+      "category": "naval",
+      "icon": "naval",
+      "cost": 660,
+      "target_class": "naval",
+      "move_type": "naval",
+      "movement": 7,
+      "hp": 100,
+      "defense": 50,
+      "fuel": 99,
+      "ammo": 8,
+      "fuel_per_turn": 1,
+      "attack": {
+        "soft": 34,
+        "hard": 31,
+        "air": 28,
+        "naval": 41
+      },
+      "min_range": 1,
+      "max_range": 3,
+      "move_and_fire": true,
+      "can_capture": false,
+      "class": "frigate",
+      "naval_class": "frigate",
+      "year": 1977,
+      "weapon": "Naval gun",
+      "weapons": [
+        {
+          "name": "SM-1 Standard SAM",
+          "attack": {
+            "air": 60
+          },
+          "ammo": 3,
+          "min_range": 1,
+          "max_range": 3
+        },
+        {
+          "name": "Harpoon anti-ship",
+          "attack": {
+            "naval": 79
+          },
+          "ammo": 2,
+          "min_range": 2,
+          "max_range": 5
+        },
+        {
+          "name": "ASW torpedoes",
+          "attack": {
+            "naval": 45,
+            "sub": 76
+          },
+          "ammo": 2,
+          "min_range": 1,
+          "max_range": 1
+        }
+      ],
+      "sonar": 3
+    },
+    "Arleigh Burke Flight III": {
+      "nation": "USA",
+      "category": "naval",
+      "icon": "naval",
+      "cost": 1450,
+      "target_class": "naval",
+      "move_type": "naval",
+      "movement": 7,
+      "hp": 100,
+      "defense": 70,
+      "fuel": 99,
+      "ammo": 8,
+      "fuel_per_turn": 1,
+      "attack": {
+        "soft": 58,
+        "hard": 53,
+        "air": 47,
+        "naval": 68
+      },
+      "min_range": 1,
+      "max_range": 3,
+      "move_and_fire": true,
+      "can_capture": false,
+      "class": "destroyer",
+      "naval_class": "destroyer",
+      "year": 2023,
+      "weapon": "Naval gun",
+      "weapons": [
+        {
+          "name": "SM-6 Standard SAM",
+          "attack": {
+            "air": 95
+          },
+          "ammo": 3,
+          "min_range": 1,
+          "max_range": 3
+        },
+        {
+          "name": "Maritime Strike Tomahawk",
+          "attack": {
+            "naval": 117
+          },
+          "ammo": 2,
+          "min_range": 2,
+          "max_range": 5
+        },
+        {
+          "name": "Tomahawk land attack",
+          "attack": {
+            "soft": 70,
+            "hard": 60
+          },
+          "ammo": 1,
+          "min_range": 2,
+          "max_range": 6
+        },
+        {
+          "name": "ASW torpedoes",
+          "attack": {
+            "naval": 53,
+            "sub": 90
+          },
+          "ammo": 2,
+          "min_range": 1,
+          "max_range": 1
+        }
+      ],
+      "sonar": 2
+    },
+    "Constellation-class Frigate": {
+      "nation": "USA",
+      "category": "naval",
+      "icon": "naval",
+      "cost": 990,
+      "target_class": "naval",
+      "move_type": "naval",
+      "movement": 7,
+      "hp": 100,
+      "defense": 60,
+      "fuel": 99,
+      "ammo": 8,
+      "fuel_per_turn": 1,
+      "attack": {
+        "soft": 47,
+        "hard": 42,
+        "air": 38,
+        "naval": 55
+      },
+      "min_range": 1,
+      "max_range": 3,
+      "move_and_fire": true,
+      "can_capture": false,
+      "class": "frigate",
+      "naval_class": "frigate",
+      "year": 2029,
+      "weapon": "Naval gun",
+      "weapons": [
+        {
+          "name": "ESSM Block 2 SAM",
+          "attack": {
+            "air": 81
+          },
+          "ammo": 3,
+          "min_range": 1,
+          "max_range": 3
+        },
+        {
+          "name": "NSM anti-ship",
+          "attack": {
+            "naval": 107
+          },
+          "ammo": 2,
+          "min_range": 2,
+          "max_range": 5
+        },
+        {
+          "name": "NSM land attack",
+          "attack": {
+            "soft": 56,
+            "hard": 48
+          },
+          "ammo": 1,
+          "min_range": 2,
+          "max_range": 6
+        },
+        {
+          "name": "ASW torpedoes",
+          "attack": {
+            "naval": 61,
+            "sub": 104
+          },
+          "ammo": 2,
+          "min_range": 1,
+          "max_range": 1
+        }
+      ],
+      "sonar": 3
+    },
+    "Los Angeles-class Submarine": {
+      "nation": "USA",
+      "category": "naval",
+      "icon": "naval",
+      "cost": 1010,
+      "target_class": "naval",
+      "move_type": "naval",
+      "movement": 7,
+      "hp": 100,
+      "defense": 44,
+      "fuel": 99,
+      "ammo": 6,
+      "fuel_per_turn": 1,
+      "attack": {
+        "naval": 87,
+        "sub": 72
+      },
+      "min_range": 1,
+      "max_range": 1,
+      "move_and_fire": true,
+      "can_capture": false,
+      "class": "nuclear attack submarine",
+      "naval_class": "submarine",
+      "submarine": true,
+      "sonar": 3,
+      "year": 1976,
+      "weapon": "Mk 48 torpedoes",
+      "weapons": [
+        {
+          "name": "Harpoon (sub-launched)",
+          "attack": {
+            "naval": 78
+          },
+          "ammo": 2,
+          "min_range": 2,
+          "max_range": 4
+        },
+        {
+          "name": "Tomahawk land attack",
+          "attack": {
+            "soft": 47,
+            "hard": 41
+          },
+          "ammo": 1,
+          "min_range": 2,
+          "max_range": 6
+        }
       ]
+    },
+    "Virginia-class Submarine": {
+      "nation": "USA",
+      "category": "naval",
+      "icon": "naval",
+      "cost": 1650,
+      "target_class": "naval",
+      "move_type": "naval",
+      "movement": 7,
+      "hp": 100,
+      "defense": 49,
+      "fuel": 99,
+      "ammo": 6,
+      "fuel_per_turn": 1,
+      "attack": {
+        "naval": 103,
+        "sub": 85
+      },
+      "min_range": 1,
+      "max_range": 1,
+      "move_and_fire": true,
+      "can_capture": false,
+      "class": "nuclear attack submarine",
+      "naval_class": "submarine",
+      "submarine": true,
+      "sonar": 3,
+      "year": 2004,
+      "weapon": "Mk 48 ADCAP torpedoes",
+      "weapons": [
+        {
+          "name": "Maritime Strike Tomahawk",
+          "attack": {
+            "naval": 92
+          },
+          "ammo": 2,
+          "min_range": 2,
+          "max_range": 4
+        },
+        {
+          "name": "Tomahawk land attack",
+          "attack": {
+            "soft": 55,
+            "hard": 48
+          },
+          "ammo": 1,
+          "min_range": 2,
+          "max_range": 6
+        }
+      ]
+    },
+    "Nimitz-class Carrier": {
+      "nation": "USA",
+      "category": "naval",
+      "icon": "naval",
+      "cost": 3400,
+      "target_class": "naval",
+      "move_type": "naval",
+      "movement": 6,
+      "hp": 100,
+      "defense": 66,
+      "fuel": 99,
+      "ammo": 8,
+      "fuel_per_turn": 1,
+      "attack": {
+        "soft": 9,
+        "hard": 6,
+        "air": 37,
+        "naval": 14
+      },
+      "min_range": 1,
+      "max_range": 1,
+      "move_and_fire": true,
+      "can_capture": false,
+      "class": "aircraft carrier",
+      "naval_class": "carrier",
+      "carrier": 4,
+      "sonar": 1,
+      "year": 1975,
+      "weapon": "CIWS",
+      "weapons": [
+        {
+          "name": "Sea Sparrow SAM",
+          "attack": {
+            "air": 55
+          },
+          "ammo": 3,
+          "min_range": 1,
+          "max_range": 2
+        }
+      ]
+    },
+    "Gerald R. Ford-class Carrier": {
+      "nation": "USA",
+      "category": "naval",
+      "icon": "naval",
+      "cost": 3900,
+      "target_class": "naval",
+      "move_type": "naval",
+      "movement": 6,
+      "hp": 100,
+      "defense": 74,
+      "fuel": 99,
+      "ammo": 8,
+      "fuel_per_turn": 1,
+      "attack": {
+        "soft": 12,
+        "hard": 8,
+        "air": 48,
+        "naval": 18
+      },
+      "min_range": 1,
+      "max_range": 1,
+      "move_and_fire": true,
+      "can_capture": false,
+      "class": "aircraft carrier",
+      "naval_class": "carrier",
+      "carrier": 4,
+      "sonar": 1,
+      "year": 2017,
+      "weapon": "CIWS",
+      "weapons": [
+        {
+          "name": "ESSM SAM",
+          "attack": {
+            "air": 70
+          },
+          "ammo": 3,
+          "min_range": 1,
+          "max_range": 2
+        }
+      ]
+    },
+    "America-class Assault Ship": {
+      "nation": "USA",
+      "category": "naval",
+      "icon": "naval",
+      "cost": 2300,
+      "target_class": "naval",
+      "move_type": "naval",
+      "movement": 6,
+      "hp": 100,
+      "defense": 74,
+      "fuel": 99,
+      "ammo": 8,
+      "fuel_per_turn": 1,
+      "attack": {
+        "soft": 12,
+        "hard": 8,
+        "air": 48,
+        "naval": 18
+      },
+      "min_range": 1,
+      "max_range": 1,
+      "move_and_fire": true,
+      "can_capture": false,
+      "class": "amphibious assault ship",
+      "naval_class": "carrier",
+      "carrier": 2,
+      "sonar": 1,
+      "year": 2014,
+      "weapon": "CIWS",
+      "weapons": [
+        {
+          "name": "RAM SAM",
+          "attack": {
+            "air": 70
+          },
+          "ammo": 3,
+          "min_range": 1,
+          "max_range": 2
+        }
+      ]
+    },
+    "MH-60R Seahawk": {
+      "nation": "USA",
+      "category": "air",
+      "icon": "rotary",
+      "cost": 760,
+      "target_class": "air",
+      "move_type": "air",
+      "movement": 8,
+      "hp": 100,
+      "defense": 36,
+      "fuel": 60,
+      "ammo": 6,
+      "fuel_per_turn": 4,
+      "attack": {
+        "soft": 40,
+        "hard": 14,
+        "air": 6,
+        "naval": 22
+      },
+      "min_range": 1,
+      "max_range": 1,
+      "move_and_fire": true,
+      "can_capture": false,
+      "class": "naval helicopter",
+      "sonar": 3,
+      "year": 2006,
+      "naval_air": true,
+      "weapon": "Door gun",
+      "weapons": [
+        {
+          "name": "Mk 54 torpedoes",
+          "attack": {
+            "sub": 96,
+            "naval": 45
+          },
+          "ammo": 2,
+          "min_range": 1,
+          "max_range": 1
+        },
+        {
+          "name": "AGM-114 Hellfire (naval)",
+          "attack": {
+            "naval": 88,
+            "hard": 30
+          },
+          "ammo": 2,
+          "min_range": 1,
+          "max_range": 3
+        }
+      ]
+    },
+    "SH-60B Seahawk": {
+      "nation": "USA",
+      "category": "air",
+      "icon": "rotary",
+      "cost": 610,
+      "target_class": "air",
+      "move_type": "air",
+      "movement": 8,
+      "hp": 100,
+      "defense": 30,
+      "fuel": 60,
+      "ammo": 6,
+      "fuel_per_turn": 4,
+      "attack": {
+        "soft": 34,
+        "hard": 12,
+        "air": 5,
+        "naval": 18
+      },
+      "min_range": 1,
+      "max_range": 1,
+      "move_and_fire": true,
+      "can_capture": false,
+      "class": "naval helicopter",
+      "sonar": 3,
+      "year": 1984,
+      "naval_air": true,
+      "weapon": "Door gun",
+      "weapons": [
+        {
+          "name": "Mk 46 torpedoes",
+          "attack": {
+            "sub": 81,
+            "naval": 38
+          },
+          "ammo": 2,
+          "min_range": 1,
+          "max_range": 1
+        },
+        {
+          "name": "AGM-119 Penguin",
+          "attack": {
+            "naval": 74,
+            "hard": 25
+          },
+          "ammo": 2,
+          "min_range": 1,
+          "max_range": 3
+        }
+      ]
+    },
+    "Udaloy-class Destroyer": {
+      "nation": "Russia",
+      "category": "naval",
+      "icon": "naval",
+      "cost": 980,
+      "target_class": "naval",
+      "move_type": "naval",
+      "movement": 7,
+      "hp": 100,
+      "defense": 62,
+      "fuel": 99,
+      "ammo": 8,
+      "fuel_per_turn": 1,
+      "attack": {
+        "soft": 46,
+        "hard": 42,
+        "air": 37,
+        "naval": 54
+      },
+      "min_range": 1,
+      "max_range": 3,
+      "move_and_fire": true,
+      "can_capture": false,
+      "class": "destroyer",
+      "naval_class": "destroyer",
+      "year": 1980,
+      "weapon": "Naval gun",
+      "weapons": [
+        {
+          "name": "Kinzhal SAM",
+          "attack": {
+            "air": 76
+          },
+          "ammo": 3,
+          "min_range": 1,
+          "max_range": 3
+        },
+        {
+          "name": "Rastrub-B ASW missiles",
+          "attack": {
+            "naval": 42,
+            "sub": 71
+          },
+          "ammo": 2,
+          "min_range": 1,
+          "max_range": 1
+        }
+      ],
+      "sonar": 2
+    },
+    "Slava-class Cruiser": {
+      "nation": "Russia",
+      "category": "naval",
+      "icon": "naval",
+      "cost": 1400,
+      "target_class": "naval",
+      "move_type": "naval",
+      "movement": 6,
+      "hp": 100,
+      "defense": 70,
+      "fuel": 99,
+      "ammo": 8,
+      "fuel_per_turn": 1,
+      "attack": {
+        "soft": 52,
+        "hard": 47,
+        "air": 42,
+        "naval": 59
+      },
+      "min_range": 1,
+      "max_range": 3,
+      "move_and_fire": true,
+      "can_capture": false,
+      "class": "cruiser",
+      "naval_class": "cruiser",
+      "year": 1983,
+      "weapon": "Naval gun",
+      "weapons": [
+        {
+          "name": "S-300F Fort SAM",
+          "attack": {
+            "air": 83
+          },
+          "ammo": 3,
+          "min_range": 1,
+          "max_range": 3
+        },
+        {
+          "name": "P-1000 Vulkan anti-ship",
+          "attack": {
+            "naval": 106
+          },
+          "ammo": 2,
+          "min_range": 2,
+          "max_range": 5
+        },
+        {
+          "name": "ASW torpedoes",
+          "attack": {
+            "naval": 38,
+            "sub": 64
+          },
+          "ammo": 2,
+          "min_range": 1,
+          "max_range": 1
+        }
+      ],
+      "sonar": 2
+    },
+    "Admiral Gorshkov Frigate": {
+      "nation": "Russia",
+      "category": "naval",
+      "icon": "naval",
+      "cost": 920,
+      "target_class": "naval",
+      "move_type": "naval",
+      "movement": 7,
+      "hp": 100,
+      "defense": 58,
+      "fuel": 99,
+      "ammo": 8,
+      "fuel_per_turn": 1,
+      "attack": {
+        "soft": 44,
+        "hard": 40,
+        "air": 36,
+        "naval": 52
+      },
+      "min_range": 1,
+      "max_range": 3,
+      "move_and_fire": true,
+      "can_capture": false,
+      "class": "frigate",
+      "naval_class": "frigate",
+      "year": 2018,
+      "weapon": "Naval gun",
+      "weapons": [
+        {
+          "name": "Poliment-Redut SAM",
+          "attack": {
+            "air": 76
+          },
+          "ammo": 3,
+          "min_range": 1,
+          "max_range": 3
+        },
+        {
+          "name": "Zircon hypersonic",
+          "attack": {
+            "naval": 101
+          },
+          "ammo": 2,
+          "min_range": 2,
+          "max_range": 5
+        },
+        {
+          "name": "Kalibr land attack",
+          "attack": {
+            "soft": 53,
+            "hard": 46
+          },
+          "ammo": 1,
+          "min_range": 2,
+          "max_range": 6
+        },
+        {
+          "name": "ASW torpedoes",
+          "attack": {
+            "naval": 57,
+            "sub": 98
+          },
+          "ammo": 2,
+          "min_range": 1,
+          "max_range": 1
+        }
+      ],
+      "sonar": 3
+    },
+    "Kilo-class Submarine": {
+      "nation": "Russia",
+      "category": "naval",
+      "icon": "naval",
+      "cost": 690,
+      "target_class": "naval",
+      "move_type": "naval",
+      "movement": 5,
+      "hp": 100,
+      "defense": 40,
+      "fuel": 70,
+      "ammo": 6,
+      "fuel_per_turn": 2,
+      "attack": {
+        "naval": 87,
+        "sub": 72
+      },
+      "min_range": 1,
+      "max_range": 1,
+      "move_and_fire": true,
+      "can_capture": false,
+      "class": "diesel-electric submarine",
+      "naval_class": "submarine",
+      "submarine": true,
+      "sonar": 3,
+      "year": 1982,
+      "weapon": "53-65 torpedoes",
+      "weapons": []
+    },
+    "Akula-class Submarine": {
+      "nation": "Russia",
+      "category": "naval",
+      "icon": "naval",
+      "cost": 1120,
+      "target_class": "naval",
+      "move_type": "naval",
+      "movement": 7,
+      "hp": 100,
+      "defense": 46,
+      "fuel": 99,
+      "ammo": 6,
+      "fuel_per_turn": 1,
+      "attack": {
+        "naval": 94,
+        "sub": 77
+      },
+      "min_range": 1,
+      "max_range": 1,
+      "move_and_fire": true,
+      "can_capture": false,
+      "class": "nuclear attack submarine",
+      "naval_class": "submarine",
+      "submarine": true,
+      "sonar": 3,
+      "year": 1986,
+      "weapon": "65-76 torpedoes",
+      "weapons": [
+        {
+          "name": "Granat cruise missile",
+          "attack": {
+            "naval": 84
+          },
+          "ammo": 2,
+          "min_range": 2,
+          "max_range": 4
+        }
+      ]
+    },
+    "Yasen-M Submarine": {
+      "nation": "Russia",
+      "category": "naval",
+      "icon": "naval",
+      "cost": 1700,
+      "target_class": "naval",
+      "move_type": "naval",
+      "movement": 7,
+      "hp": 100,
+      "defense": 54,
+      "fuel": 99,
+      "ammo": 6,
+      "fuel_per_turn": 1,
+      "attack": {
+        "naval": 119,
+        "sub": 98
+      },
+      "min_range": 1,
+      "max_range": 1,
+      "move_and_fire": true,
+      "can_capture": false,
+      "class": "nuclear attack submarine",
+      "naval_class": "submarine",
+      "submarine": true,
+      "sonar": 3,
+      "year": 2021,
+      "weapon": "UGST torpedoes",
+      "weapons": [
+        {
+          "name": "Oniks anti-ship",
+          "attack": {
+            "naval": 106
+          },
+          "ammo": 2,
+          "min_range": 2,
+          "max_range": 4
+        },
+        {
+          "name": "Kalibr land attack",
+          "attack": {
+            "soft": 64,
+            "hard": 55
+          },
+          "ammo": 1,
+          "min_range": 2,
+          "max_range": 6
+        }
+      ]
+    },
+    "Admiral Kuznetsov": {
+      "nation": "Russia",
+      "category": "naval",
+      "icon": "naval",
+      "cost": 3000,
+      "target_class": "naval",
+      "move_type": "naval",
+      "movement": 6,
+      "hp": 100,
+      "defense": 71,
+      "fuel": 99,
+      "ammo": 8,
+      "fuel_per_turn": 1,
+      "attack": {
+        "soft": 11,
+        "hard": 7,
+        "air": 44,
+        "naval": 17
+      },
+      "min_range": 1,
+      "max_range": 1,
+      "move_and_fire": true,
+      "can_capture": false,
+      "class": "heavy aircraft cruiser",
+      "naval_class": "carrier",
+      "carrier": 3,
+      "sonar": 1,
+      "year": 1990,
+      "weapon": "CIWS",
+      "weapons": [
+        {
+          "name": "Kinzhal SAM",
+          "attack": {
+            "air": 64
+          },
+          "ammo": 3,
+          "min_range": 1,
+          "max_range": 2
+        },
+        {
+          "name": "P-700 Granit anti-ship",
+          "attack": {
+            "naval": 115
+          },
+          "ammo": 2,
+          "min_range": 2,
+          "max_range": 6
+        }
+      ]
+    },
+    "Ka-27PL Helix": {
+      "nation": "Russia",
+      "category": "air",
+      "icon": "rotary",
+      "cost": 610,
+      "target_class": "air",
+      "move_type": "air",
+      "movement": 8,
+      "hp": 100,
+      "defense": 30,
+      "fuel": 60,
+      "ammo": 6,
+      "fuel_per_turn": 4,
+      "attack": {
+        "soft": 34,
+        "hard": 12,
+        "air": 5,
+        "naval": 18
+      },
+      "min_range": 1,
+      "max_range": 1,
+      "move_and_fire": true,
+      "can_capture": false,
+      "class": "naval helicopter",
+      "sonar": 3,
+      "year": 1982,
+      "naval_air": true,
+      "weapon": "Door gun",
+      "weapons": [
+        {
+          "name": "APR-2 torpedoes",
+          "attack": {
+            "sub": 81,
+            "naval": 38
+          },
+          "ammo": 2,
+          "min_range": 1,
+          "max_range": 1
+        }
+      ]
+    },
+    "Ka-29 Helix-B": {
+      "nation": "Russia",
+      "category": "air",
+      "icon": "rotary",
+      "cost": 610,
+      "target_class": "air",
+      "move_type": "air",
+      "movement": 8,
+      "hp": 100,
+      "defense": 30,
+      "fuel": 60,
+      "ammo": 6,
+      "fuel_per_turn": 4,
+      "attack": {
+        "soft": 34,
+        "hard": 12,
+        "air": 5,
+        "naval": 18
+      },
+      "min_range": 1,
+      "max_range": 1,
+      "move_and_fire": true,
+      "can_capture": false,
+      "class": "naval assault helicopter",
+      "sonar": 3,
+      "year": 1985,
+      "naval_air": true,
+      "weapon": "9A622 gun pod",
+      "weapons": [
+        {
+          "name": "Depth charges",
+          "attack": {
+            "sub": 81,
+            "naval": 38
+          },
+          "ammo": 2,
+          "min_range": 1,
+          "max_range": 1
+        },
+        {
+          "name": "Kh-25 (naval)",
+          "attack": {
+            "naval": 74,
+            "hard": 25
+          },
+          "ammo": 2,
+          "min_range": 1,
+          "max_range": 3
+        }
+      ],
+      "transport": 1
+    },
+    "Su-33 Flanker-D": {
+      "nation": "Russia",
+      "category": "air",
+      "icon": "fixed_wing",
+      "cost": 880,
+      "target_class": "air",
+      "move_type": "air",
+      "movement": 12,
+      "hp": 100,
+      "defense": 47,
+      "fuel": 85,
+      "ammo": 6,
+      "fuel_per_turn": 7,
+      "attack": {
+        "soft": 11,
+        "hard": 7,
+        "air": 53,
+        "naval": 9
+      },
+      "min_range": 1,
+      "max_range": 1,
+      "move_and_fire": true,
+      "can_capture": false,
+      "class": "carrier fighter",
+      "weapon": "Internal cannon",
+      "weapons": [
+        {
+          "name": "R-77",
+          "attack": {
+            "air": 98
+          },
+          "ammo": 2,
+          "min_range": 1,
+          "max_range": 2
+        },
+        {
+          "name": "R-73",
+          "attack": {
+            "air": 89
+          },
+          "ammo": 2,
+          "min_range": 1,
+          "max_range": 1
+        },
+        {
+          "name": "Kh-38",
+          "attack": {
+            "hard": 16,
+            "naval": 17
+          },
+          "ammo": 2,
+          "min_range": 1,
+          "max_range": 1
+        },
+        {
+          "name": "KAB-500",
+          "attack": {
+            "soft": 22,
+            "hard": 12
+          },
+          "ammo": 2,
+          "min_range": 1,
+          "max_range": 1
+        }
+      ],
+      "carrier_ops": true,
+      "year": 1998
+    },
+    "MiG-29K": {
+      "nation": "Russia",
+      "category": "air",
+      "icon": "fixed_wing",
+      "cost": 930,
+      "target_class": "air",
+      "move_type": "air",
+      "movement": 12,
+      "hp": 100,
+      "defense": 41,
+      "fuel": 81,
+      "ammo": 6,
+      "fuel_per_turn": 7,
+      "attack": {
+        "soft": 13,
+        "hard": 9,
+        "air": 47,
+        "naval": 12
+      },
+      "min_range": 1,
+      "max_range": 1,
+      "move_and_fire": true,
+      "can_capture": false,
+      "class": "carrier fighter",
+      "weapon": "Internal cannon",
+      "weapons": [
+        {
+          "name": "R-27",
+          "attack": {
+            "air": 85
+          },
+          "ammo": 2,
+          "min_range": 1,
+          "max_range": 2
+        },
+        {
+          "name": "R-60",
+          "attack": {
+            "air": 78
+          },
+          "ammo": 2,
+          "min_range": 1,
+          "max_range": 1
+        },
+        {
+          "name": "Kh-25",
+          "attack": {
+            "hard": 20,
+            "naval": 20
+          },
+          "ammo": 2,
+          "min_range": 1,
+          "max_range": 1
+        },
+        {
+          "name": "FAB-250",
+          "attack": {
+            "soft": 26,
+            "hard": 16
+          },
+          "ammo": 2,
+          "min_range": 1,
+          "max_range": 1
+        }
+      ],
+      "carrier_ops": true,
+      "year": 2010
+    },
+    "Type 42 Destroyer": {
+      "nation": "UK",
+      "category": "naval",
+      "icon": "naval",
+      "cost": 880,
+      "target_class": "naval",
+      "move_type": "naval",
+      "movement": 7,
+      "hp": 100,
+      "defense": 60,
+      "fuel": 99,
+      "ammo": 8,
+      "fuel_per_turn": 1,
+      "attack": {
+        "soft": 43,
+        "hard": 39,
+        "air": 34,
+        "naval": 50
+      },
+      "min_range": 1,
+      "max_range": 3,
+      "move_and_fire": true,
+      "can_capture": false,
+      "class": "destroyer",
+      "naval_class": "destroyer",
+      "year": 1975,
+      "weapon": "Naval gun",
+      "weapons": [
+        {
+          "name": "Sea Dart SAM",
+          "attack": {
+            "air": 70
+          },
+          "ammo": 3,
+          "min_range": 1,
+          "max_range": 3
+        },
+        {
+          "name": "ASW torpedoes",
+          "attack": {
+            "naval": 39,
+            "sub": 66
+          },
+          "ammo": 2,
+          "min_range": 1,
+          "max_range": 1
+        }
+      ],
+      "sonar": 2
+    },
+    "Trafalgar-class Submarine": {
+      "nation": "UK",
+      "category": "naval",
+      "icon": "naval",
+      "cost": 1120,
+      "target_class": "naval",
+      "move_type": "naval",
+      "movement": 7,
+      "hp": 100,
+      "defense": 46,
+      "fuel": 99,
+      "ammo": 6,
+      "fuel_per_turn": 1,
+      "attack": {
+        "naval": 94,
+        "sub": 77
+      },
+      "min_range": 1,
+      "max_range": 1,
+      "move_and_fire": true,
+      "can_capture": false,
+      "class": "nuclear attack submarine",
+      "naval_class": "submarine",
+      "submarine": true,
+      "sonar": 3,
+      "year": 1983,
+      "weapon": "Spearfish torpedoes",
+      "weapons": [
+        {
+          "name": "Sub-Harpoon",
+          "attack": {
+            "naval": 84
+          },
+          "ammo": 2,
+          "min_range": 2,
+          "max_range": 4
+        },
+        {
+          "name": "Tomahawk land attack",
+          "attack": {
+            "soft": 50,
+            "hard": 44
+          },
+          "ammo": 1,
+          "min_range": 2,
+          "max_range": 6
+        }
+      ]
+    },
+    "Astute-class Submarine": {
+      "nation": "UK",
+      "category": "naval",
+      "icon": "naval",
+      "cost": 1600,
+      "target_class": "naval",
+      "move_type": "naval",
+      "movement": 7,
+      "hp": 100,
+      "defense": 52,
+      "fuel": 99,
+      "ammo": 6,
+      "fuel_per_turn": 1,
+      "attack": {
+        "naval": 112,
+        "sub": 92
+      },
+      "min_range": 1,
+      "max_range": 1,
+      "move_and_fire": true,
+      "can_capture": false,
+      "class": "nuclear attack submarine",
+      "naval_class": "submarine",
+      "submarine": true,
+      "sonar": 3,
+      "year": 2010,
+      "weapon": "Spearfish torpedoes",
+      "weapons": [
+        {
+          "name": "Tomahawk land attack",
+          "attack": {
+            "soft": 60,
+            "hard": 52
+          },
+          "ammo": 1,
+          "min_range": 2,
+          "max_range": 6
+        }
+      ]
+    },
+    "Invincible-class Carrier": {
+      "nation": "UK",
+      "category": "naval",
+      "icon": "naval",
+      "cost": 2100,
+      "target_class": "naval",
+      "move_type": "naval",
+      "movement": 6,
+      "hp": 100,
+      "defense": 68,
+      "fuel": 99,
+      "ammo": 8,
+      "fuel_per_turn": 1,
+      "attack": {
+        "soft": 10,
+        "hard": 7,
+        "air": 40,
+        "naval": 15
+      },
+      "min_range": 1,
+      "max_range": 1,
+      "move_and_fire": true,
+      "can_capture": false,
+      "class": "aircraft carrier",
+      "naval_class": "carrier",
+      "carrier": 2,
+      "sonar": 1,
+      "year": 1980,
+      "weapon": "CIWS",
+      "weapons": [
+        {
+          "name": "Sea Dart SAM",
+          "attack": {
+            "air": 59
+          },
+          "ammo": 3,
+          "min_range": 1,
+          "max_range": 2
+        }
+      ]
+    },
+    "Queen Elizabeth-class Carrier": {
+      "nation": "UK",
+      "category": "naval",
+      "icon": "naval",
+      "cost": 3500,
+      "target_class": "naval",
+      "move_type": "naval",
+      "movement": 6,
+      "hp": 100,
+      "defense": 74,
+      "fuel": 99,
+      "ammo": 8,
+      "fuel_per_turn": 1,
+      "attack": {
+        "soft": 12,
+        "hard": 8,
+        "air": 48,
+        "naval": 18
+      },
+      "min_range": 1,
+      "max_range": 1,
+      "move_and_fire": true,
+      "can_capture": false,
+      "class": "aircraft carrier",
+      "naval_class": "carrier",
+      "carrier": 3,
+      "sonar": 1,
+      "year": 2017,
+      "weapon": "CIWS",
+      "weapons": [
+        {
+          "name": "Phalanx CIWS",
+          "attack": {
+            "air": 70
+          },
+          "ammo": 3,
+          "min_range": 1,
+          "max_range": 2
+        }
+      ]
+    },
+    "Merlin HM2": {
+      "nation": "UK",
+      "category": "air",
+      "icon": "rotary",
+      "cost": 820,
+      "target_class": "air",
+      "move_type": "air",
+      "movement": 8,
+      "hp": 100,
+      "defense": 36,
+      "fuel": 60,
+      "ammo": 6,
+      "fuel_per_turn": 4,
+      "attack": {
+        "soft": 40,
+        "hard": 14,
+        "air": 6,
+        "naval": 22
+      },
+      "min_range": 1,
+      "max_range": 1,
+      "move_and_fire": true,
+      "can_capture": false,
+      "class": "naval helicopter",
+      "sonar": 3,
+      "year": 2014,
+      "naval_air": true,
+      "weapon": "Door gun",
+      "weapons": [
+        {
+          "name": "Sting Ray torpedoes",
+          "attack": {
+            "sub": 96,
+            "naval": 45
+          },
+          "ammo": 2,
+          "min_range": 1,
+          "max_range": 1
+        }
+      ]
+    },
+    "Wildcat HMA2": {
+      "nation": "UK",
+      "category": "air",
+      "icon": "rotary",
+      "cost": 760,
+      "target_class": "air",
+      "move_type": "air",
+      "movement": 8,
+      "hp": 100,
+      "defense": 36,
+      "fuel": 60,
+      "ammo": 6,
+      "fuel_per_turn": 4,
+      "attack": {
+        "soft": 40,
+        "hard": 14,
+        "air": 6,
+        "naval": 22
+      },
+      "min_range": 1,
+      "max_range": 1,
+      "move_and_fire": true,
+      "can_capture": false,
+      "class": "naval attack helicopter",
+      "sonar": 3,
+      "year": 2015,
+      "naval_air": true,
+      "weapon": "Door gun",
+      "weapons": [
+        {
+          "name": "Sting Ray torpedoes",
+          "attack": {
+            "sub": 96,
+            "naval": 45
+          },
+          "ammo": 2,
+          "min_range": 1,
+          "max_range": 1
+        },
+        {
+          "name": "Sea Venom anti-ship",
+          "attack": {
+            "naval": 88,
+            "hard": 30
+          },
+          "ammo": 2,
+          "min_range": 1,
+          "max_range": 3
+        }
+      ]
+    },
+    "Sea Harrier FA2": {
+      "nation": "UK",
+      "category": "air",
+      "icon": "fixed_wing",
+      "cost": 820,
+      "target_class": "air",
+      "move_type": "air",
+      "movement": 9,
+      "hp": 100,
+      "defense": 37,
+      "fuel": 81,
+      "ammo": 6,
+      "fuel_per_turn": 7,
+      "attack": {
+        "soft": 17,
+        "hard": 12,
+        "air": 9,
+        "naval": 11
+      },
+      "min_range": 1,
+      "max_range": 1,
+      "move_and_fire": true,
+      "can_capture": false,
+      "class": "STOVL carrier fighter",
+      "weapon": "Internal cannon",
+      "weapons": [
+        {
+          "name": "CRV7 rockets",
+          "attack": {
+            "soft": 29,
+            "hard": 17
+          },
+          "ammo": 2,
+          "min_range": 1,
+          "max_range": 1
+        },
+        {
+          "name": "Sea Eagle anti-ship",
+          "attack": {
+            "hard": 27,
+            "naval": 24
+          },
+          "ammo": 2,
+          "min_range": 1,
+          "max_range": 1
+        },
+        {
+          "name": "1000 lb bombs",
+          "attack": {
+            "soft": 34,
+            "hard": 21
+          },
+          "ammo": 2,
+          "min_range": 1,
+          "max_range": 1
+        },
+        {
+          "name": "AIM-120 AMRAAM",
+          "attack": {
+            "air": 28
+          },
+          "ammo": 1,
+          "min_range": 1,
+          "max_range": 1
+        }
+      ],
+      "carrier_ops": true,
+      "year": 1993
+    },
+    "Type 051 Luda Destroyer": {
+      "nation": "China",
+      "category": "naval",
+      "icon": "naval",
+      "cost": 880,
+      "target_class": "naval",
+      "move_type": "naval",
+      "movement": 7,
+      "hp": 100,
+      "defense": 60,
+      "fuel": 99,
+      "ammo": 8,
+      "fuel_per_turn": 1,
+      "attack": {
+        "soft": 43,
+        "hard": 39,
+        "air": 34,
+        "naval": 50
+      },
+      "min_range": 1,
+      "max_range": 3,
+      "move_and_fire": true,
+      "can_capture": false,
+      "class": "destroyer",
+      "naval_class": "destroyer",
+      "year": 1971,
+      "weapon": "Naval gun",
+      "weapons": [
+        {
+          "name": "HY-2 anti-ship",
+          "attack": {
+            "naval": 86
+          },
+          "ammo": 2,
+          "min_range": 2,
+          "max_range": 5
+        },
+        {
+          "name": "Depth charges",
+          "attack": {
+            "naval": 39,
+            "sub": 66
+          },
+          "ammo": 2,
+          "min_range": 1,
+          "max_range": 1
+        }
+      ],
+      "sonar": 2
+    },
+    "Type 054A Frigate": {
+      "nation": "China",
+      "category": "naval",
+      "icon": "naval",
+      "cost": 920,
+      "target_class": "naval",
+      "move_type": "naval",
+      "movement": 7,
+      "hp": 100,
+      "defense": 58,
+      "fuel": 99,
+      "ammo": 8,
+      "fuel_per_turn": 1,
+      "attack": {
+        "soft": 44,
+        "hard": 40,
+        "air": 36,
+        "naval": 52
+      },
+      "min_range": 1,
+      "max_range": 3,
+      "move_and_fire": true,
+      "can_capture": false,
+      "class": "frigate",
+      "naval_class": "frigate",
+      "year": 2008,
+      "weapon": "Naval gun",
+      "weapons": [
+        {
+          "name": "HHQ-16 SAM",
+          "attack": {
+            "air": 76
+          },
+          "ammo": 3,
+          "min_range": 1,
+          "max_range": 3
+        },
+        {
+          "name": "YJ-83 anti-ship",
+          "attack": {
+            "naval": 101
+          },
+          "ammo": 2,
+          "min_range": 2,
+          "max_range": 5
+        },
+        {
+          "name": "ASW torpedoes",
+          "attack": {
+            "naval": 57,
+            "sub": 98
+          },
+          "ammo": 2,
+          "min_range": 1,
+          "max_range": 1
+        }
+      ],
+      "sonar": 3
+    },
+    "Type 035 Ming Submarine": {
+      "nation": "China",
+      "category": "naval",
+      "icon": "naval",
+      "cost": 620,
+      "target_class": "naval",
+      "move_type": "naval",
+      "movement": 5,
+      "hp": 100,
+      "defense": 38,
+      "fuel": 70,
+      "ammo": 6,
+      "fuel_per_turn": 2,
+      "attack": {
+        "naval": 81,
+        "sub": 67
+      },
+      "min_range": 1,
+      "max_range": 1,
+      "move_and_fire": true,
+      "can_capture": false,
+      "class": "diesel-electric submarine",
+      "naval_class": "submarine",
+      "submarine": true,
+      "sonar": 3,
+      "year": 1974,
+      "weapon": "Yu-4 torpedoes",
+      "weapons": []
+    },
+    "Type 039A Yuan Submarine": {
+      "nation": "China",
+      "category": "naval",
+      "icon": "naval",
+      "cost": 860,
+      "target_class": "naval",
+      "move_type": "naval",
+      "movement": 5,
+      "hp": 100,
+      "defense": 46,
+      "fuel": 70,
+      "ammo": 6,
+      "fuel_per_turn": 2,
+      "attack": {
+        "naval": 104,
+        "sub": 86
+      },
+      "min_range": 1,
+      "max_range": 1,
+      "move_and_fire": true,
+      "can_capture": false,
+      "class": "diesel-electric submarine",
+      "naval_class": "submarine",
+      "submarine": true,
+      "sonar": 3,
+      "year": 2006,
+      "weapon": "Yu-6 torpedoes",
+      "weapons": [
+        {
+          "name": "YJ-18 (sub-launched)",
+          "attack": {
+            "naval": 100
+          },
+          "ammo": 2,
+          "min_range": 2,
+          "max_range": 4
+        }
+      ]
+    },
+    "Type 093 Shang Submarine": {
+      "nation": "China",
+      "category": "naval",
+      "icon": "naval",
+      "cost": 1400,
+      "target_class": "naval",
+      "move_type": "naval",
+      "movement": 7,
+      "hp": 100,
+      "defense": 52,
+      "fuel": 99,
+      "ammo": 6,
+      "fuel_per_turn": 1,
+      "attack": {
+        "naval": 112,
+        "sub": 92
+      },
+      "min_range": 1,
+      "max_range": 1,
+      "move_and_fire": true,
+      "can_capture": false,
+      "class": "nuclear attack submarine",
+      "naval_class": "submarine",
+      "submarine": true,
+      "sonar": 3,
+      "year": 2006,
+      "weapon": "Yu-6 torpedoes",
+      "weapons": [
+        {
+          "name": "YJ-18 (sub-launched)",
+          "attack": {
+            "naval": 100
+          },
+          "ammo": 2,
+          "min_range": 2,
+          "max_range": 4
+        },
+        {
+          "name": "CJ-10 land attack",
+          "attack": {
+            "soft": 60,
+            "hard": 52
+          },
+          "ammo": 1,
+          "min_range": 2,
+          "max_range": 6
+        }
+      ]
+    },
+    "Liaoning": {
+      "nation": "China",
+      "category": "naval",
+      "icon": "naval",
+      "cost": 2900,
+      "target_class": "naval",
+      "move_type": "naval",
+      "movement": 6,
+      "hp": 100,
+      "defense": 74,
+      "fuel": 99,
+      "ammo": 8,
+      "fuel_per_turn": 1,
+      "attack": {
+        "soft": 12,
+        "hard": 8,
+        "air": 48,
+        "naval": 18
+      },
+      "min_range": 1,
+      "max_range": 1,
+      "move_and_fire": true,
+      "can_capture": false,
+      "class": "aircraft carrier",
+      "naval_class": "carrier",
+      "carrier": 3,
+      "sonar": 1,
+      "year": 2012,
+      "weapon": "CIWS",
+      "weapons": [
+        {
+          "name": "HHQ-10 SAM",
+          "attack": {
+            "air": 70
+          },
+          "ammo": 3,
+          "min_range": 1,
+          "max_range": 2
+        }
+      ]
+    },
+    "Shandong": {
+      "nation": "China",
+      "category": "naval",
+      "icon": "naval",
+      "cost": 3100,
+      "target_class": "naval",
+      "move_type": "naval",
+      "movement": 6,
+      "hp": 100,
+      "defense": 74,
+      "fuel": 99,
+      "ammo": 8,
+      "fuel_per_turn": 1,
+      "attack": {
+        "soft": 12,
+        "hard": 8,
+        "air": 48,
+        "naval": 18
+      },
+      "min_range": 1,
+      "max_range": 1,
+      "move_and_fire": true,
+      "can_capture": false,
+      "class": "aircraft carrier",
+      "naval_class": "carrier",
+      "carrier": 3,
+      "sonar": 1,
+      "year": 2019,
+      "weapon": "CIWS",
+      "weapons": [
+        {
+          "name": "HHQ-10 SAM",
+          "attack": {
+            "air": 70
+          },
+          "ammo": 3,
+          "min_range": 1,
+          "max_range": 2
+        }
+      ]
+    },
+    "Fujian": {
+      "nation": "China",
+      "category": "naval",
+      "icon": "naval",
+      "cost": 3700,
+      "target_class": "naval",
+      "move_type": "naval",
+      "movement": 6,
+      "hp": 100,
+      "defense": 76,
+      "fuel": 99,
+      "ammo": 8,
+      "fuel_per_turn": 1,
+      "attack": {
+        "soft": 13,
+        "hard": 8,
+        "air": 51,
+        "naval": 19
+      },
+      "min_range": 1,
+      "max_range": 1,
+      "move_and_fire": true,
+      "can_capture": false,
+      "class": "aircraft carrier",
+      "naval_class": "carrier",
+      "carrier": 4,
+      "sonar": 1,
+      "year": 2024,
+      "weapon": "CIWS",
+      "weapons": [
+        {
+          "name": "HHQ-10 SAM",
+          "attack": {
+            "air": 74
+          },
+          "ammo": 3,
+          "min_range": 1,
+          "max_range": 2
+        }
+      ]
+    },
+    "Z-9C": {
+      "nation": "China",
+      "category": "air",
+      "icon": "rotary",
+      "cost": 580,
+      "target_class": "air",
+      "move_type": "air",
+      "movement": 8,
+      "hp": 100,
+      "defense": 33,
+      "fuel": 60,
+      "ammo": 6,
+      "fuel_per_turn": 4,
+      "attack": {
+        "soft": 37,
+        "hard": 13,
+        "air": 6,
+        "naval": 20
+      },
+      "min_range": 1,
+      "max_range": 1,
+      "move_and_fire": true,
+      "can_capture": false,
+      "class": "naval attack helicopter",
+      "sonar": 3,
+      "year": 2000,
+      "naval_air": true,
+      "weapon": "Door gun",
+      "weapons": [
+        {
+          "name": "Yu-7 torpedoes",
+          "attack": {
+            "sub": 88,
+            "naval": 41
+          },
+          "ammo": 2,
+          "min_range": 1,
+          "max_range": 1
+        },
+        {
+          "name": "TL-10 anti-ship",
+          "attack": {
+            "naval": 81,
+            "hard": 28
+          },
+          "ammo": 2,
+          "min_range": 1,
+          "max_range": 3
+        }
+      ]
+    },
+    "Z-18F": {
+      "nation": "China",
+      "category": "air",
+      "icon": "rotary",
+      "cost": 880,
+      "target_class": "air",
+      "move_type": "air",
+      "movement": 8,
+      "hp": 100,
+      "defense": 36,
+      "fuel": 60,
+      "ammo": 6,
+      "fuel_per_turn": 4,
+      "attack": {
+        "soft": 40,
+        "hard": 14,
+        "air": 6,
+        "naval": 22
+      },
+      "min_range": 1,
+      "max_range": 1,
+      "move_and_fire": true,
+      "can_capture": false,
+      "class": "naval helicopter",
+      "sonar": 3,
+      "year": 2018,
+      "naval_air": true,
+      "weapon": "Door gun",
+      "weapons": [
+        {
+          "name": "Yu-11 torpedoes",
+          "attack": {
+            "sub": 96,
+            "naval": 45
+          },
+          "ammo": 2,
+          "min_range": 1,
+          "max_range": 1
+        }
+      ]
+    },
+    "J-15 Flying Shark": {
+      "nation": "China",
+      "category": "air",
+      "icon": "fixed_wing",
+      "cost": 1010,
+      "target_class": "air",
+      "move_type": "air",
+      "movement": 12,
+      "hp": 100,
+      "defense": 48,
+      "fuel": 80,
+      "ammo": 6,
+      "fuel_per_turn": 7,
+      "attack": {
+        "soft": 19,
+        "hard": 13,
+        "air": 31,
+        "naval": 16
+      },
+      "min_range": 1,
+      "max_range": 1,
+      "move_and_fire": true,
+      "can_capture": false,
+      "class": "carrier fighter",
+      "weapon": "Internal cannon",
+      "weapons": [
+        {
+          "name": "PL-15",
+          "attack": {
+            "air": 56
+          },
+          "ammo": 2,
+          "min_range": 1,
+          "max_range": 2
+        },
+        {
+          "name": "PL-10",
+          "attack": {
+            "air": 51
+          },
+          "ammo": 2,
+          "min_range": 1,
+          "max_range": 1
+        },
+        {
+          "name": "KD-88",
+          "attack": {
+            "hard": 29,
+            "naval": 27
+          },
+          "ammo": 2,
+          "min_range": 1,
+          "max_range": 1
+        },
+        {
+          "name": "LS-6",
+          "attack": {
+            "soft": 38,
+            "hard": 23
+          },
+          "ammo": 2,
+          "min_range": 1,
+          "max_range": 1
+        }
+      ],
+      "carrier_ops": true,
+      "year": 2013
+    },
+    "J-35": {
+      "nation": "China",
+      "category": "air",
+      "icon": "fixed_wing",
+      "cost": 1440,
+      "target_class": "air",
+      "move_type": "air",
+      "movement": 12,
+      "hp": 100,
+      "defense": 62,
+      "fuel": 80,
+      "ammo": 6,
+      "fuel_per_turn": 7,
+      "attack": {
+        "soft": 18,
+        "hard": 13,
+        "air": 68,
+        "naval": 15
+      },
+      "min_range": 1,
+      "max_range": 1,
+      "move_and_fire": true,
+      "can_capture": false,
+      "vision": 5,
+      "class": "stealth carrier fighter",
+      "weapon": "Internal cannon",
+      "weapons": [
+        {
+          "name": "PL-15",
+          "attack": {
+            "air": 124
+          },
+          "ammo": 2,
+          "min_range": 1,
+          "max_range": 2
+        },
+        {
+          "name": "PL-10",
+          "attack": {
+            "air": 113
+          },
+          "ammo": 2,
+          "min_range": 1,
+          "max_range": 1
+        },
+        {
+          "name": "KD-88",
+          "attack": {
+            "hard": 28,
+            "naval": 28
+          },
+          "ammo": 2,
+          "min_range": 1,
+          "max_range": 1
+        },
+        {
+          "name": "LS-6",
+          "attack": {
+            "soft": 36,
+            "hard": 21
+          },
+          "ammo": 2,
+          "min_range": 1,
+          "max_range": 1
+        }
+      ],
+      "carrier_ops": true,
+      "year": 2026
+    },
+    "Hatsuyuki-class Destroyer": {
+      "nation": "Japan",
+      "category": "naval",
+      "icon": "naval",
+      "cost": 980,
+      "target_class": "naval",
+      "move_type": "naval",
+      "movement": 7,
+      "hp": 100,
+      "defense": 62,
+      "fuel": 99,
+      "ammo": 8,
+      "fuel_per_turn": 1,
+      "attack": {
+        "soft": 46,
+        "hard": 42,
+        "air": 37,
+        "naval": 54
+      },
+      "min_range": 1,
+      "max_range": 3,
+      "move_and_fire": true,
+      "can_capture": false,
+      "class": "destroyer",
+      "naval_class": "destroyer",
+      "year": 1982,
+      "weapon": "Naval gun",
+      "weapons": [
+        {
+          "name": "Sea Sparrow SAM",
+          "attack": {
+            "air": 76
+          },
+          "ammo": 3,
+          "min_range": 1,
+          "max_range": 3
+        },
+        {
+          "name": "Harpoon anti-ship",
+          "attack": {
+            "naval": 92
+          },
+          "ammo": 2,
+          "min_range": 2,
+          "max_range": 5
+        },
+        {
+          "name": "ASW torpedoes",
+          "attack": {
+            "naval": 42,
+            "sub": 71
+          },
+          "ammo": 2,
+          "min_range": 1,
+          "max_range": 1
+        }
+      ],
+      "sonar": 2
+    },
+    "Akizuki-class Destroyer": {
+      "nation": "Japan",
+      "category": "naval",
+      "icon": "naval",
+      "cost": 1220,
+      "target_class": "naval",
+      "move_type": "naval",
+      "movement": 7,
+      "hp": 100,
+      "defense": 68,
+      "fuel": 99,
+      "ammo": 8,
+      "fuel_per_turn": 1,
+      "attack": {
+        "soft": 55,
+        "hard": 50,
+        "air": 44,
+        "naval": 64
+      },
+      "min_range": 1,
+      "max_range": 3,
+      "move_and_fire": true,
+      "can_capture": false,
+      "class": "destroyer",
+      "naval_class": "destroyer",
+      "year": 2012,
+      "weapon": "Naval gun",
+      "weapons": [
+        {
+          "name": "ESSM SAM",
+          "attack": {
+            "air": 90
+          },
+          "ammo": 3,
+          "min_range": 1,
+          "max_range": 3
+        },
+        {
+          "name": "Type 90 SSM anti-ship",
+          "attack": {
+            "naval": 110
+          },
+          "ammo": 2,
+          "min_range": 2,
+          "max_range": 5
+        },
+        {
+          "name": "ASW torpedoes",
+          "attack": {
+            "naval": 50,
+            "sub": 85
+          },
+          "ammo": 2,
+          "min_range": 1,
+          "max_range": 1
+        }
+      ],
+      "sonar": 2
+    },
+    "Oyashio-class Submarine": {
+      "nation": "Japan",
+      "category": "naval",
+      "icon": "naval",
+      "cost": 770,
+      "target_class": "naval",
+      "move_type": "naval",
+      "movement": 5,
+      "hp": 100,
+      "defense": 43,
+      "fuel": 70,
+      "ammo": 6,
+      "fuel_per_turn": 2,
+      "attack": {
+        "naval": 96,
+        "sub": 79
+      },
+      "min_range": 1,
+      "max_range": 1,
+      "move_and_fire": true,
+      "can_capture": false,
+      "class": "diesel-electric submarine",
+      "naval_class": "submarine",
+      "submarine": true,
+      "sonar": 3,
+      "year": 1998,
+      "weapon": "Type 89 torpedoes",
+      "weapons": [
+        {
+          "name": "Sub-Harpoon",
+          "attack": {
+            "naval": 92
+          },
+          "ammo": 2,
+          "min_range": 2,
+          "max_range": 4
+        }
+      ]
+    },
+    "Soryu-class Submarine": {
+      "nation": "Japan",
+      "category": "naval",
+      "icon": "naval",
+      "cost": 860,
+      "target_class": "naval",
+      "move_type": "naval",
+      "movement": 5,
+      "hp": 100,
+      "defense": 46,
+      "fuel": 70,
+      "ammo": 6,
+      "fuel_per_turn": 2,
+      "attack": {
+        "naval": 104,
+        "sub": 86
+      },
+      "min_range": 1,
+      "max_range": 1,
+      "move_and_fire": true,
+      "can_capture": false,
+      "class": "diesel-electric submarine",
+      "naval_class": "submarine",
+      "submarine": true,
+      "sonar": 3,
+      "year": 2009,
+      "weapon": "Type 89 torpedoes",
+      "weapons": [
+        {
+          "name": "Sub-Harpoon",
+          "attack": {
+            "naval": 100
+          },
+          "ammo": 2,
+          "min_range": 2,
+          "max_range": 4
+        }
+      ]
+    },
+    "Taigei-class Submarine": {
+      "nation": "Japan",
+      "category": "naval",
+      "icon": "naval",
+      "cost": 1050,
+      "target_class": "naval",
+      "move_type": "naval",
+      "movement": 5,
+      "hp": 100,
+      "defense": 48,
+      "fuel": 70,
+      "ammo": 6,
+      "fuel_per_turn": 2,
+      "attack": {
+        "naval": 110,
+        "sub": 91
+      },
+      "min_range": 1,
+      "max_range": 1,
+      "move_and_fire": true,
+      "can_capture": false,
+      "class": "diesel-electric submarine",
+      "naval_class": "submarine",
+      "submarine": true,
+      "sonar": 3,
+      "year": 2022,
+      "weapon": "Type 18 torpedoes",
+      "weapons": [
+        {
+          "name": "Sub-Harpoon",
+          "attack": {
+            "naval": 106
+          },
+          "ammo": 2,
+          "min_range": 2,
+          "max_range": 4
+        }
+      ]
+    },
+    "Izumo-class Carrier": {
+      "nation": "Japan",
+      "category": "naval",
+      "icon": "naval",
+      "cost": 2400,
+      "target_class": "naval",
+      "move_type": "naval",
+      "movement": 6,
+      "hp": 100,
+      "defense": 74,
+      "fuel": 99,
+      "ammo": 8,
+      "fuel_per_turn": 1,
+      "attack": {
+        "soft": 12,
+        "hard": 8,
+        "air": 48,
+        "naval": 18
+      },
+      "min_range": 1,
+      "max_range": 1,
+      "move_and_fire": true,
+      "can_capture": false,
+      "class": "helicopter destroyer (F-35B capable)",
+      "naval_class": "carrier",
+      "carrier": 2,
+      "sonar": 1,
+      "year": 2015,
+      "weapon": "CIWS",
+      "weapons": [
+        {
+          "name": "SeaRAM",
+          "attack": {
+            "air": 70
+          },
+          "ammo": 3,
+          "min_range": 1,
+          "max_range": 2
+        }
+      ]
+    },
+    "SH-60K": {
+      "nation": "Japan",
+      "category": "air",
+      "icon": "rotary",
+      "cost": 760,
+      "target_class": "air",
+      "move_type": "air",
+      "movement": 8,
+      "hp": 100,
+      "defense": 36,
+      "fuel": 60,
+      "ammo": 6,
+      "fuel_per_turn": 4,
+      "attack": {
+        "soft": 40,
+        "hard": 14,
+        "air": 6,
+        "naval": 22
+      },
+      "min_range": 1,
+      "max_range": 1,
+      "move_and_fire": true,
+      "can_capture": false,
+      "class": "naval attack helicopter",
+      "sonar": 3,
+      "year": 2005,
+      "naval_air": true,
+      "weapon": "Door gun",
+      "weapons": [
+        {
+          "name": "Type 97 torpedoes",
+          "attack": {
+            "sub": 96,
+            "naval": 45
+          },
+          "ammo": 2,
+          "min_range": 1,
+          "max_range": 1
+        },
+        {
+          "name": "AGM-114 Hellfire (naval)",
+          "attack": {
+            "naval": 88,
+            "hard": 30
+          },
+          "ammo": 2,
+          "min_range": 1,
+          "max_range": 3
+        }
+      ]
+    },
+    "F-35B (JMSDF)": {
+      "nation": "Japan",
+      "category": "air",
+      "icon": "fixed_wing",
+      "cost": 1670,
+      "target_class": "air",
+      "move_type": "air",
+      "movement": 12,
+      "hp": 100,
+      "defense": 62,
+      "fuel": 80,
+      "ammo": 6,
+      "fuel_per_turn": 7,
+      "attack": {
+        "soft": 21,
+        "hard": 15,
+        "air": 71,
+        "naval": 15
+      },
+      "min_range": 1,
+      "max_range": 1,
+      "move_and_fire": true,
+      "can_capture": false,
+      "vision": 5,
+      "class": "STOVL stealth fighter",
+      "weapon": "Internal cannon",
+      "weapons": [
+        {
+          "name": "AIM-120 AMRAAM",
+          "attack": {
+            "air": 130
+          },
+          "ammo": 2,
+          "min_range": 1,
+          "max_range": 2
+        },
+        {
+          "name": "AIM-9X Sidewinder",
+          "attack": {
+            "air": 119
+          },
+          "ammo": 2,
+          "min_range": 1,
+          "max_range": 1
+        },
+        {
+          "name": "JSM anti-ship",
+          "attack": {
+            "hard": 35,
+            "naval": 28
+          },
+          "ammo": 2,
+          "min_range": 1,
+          "max_range": 1
+        },
+        {
+          "name": "GBU-12 Paveway II",
+          "attack": {
+            "soft": 42,
+            "hard": 28
+          },
+          "ammo": 2,
+          "min_range": 1,
+          "max_range": 1
+        }
+      ],
+      "carrier_ops": true,
+      "year": 2026
+    },
+    "Georges Leygues Frigate": {
+      "nation": "France",
+      "category": "naval",
+      "icon": "naval",
+      "cost": 660,
+      "target_class": "naval",
+      "move_type": "naval",
+      "movement": 7,
+      "hp": 100,
+      "defense": 50,
+      "fuel": 99,
+      "ammo": 8,
+      "fuel_per_turn": 1,
+      "attack": {
+        "soft": 34,
+        "hard": 31,
+        "air": 28,
+        "naval": 41
+      },
+      "min_range": 1,
+      "max_range": 3,
+      "move_and_fire": true,
+      "can_capture": false,
+      "class": "frigate",
+      "naval_class": "frigate",
+      "year": 1979,
+      "weapon": "Naval gun",
+      "weapons": [
+        {
+          "name": "Crotale SAM",
+          "attack": {
+            "air": 60
+          },
+          "ammo": 3,
+          "min_range": 1,
+          "max_range": 3
+        },
+        {
+          "name": "Exocet anti-ship",
+          "attack": {
+            "naval": 79
+          },
+          "ammo": 2,
+          "min_range": 2,
+          "max_range": 5
+        },
+        {
+          "name": "ASW torpedoes",
+          "attack": {
+            "naval": 45,
+            "sub": 76
+          },
+          "ammo": 2,
+          "min_range": 1,
+          "max_range": 1
+        }
+      ],
+      "sonar": 3
+    },
+    "FDI Amiral Ronarc'h": {
+      "nation": "France",
+      "category": "naval",
+      "icon": "naval",
+      "cost": 990,
+      "target_class": "naval",
+      "move_type": "naval",
+      "movement": 7,
+      "hp": 100,
+      "defense": 60,
+      "fuel": 99,
+      "ammo": 8,
+      "fuel_per_turn": 1,
+      "attack": {
+        "soft": 47,
+        "hard": 42,
+        "air": 38,
+        "naval": 55
+      },
+      "min_range": 1,
+      "max_range": 3,
+      "move_and_fire": true,
+      "can_capture": false,
+      "class": "frigate",
+      "naval_class": "frigate",
+      "year": 2025,
+      "weapon": "Naval gun",
+      "weapons": [
+        {
+          "name": "Aster 30 SAM",
+          "attack": {
+            "air": 81
+          },
+          "ammo": 3,
+          "min_range": 1,
+          "max_range": 3
+        },
+        {
+          "name": "Exocet MM40 B3C",
+          "attack": {
+            "naval": 107
+          },
+          "ammo": 2,
+          "min_range": 2,
+          "max_range": 5
+        },
+        {
+          "name": "ASW torpedoes",
+          "attack": {
+            "naval": 61,
+            "sub": 104
+          },
+          "ammo": 2,
+          "min_range": 1,
+          "max_range": 1
+        }
+      ],
+      "sonar": 3
+    },
+    "Rubis-class Submarine": {
+      "nation": "France",
+      "category": "naval",
+      "icon": "naval",
+      "cost": 1120,
+      "target_class": "naval",
+      "move_type": "naval",
+      "movement": 7,
+      "hp": 100,
+      "defense": 46,
+      "fuel": 99,
+      "ammo": 6,
+      "fuel_per_turn": 1,
+      "attack": {
+        "naval": 94,
+        "sub": 77
+      },
+      "min_range": 1,
+      "max_range": 1,
+      "move_and_fire": true,
+      "can_capture": false,
+      "class": "nuclear attack submarine",
+      "naval_class": "submarine",
+      "submarine": true,
+      "sonar": 3,
+      "year": 1983,
+      "weapon": "F17 torpedoes",
+      "weapons": [
+        {
+          "name": "SM39 Exocet",
+          "attack": {
+            "naval": 84
+          },
+          "ammo": 2,
+          "min_range": 2,
+          "max_range": 4
+        }
+      ]
+    },
+    "Suffren-class Submarine": {
+      "nation": "France",
+      "category": "naval",
+      "icon": "naval",
+      "cost": 1650,
+      "target_class": "naval",
+      "move_type": "naval",
+      "movement": 7,
+      "hp": 100,
+      "defense": 54,
+      "fuel": 99,
+      "ammo": 6,
+      "fuel_per_turn": 1,
+      "attack": {
+        "naval": 119,
+        "sub": 98
+      },
+      "min_range": 1,
+      "max_range": 1,
+      "move_and_fire": true,
+      "can_capture": false,
+      "class": "nuclear attack submarine",
+      "naval_class": "submarine",
+      "submarine": true,
+      "sonar": 3,
+      "year": 2020,
+      "weapon": "F21 torpedoes",
+      "weapons": [
+        {
+          "name": "SM39 Exocet",
+          "attack": {
+            "naval": 106
+          },
+          "ammo": 2,
+          "min_range": 2,
+          "max_range": 4
+        },
+        {
+          "name": "MdCN land attack",
+          "attack": {
+            "soft": 64,
+            "hard": 55
+          },
+          "ammo": 1,
+          "min_range": 2,
+          "max_range": 6
+        }
+      ]
+    },
+    "Clemenceau-class Carrier": {
+      "nation": "France",
+      "category": "naval",
+      "icon": "naval",
+      "cost": 2200,
+      "target_class": "naval",
+      "move_type": "naval",
+      "movement": 6,
+      "hp": 100,
+      "defense": 66,
+      "fuel": 99,
+      "ammo": 8,
+      "fuel_per_turn": 1,
+      "attack": {
+        "soft": 9,
+        "hard": 6,
+        "air": 37,
+        "naval": 14
+      },
+      "min_range": 1,
+      "max_range": 1,
+      "move_and_fire": true,
+      "can_capture": false,
+      "class": "aircraft carrier",
+      "naval_class": "carrier",
+      "carrier": 3,
+      "sonar": 1,
+      "year": 1961,
+      "weapon": "CIWS",
+      "weapons": [
+        {
+          "name": "Crotale SAM",
+          "attack": {
+            "air": 55
+          },
+          "ammo": 3,
+          "min_range": 1,
+          "max_range": 2
+        }
+      ]
+    },
+    "Charles de Gaulle": {
+      "nation": "France",
+      "category": "naval",
+      "icon": "naval",
+      "cost": 3300,
+      "target_class": "naval",
+      "move_type": "naval",
+      "movement": 6,
+      "hp": 100,
+      "defense": 71,
+      "fuel": 99,
+      "ammo": 8,
+      "fuel_per_turn": 1,
+      "attack": {
+        "soft": 11,
+        "hard": 7,
+        "air": 44,
+        "naval": 17
+      },
+      "min_range": 1,
+      "max_range": 1,
+      "move_and_fire": true,
+      "can_capture": false,
+      "class": "aircraft carrier",
+      "naval_class": "carrier",
+      "carrier": 3,
+      "sonar": 1,
+      "year": 2001,
+      "weapon": "CIWS",
+      "weapons": [
+        {
+          "name": "Aster 15 SAM",
+          "attack": {
+            "air": 64
+          },
+          "ammo": 3,
+          "min_range": 1,
+          "max_range": 2
+        }
+      ]
+    },
+    "NH90 Caiman Marine": {
+      "nation": "France",
+      "category": "air",
+      "icon": "rotary",
+      "cost": 840,
+      "target_class": "air",
+      "move_type": "air",
+      "movement": 8,
+      "hp": 100,
+      "defense": 36,
+      "fuel": 60,
+      "ammo": 6,
+      "fuel_per_turn": 4,
+      "attack": {
+        "soft": 40,
+        "hard": 14,
+        "air": 6,
+        "naval": 22
+      },
+      "min_range": 1,
+      "max_range": 1,
+      "move_and_fire": true,
+      "can_capture": false,
+      "class": "naval attack helicopter",
+      "sonar": 3,
+      "year": 2011,
+      "naval_air": true,
+      "weapon": "Door gun",
+      "weapons": [
+        {
+          "name": "MU90 torpedoes",
+          "attack": {
+            "sub": 96,
+            "naval": 45
+          },
+          "ammo": 2,
+          "min_range": 1,
+          "max_range": 1
+        },
+        {
+          "name": "Exocet AM39",
+          "attack": {
+            "naval": 88,
+            "hard": 30
+          },
+          "ammo": 2,
+          "min_range": 1,
+          "max_range": 3
+        }
+      ]
+    },
+    "AS565 Panther": {
+      "nation": "France",
+      "category": "air",
+      "icon": "rotary",
+      "cost": 560,
+      "target_class": "air",
+      "move_type": "air",
+      "movement": 8,
+      "hp": 100,
+      "defense": 33,
+      "fuel": 60,
+      "ammo": 6,
+      "fuel_per_turn": 4,
+      "attack": {
+        "soft": 37,
+        "hard": 13,
+        "air": 6,
+        "naval": 20
+      },
+      "min_range": 1,
+      "max_range": 1,
+      "move_and_fire": true,
+      "can_capture": false,
+      "class": "naval helicopter",
+      "sonar": 3,
+      "year": 1996,
+      "naval_air": true,
+      "weapon": "Door gun",
+      "weapons": [
+        {
+          "name": "MU90 torpedoes",
+          "attack": {
+            "sub": 88,
+            "naval": 41
+          },
+          "ammo": 2,
+          "min_range": 1,
+          "max_range": 1
+        },
+        {
+          "name": "AS15TT anti-ship",
+          "attack": {
+            "naval": 81,
+            "hard": 28
+          },
+          "ammo": 2,
+          "min_range": 1,
+          "max_range": 3
+        }
+      ]
+    },
+    "Rafale M": {
+      "nation": "France",
+      "category": "air",
+      "icon": "fixed_wing",
+      "cost": 900,
+      "target_class": "air",
+      "move_type": "air",
+      "movement": 12,
+      "hp": 100,
+      "defense": 47,
+      "fuel": 81,
+      "ammo": 6,
+      "fuel_per_turn": 7,
+      "attack": {
+        "soft": 15,
+        "hard": 10,
+        "air": 52,
+        "naval": 13
+      },
+      "min_range": 1,
+      "max_range": 1,
+      "move_and_fire": true,
+      "can_capture": false,
+      "class": "carrier fighter",
+      "weapon": "Internal cannon",
+      "weapons": [
+        {
+          "name": "MICA",
+          "attack": {
+            "air": 96
+          },
+          "ammo": 2,
+          "min_range": 1,
+          "max_range": 2
+        },
+        {
+          "name": "MICA IR",
+          "attack": {
+            "air": 87
+          },
+          "ammo": 2,
+          "min_range": 1,
+          "max_range": 1
+        },
+        {
+          "name": "AASM Hammer",
+          "attack": {
+            "hard": 23,
+            "naval": 23
+          },
+          "ammo": 2,
+          "min_range": 1,
+          "max_range": 1
+        },
+        {
+          "name": "AASM",
+          "attack": {
+            "soft": 29,
+            "hard": 17
+          },
+          "ammo": 2,
+          "min_range": 1,
+          "max_range": 1
+        }
+      ],
+      "carrier_ops": true,
+      "year": 2001
+    },
+    "Super Etendard": {
+      "nation": "France",
+      "category": "air",
+      "icon": "fixed_wing",
+      "cost": 700,
+      "target_class": "air",
+      "move_type": "air",
+      "movement": 12,
+      "hp": 100,
+      "defense": 40,
+      "fuel": 81,
+      "ammo": 6,
+      "fuel_per_turn": 7,
+      "attack": {
+        "soft": 16,
+        "hard": 11,
+        "air": 24,
+        "naval": 14
+      },
+      "min_range": 1,
+      "max_range": 1,
+      "move_and_fire": true,
+      "can_capture": false,
+      "class": "carrier strike fighter",
+      "weapon": "Internal cannon",
+      "weapons": [
+        {
+          "name": "Magic 2",
+          "attack": {
+            "air": 44
+          },
+          "ammo": 2,
+          "min_range": 1,
+          "max_range": 2
+        },
+        {
+          "name": "Magic 1",
+          "attack": {
+            "air": 41
+          },
+          "ammo": 2,
+          "min_range": 1,
+          "max_range": 1
+        },
+        {
+          "name": "AM39 Exocet",
+          "attack": {
+            "hard": 26,
+            "naval": 24
+          },
+          "ammo": 2,
+          "min_range": 1,
+          "max_range": 1
+        },
+        {
+          "name": "Bombs",
+          "attack": {
+            "soft": 33,
+            "hard": 20
+          },
+          "ammo": 2,
+          "min_range": 1,
+          "max_range": 1
+        }
+      ],
+      "carrier_ops": true,
+      "year": 1978
+    },
+    "Lutjens-class Destroyer": {
+      "nation": "Germany",
+      "category": "naval",
+      "icon": "naval",
+      "cost": 880,
+      "target_class": "naval",
+      "move_type": "naval",
+      "movement": 7,
+      "hp": 100,
+      "defense": 60,
+      "fuel": 99,
+      "ammo": 8,
+      "fuel_per_turn": 1,
+      "attack": {
+        "soft": 43,
+        "hard": 39,
+        "air": 34,
+        "naval": 50
+      },
+      "min_range": 1,
+      "max_range": 3,
+      "move_and_fire": true,
+      "can_capture": false,
+      "class": "destroyer",
+      "naval_class": "destroyer",
+      "year": 1969,
+      "weapon": "Naval gun",
+      "weapons": [
+        {
+          "name": "SM-1 Standard SAM",
+          "attack": {
+            "air": 70
+          },
+          "ammo": 3,
+          "min_range": 1,
+          "max_range": 3
+        },
+        {
+          "name": "Harpoon anti-ship",
+          "attack": {
+            "naval": 86
+          },
+          "ammo": 2,
+          "min_range": 2,
+          "max_range": 5
+        },
+        {
+          "name": "ASW torpedoes",
+          "attack": {
+            "naval": 39,
+            "sub": 66
+          },
+          "ammo": 2,
+          "min_range": 1,
+          "max_range": 1
+        }
+      ],
+      "sonar": 2
+    },
+    "Bremen-class Frigate": {
+      "nation": "Germany",
+      "category": "naval",
+      "icon": "naval",
+      "cost": 740,
+      "target_class": "naval",
+      "move_type": "naval",
+      "movement": 7,
+      "hp": 100,
+      "defense": 52,
+      "fuel": 99,
+      "ammo": 8,
+      "fuel_per_turn": 1,
+      "attack": {
+        "soft": 37,
+        "hard": 34,
+        "air": 30,
+        "naval": 44
+      },
+      "min_range": 1,
+      "max_range": 3,
+      "move_and_fire": true,
+      "can_capture": false,
+      "class": "frigate",
+      "naval_class": "frigate",
+      "year": 1982,
+      "weapon": "Naval gun",
+      "weapons": [
+        {
+          "name": "Sea Sparrow SAM",
+          "attack": {
+            "air": 64
+          },
+          "ammo": 3,
+          "min_range": 1,
+          "max_range": 3
+        },
+        {
+          "name": "Harpoon anti-ship",
+          "attack": {
+            "naval": 85
+          },
+          "ammo": 2,
+          "min_range": 2,
+          "max_range": 5
+        },
+        {
+          "name": "ASW torpedoes",
+          "attack": {
+            "naval": 48,
+            "sub": 82
+          },
+          "ammo": 2,
+          "min_range": 1,
+          "max_range": 1
+        }
+      ],
+      "sonar": 3
+    },
+    "Sachsen-class Frigate": {
+      "nation": "Germany",
+      "category": "naval",
+      "icon": "naval",
+      "cost": 830,
+      "target_class": "naval",
+      "move_type": "naval",
+      "movement": 7,
+      "hp": 100,
+      "defense": 55,
+      "fuel": 99,
+      "ammo": 8,
+      "fuel_per_turn": 1,
+      "attack": {
+        "soft": 40,
+        "hard": 37,
+        "air": 33,
+        "naval": 48
+      },
+      "min_range": 1,
+      "max_range": 3,
+      "move_and_fire": true,
+      "can_capture": false,
+      "class": "frigate",
+      "naval_class": "frigate",
+      "year": 2004,
+      "weapon": "Naval gun",
+      "weapons": [
+        {
+          "name": "SM-2 Standard SAM",
+          "attack": {
+            "air": 70
+          },
+          "ammo": 3,
+          "min_range": 1,
+          "max_range": 3
+        },
+        {
+          "name": "Harpoon anti-ship",
+          "attack": {
+            "naval": 93
+          },
+          "ammo": 2,
+          "min_range": 2,
+          "max_range": 5
+        },
+        {
+          "name": "ASW torpedoes",
+          "attack": {
+            "naval": 53,
+            "sub": 90
+          },
+          "ammo": 2,
+          "min_range": 1,
+          "max_range": 1
+        }
+      ],
+      "sonar": 3
+    },
+    "Type 206 Submarine": {
+      "nation": "Germany",
+      "category": "naval",
+      "icon": "naval",
+      "cost": 620,
+      "target_class": "naval",
+      "move_type": "naval",
+      "movement": 5,
+      "hp": 100,
+      "defense": 38,
+      "fuel": 70,
+      "ammo": 6,
+      "fuel_per_turn": 2,
+      "attack": {
+        "naval": 81,
+        "sub": 67
+      },
+      "min_range": 1,
+      "max_range": 1,
+      "move_and_fire": true,
+      "can_capture": false,
+      "class": "diesel-electric submarine",
+      "naval_class": "submarine",
+      "submarine": true,
+      "sonar": 3,
+      "year": 1973,
+      "weapon": "Seal torpedoes",
+      "weapons": []
+    },
+    "Type 212A Submarine": {
+      "nation": "Germany",
+      "category": "naval",
+      "icon": "naval",
+      "cost": 860,
+      "target_class": "naval",
+      "move_type": "naval",
+      "movement": 5,
+      "hp": 100,
+      "defense": 46,
+      "fuel": 70,
+      "ammo": 6,
+      "fuel_per_turn": 2,
+      "attack": {
+        "naval": 104,
+        "sub": 86
+      },
+      "min_range": 1,
+      "max_range": 1,
+      "move_and_fire": true,
+      "can_capture": false,
+      "class": "diesel-electric submarine",
+      "naval_class": "submarine",
+      "submarine": true,
+      "sonar": 3,
+      "year": 2005,
+      "weapon": "DM2A4 torpedoes",
+      "weapons": []
+    },
+    "Sea Lynx Mk88A": {
+      "nation": "Germany",
+      "category": "air",
+      "icon": "rotary",
+      "cost": 480,
+      "target_class": "air",
+      "move_type": "air",
+      "movement": 8,
+      "hp": 100,
+      "defense": 30,
+      "fuel": 60,
+      "ammo": 6,
+      "fuel_per_turn": 4,
+      "attack": {
+        "soft": 34,
+        "hard": 12,
+        "air": 5,
+        "naval": 18
+      },
+      "min_range": 1,
+      "max_range": 1,
+      "move_and_fire": true,
+      "can_capture": false,
+      "class": "naval attack helicopter",
+      "sonar": 3,
+      "year": 1981,
+      "naval_air": true,
+      "weapon": "Door gun",
+      "weapons": [
+        {
+          "name": "Mk 46 torpedoes",
+          "attack": {
+            "sub": 81,
+            "naval": 38
+          },
+          "ammo": 2,
+          "min_range": 1,
+          "max_range": 1
+        },
+        {
+          "name": "Sea Skua anti-ship",
+          "attack": {
+            "naval": 74,
+            "hard": 25
+          },
+          "ammo": 2,
+          "min_range": 1,
+          "max_range": 3
+        }
+      ]
+    },
+    "NH90 Sea Lion": {
+      "nation": "Germany",
+      "category": "air",
+      "icon": "rotary",
+      "cost": 920,
+      "target_class": "air",
+      "move_type": "air",
+      "movement": 8,
+      "hp": 100,
+      "defense": 38,
+      "fuel": 60,
+      "ammo": 6,
+      "fuel_per_turn": 4,
+      "attack": {
+        "soft": 42,
+        "hard": 15,
+        "air": 6,
+        "naval": 23
+      },
+      "min_range": 1,
+      "max_range": 1,
+      "move_and_fire": true,
+      "can_capture": false,
+      "class": "naval helicopter",
+      "sonar": 3,
+      "year": 2020,
+      "naval_air": true,
+      "weapon": "Door gun",
+      "weapons": [
+        {
+          "name": "MU90 torpedoes",
+          "attack": {
+            "sub": 102,
+            "naval": 48
+          },
+          "ammo": 2,
+          "min_range": 1,
+          "max_range": 1
+        }
+      ]
+    },
+    "ORP Pulaski (Perry)": {
+      "nation": "Poland",
+      "category": "naval",
+      "icon": "naval",
+      "cost": 740,
+      "target_class": "naval",
+      "move_type": "naval",
+      "movement": 7,
+      "hp": 100,
+      "defense": 52,
+      "fuel": 99,
+      "ammo": 8,
+      "fuel_per_turn": 1,
+      "attack": {
+        "soft": 37,
+        "hard": 34,
+        "air": 30,
+        "naval": 44
+      },
+      "min_range": 1,
+      "max_range": 3,
+      "move_and_fire": true,
+      "can_capture": false,
+      "class": "frigate",
+      "naval_class": "frigate",
+      "year": 1980,
+      "weapon": "Naval gun",
+      "weapons": [
+        {
+          "name": "SM-1 Standard SAM",
+          "attack": {
+            "air": 64
+          },
+          "ammo": 3,
+          "min_range": 1,
+          "max_range": 3
+        },
+        {
+          "name": "Harpoon anti-ship",
+          "attack": {
+            "naval": 85
+          },
+          "ammo": 2,
+          "min_range": 2,
+          "max_range": 5
+        },
+        {
+          "name": "ASW torpedoes",
+          "attack": {
+            "naval": 48,
+            "sub": 82
+          },
+          "ammo": 2,
+          "min_range": 1,
+          "max_range": 1
+        }
+      ],
+      "sonar": 3
+    },
+    "ORP Orzel (Kilo)": {
+      "nation": "Poland",
+      "category": "naval",
+      "icon": "naval",
+      "cost": 690,
+      "target_class": "naval",
+      "move_type": "naval",
+      "movement": 5,
+      "hp": 100,
+      "defense": 40,
+      "fuel": 70,
+      "ammo": 6,
+      "fuel_per_turn": 2,
+      "attack": {
+        "naval": 87,
+        "sub": 72
+      },
+      "min_range": 1,
+      "max_range": 1,
+      "move_and_fire": true,
+      "can_capture": false,
+      "class": "diesel-electric submarine",
+      "naval_class": "submarine",
+      "submarine": true,
+      "sonar": 3,
+      "year": 1986,
+      "weapon": "53-65 torpedoes",
+      "weapons": []
+    },
+    "Mi-14PL Haze (Poland)": {
+      "nation": "Poland",
+      "category": "air",
+      "icon": "rotary",
+      "cost": 450,
+      "target_class": "air",
+      "move_type": "air",
+      "movement": 8,
+      "hp": 100,
+      "defense": 30,
+      "fuel": 60,
+      "ammo": 6,
+      "fuel_per_turn": 4,
+      "attack": {
+        "soft": 34,
+        "hard": 12,
+        "air": 5,
+        "naval": 18
+      },
+      "min_range": 1,
+      "max_range": 1,
+      "move_and_fire": true,
+      "can_capture": false,
+      "class": "naval helicopter",
+      "sonar": 3,
+      "year": 1981,
+      "naval_air": true,
+      "weapon": "Door gun",
+      "weapons": [
+        {
+          "name": "AT-1 torpedoes",
+          "attack": {
+            "sub": 81,
+            "naval": 38
+          },
+          "ammo": 2,
+          "min_range": 1,
+          "max_range": 1
+        }
+      ]
+    },
+    "AW101 Merlin (Poland)": {
+      "nation": "Poland",
+      "category": "air",
+      "icon": "rotary",
+      "cost": 970,
+      "target_class": "air",
+      "move_type": "air",
+      "movement": 8,
+      "hp": 100,
+      "defense": 38,
+      "fuel": 60,
+      "ammo": 6,
+      "fuel_per_turn": 4,
+      "attack": {
+        "soft": 42,
+        "hard": 15,
+        "air": 6,
+        "naval": 23
+      },
+      "min_range": 1,
+      "max_range": 1,
+      "move_and_fire": true,
+      "can_capture": false,
+      "class": "naval attack helicopter",
+      "sonar": 3,
+      "year": 2023,
+      "naval_air": true,
+      "weapon": "Door gun",
+      "weapons": [
+        {
+          "name": "MU90 torpedoes",
+          "attack": {
+            "sub": 102,
+            "naval": 48
+          },
+          "ammo": 2,
+          "min_range": 1,
+          "max_range": 1
+        },
+        {
+          "name": "Marte ER anti-ship",
+          "attack": {
+            "naval": 93,
+            "hard": 32
+          },
+          "ammo": 2,
+          "min_range": 1,
+          "max_range": 3
+        }
+      ]
+    },
+    "Island-class Patrol Boat": {
+      "nation": "Ukraine",
+      "category": "naval",
+      "icon": "naval",
+      "cost": 430,
+      "target_class": "naval",
+      "move_type": "naval",
+      "movement": 9,
+      "hp": 100,
+      "defense": 35,
+      "fuel": 99,
+      "ammo": 8,
+      "fuel_per_turn": 1,
+      "attack": {
+        "soft": 28,
+        "hard": 22,
+        "air": 13,
+        "naval": 31
+      },
+      "min_range": 1,
+      "max_range": 2,
+      "move_and_fire": true,
+      "can_capture": false,
+      "class": "patrol",
+      "naval_class": "patrol",
+      "year": 1990,
+      "weapon": "Naval gun",
+      "weapons": []
+    },
+    "Magura V5 Sea Drone": {
+      "nation": "Ukraine",
+      "category": "naval",
+      "icon": "naval",
+      "cost": 260,
+      "target_class": "naval",
+      "move_type": "naval",
+      "movement": 10,
+      "hp": 100,
+      "defense": 18,
+      "fuel": 60,
+      "ammo": 1,
+      "fuel_per_turn": 1,
+      "attack": {
+        "naval": 135,
+        "hard": 40,
+        "soft": 30
+      },
+      "min_range": 1,
+      "max_range": 1,
+      "move_and_fire": true,
+      "can_capture": false,
+      "class": "explosive sea drone",
+      "naval_class": "drone boat",
+      "year": 2023,
+      "weapon": "Explosive charge",
+      "weapons": [],
+      "expendable": true
+    },
+    "Mi-14PL Haze": {
+      "nation": "Ukraine",
+      "category": "air",
+      "icon": "rotary",
+      "cost": 390,
+      "target_class": "air",
+      "move_type": "air",
+      "movement": 8,
+      "hp": 100,
+      "defense": 28,
+      "fuel": 60,
+      "ammo": 6,
+      "fuel_per_turn": 4,
+      "attack": {
+        "soft": 31,
+        "hard": 11,
+        "air": 5,
+        "naval": 17
+      },
+      "min_range": 1,
+      "max_range": 1,
+      "move_and_fire": true,
+      "can_capture": false,
+      "class": "naval helicopter",
+      "sonar": 3,
+      "year": 1979,
+      "naval_air": true,
+      "weapon": "Door gun",
+      "weapons": [
+        {
+          "name": "AT-1 torpedoes",
+          "attack": {
+            "sub": 75,
+            "naval": 35
+          },
+          "ammo": 2,
+          "min_range": 1,
+          "max_range": 1
+        }
+      ]
+    },
+    "Sa'ar 5 Corvette": {
+      "nation": "Israel",
+      "category": "naval",
+      "icon": "naval",
+      "cost": 580,
+      "target_class": "naval",
+      "move_type": "naval",
+      "movement": 8,
+      "hp": 100,
+      "defense": 45,
+      "fuel": 99,
+      "ammo": 8,
+      "fuel_per_turn": 1,
+      "attack": {
+        "soft": 33,
+        "hard": 29,
+        "air": 27,
+        "naval": 38
+      },
+      "min_range": 1,
+      "max_range": 3,
+      "move_and_fire": true,
+      "can_capture": false,
+      "class": "corvette",
+      "naval_class": "corvette",
+      "year": 1994,
+      "weapon": "Naval gun",
+      "weapons": [
+        {
+          "name": "Barak-1 SAM",
+          "attack": {
+            "air": 54
+          },
+          "ammo": 3,
+          "min_range": 1,
+          "max_range": 3
+        },
+        {
+          "name": "Harpoon anti-ship",
+          "attack": {
+            "naval": 81
+          },
+          "ammo": 2,
+          "min_range": 2,
+          "max_range": 5
+        },
+        {
+          "name": "ASW torpedoes",
+          "attack": {
+            "naval": 37,
+            "sub": 63
+          },
+          "ammo": 2,
+          "min_range": 1,
+          "max_range": 1
+        }
+      ],
+      "sonar": 2
+    },
+    "Dolphin-class Submarine": {
+      "nation": "Israel",
+      "category": "naval",
+      "icon": "naval",
+      "cost": 770,
+      "target_class": "naval",
+      "move_type": "naval",
+      "movement": 5,
+      "hp": 100,
+      "defense": 43,
+      "fuel": 70,
+      "ammo": 6,
+      "fuel_per_turn": 2,
+      "attack": {
+        "naval": 96,
+        "sub": 79
+      },
+      "min_range": 1,
+      "max_range": 1,
+      "move_and_fire": true,
+      "can_capture": false,
+      "class": "diesel-electric submarine",
+      "naval_class": "submarine",
+      "submarine": true,
+      "sonar": 3,
+      "year": 1999,
+      "weapon": "DM2A4 torpedoes",
+      "weapons": [
+        {
+          "name": "Sub-Harpoon",
+          "attack": {
+            "naval": 92
+          },
+          "ammo": 2,
+          "min_range": 2,
+          "max_range": 4
+        },
+        {
+          "name": "Popeye Turbo land attack",
+          "attack": {
+            "soft": 55,
+            "hard": 48
+          },
+          "ammo": 1,
+          "min_range": 2,
+          "max_range": 6
+        }
+      ]
+    },
+    "Dolphin II Submarine": {
+      "nation": "Israel",
+      "category": "naval",
+      "icon": "naval",
+      "cost": 1050,
+      "target_class": "naval",
+      "move_type": "naval",
+      "movement": 5,
+      "hp": 100,
+      "defense": 46,
+      "fuel": 70,
+      "ammo": 6,
+      "fuel_per_turn": 2,
+      "attack": {
+        "naval": 104,
+        "sub": 86
+      },
+      "min_range": 1,
+      "max_range": 1,
+      "move_and_fire": true,
+      "can_capture": false,
+      "class": "diesel-electric submarine",
+      "naval_class": "submarine",
+      "submarine": true,
+      "sonar": 3,
+      "year": 2014,
+      "weapon": "DM2A4 torpedoes",
+      "weapons": [
+        {
+          "name": "Sub-Harpoon",
+          "attack": {
+            "naval": 100
+          },
+          "ammo": 2,
+          "min_range": 2,
+          "max_range": 4
+        },
+        {
+          "name": "Popeye Turbo land attack",
+          "attack": {
+            "soft": 60,
+            "hard": 52
+          },
+          "ammo": 1,
+          "min_range": 2,
+          "max_range": 6
+        }
+      ]
+    },
+    "AS565 Atalef": {
+      "nation": "Israel",
+      "category": "air",
+      "icon": "rotary",
+      "cost": 580,
+      "target_class": "air",
+      "move_type": "air",
+      "movement": 8,
+      "hp": 100,
+      "defense": 33,
+      "fuel": 60,
+      "ammo": 6,
+      "fuel_per_turn": 4,
+      "attack": {
+        "soft": 37,
+        "hard": 13,
+        "air": 6,
+        "naval": 20
+      },
+      "min_range": 1,
+      "max_range": 1,
+      "move_and_fire": true,
+      "can_capture": false,
+      "class": "naval attack helicopter",
+      "sonar": 3,
+      "year": 1996,
+      "naval_air": true,
+      "weapon": "Door gun",
+      "weapons": [
+        {
+          "name": "Mk 46 torpedoes",
+          "attack": {
+            "sub": 88,
+            "naval": 41
+          },
+          "ammo": 2,
+          "min_range": 1,
+          "max_range": 1
+        },
+        {
+          "name": "Spike NLOS (naval)",
+          "attack": {
+            "naval": 81,
+            "hard": 28
+          },
+          "ammo": 2,
+          "min_range": 1,
+          "max_range": 3
+        }
+      ]
+    },
+    "Alvand-class Frigate": {
+      "nation": "Iran",
+      "category": "naval",
+      "icon": "naval",
+      "cost": 660,
+      "target_class": "naval",
+      "move_type": "naval",
+      "movement": 7,
+      "hp": 100,
+      "defense": 50,
+      "fuel": 99,
+      "ammo": 8,
+      "fuel_per_turn": 1,
+      "attack": {
+        "soft": 34,
+        "hard": 31,
+        "air": 28,
+        "naval": 41
+      },
+      "min_range": 1,
+      "max_range": 3,
+      "move_and_fire": true,
+      "can_capture": false,
+      "class": "frigate",
+      "naval_class": "frigate",
+      "year": 1971,
+      "weapon": "Naval gun",
+      "weapons": [
+        {
+          "name": "Sea Cat SAM",
+          "attack": {
+            "air": 60
+          },
+          "ammo": 3,
+          "min_range": 1,
+          "max_range": 3
+        },
+        {
+          "name": "Noor anti-ship",
+          "attack": {
+            "naval": 79
+          },
+          "ammo": 2,
+          "min_range": 2,
+          "max_range": 5
+        },
+        {
+          "name": "ASW torpedoes",
+          "attack": {
+            "naval": 45,
+            "sub": 76
+          },
+          "ammo": 2,
+          "min_range": 1,
+          "max_range": 1
+        }
+      ],
+      "sonar": 3
+    },
+    "Shahid Soleimani Corvette": {
+      "nation": "Iran",
+      "category": "naval",
+      "icon": "naval",
+      "cost": 690,
+      "target_class": "naval",
+      "move_type": "naval",
+      "movement": 8,
+      "hp": 100,
+      "defense": 50,
+      "fuel": 99,
+      "ammo": 8,
+      "fuel_per_turn": 1,
+      "attack": {
+        "soft": 38,
+        "hard": 34,
+        "air": 31,
+        "naval": 43
+      },
+      "min_range": 1,
+      "max_range": 3,
+      "move_and_fire": true,
+      "can_capture": false,
+      "class": "corvette",
+      "naval_class": "corvette",
+      "year": 2022,
+      "weapon": "Naval gun",
+      "weapons": [
+        {
+          "name": "Sayyad SAM",
+          "attack": {
+            "air": 62
+          },
+          "ammo": 3,
+          "min_range": 1,
+          "max_range": 3
+        },
+        {
+          "name": "Qader anti-ship",
+          "attack": {
+            "naval": 93
+          },
+          "ammo": 2,
+          "min_range": 2,
+          "max_range": 5
+        },
+        {
+          "name": "ASW torpedoes",
+          "attack": {
+            "naval": 42,
+            "sub": 72
+          },
+          "ammo": 2,
+          "min_range": 1,
+          "max_range": 1
+        }
+      ],
+      "sonar": 2
+    },
+    "Ghadir Midget Submarine": {
+      "nation": "Iran",
+      "category": "naval",
+      "icon": "naval",
+      "cost": 520,
+      "target_class": "naval",
+      "move_type": "naval",
+      "movement": 4,
+      "hp": 100,
+      "defense": 36,
+      "fuel": 70,
+      "ammo": 6,
+      "fuel_per_turn": 2,
+      "attack": {
+        "naval": 104,
+        "sub": 86
+      },
+      "min_range": 1,
+      "max_range": 1,
+      "move_and_fire": true,
+      "can_capture": false,
+      "class": "midget submarine",
+      "naval_class": "submarine",
+      "submarine": true,
+      "sonar": 3,
+      "year": 2007,
+      "weapon": "Valfajr torpedoes",
+      "weapons": []
+    },
+    "Kilo-class Tareq": {
+      "nation": "Iran",
+      "category": "naval",
+      "icon": "naval",
+      "cost": 770,
+      "target_class": "naval",
+      "move_type": "naval",
+      "movement": 5,
+      "hp": 100,
+      "defense": 43,
+      "fuel": 70,
+      "ammo": 6,
+      "fuel_per_turn": 2,
+      "attack": {
+        "naval": 96,
+        "sub": 79
+      },
+      "min_range": 1,
+      "max_range": 1,
+      "move_and_fire": true,
+      "can_capture": false,
+      "class": "diesel-electric submarine",
+      "naval_class": "submarine",
+      "submarine": true,
+      "sonar": 3,
+      "year": 1992,
+      "weapon": "53-65 torpedoes",
+      "weapons": []
+    },
+    "Fateh-class Submarine": {
+      "nation": "Iran",
+      "category": "naval",
+      "icon": "naval",
+      "cost": 860,
+      "target_class": "naval",
+      "move_type": "naval",
+      "movement": 5,
+      "hp": 100,
+      "defense": 46,
+      "fuel": 70,
+      "ammo": 6,
+      "fuel_per_turn": 2,
+      "attack": {
+        "naval": 104,
+        "sub": 86
+      },
+      "min_range": 1,
+      "max_range": 1,
+      "move_and_fire": true,
+      "can_capture": false,
+      "class": "diesel-electric submarine",
+      "naval_class": "submarine",
+      "submarine": true,
+      "sonar": 3,
+      "year": 2019,
+      "weapon": "Valfajr torpedoes",
+      "weapons": [
+        {
+          "name": "Jask-2 anti-ship",
+          "attack": {
+            "naval": 100
+          },
+          "ammo": 2,
+          "min_range": 2,
+          "max_range": 4
+        }
+      ]
+    },
+    "Makran Forward Base Ship": {
+      "nation": "Iran",
+      "category": "naval",
+      "icon": "naval",
+      "cost": 1700,
+      "target_class": "naval",
+      "move_type": "naval",
+      "movement": 6,
+      "hp": 100,
+      "defense": 76,
+      "fuel": 99,
+      "ammo": 8,
+      "fuel_per_turn": 1,
+      "attack": {
+        "soft": 13,
+        "hard": 8,
+        "air": 51,
+        "naval": 19
+      },
+      "min_range": 1,
+      "max_range": 1,
+      "move_and_fire": true,
+      "can_capture": false,
+      "class": "forward base ship",
+      "naval_class": "carrier",
+      "carrier": 2,
+      "sonar": 1,
+      "year": 2021,
+      "weapon": "CIWS",
+      "weapons": [
+        {
+          "name": "Kowsar SAM",
+          "attack": {
+            "air": 74
+          },
+          "ammo": 3,
+          "min_range": 1,
+          "max_range": 2
+        }
+      ]
+    },
+    "SH-3D Sea King (IRIN)": {
+      "nation": "Iran",
+      "category": "air",
+      "icon": "rotary",
+      "cost": 430,
+      "target_class": "air",
+      "move_type": "air",
+      "movement": 8,
+      "hp": 100,
+      "defense": 28,
+      "fuel": 60,
+      "ammo": 6,
+      "fuel_per_turn": 4,
+      "attack": {
+        "soft": 31,
+        "hard": 11,
+        "air": 5,
+        "naval": 17
+      },
+      "min_range": 1,
+      "max_range": 1,
+      "move_and_fire": true,
+      "can_capture": false,
+      "class": "naval helicopter",
+      "sonar": 3,
+      "year": 1977,
+      "naval_air": true,
+      "weapon": "Door gun",
+      "weapons": [
+        {
+          "name": "Mk 46 torpedoes",
+          "attack": {
+            "sub": 75,
+            "naval": 35
+          },
+          "ammo": 2,
+          "min_range": 1,
+          "max_range": 1
+        },
+        {
+          "name": "Nasr-1 anti-ship",
+          "attack": {
+            "naval": 69,
+            "hard": 23
+          },
+          "ammo": 2,
+          "min_range": 1,
+          "max_range": 3
+        }
+      ]
+    },
+    "Romeo-class Submarine": {
+      "nation": "North Korea",
+      "category": "naval",
+      "icon": "naval",
+      "cost": 620,
+      "target_class": "naval",
+      "move_type": "naval",
+      "movement": 5,
+      "hp": 100,
+      "defense": 38,
+      "fuel": 70,
+      "ammo": 6,
+      "fuel_per_turn": 2,
+      "attack": {
+        "naval": 81,
+        "sub": 67
+      },
+      "min_range": 1,
+      "max_range": 1,
+      "move_and_fire": true,
+      "can_capture": false,
+      "class": "diesel-electric submarine",
+      "naval_class": "submarine",
+      "submarine": true,
+      "sonar": 3,
+      "year": 1973,
+      "weapon": "53-56 torpedoes",
+      "weapons": []
+    },
+    "Sang-O Submarine": {
+      "nation": "North Korea",
+      "category": "naval",
+      "icon": "naval",
+      "cost": 600,
+      "target_class": "naval",
+      "move_type": "naval",
+      "movement": 4,
+      "hp": 100,
+      "defense": 43,
+      "fuel": 70,
+      "ammo": 6,
+      "fuel_per_turn": 2,
+      "attack": {
+        "naval": 96,
+        "sub": 79
+      },
+      "min_range": 1,
+      "max_range": 1,
+      "move_and_fire": true,
+      "can_capture": false,
+      "class": "coastal submarine",
+      "naval_class": "submarine",
+      "submarine": true,
+      "sonar": 3,
+      "year": 1991,
+      "weapon": "53-65 torpedoes",
+      "weapons": []
+    },
+    "Hero Kim Kun Ok": {
+      "nation": "North Korea",
+      "category": "naval",
+      "icon": "naval",
+      "cost": 930,
+      "target_class": "naval",
+      "move_type": "naval",
+      "movement": 5,
+      "hp": 100,
+      "defense": 48,
+      "fuel": 70,
+      "ammo": 6,
+      "fuel_per_turn": 2,
+      "attack": {
+        "naval": 110,
+        "sub": 91
+      },
+      "min_range": 1,
+      "max_range": 1,
+      "move_and_fire": true,
+      "can_capture": false,
+      "class": "missile submarine",
+      "naval_class": "submarine",
+      "submarine": true,
+      "sonar": 3,
+      "year": 2023,
+      "weapon": "53-65 torpedoes",
+      "weapons": [
+        {
+          "name": "Hwasal-1 (sub-launched)",
+          "attack": {
+            "naval": 106
+          },
+          "ammo": 2,
+          "min_range": 2,
+          "max_range": 4
+        },
+        {
+          "name": "Pukguksong land attack",
+          "attack": {
+            "soft": 64,
+            "hard": 55
+          },
+          "ammo": 1,
+          "min_range": 2,
+          "max_range": 6
+        }
+      ]
+    },
+    "Choe Hyon-class Destroyer": {
+      "nation": "North Korea",
+      "category": "naval",
+      "icon": "naval",
+      "cost": 1320,
+      "target_class": "naval",
+      "move_type": "naval",
+      "movement": 7,
+      "hp": 100,
+      "defense": 70,
+      "fuel": 99,
+      "ammo": 8,
+      "fuel_per_turn": 1,
+      "attack": {
+        "soft": 58,
+        "hard": 53,
+        "air": 47,
+        "naval": 68
+      },
+      "min_range": 1,
+      "max_range": 3,
+      "move_and_fire": true,
+      "can_capture": false,
+      "class": "destroyer",
+      "naval_class": "destroyer",
+      "year": 2025,
+      "weapon": "Naval gun",
+      "weapons": [
+        {
+          "name": "Pyoljji SAM",
+          "attack": {
+            "air": 95
+          },
+          "ammo": 3,
+          "min_range": 1,
+          "max_range": 3
+        },
+        {
+          "name": "Kumsong-3 anti-ship",
+          "attack": {
+            "naval": 117
+          },
+          "ammo": 2,
+          "min_range": 2,
+          "max_range": 5
+        },
+        {
+          "name": "Hwasal-2 land attack",
+          "attack": {
+            "soft": 70,
+            "hard": 60
+          },
+          "ammo": 1,
+          "min_range": 2,
+          "max_range": 6
+        },
+        {
+          "name": "ASW torpedoes",
+          "attack": {
+            "naval": 53,
+            "sub": 90
+          },
+          "ammo": 2,
+          "min_range": 1,
+          "max_range": 1
+        }
+      ],
+      "sonar": 2
+    },
+    "F/A-18E Super Hornet": {
+      "nation": "USA",
+      "category": "air",
+      "icon": "fixed_wing",
+      "cost": 1100,
+      "target_class": "air",
+      "move_type": "air",
+      "movement": 12,
+      "hp": 100,
+      "defense": 47,
+      "fuel": 80,
+      "ammo": 6,
+      "fuel_per_turn": 7,
+      "attack": {
+        "soft": 14,
+        "hard": 9,
+        "air": 52,
+        "naval": 11
+      },
+      "min_range": 1,
+      "max_range": 1,
+      "move_and_fire": true,
+      "can_capture": false,
+      "class": "carrier multirole fighter",
+      "weapon": "Internal cannon",
+      "weapons": [
+        {
+          "name": "AIM-120 AMRAAM",
+          "attack": {
+            "air": 96
+          },
+          "ammo": 2,
+          "min_range": 1,
+          "max_range": 2
+        },
+        {
+          "name": "AIM-9X Sidewinder",
+          "attack": {
+            "air": 87
+          },
+          "ammo": 2,
+          "min_range": 1,
+          "max_range": 1
+        },
+        {
+          "name": "AGM-84 Harpoon (air)",
+          "attack": {
+            "hard": 21,
+            "naval": 20
+          },
+          "ammo": 2,
+          "min_range": 1,
+          "max_range": 1
+        },
+        {
+          "name": "GBU-31 JDAM",
+          "attack": {
+            "soft": 28,
+            "hard": 17
+          },
+          "ammo": 2,
+          "min_range": 1,
+          "max_range": 1
+        }
+      ],
+      "carrier_ops": true,
+      "year": 2001
+    },
+    "F-35C Lightning II": {
+      "nation": "USA",
+      "category": "air",
+      "icon": "fixed_wing",
+      "cost": 1500,
+      "target_class": "air",
+      "move_type": "air",
+      "movement": 12,
+      "hp": 100,
+      "defense": 60,
+      "fuel": 80,
+      "ammo": 6,
+      "fuel_per_turn": 7,
+      "attack": {
+        "soft": 17,
+        "hard": 12,
+        "air": 65,
+        "naval": 14
+      },
+      "min_range": 1,
+      "max_range": 1,
+      "move_and_fire": true,
+      "can_capture": false,
+      "vision": 5,
+      "class": "stealth carrier fighter",
+      "weapon": "Internal cannon",
+      "weapons": [
+        {
+          "name": "AIM-120 AMRAAM",
+          "attack": {
+            "air": 119
+          },
+          "ammo": 2,
+          "min_range": 1,
+          "max_range": 2
+        },
+        {
+          "name": "AIM-9X Sidewinder",
+          "attack": {
+            "air": 109
+          },
+          "ammo": 2,
+          "min_range": 1,
+          "max_range": 1
+        },
+        {
+          "name": "AGM-65 Maverick",
+          "attack": {
+            "hard": 26,
+            "naval": 26
+          },
+          "ammo": 2,
+          "min_range": 1,
+          "max_range": 1
+        },
+        {
+          "name": "GBU-31 JDAM",
+          "attack": {
+            "soft": 34,
+            "hard": 20
+          },
+          "ammo": 2,
+          "min_range": 1,
+          "max_range": 1
+        }
+      ],
+      "carrier_ops": true,
+      "year": 2019
+    },
+    "F-14B Tomcat": {
+      "nation": "USA",
+      "category": "air",
+      "icon": "fixed_wing",
+      "cost": 900,
+      "target_class": "air",
+      "move_type": "air",
+      "movement": 12,
+      "hp": 100,
+      "defense": 44,
+      "fuel": 80,
+      "ammo": 6,
+      "fuel_per_turn": 7,
+      "attack": {
+        "soft": 13,
+        "hard": 8,
+        "air": 48,
+        "naval": 10
+      },
+      "min_range": 1,
+      "max_range": 1,
+      "move_and_fire": true,
+      "can_capture": false,
+      "class": "carrier interceptor",
+      "weapon": "Internal cannon",
+      "weapons": [
+        {
+          "name": "AIM-54 Phoenix",
+          "attack": {
+            "air": 87
+          },
+          "ammo": 2,
+          "min_range": 1,
+          "max_range": 2
+        },
+        {
+          "name": "AIM-9M Sidewinder",
+          "attack": {
+            "air": 80
+          },
+          "ammo": 2,
+          "min_range": 1,
+          "max_range": 1
+        },
+        {
+          "name": "AGM-65 Maverick",
+          "attack": {
+            "hard": 19,
+            "naval": 18
+          },
+          "ammo": 2,
+          "min_range": 1,
+          "max_range": 1
+        },
+        {
+          "name": "Mk 83 bombs",
+          "attack": {
+            "soft": 25,
+            "hard": 15
+          },
+          "ammo": 2,
+          "min_range": 1,
+          "max_range": 1
+        }
+      ],
+      "carrier_ops": true,
+      "year": 1988
     }
   }
 }

@@ -197,28 +197,33 @@ def cannon(dur=1.6, low=1.0):
     return saturate(x, 2.2)
 
 
-def brass_note(freq, dur, bright=1.0, vib=5.5):
-    """Saw-based brass with a filter that opens on the attack."""
-    t = t_axis(dur)
-    vibrato = 1 + 0.004 * np.sin(2 * np.pi * vib * t) * np.clip(t / 0.25, 0, 1)
-    out = np.zeros_like(t)
-    for detune in (-0.004, 0.0, 0.0045):
-        ph = np.cumsum(freq * (1 + detune) * vibrato) / SR
-        out += 2 * (ph % 1.0) - 1
-    out /= 3
-    # time-varying lowpass: process in blocks with a cutoff envelope
-    cut_env = 600 + bright * 3800 * (1 - np.exp(-t / 0.04)) * np.exp(-t / 0.6) + bright * 1200
-    block = 512
-    y = np.zeros_like(out)
-    zi = None
-    for i in range(0, len(out), block):
-        c = float(np.clip(cut_env[min(i, len(out) - 1)], 200, 16000))
-        sos = signal.butter(2, c, "lp", fs=SR, output="sos")
-        if zi is None:
-            zi = signal.sosfilt_zi(sos) * 0
-        y[i:i + block], zi = signal.sosfilt(sos, out[i:i + block], zi=zi)
-    amp = adsr(dur, 0.025, 0.12, 0.75, min(0.18, dur * 0.4))
-    return saturate(y * amp, 1.6)
+def brass_note(freq, dur, bright=1.0, vib=5.0, voices=3):
+    """Additive brass section: each player has a pitch scoop on the attack,
+    brightness that follows loudness, breath noise, slight timing and tuning
+    differences. Avoids the buzzy raw-sawtooth sound."""
+    n = int(dur * SR)
+    t = np.arange(n) / SR
+    out = np.zeros(n)
+    for v in range(voices):
+        off = rng.uniform(0, 0.018) if v else 0.0
+        cents = rng.uniform(-6, 6) if v else 0.0
+        tv = np.clip(t - off, 0, None)
+        amp = adsr(dur, 0.045, 0.15, 0.8, min(0.2, dur * 0.4)) * (t >= off)
+        scoop = 1 - 0.02 * np.exp(-tv / 0.03)
+        vibrato = 1 + 0.0035 * np.sin(2 * np.pi * (vib + v * 0.3) * tv + v) * np.clip((tv - 0.2) / 0.3, 0, 1)
+        f = freq * 2 ** (cents / 1200) * scoop * vibrato
+        ph = 2 * np.pi * np.cumsum(f) / SR
+        voice = np.zeros(n)
+        k = 1
+        while freq * k < 9000:
+            # harmonic rolloff opens up as the note gets louder (brassiness)
+            roll = np.exp(-(k - 1) / (1.2 + 5.0 * bright * amp))
+            voice += roll * np.sin(k * ph) / k ** 0.3
+            k += 1
+        breath = filt(noise(dur), "bp", [freq * 1.5, min(freq * 8, 15000)], 2) * 0.04
+        out += (voice * amp + breath * amp)
+    out = filt(out, "lp", 7000, 2)
+    return out / voices
 
 
 def timpani(freq, dur=1.4, level=1.0):
@@ -231,6 +236,20 @@ def timpani(freq, dur=1.4, level=1.0):
     return x * level * np.clip(t / 0.002, 0, 1)
 
 
+def snare_hit(level=1.0):
+    d = 0.18
+    t = t_axis(d)
+    wires = filt(noise(d), "bp", [1800, 9000], 2) * env_exp(d, 0.035, 0.0005)
+    shell = (np.sin(2 * np.pi * 185 * t) + 0.5 * np.sin(2 * np.pi * 330 * t)) * np.exp(-t / 0.025)
+    stick = filt(noise(d), "hp", 3000) * env_exp(d, 0.002, 0.0002)
+    return (wires * 0.8 + shell * 0.6 + stick * 0.5) * level
+
+
+def bass_drum(level=1.0):
+    d = 0.7
+    return (boom(d, 110, 52, 0.18) * 1.2 + body(d, 300, 0.03) * 0.5) * level
+
+
 def snare_roll(dur, rate=22.0, cresc=True):
     t = t_axis(dur)
     x = np.zeros_like(t)
@@ -238,7 +257,7 @@ def snare_roll(dur, rate=22.0, cresc=True):
     for i, h in enumerate(hits):
         g = (0.35 + 0.65 * i / len(hits)) if cresc else 1.0
         g *= 0.8 + 0.2 * rng.random()
-        hit = filt(noise(0.08), "bp", [1500, 7000], 2) * env_exp(0.08, 0.018, 0.0005)
+        hit = snare_hit()
         place(x, hit * g, h + rng.uniform(-0.003, 0.003))
     return x
 
@@ -272,22 +291,34 @@ def whoosh(dur, f0, f1, q=0.5, level=1.0):
 # ---------- the sounds ----------
 
 def s_click():
+    # mechanical switch: press and release clicks with a small plastic body
     d = 0.12
-    x = pad(filt(noise(0.006), "hp", 3000) * env_exp(0.006, 0.0012, 0.0002), d) * 0.6
-    t = t_axis(d)
-    x += np.sin(2 * np.pi * 2400 * t) * np.exp(-t / 0.012) * 0.5
-    x += np.sin(2 * np.pi * 1200 * t) * np.exp(-t / 0.02) * 0.35
-    return finish(reverb(stereo(x, 0.3), 0.15, 0.05, 6000), -4)
+    x = np.zeros(int(d * SR))
+    for at, g in ((0.0, 1.0), (0.035, 0.55)):
+        tick = filt(noise(0.012), "bp", [2500, 9000], 2) * env_exp(0.012, 0.0015, 0.0002)
+        tb = t_axis(0.03)
+        thock = np.sin(2 * np.pi * rng.uniform(900, 1100) * tb) * np.exp(-tb / 0.004) * 0.35
+        place(x, tick * g, at)
+        place(x, thock * g, at)
+    return finish(reverb(stereo(x, 0.2), 0.15, 0.06, 6000), -6)
+
+
+def radio_squelch(dur):
+    """Short burst of radio static, band-limited like a field radio."""
+    x = filt(noise(dur), "bp", [400, 3200], 4)
+    x = saturate(x * 1.5, 2.0)
+    return x * adsr(dur, 0.004, 0.02, 0.7, 0.03)
 
 
 def s_select():
-    # soft two-tone radio chirp: short static tick then two bell tones
-    d = 0.5
-    x = pad(filt(noise(0.02), "bp", [2000, 5000]) * env_exp(0.02, 0.005), d) * 0.25
-    place(x, bell(880, 0.42, 0.12) * 0.6, 0.01)
-    place(x, bell(1318.5, 0.42, 0.13) * 0.55, 0.075)
-    x = filt(x, "hp", 300, 2)
-    return finish(reverb(stereo(x, 0.5), 0.6, 0.22, 7000), -4)
+    # radio key-up: click, a breath of static, release click
+    d = 0.32
+    x = np.zeros(int(d * SR))
+    key = filt(noise(0.01), "bp", [1500, 7000], 2) * env_exp(0.01, 0.0015, 0.0002)
+    place(x, key, 0.0)
+    place(x, radio_squelch(0.14) * 0.35, 0.012)
+    place(x, key * 0.6, 0.16)
+    return finish(reverb(stereo(x, 0.3), 0.25, 0.08, 5000), -6)
 
 
 def s_move():
@@ -354,16 +385,16 @@ def s_explosion():
 
 
 def s_capture():
-    # short bugle call with snare tap: G4 C5 E5 G5 (held)
-    d = 1.6
+    # field drum cadence: ra-ta-ta flam into bass drum and cymbal
+    d = 1.8
     x = np.zeros(int(d * SR))
-    notes = ((392.0, 0.0, 0.14), (523.25, 0.15, 0.14), (659.25, 0.30, 0.14), (783.99, 0.45, 0.9))
-    for f, at, ln in notes:
-        place(x, brass_note(f, ln, 1.0), at)
-    place(x, snare_roll(0.45, 24), 0.0)
-    x = x * 0.8
-    place(x, timpani(98, 1.15, 0.7), 0.45)
-    return finish(reverb(stereo(x, 0.5), 1.4, 0.3, 5000), -2)
+    for at, g in ((0.0, 0.5), (0.018, 0.9), (0.16, 0.8), (0.30, 0.85), (0.44, 0.6), (0.458, 1.0)):
+        place(x, snare_hit(g), at)
+    place(x, bass_drum(1.1), 0.458)
+    place(x, timpani(98, 1.3, 0.6), 0.458)
+    cym = filt(noise(1.3), "hp", 5000) * env_exp(1.3, 0.45, 0.003)
+    place(x, cym * 0.25, 0.458)
+    return finish(reverb(stereo(x, 0.5), 1.4, 0.28, 5000), -2)
 
 
 def s_build():
@@ -389,14 +420,14 @@ def s_build():
 
 
 def s_turn():
-    # snare roll into a two-note horn call over a timpani hit
-    d = 1.9
+    # radio call-in, then a snare roll swelling into a timpani hit
+    d = 2.2
     x = np.zeros(int(d * SR))
-    place(x, snare_roll(0.6, 26, True) * 0.7, 0.0)
-    place(x, timpani(73.4, 1.3, 1.0), 0.6)
-    place(x, brass_note(293.66, 0.22, 0.8) * 0.8, 0.6)
-    place(x, brass_note(440.0, 0.9, 0.9) * 0.8, 0.82)
-    place(x, brass_note(220.0, 1.1, 0.6) * 0.5, 0.6)
+    place(x, radio_squelch(0.18) * 0.3, 0.0)
+    place(x, snare_roll(0.75, 26, True) * 0.7, 0.2)
+    place(x, timpani(73.4, 1.4, 1.0), 0.95)
+    place(x, bass_drum(0.8), 0.95)
+    place(x, snare_hit(1.0), 0.95)
     return finish(reverb(stereo(x, 0.5), 1.6, 0.3, 4500), -2)
 
 
@@ -415,6 +446,7 @@ def s_victory():
     place(x, timpani(65.4, 1.2, 1.0), 0.40)
     place(x, timpani(98.0, 1.2, 0.8), 1.24)
     place(x, snare_roll(0.6, 28) * 0.6, 1.0)
+    place(x, bass_drum(1.0), 1.60)
     place(x, timpani(65.4, 2.4, 1.2), 1.60)
     # cymbal crash on the downbeat
     cym = filt(noise(2.4), "hp", 4500) * env_exp(2.4, 0.7, 0.004)
@@ -423,15 +455,16 @@ def s_victory():
 
 
 def s_error():
-    d = 0.42
-    t = t_axis(d)
-    x = np.zeros_like(t)
-    for at in (0.0, 0.17):
-        tb = t_axis(0.13)
-        tone = np.sign(np.sin(2 * np.pi * 155 * tb)) * 0.5 + np.sin(2 * np.pi * 310 * tb) * 0.3
-        tone = filt(tone, "lp", 1800, 2) * adsr(0.13, 0.004, 0.02, 0.85, 0.03)
-        place(x, tone, at)
-    return finish(reverb(stereo(x, 0.2), 0.3, 0.12, 4000), -5)
+    # two dull knocks, like a locked switch: no buzzer tone
+    d = 0.4
+    x = np.zeros(int(d * SR))
+    for at in (0.0, 0.13):
+        tb = t_axis(0.15)
+        knock = (np.sin(2 * np.pi * 170 * tb) * np.exp(-tb / 0.03)
+                 + 0.5 * np.sin(2 * np.pi * 410 * tb) * np.exp(-tb / 0.015))
+        knock += filt(noise(0.15), "bp", [300, 2500], 2) * env_exp(0.15, 0.006, 0.0003) * 0.8
+        place(x, knock, at)
+    return finish(reverb(stereo(x, 0.2), 0.25, 0.1, 3000), -5)
 
 
 # ----- per-role weapon sounds -----
@@ -586,6 +619,227 @@ SOUNDS = {
     "ambient": s_ambient,
 }
 
+
+
+# ----- movement per role -----
+
+def diesel(d, base, rise, lope=0.5, lp=700):
+    t = t_axis(d)
+    rpm = base + rise * np.clip(t / 0.25, 0, 1) - rise * 0.35 * np.clip((t - 0.3) / 0.8, 0, 1)
+    ph = np.cumsum(rpm) / SR
+    eng = np.zeros_like(t)
+    for k, a in ((1, 1.0), (2, 0.6), (3, 0.45), (4, 0.25), (6, 0.15)):
+        eng += a * np.sin(2 * np.pi * k * ph + k)
+    eng *= 1 + lope * np.sign(np.sin(2 * np.pi * ph * 0.5))
+    return filt(saturate(eng, 2.5), "lp", lp)
+
+
+def s_move_ifv():
+    # wheeled armour: higher-revving diesel, tyre roar, no track clatter
+    d = 1.5
+    t = t_axis(d)
+    x = diesel(d, 55, 30, 0.3, 900)
+    x += filt(noise(d), "bp", [150, 900], 2) * 0.35
+    x += filt(brown(d), "lp", 250) * 0.4
+    x *= adsr(d, 0.1, 0.2, 0.85, 0.5)
+    return finish(reverb(autopan(x, -0.35 + 0.7 * t / d), 0.8, 0.15, 3000), -2)
+
+
+def s_move_infantry():
+    # a squad on the march: boots on gravel, kit rattling
+    d = 1.6
+    x = np.zeros(int(d * SR))
+    for soldier in range(5):
+        at = rng.uniform(0, 0.25)
+        step = rng.uniform(0.29, 0.33)
+        while at < d - 0.2:
+            crunch = filt(noise(0.09), "bp", [300, 4000], 2) * env_exp(0.09, 0.02, 0.003)
+            crunch += filt(noise(0.09), "lp", 200) * env_exp(0.09, 0.015, 0.002) * 1.5
+            place(x, crunch * rng.uniform(0.4, 0.8), at)
+            if rng.random() < 0.4:
+                jingle = sum(bell(rng.uniform(2500, 5000), 0.06, 0.01) * rng.uniform(0.2, 0.5) for _ in range(2))
+                place(x, jingle * 0.12, at + rng.uniform(0.01, 0.05))
+            at += step * rng.uniform(0.95, 1.05)
+    x *= adsr(d, 0.15, 0.1, 1.0, 0.35)
+    return finish(reverb(stereo(x, 0.6), 0.7, 0.18, 4000), -4)
+
+
+def s_move_fixed_wing():
+    d = 2.4
+    t = t_axis(d)
+    centre = 1.0
+    prox = 1 / (1 + ((t - centre) / 0.4) ** 2)
+    jet = whoosh(d, 2400, 600, 1.2, 1.0) * 0.7 + filt(noise(d), "lp", 900) * 0.6
+    jet += np.sin(2 * np.pi * np.cumsum(3400 - 1300 * np.tanh((t - centre) * 4)) / SR) * 0.025
+    jet *= prox * np.clip((d - t) / 0.4, 0, 1)
+    return finish(reverb(autopan(jet, np.tanh((t - centre) * 2.2)), 1.6, 0.25, 3500), -2)
+
+
+def s_move_rotary():
+    d = 2.0
+    t = t_axis(d)
+    chop = 0.5 + 0.5 * np.cos(2 * np.pi * 17.5 * t) ** 8
+    x = filt(noise(d), "lp", 600) * chop * 0.9
+    x += filt(noise(d), "bp", [900, 2500], 2) * chop ** 3 * 0.3
+    x += np.sin(2 * np.pi * np.cumsum(np.full(len(t), 6200.0)) / SR) * 0.003  # turbine whine
+    x *= adsr(d, 0.3, 0.1, 0.9, 0.6)
+    return finish(reverb(autopan(x, -0.5 + t / d), 1.2, 0.2, 3500), -2)
+
+
+def s_move_naval():
+    # ship's diesels under way with bow wash
+    d = 2.4
+    t = t_axis(d)
+    eng = diesel(d, 22, 10, 0.2, 300) * 0.9
+    wash = filt(noise(d), "bp", [200, 2500], 2)
+    wash *= 0.5 + 0.5 * np.abs(np.sin(2 * np.pi * 0.9 * t)) ** 2
+    wash += filt(noise(d), "hp", 3000) * 0.08 * (0.5 + 0.5 * np.sin(2 * np.pi * 1.7 * t))
+    x = (eng + wash * 0.6) * adsr(d, 0.3, 0.2, 0.9, 0.7)
+    return finish(reverb(stereo(x, 0.8), 1.5, 0.22, 2500), -2)
+
+
+# ----- other game events -----
+
+def s_supply():
+    # ammo crates dropped and latched, a jerrycan sloshing
+    d = 1.4
+    x = np.zeros(int(d * SR))
+    for at in (0.0, 0.22):
+        thud = boom(0.3, 140, 70, 0.05) * 1.0 + body(0.3, 1200, 0.03) * 0.6
+        place(x, thud, at)
+    for at in (0.5, 0.58):
+        latch = filt(noise(0.04), "bp", [2000, 8000], 2) * env_exp(0.04, 0.005, 0.0003)
+        latch = pad(latch, 0.08) + bell(rng.uniform(1800, 2600), 0.08, 0.02) * 0.3
+        place(x, latch * 0.7, at)
+    tt = t_axis(0.6)
+    slosh = filt(noise(0.6), "bp", [250, 1200], 2) * (0.5 + 0.5 * np.sin(2 * np.pi * 6 * tt)) ** 2
+    place(x, slosh * adsr(0.6, 0.1, 0.1, 0.8, 0.3) * 0.4, 0.75)
+    return finish(reverb(stereo(x, 0.4), 0.8, 0.2, 4000), -3)
+
+
+def s_repair():
+    # ratchet, a burst of impact wrench, two hammer strikes
+    d = 1.6
+    x = np.zeros(int(d * SR))
+    for i in range(7):
+        place(x, filt(noise(0.02), "bp", [2000, 6000], 2) * env_exp(0.02, 0.004) * 0.5, i * 0.05)
+    tw = t_axis(0.45)
+    rattle = filt(noise(0.45), "bp", [600, 4000], 2) * (0.5 + 0.5 * np.sign(np.sin(2 * np.pi * 28 * tw)))
+    rattle += np.sin(2 * np.pi * 2300 * tw) * 0.05
+    place(x, rattle * adsr(0.45, 0.02, 0.05, 0.9, 0.05) * 0.5, 0.42)
+    for at, f in ((1.0, 320), (1.22, 300)):
+        tp = t_axis(0.4)
+        plate = sum(a * np.sin(2 * np.pi * f * r * tp) * np.exp(-tp / dd)
+                    for r, a, dd in ((1, 1, 0.15), (2.4, 0.6, 0.09), (3.9, 0.4, 0.05), (5.6, 0.3, 0.03)))
+        place(x, (plate + body(0.4, 4000, 0.006) * 1.5) * 0.5, at)
+    return finish(reverb(stereo(x, 0.4), 0.8, 0.2, 4500), -3)
+
+
+def s_hit():
+    # round striking armour: hard metallic clang, spall and ring
+    d = 1.2
+    t = t_axis(d)
+    x = pad(crack(0.05, 1500, 0.006), d) * 1.0
+    x += body(d, 2500, 0.03) * 0.8
+    ring = sum(a * np.sin(2 * np.pi * f * t) * np.exp(-t / dd)
+               for f, a, dd in ((420, 1, 0.25), (1013, 0.6, 0.18), (1730, 0.4, 0.12), (2950, 0.3, 0.07)))
+    x += ring * 0.35
+    x += boom(d, 120, 50, 0.08) * 0.8
+    for _ in range(25):
+        at = rng.uniform(0.02, 0.4)
+        place(x, filt(noise(0.015), "hp", 3000) * env_exp(0.015, 0.002) * rng.uniform(0.1, 0.4), at)
+    return finish(reverb(stereo(saturate(x, 1.8), 0.6), 1.0, 0.22, 3500), -2)
+
+
+def s_defeat():
+    # slow muffled drums and a falling low string chord
+    from music import string_note
+    d = 5.0
+    x = np.zeros(int(d * SR))
+    for at in (0.0, 0.9, 1.8):
+        place(x, timpani(55.0, 1.5, 0.9), at)
+        place(x, filt(snare_hit(0.5), "lp", 2500), at + 0.45)
+    for f in (73.42, 110.0, 146.83, 174.61):
+        place(x, string_note(f, 3.6, 0.6, 4, 0.3) * 0.35, 1.8)
+    place(x, string_note(58.27, 2.4, 0.5, 4, 0.3) * 0.35, 2.9)
+    return finish(reverb(stereo(x, 0.6), 2.2, 0.35, 3500), -2)
+
+
+def s_end_turn():
+    # radio sign-off: key click, short squelch tail, release click
+    d = 0.45
+    x = np.zeros(int(d * SR))
+    key = filt(noise(0.01), "bp", [1500, 7000], 2) * env_exp(0.01, 0.0015, 0.0002)
+    place(x, key * 0.8, 0.0)
+    place(x, radio_squelch(0.22) * 0.3, 0.02)
+    place(x, key, 0.25)
+    return finish(reverb(stereo(x, 0.3), 0.3, 0.1, 5000), -6)
+
+
+def s_hover():
+    d = 0.06
+    x = filt(noise(d), "bp", [3000, 9000], 2) * env_exp(d, 0.0015, 0.0002)
+    return finish(stereo(x), -16)
+
+
+def s_back():
+    d = 0.1
+    x = np.zeros(int(d * SR))
+    for at, g in ((0.0, 0.6), (0.03, 1.0)):
+        tick = pad(filt(noise(0.015), "bp", [1200, 5000], 2) * env_exp(0.015, 0.002, 0.0002), 0.03)
+        tb = t_axis(0.03)
+        place(x, (tick + np.sin(2 * np.pi * 650 * tb) * np.exp(-tb / 0.005) * 0.3) * g, at)
+    return finish(reverb(stereo(x, 0.2), 0.15, 0.05, 5000), -7)
+
+
+def s_alert():
+    # incoming report: squelch, then three short morse tones over a field radio
+    d = 0.9
+    x = np.zeros(int(d * SR))
+    place(x, radio_squelch(0.12) * 0.25, 0.0)
+    for i, ln in enumerate((0.07, 0.07, 0.18)):
+        tb = t_axis(ln)
+        tone = np.sin(2 * np.pi * 820 * tb) * adsr(ln, 0.005, 0.01, 0.9, 0.01)
+        place(x, tone * 0.6, 0.15 + i * 0.12)
+    x = filt(x, "bp", [350, 3200], 2)
+    x += filt(noise(d), "bp", [400, 3000], 2) * 0.03
+    return finish(reverb(stereo(x, 0.2), 0.3, 0.08, 4000), -6)
+
+
+def s_altitude():
+    # engines spooling up
+    d = 1.3
+    t = t_axis(d)
+    x = whoosh(d, 500, 2200, 0.8, 1.0) * adsr(d, 0.3, 0.2, 0.8, 0.5)
+    x += filt(noise(d), "lp", 500) * adsr(d, 0.3, 0.2, 0.8, 0.5) * 0.5
+    return finish(reverb(stereo(x, 0.6), 1.0, 0.2, 3500), -4)
+
+
+def s_menu_music():
+    from music import render
+    return render()
+
+
+SOUNDS.update({
+    "move_armor": s_move,
+    "move_artillery": s_move,
+    "move_ifv": s_move_ifv,
+    "move_air_defense": s_move_ifv,
+    "move_infantry": s_move_infantry,
+    "move_fixed_wing": s_move_fixed_wing,
+    "move_rotary": s_move_rotary,
+    "move_naval": s_move_naval,
+    "supply": s_supply,
+    "repair": s_repair,
+    "hit": s_hit,
+    "defeat": s_defeat,
+    "end_turn": s_end_turn,
+    "hover": s_hover,
+    "back": s_back,
+    "alert": s_alert,
+    "altitude": s_altitude,
+    "menu_music": s_menu_music,
+})
 
 if __name__ == "__main__":
     out_dir = sys.argv[1] if len(sys.argv) > 1 else "."

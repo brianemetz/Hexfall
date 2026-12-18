@@ -1,0 +1,610 @@
+{
+ "name": "Static",
+ "description": "Hold the Suwalki corridor against Belarusian armour until the Americans arrive.",
+ "campaign_only": true,
+ "starting_funds": 1200,
+ "map": [
+  "g..hMMM^^^MhhhhM^^hffffffffWfWffhMhhgg..ggfggg",
+  "...hMMM^^^MhhhhMMMhhffffffffW.ffhhhhgg..ggfffg",
+  "..gfghMM^MhhhhMMMhhhfffffffff.Cfffg..g..ggffff",
+  ".gffffhLLhhhhMMMMMhCffffggggff====f......gfffg",
+  "ggfffCffLLhhMMMMMMhh.fgg.g.gffffgg=C=.....gggg",
+  "ffff=ffWWLLhhhhMhhhhfffg.....hhhgf=g===.....g.",
+  "gfWf=fWWfffWhhhhhffffhfhhhhhhhhhhh=fg..=......",
+  "ffff=fWfffffg.ggfffhhhhhMMMMhhhMM=Mhgg.=K.....",
+  "fffff=fffffffAgfffhhhhMM^^MMMMMM.=Mhhh.g=.....",
+  "fffgg=ffffff=ggfffhhChM^^^MMMMM.A.hhhhgg=....w",
+  "ffg...Cggffg=ggfffffhhMMMMMM..Mh=hhhhggg=....w",
+  "gg...=gg.gg=gfgffffffhhhMMMhC=hh=......g=.....",
+  "......=g...=gfggffffffhhM^Mhhf===..g....g=....",
+  "......=g..=.gfgfgffWfffhMMMhhf..=...gg...C....",
+  "...C..====F.ggfffffffffWhhhgfgg..F======..g...",
+  "..=..=..hhggggfffffffWWLWWfffggg..=.hhh=.gggg.",
+  "..=..=hhMMhff.ffff.gLL..LLWgfggg..=hhhMh=hhhhh",
+  "..=.=.hMMMhffgffg..LLW.WWL.C======.hhhMh=hhhhh",
+  "gg.=.=whMhfffffg..wwLW.gWLL=gg....=.WLhhw=whhh",
+  "gggK====hgfffff..wwww...fg=ffg.ww.=.LLLwwFwhhh",
+  "ggg..www=gfffff...www..gff=fhh..w..C.LLwwwhhhh",
+  "ffg..www==F===fg......gff=gffh.....=W.LW...hhh",
+  "ffg...ww=gffff=ff......gC=gghg......=wWw......",
+  "fffg..w=.gfffW=ffg......gggghggg....=www......",
+  "Wff....=.gfffLfCgg.g...Lggggfffffg...=www.w...",
+  "Whfg..=..ffWLL=ff.....WLWgWffWfffff..=wwwww...",
+  "h.=====..ffffLL=f.....LLLLLffWfffff..w=wwww..h",
+  ".Ff..g=.gfffWLf=gg...WLLLWggfffffff..wFw.w....",
+  "W.fgggg=gfffWLLf=.....WLLLL.gggfffg...........",
+  "WWfffffAffffff.F.......WLWLW..hhh........gg.gg",
+  "WWffffffffffggfg...ww......W...hh........ggfff",
+  "fffWffggfffg....hhhwwwwwwwwwwww..w.......ggfff"
+ ],
+ "slots": [
+  {
+   "default_nation": "Poland",
+   "default_controller": "human",
+   "team": 0,
+   "funds": 1200
+  },
+  {
+   "default_nation": "USA",
+   "default_controller": "ai",
+   "team": 0,
+   "funds": 600
+  },
+  {
+   "default_nation": "Belarus",
+   "default_controller": "ai",
+   "team": 1,
+   "funds": 1700
+  },
+  {
+   "default_nation": "Russia",
+   "default_controller": "ai",
+   "team": 1,
+   "funds": 300
+  }
+ ],
+ "properties": [
+  {
+   "cell": [
+    3,
+    19
+   ],
+   "slot": 0
+  },
+  {
+   "cell": [
+    10,
+    21
+   ],
+   "slot": 0
+  },
+  {
+   "cell": [
+    10,
+    14
+   ],
+   "slot": 0
+  },
+  {
+   "cell": [
+    6,
+    10
+   ],
+   "slot": 0
+  },
+  {
+   "cell": [
+    3,
+    14
+   ],
+   "slot": 0
+  },
+  {
+   "cell": [
+    5,
+    4
+   ],
+   "slot": 0
+  },
+  {
+   "cell": [
+    13,
+    8
+   ],
+   "slot": 0
+  },
+  {
+   "cell": [
+    7,
+    29
+   ],
+   "slot": 1
+  },
+  {
+   "cell": [
+    1,
+    27
+   ],
+   "slot": 1
+  },
+  {
+   "cell": [
+    40,
+    7
+   ],
+   "slot": 2
+  },
+  {
+   "cell": [
+    33,
+    14
+   ],
+   "slot": 2
+  },
+  {
+   "cell": [
+    41,
+    19
+   ],
+   "slot": 2
+  },
+  {
+   "cell": [
+    35,
+    4
+   ],
+   "slot": 2
+  },
+  {
+   "cell": [
+    41,
+    13
+   ],
+   "slot": 2
+  },
+  {
+   "cell": [
+    35,
+    20
+   ],
+   "slot": 2
+  },
+  {
+   "cell": [
+    32,
+    9
+   ],
+   "slot": 2
+  },
+  {
+   "cell": [
+    38,
+    27
+   ],
+   "slot": 3
+  }
+ ],
+ "units": [
+  {
+   "role": "armor",
+   "cell": [
+    12,
+    16
+   ],
+   "slot": 0,
+   "unit": "K2PL"
+  },
+  {
+   "role": "armor",
+   "cell": [
+    13,
+    16
+   ],
+   "slot": 0,
+   "unit": "PT-91 Twardy"
+  },
+  {
+   "role": "ifv",
+   "cell": [
+    11,
+    16
+   ],
+   "slot": 0,
+   "unit": "Borsuk IFV"
+  },
+  {
+   "role": "ifv",
+   "cell": [
+    11,
+    15
+   ],
+   "slot": 0,
+   "unit": "Rosomak APC"
+  },
+  {
+   "role": "infantry",
+   "cell": [
+    12,
+    15
+   ],
+   "slot": 0,
+   "unit": "Polish Rifle Squad"
+  },
+  {
+   "role": "infantry",
+   "cell": [
+    11,
+    17
+   ],
+   "slot": 0,
+   "unit": "Polish Rifle Squad"
+  },
+  {
+   "role": "infantry",
+   "cell": [
+    12,
+    17
+   ],
+   "slot": 0,
+   "unit": "Polish Rifle Squad"
+  },
+  {
+   "role": "infantry",
+   "cell": [
+    14,
+    16
+   ],
+   "slot": 0,
+   "unit": "GROM Operators"
+  },
+  {
+   "role": "artillery",
+   "cell": [
+    13,
+    15
+   ],
+   "slot": 0,
+   "unit": "AHS Krab"
+  },
+  {
+   "role": "air_defense",
+   "cell": [
+    13,
+    17
+   ],
+   "slot": 0,
+   "unit": "Poprad SHORAD"
+  },
+  {
+   "role": "ifv",
+   "cell": [
+    10,
+    16
+   ],
+   "slot": 0,
+   "unit": "Jelcz 662 Supply"
+  },
+  {
+   "role": "rotary",
+   "cell": [
+    10,
+    15
+   ],
+   "slot": 0,
+   "unit": "Mi-24W Hind"
+  },
+  {
+   "role": "rotary",
+   "cell": [
+    7,
+    29
+   ],
+   "slot": 1,
+   "unit": "OH-58D Kiowa Warrior"
+  },
+  {
+   "role": "armor",
+   "cell": [
+    31,
+    12
+   ],
+   "slot": 2,
+   "unit": "T-72B3"
+  },
+  {
+   "role": "armor",
+   "cell": [
+    32,
+    12
+   ],
+   "slot": 2,
+   "unit": "T-72B3"
+  },
+  {
+   "role": "armor",
+   "cell": [
+    30,
+    12
+   ],
+   "slot": 2,
+   "unit": "T-72BM"
+  },
+  {
+   "role": "ifv",
+   "cell": [
+    30,
+    11
+   ],
+   "slot": 2,
+   "unit": "BTR-82A"
+  },
+  {
+   "role": "ifv",
+   "cell": [
+    31,
+    11
+   ],
+   "slot": 2,
+   "unit": "BTR-82A"
+  },
+  {
+   "role": "ifv",
+   "cell": [
+    30,
+    13
+   ],
+   "slot": 2,
+   "unit": "Cayman Armored Car"
+  },
+  {
+   "role": "infantry",
+   "cell": [
+    31,
+    13
+   ],
+   "slot": 2,
+   "unit": "Belarusian Rifle Squad"
+  },
+  {
+   "role": "infantry",
+   "cell": [
+    33,
+    12
+   ],
+   "slot": 2,
+   "unit": "Belarusian Rifle Squad"
+  },
+  {
+   "role": "infantry",
+   "cell": [
+    32,
+    11
+   ],
+   "slot": 2,
+   "unit": "38th Air Assault Brigade"
+  },
+  {
+   "role": "artillery",
+   "cell": [
+    32,
+    13
+   ],
+   "slot": 2,
+   "unit": "Polonez MLRS"
+  },
+  {
+   "role": "artillery",
+   "cell": [
+    29,
+    12
+   ],
+   "slot": 2,
+   "unit": "2S5 Giatsint"
+  },
+  {
+   "role": "air_defense",
+   "cell": [
+    29,
+    11
+   ],
+   "slot": 2,
+   "unit": "Tor-M2"
+  },
+  {
+   "role": "ifv",
+   "cell": [
+    29,
+    13
+   ],
+   "slot": 2,
+   "unit": "MAZ-6317 Supply"
+  },
+  {
+   "role": "rotary",
+   "cell": [
+    30,
+    10
+   ],
+   "slot": 2,
+   "unit": "Mi-35M"
+  },
+  {
+   "role": "ifv",
+   "cell": [
+    39,
+    27
+   ],
+   "slot": 3,
+   "unit": "BRDM-2"
+  }
+ ],
+ "events": [
+  {
+   "turn": 1,
+   "speaker": "Maj. Anna Wrobel",
+   "role": "15th Mechanised Brigade",
+   "nation_slot": 0,
+   "text": "All callsigns, this is Wrobel. MERIDIAN shows three battalions on the lake roads. Make every crossing cost them. The Americans are four hours out."
+  },
+  {
+   "turn": 2,
+   "speaker": "Lt. Marek Zielinski",
+   "role": "Recon platoon",
+   "nation_slot": 0,
+   "text": "Major, my patrol counts eleven tanks on the north road. MERIDIAN says forty. Either they are very good at hiding, or the satellite is lying."
+  },
+  {
+   "turn": 4,
+   "speaker": "Capt. James Okafor",
+   "role": "1st Armored Division",
+   "nation_slot": 1,
+   "text": "Polish brigade, Okafor here. Lead company is crossing the airfield now. Point us at something.",
+   "force_slot": 1,
+   "units": [
+    {
+     "role": "armor",
+     "cell": [
+      8,
+      29
+     ],
+     "slot": 1,
+     "unit": "M1A2 SEPv3"
+    },
+    {
+     "role": "armor",
+     "cell": [
+      6,
+      29
+     ],
+     "slot": 1,
+     "unit": "M1A2 SEPv3"
+    },
+    {
+     "role": "ifv",
+     "cell": [
+      7,
+      28
+     ],
+     "slot": 1,
+     "unit": "M2 Bradley"
+    },
+    {
+     "role": "infantry",
+     "cell": [
+      8,
+      28
+     ],
+     "slot": 1,
+     "unit": "US Army Rifle Squad"
+    },
+    {
+     "role": "rotary",
+     "cell": [
+      7,
+      30
+     ],
+     "slot": 1,
+     "unit": "AH-64 Apache"
+    }
+   ]
+  },
+  {
+   "turn": 5,
+   "speaker": "Signals intercept",
+   "role": "Russian Western Military District",
+   "nation_slot": 3,
+   "text": "...MERIDIAN confirms Polish armour massing for a counterstroke. Committing the 4th Guards. Repeat, committing the 4th Guards...",
+   "force_slot": 3,
+   "units": [
+    {
+     "role": "armor",
+     "cell": [
+      37,
+      27
+     ],
+     "slot": 3,
+     "unit": "T-90M Proryv"
+    },
+    {
+     "role": "armor",
+     "cell": [
+      38,
+      26
+     ],
+     "slot": 3,
+     "unit": "T-72B3M"
+    },
+    {
+     "role": "ifv",
+     "cell": [
+      39,
+      26
+     ],
+     "slot": 3,
+     "unit": "BMP-3"
+    },
+    {
+     "role": "ifv",
+     "cell": [
+      38,
+      28
+     ],
+     "slot": 3,
+     "unit": "BMP-3"
+    },
+    {
+     "role": "infantry",
+     "cell": [
+      39,
+      28
+     ],
+     "slot": 3,
+     "unit": "Motor Rifle Squad"
+    },
+    {
+     "role": "artillery",
+     "cell": [
+      40,
+      27
+     ],
+     "slot": 3,
+     "unit": "2S19 Msta"
+    },
+    {
+     "role": "rotary",
+     "cell": [
+      38,
+      27
+     ],
+     "slot": 3,
+     "unit": "Ka-52 Alligator"
+    }
+   ]
+  },
+  {
+   "turn": 6,
+   "speaker": "Lt. Marek Zielinski",
+   "role": "Recon platoon",
+   "nation_slot": 0,
+   "text": "There is no Polish counterstroke. We do not have the tanks for one. Somebody is feeding Moscow the same ghosts they are feeding us."
+  },
+  {
+   "turn": 9,
+   "speaker": "Maj. Anna Wrobel",
+   "role": "15th Mechanised Brigade",
+   "nation_slot": 0,
+   "text": "Three more turns. Keep the headquarters and keep the Americans fed. Nobody falls back past the lakes."
+  },
+  {
+   "turn": 12,
+   "speaker": "Capt. James Okafor",
+   "role": "1st Armored Division",
+   "nation_slot": 1,
+   "text": "The rest of the division is on the road behind us. You held the door open, Major. We will take it from here."
+  }
+ ],
+ "objective": "Hold out for 12 turns, or destroy the Belarusian and Russian forces.",
+ "unit_cap": 50,
+ "turn_limit": 12,
+ "on_turn_limit": "slot0_wins"
+}

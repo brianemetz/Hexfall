@@ -7,8 +7,8 @@ render_mode blend_mix, depth_draw_opaque, cull_back;
 uniform sampler2D cell_state : filter_nearest;
 uniform vec2 cell_origin;      // first cell (column, row) of cell_state
 uniform vec2 cell_count;       // cell_state size in cells
-uniform vec3 shallow_color : source_color = vec3(0.16, 0.42, 0.52);
-uniform vec3 deep_color : source_color = vec3(0.04, 0.14, 0.26);
+uniform vec3 shallow_color : source_color = vec3(0.12, 0.30, 0.38);
+uniform vec3 deep_color : source_color = vec3(0.05, 0.12, 0.21);
 
 varying vec3 world_pos;
 
@@ -55,6 +55,8 @@ void fragment() {
 	c *= mix(0.35, 1.0, st.r);
 
 	ALBEDO = c;
+	// A little self-light so water does not go black under the dark sky.
+	EMISSION = c * 0.22;
 	ALPHA = 0.78;
 	ROUGHNESS = 0.08;
 	SPECULAR = 0.7;

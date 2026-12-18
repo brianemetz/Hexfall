@@ -66,6 +66,7 @@ const PALETTES = {
 	"navy_light": [Color(0.62, 0.65, 0.67)],
 	"navy_dark":  [Color(0.40, 0.43, 0.46)],
 	"navy_blue":  [Color(0.44, 0.50, 0.56)],
+	"sub_black":  [Color(0.13, 0.14, 0.15), Color(0.11, 0.12, 0.13)],
 }
 
 const DARK = Color(0.11, 0.11, 0.10)
@@ -111,23 +112,89 @@ static func build(unit_name: String, nation_color: Color) -> Node3D:
 			build_jet(root, unit_name, look, nation_color)
 		"ship":
 			build_ship(root, unit_name, look, nation_color)
+		"sub":
+			build_sub(root, unit_name, look, nation_color)
+		"carrier":
+			build_carrier(root, unit_name, look, nation_color)
 		_:
 			build_ground(root, unit_name, look, nation_color)
 	# Keep long vehicles and ships inside their hex.
-	var max_len = 0.75 if look.get("kind") == "ship" else 0.6
+	var max_len = 0.75 if look.get("kind") in ["ship", "sub", "carrier"] else 0.6
 	var length = float(look.get("L", 0.5))
-	if look.get("kind", "ground") in ["ground", "ship"] and length > max_len:
+	if look.get("kind", "ground") in ["ground", "ship", "sub", "carrier"] and length > max_len:
 		root.scale = Vector3.ONE * (max_len / length)
 	return root
 
 
+static var _grime_texture: NoiseTexture2D
+static var _rough_texture: NoiseTexture2D
+
+
+# Painted metal: vertex colour times a faint, world-scale grime pattern
+# (triplanar, so it needs no UVs), with matte, slightly uneven roughness.
 static func material() -> StandardMaterial3D:
+	if _grime_texture == null:
+		_grime_texture = make_noise_texture(11, 0.035, Color(0.74, 0.72, 0.68), Color(1.04, 1.03, 1.0))
+		_rough_texture = make_noise_texture(23, 0.06, Color(0.62, 0.62, 0.62), Color(0.95, 0.95, 0.95))
 	var m = StandardMaterial3D.new()
 	m.vertex_color_use_as_albedo = true
 	m.vertex_color_is_srgb = true
-	m.roughness = 0.72
-	m.metallic = 0.12
+	m.albedo_texture = _grime_texture
+	m.roughness = 1.0
+	m.roughness_texture = _rough_texture
+	m.metallic = 0.08
+	m.metallic_specular = 0.4
+	m.uv1_triplanar = true
+	m.uv1_world_triplanar = false
+	m.uv1_scale = Vector3(9, 9, 9)
+	m.uv1_triplanar_sharpness = 2.0
 	return m
+
+
+static func make_noise_texture(seed: int, frequency: float, dark: Color, light: Color) -> NoiseTexture2D:
+	var noise = FastNoiseLite.new()
+	noise.seed = seed
+	noise.frequency = frequency
+	noise.fractal_octaves = 4
+	var tex = NoiseTexture2D.new()
+	tex.width = 256
+	tex.height = 256
+	tex.seamless = true
+	tex.noise = noise
+	var ramp = Gradient.new()
+	ramp.colors = PackedColorArray([dark, light])
+	tex.color_ramp = ramp
+	return tex
+
+
+# Weathering baked into vertex colours: a little less saturation everywhere,
+# and dust and mud toward the ground on hulls.
+const GROUNDED_PARTS = ["Hull", "Squad"]
+
+static func weather(mesh: ArrayMesh, part_name: String) -> ArrayMesh:
+	if mesh.get_surface_count() == 0:
+		return mesh
+	var arrays = mesh.surface_get_arrays(0)
+	var colors: PackedColorArray = arrays[Mesh.ARRAY_COLOR]
+	var verts: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX]
+	if colors.is_empty():
+		return mesh
+	var dust = Color(0.36, 0.31, 0.24)
+	var grounded = part_name in GROUNDED_PARTS
+	for i in colors.size():
+		var c = colors[i]
+		var lum = c.r * 0.3 + c.g * 0.59 + c.b * 0.11
+		c = Color(lum, lum, lum).lerp(c, 0.82)
+		c = c.darkened(0.06)
+		if grounded:
+			var t = clamp(1.0 - verts[i].y / 0.07, 0.0, 1.0)
+			c = c.lerp(dust, t * 0.45)
+		c.a = colors[i].a
+		colors[i] = c
+	arrays[Mesh.ARRAY_COLOR] = colors
+	var out = ArrayMesh.new()
+	out.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays)
+	return out
 
 
 # Adds a part (built by `fill`, a Callable taking a SurfaceTool) as a
@@ -138,7 +205,7 @@ static func add_part(parent: Node3D, key: String, part_name: String, fill: Calla
 		var st = SurfaceTool.new()
 		st.begin(Mesh.PRIMITIVE_TRIANGLES)
 		fill.call(st)
-		_mesh_cache[cache_key] = st.commit()
+		_mesh_cache[cache_key] = weather(st.commit(), part_name)
 	var mi = MeshInstance3D.new()
 	mi.name = part_name
 	mi.mesh = _mesh_cache[cache_key]
@@ -717,6 +784,17 @@ static func build_truck_hull(st: SurfaceTool, look: Dictionary, L: float, W: flo
 	match bed:
 		"box":
 			box(st, I, Vector3(0, bed_y + H * 0.5, (c1 + hl) / 2.0 + 0.005), Vector3(cw, H, hl - c1 - 0.01), "camo", 0.02)
+		"tanker":
+			# Fuel tank: a long cylinder with end caps and a walkway.
+			var tank_len = hl - c1 - 0.02
+			cyl(st, I, Vector3(0, bed_y + cw * 0.3, hl - 0.012), cw * 0.3, tank_len - 0.01, "camo", 14)
+			box(st, I, Vector3(0, bed_y + cw * 0.61, (c1 + hl) / 2.0), Vector3(cw * 0.2, 0.004, tank_len * 0.8), STEEL)
+			box(st, I, Vector3(0, bed_y + 0.006, (c1 + hl) / 2.0), Vector3(cw, 0.012, tank_len), "camo_dark")
+		"cargo":
+			# Covered cargo bed (tarp over hoops) with crates at the tail.
+			var cargo_len = hl - c1 - 0.02
+			box(st, I, Vector3(0, bed_y + 0.008, (c1 + hl) / 2.0), Vector3(cw, 0.016, cargo_len), "camo_dark")
+			box(st, I, Vector3(0, bed_y + 0.016 + H * 0.45, (c1 + hl) / 2.0), Vector3(cw * 0.96, H * 0.9, cargo_len * 0.96), "camo_light", 0.03)
 		"armored":
 			var prof = [Vector2(c1 + 0.005, bed_y), Vector2(hl, bed_y), Vector2(hl, bed_y + H), Vector2(c1 + 0.03, bed_y + H)]
 			extrude_x(st, I, prof, cw, "camo", 0.012)
@@ -1026,6 +1104,15 @@ static func build_heli(root: Node3D, key: String, look: Dictionary, nation_color
 				sections = [[-hl - 0.02, -0.01, 0.0, 0.0], [-hl, -0.005, bw * 0.55, bh * 0.45], [-hl + 0.06, 0.0, bw * 0.8, bh * 0.65],
 					[-hl + 0.14, 0.01, bw, bh * 0.85], [0.06, 0.012, bw * 1.05, bh * 0.9], [hl - 0.02, 0.02, bw * 0.7, bh * 0.6],
 					[hl + 0.08, 0.03, bw * 0.25, bh * 0.22], [tail_z, 0.04, bw * 0.14, bh * 0.14]]
+			"utility":
+				# Transport: blunt nose, wide boxy cabin, slim tail boom.
+				sections = [[-hl - 0.012, -0.01, 0.0, 0.0], [-hl, -0.008, bw * 0.7, bh * 0.6], [-hl + 0.05, 0.0, bw * 0.95, bh * 0.9],
+					[-hl + 0.1, 0.005, bw, bh], [hl - 0.06, 0.008, bw, bh * 0.95], [hl, 0.02, bw * 0.55, bh * 0.5],
+					[hl + 0.08, 0.035, bw * 0.2, bh * 0.2], [tail_z, 0.045, bw * 0.13, bh * 0.13]]
+			"chinook":
+				# Tandem-rotor heavy lift: long box with a raised rear pylon.
+				sections = [[-hl - 0.01, -0.01, 0.0, 0.0], [-hl, -0.006, bw * 0.75, bh * 0.7], [-hl + 0.04, 0.0, bw * 0.95, bh * 0.95],
+					[-hl + 0.07, 0.0, bw, bh], [hl - 0.05, 0.0, bw, bh], [hl - 0.01, 0.01, bw * 0.95, bh * 0.9], [hl + 0.005, 0.02, 0.0, 0.0]]
 			"light":
 				sections = [[-hl - 0.01, -0.005, 0.0, 0.0], [-hl + 0.02, 0.0, bw * 0.8, bh * 0.7], [-hl + 0.1, 0.005, bw, bh],
 					[0.0, 0.01, bw * 0.85, bh * 0.8], [hl * 0.5, 0.02, bw * 0.3, bh * 0.3], [tail_z * 0.9, 0.03, bw * 0.12, bh * 0.12]]
@@ -1036,7 +1123,21 @@ static func build_heli(root: Node3D, key: String, look: Dictionary, nation_color
 					[hl + 0.06, 0.025, bw * 0.3, bh * 0.28], [tail_z, 0.035, bw * 0.16, bh * 0.16]]
 		loft(st, I, sections, "camo", 14)
 		# Canopy.
-		if style == "light":
+		if style == "utility" or style == "chinook":
+			sphere(st, I, Vector3(0, bh * 0.25, -hl + 0.025), Vector3(bw * 0.8, bh * 0.45, 0.035), GLASS, 4, 10)
+			# Cabin windows and the side door.
+			for sx in [-1.0, 1.0]:
+				var count = 5 if style == "chinook" else 2
+				for k in count:
+					box(st, I, Vector3(sx * bw * 0.99, bh * 0.3, -hl + 0.12 + k * 0.05), Vector3(0.003, 0.02, 0.022), GLASS)
+				box(st, I, Vector3(sx * bw * 0.99, -bh * 0.1, -hl + 0.1), Vector3(0.003, bh * 1.1, 0.05), "camo_dark")
+			if style == "chinook":
+				# Rear rotor pylon and loading ramp.
+				loft(st, I, [[hl - 0.12, bh * 0.9, 0.0, 0.0], [hl - 0.1, bh * 0.95, bw * 0.4, bh * 0.3], [hl - 0.01, bh * 1.4, bw * 0.35, bh * 0.6], [hl + 0.01, bh * 1.4, 0.0, 0.0]], "camo", 10)
+				box(st, I, Vector3(0, -bh * 0.5, hl + 0.0), Vector3(bw * 1.6, bh * 0.9, 0.006), "camo_dark")
+				for sx in [-1.0, 1.0]:
+					loft(st, I, [[-hl * 0.4, -bh * 0.3, 0.0, 0.0], [-hl * 0.35, -bh * 0.3, 0.012, 0.025], [hl * 0.6, -bh * 0.3, 0.012, 0.025], [hl * 0.65, -bh * 0.3, 0.0, 0.0]], "camo", 6)
+		elif style == "light":
 			sphere(st, I, Vector3(0, 0.02, -hl + 0.06), Vector3(bw * 0.95, bh * 0.75, 0.07), GLASS, 5, 10)
 		elif style == "hind":
 			sphere(st, I, Vector3(0, 0.0, -hl + 0.02), Vector3(bw * 0.5, bh * 0.45, 0.04), GLASS, 4, 10)
@@ -1050,7 +1151,7 @@ static func build_heli(root: Node3D, key: String, look: Dictionary, nation_color
 				[-hl + 0.1, bh * 0.5, bw * 0.5, bh * 0.35], [-hl + 0.13, bh * 0.68, bw * 0.55, bh * 0.42], [-hl + 0.18, bh * 0.65, bw * 0.5, bh * 0.35],
 				[-hl + 0.21, bh * 0.5, 0.0, 0.0]], GLASS, 10)
 		# Engines on the shoulders and the rotor mast fairing.
-		if style != "light":
+		if style != "light" and style != "chinook":
 			var mast_fair = [[-0.04, bh * 0.9, 0.0, 0.0], [-0.02, bh * 0.9, bw * 0.45, bh * 0.25], [0.06, bh * 0.92, bw * 0.4, bh * 0.25], [0.1, bh * 0.85, 0.0, 0.0]]
 			loft(st, I, mast_fair, "camo", 10)
 		cyl(st, I, Vector3(0, bh * 0.9, 0.0), 0.008, 0.06, DARK, 8, "y")
@@ -1058,7 +1159,7 @@ static func build_heli(root: Node3D, key: String, look: Dictionary, nation_color
 		if b(look, "mast_radar"):
 			sphere(st, I, Vector3(0, bh * 0.9 + 0.075, 0.0), Vector3(0.03, 0.014, 0.03), "camo_light", 5, 10)
 		# Stub wings with weapons.
-		if b(look, "stubs", style != "light"):
+		if b(look, "stubs", style == "tandem" or style == "hind" or style == "coax"):
 			var span = f(look, "stub_span", 0.12)
 			for sx in [-1.0, 1.0]:
 				var wing_xf = Transform3D(Basis(Vector3.FORWARD, deg_to_rad(-8 * sx)), Vector3(sx * bw * 0.8, -0.005, 0.0))
@@ -1072,18 +1173,16 @@ static func build_heli(root: Node3D, key: String, look: Dictionary, nation_color
 					cyl(st, I, Vector3(m_x, -0.026 - k * 0.016, 0.03), 0.006, 0.07, Color(0.75, 0.75, 0.7), 8)
 					cyl(st, I, Vector3(m_x, -0.026 - k * 0.016, -0.04), 0.006, 0.012, Color(0.75, 0.75, 0.7), 8, "z", 0.0)
 		# Nose sensor turret and chin gun.
-		if b(look, "nose_sensor", style != "light"):
+		if b(look, "nose_sensor", style == "tandem" or style == "hind" or style == "coax"):
 			sphere(st, I, Vector3(0, -0.02, -hl - 0.025), Vector3(0.018, 0.018, 0.018), DARK, 5, 10)
 			box(st, I, Vector3(0, -0.02, -hl - 0.042), Vector3(0.022, 0.012, 0.003), GLASS)
 		cyl(st, I, Vector3(0, -bh * 0.75, -hl + 0.1), 0.012, 0.012, DARK, 8, "y")
 		cyl(st, I, Vector3(0, -bh * 0.8, -hl + 0.095), 0.004, 0.06, DARK, 6)
 		# Tail: fin, stabilizer, and rotor housing.
-		var fin = Transform3D(Basis(), Vector3(0, 0.04, tail_z - 0.03))
-		plate(st, fin * Transform3D(Basis(Vector3.BACK, -PI / 2.0), Vector3.ZERO),
-			[Vector2(-0.0, -0.03), Vector2(-0.07, 0.0), Vector2(-0.075, 0.04), Vector2(0.0, 0.035)], 0.008, "camo")
-		plate(st, Transform3D(Basis(), Vector3(0, 0.035, tail_z - 0.06)), [Vector2(-0.06, -0.015), Vector2(0.06, -0.015), Vector2(0.06, 0.015), Vector2(-0.06, 0.015)], 0.006, "camo")
-		if look.get("tail_rotor", "std") == "fenestron":
-			cyl(st, I, Vector3(-0.006, 0.07, tail_z - 0.03), 0.028, -0.012, "camo", 14, "x")
+		if style == "chinook":
+			pass
+		else:
+			tail_parts(st, look, tail_z)
 		# Landing gear.
 		if style == "light":
 			for sx in [-1.0, 1.0]:
@@ -1093,16 +1192,33 @@ static func build_heli(root: Node3D, key: String, look: Dictionary, nation_color
 		else:
 			for sx in [-1.0, 1.0]:
 				cyl(st, I, Vector3(sx * bw * 0.9, -bh * 0.9, -hl + 0.1), 0.012, 0.006, RUBBER, 10, "x")
-			cyl(st, I, Vector3(0, -bh * 0.4, tail_z - 0.08), 0.008, 0.005, RUBBER, 8, "x")
+				if style == "chinook":
+					cyl(st, I, Vector3(sx * bw * 0.9, -bh * 0.9, hl - 0.06), 0.012, 0.006, RUBBER, 10, "x")
+			if style != "chinook":
+				cyl(st, I, Vector3(0, -bh * 0.4, tail_z - 0.08), 0.008, 0.005, RUBBER, 8, "x")
 		# Roundel.
-		decal(st, Transform3D(Basis(), Vector3(bw * 0.75 + 0.002, 0.01, hl + 0.02)),
+		var roundel_z = hl - 0.06 if style == "chinook" else hl + 0.02
+		decal(st, Transform3D(Basis(), Vector3(bw * 0.75 + 0.002 + (bw * 0.24 if style == "chinook" else 0.0), 0.01, roundel_z)),
 			circle_points(0.016, 10, "yz"), nation_color, Vector3.RIGHT)
-		decal(st, Transform3D(Basis(), Vector3(-bw * 0.75 - 0.002, 0.01, hl + 0.02)),
+		decal(st, Transform3D(Basis(), Vector3(-bw * 0.75 - 0.002 - (bw * 0.24 if style == "chinook" else 0.0), 0.01, roundel_z)),
 			circle_points(0.016, 10, "yz"), nation_color, Vector3.LEFT)
 	add_part(root, key, "Airframe", fill)
+	finish_heli(root, key, look, style, L, R, blades, bw, bh, hl)
 
+
+static func tail_parts(st: SurfaceTool, look: Dictionary, tail_z: float):
+		var I = Transform3D()
+		var fin = Transform3D(Basis(), Vector3(0, 0.04, tail_z - 0.03))
+		plate(st, fin * Transform3D(Basis(Vector3.BACK, -PI / 2.0), Vector3.ZERO),
+			[Vector2(-0.0, -0.03), Vector2(-0.07, 0.0), Vector2(-0.075, 0.04), Vector2(0.0, 0.035)], 0.008, "camo")
+		plate(st, Transform3D(Basis(), Vector3(0, 0.035, tail_z - 0.06)), [Vector2(-0.06, -0.015), Vector2(0.06, -0.015), Vector2(0.06, 0.015), Vector2(-0.06, 0.015)], 0.006, "camo")
+		if look.get("tail_rotor", "std") == "fenestron":
+			cyl(st, I, Vector3(-0.006, 0.07, tail_z - 0.03), 0.028, -0.012, "camo", 14, "x")
+
+
+static func finish_heli(root: Node3D, key: String, look: Dictionary, style: String, L: float, R: float, blades: int, bw: float, bh: float, hl: float):
 	# Engine pods placed either side (built once, mirrored by position).
-	if style != "light":
+	if style != "light" and style != "chinook":
 		for sx in [-1.0, 1.0]:
 			var pod_fill = func(st):
 				loft(st, Transform3D(), [[-0.035, 0.0, 0.0, 0.0], [-0.025, 0.0, bw * 0.34, bh * 0.3], [0.06, 0.0, bw * 0.34, bh * 0.3],
@@ -1110,11 +1226,13 @@ static func build_heli(root: Node3D, key: String, look: Dictionary, nation_color
 			add_part(root, key, "Engine" + ("L" if sx < 0 else "R"), pod_fill, Vector3(sx * bw * 0.85, bh * 0.72, 0.0))
 
 	# Main rotor(s).
-	var rotors = 2 if style == "coax" else 1
+	var rotors = 2 if style == "coax" or style == "chinook" else 1
 	for k in rotors:
 		var rotor_node = Node3D.new()
 		rotor_node.name = "Rotor" if k == 0 else "Rotor2"
 		rotor_node.position = Vector3(0, bh * 0.9 + 0.06 + k * 0.045, 0.0)
+		if style == "chinook":
+			rotor_node.position = Vector3(0, bh * (1.0 if k == 0 else 1.45) + 0.03, -hl + 0.04 if k == 0 else hl - 0.04)
 		root.add_child(rotor_node)
 		var rotor_fill = func(st):
 			cyl(st, Transform3D(), Vector3(0, -0.006, 0), 0.016, 0.012, DARK, 10, "y")
@@ -1124,7 +1242,7 @@ static func build_heli(root: Node3D, key: String, look: Dictionary, nation_color
 				plate(st, xf, [Vector2(0.01, -0.012), Vector2(R, -0.01), Vector2(R, 0.008), Vector2(0.01, 0.012)], 0.004, Color(0.13, 0.13, 0.13))
 		add_part(rotor_node, key, "Blades" + str(k), rotor_fill)
 
-	if look.get("tail_rotor", "std") == "std" and style != "coax":
+	if look.get("tail_rotor", "std") == "std" and style != "coax" and style != "chinook":
 		var tail = Node3D.new()
 		tail.name = "TailRotor"
 		tail.position = Vector3(0.012, 0.075, hl + L * 0.42 - 0.03)
@@ -1434,6 +1552,159 @@ static func build_ship(root: Node3D, key: String, look: Dictionary, nation_color
 		rnode.name = "Radar"
 		var masts = look.get("masts", [[0.0, 0.16, "lattice"]])
 		rnode.position = Vector3(0, D + f(look, "mast_base", 0.06) + float(masts[0][1]) * 0.95, float(masts[0][0]) * L)
+		root.add_child(rnode)
+		var radar_fill = func(st):
+			build_radar(st, radar)
+		add_part(rnode, key, "RadarDish", radar_fill)
+
+
+# Submarine: a long round hull riding low, a sail (fin) with planes,
+# and a cross of control surfaces and a propulsor at the stern.
+static func build_sub(root: Node3D, key: String, look: Dictionary, nation_color: Color):
+	set_paint(look, "sub_black")
+	var L = f(look, "L", 0.6)
+	var R = f(look, "R", 0.035)
+	var hl = L / 2.0
+	var fill = func(st):
+		var I = Transform3D()
+		var sections = []
+		var n = 12
+		for i in n:
+			var t = float(i) / (n - 1)
+			var r = R
+			if t < 0.12:
+				r = R * sqrt(max(t / 0.12, 0.0)) * 0.98 + R * 0.02
+			elif t > 0.7:
+				r = R * (1.0 - pow((t - 0.7) / 0.3, 1.4) * 0.92)
+			sections.append([-hl + t * L, 0.0, max(r, 0.002), max(r, 0.002)])
+		loft(st, I, sections, "camo", 14)
+		# Flat walking deck on top.
+		box(st, I, Vector3(0, R * 0.98, -hl + L * 0.42), Vector3(R * 0.7, 0.003, L * 0.55), "camo_light")
+		# Sail.
+		var sz = f(look, "sail_z", -0.18) * L
+		var sh = f(look, "sail_h", 0.05)
+		var sl = f(look, "sail_l", 0.09)
+		box(st, I, Vector3(0, R + sh / 2.0, sz), Vector3(R * 0.55, sh, sl), "camo", 0.25)
+		box(st, I, Vector3(0, R + sh + 0.002, sz - sl * 0.1), Vector3(R * 0.4, 0.004, sl * 0.6), DARK)
+		# Periscopes and masts.
+		for k in 2:
+			cyl(st, I, Vector3(0, R + sh, sz - sl * 0.15 + k * 0.016), 0.002, 0.02 - k * 0.006, DARK, 6, "y")
+		# Sail planes (or bow planes).
+		if b(look, "sail_planes", true):
+			box(st, I, Vector3(0, R + sh * 0.6, sz - sl * 0.1), Vector3(R * 2.6, 0.003, sl * 0.3), "camo")
+		else:
+			box(st, I, Vector3(0, R * 0.2, -hl + L * 0.12), Vector3(R * 2.8, 0.003, 0.02), "camo")
+		# Stern control surfaces: cross or X.
+		var tz = hl - L * 0.08
+		var rot = deg_to_rad(45) if b(look, "x_tail") else 0.0
+		for k in 4:
+			var ang = rot + k * PI / 2.0
+			var fin = Transform3D(Basis(Vector3.BACK, ang), Vector3(0, 0, tz))
+			box(st, fin, Vector3(0, R * 0.95, 0), Vector3(0.003, R * 1.1, 0.035), "camo", 0.2)
+		# Propeller or pump-jet shroud.
+		if b(look, "pumpjet"):
+			cyl(st, I, Vector3(0, 0, hl + 0.004), R * 0.42, 0.022, "camo", 12, "z", R * 0.5)
+		else:
+			for k in 7:
+				var blade = Transform3D(Basis(Vector3.BACK, TAU * k / 7.0), Vector3(0, 0, hl + 0.006))
+				box(st, blade, Vector3(0, R * 0.32, 0), Vector3(0.008, R * 0.55, 0.002), Color(0.45, 0.38, 0.22))
+		# Missile hatches on ballistic or cruise missile boats.
+		for hz in look.get("hatches", []):
+			for k in 2:
+				decal(st, I, circle_points(0.007, 8).map(func(p): return p + Vector3((k - 0.5) * 0.018, R * 0.99 + 0.002, float(hz) * L)), Color(0.2, 0.2, 0.2))
+		# A small ensign on the sail.
+		decal(st, I, [Vector3(R * 0.28 + 0.001, R + sh * 0.8, sz + sl * 0.1), Vector3(R * 0.28 + 0.001, R + sh * 0.8, sz + sl * 0.35),
+			Vector3(R * 0.28 + 0.001, R + sh * 0.55, sz + sl * 0.35), Vector3(R * 0.28 + 0.001, R + sh * 0.55, sz + sl * 0.1)], nation_color, Vector3.RIGHT)
+	add_part(root, key, "Sub", fill)
+
+
+# Aircraft carrier: wide flight deck (angled deck or ski-jump), island on
+# the starboard side, deck markings and a few aircraft parked on deck.
+static func build_carrier(root: Node3D, key: String, look: Dictionary, nation_color: Color):
+	set_paint(look, "navy_us")
+	var L = f(look, "L", 0.74)
+	var B = f(look, "beam", 0.12)
+	var D = f(look, "freeboard", 0.06)
+	var W = f(look, "deck_w", 0.2)
+	var hl = L / 2.0
+	var fill = func(st):
+		var I = Transform3D()
+		# Hull.
+		var sections = []
+		var n = 9
+		for i in n:
+			var t = float(i) / (n - 1)
+			var width = B / 2.0 * (pow(min(t / 0.3, 1.0), 0.6) if t < 0.3 else 1.0)
+			sections.append([-hl + t * L, D * 0.45, max(width, 0.001), D * 0.55 + 0.01])
+		sections[0][2] = 0.0
+		loft(st, I, sections, "camo", 12, 0.5)
+		# Flight deck: an overhanging slab, wider than the hull.
+		var deck_y = D + 0.012
+		var ang = deg_to_rad(f(look, "angle", 9.0))
+		var deck = [Vector3(-W * 0.25, 0, -hl * 0.98), Vector3(W * 0.3, 0, -hl * 0.98), Vector3(W * 0.5, 0, -hl * 0.2),
+			Vector3(W * 0.5, 0, hl * 0.95), Vector3(-W * 0.5, 0, hl * 0.95), Vector3(-W * 0.55, 0, hl * 0.1),
+			Vector3(-W * 0.6 - sin(ang) * L * 0.2, 0, -hl * 0.25), Vector3(-W * 0.35, 0, -hl * 0.75)]
+		prism(st, Transform3D(Basis(), Vector3(0, deck_y - 0.012, 0)), deck.map(func(p): return Vector2(p.x, p.z)), 0.0, 0.012, "camo_light")
+		var top = deck.map(func(p): return p + Vector3(0, deck_y + 0.001, 0))
+		decal(st, I, top, Color(0.24, 0.25, 0.26))
+		# Ski-jump at the bow.
+		if b(look, "ski_jump"):
+			var ramp = [[-hl * 0.98, 0.0], [-hl * 0.82, 0.0], [-hl * 0.98, 0.028]]
+			extrude_x(st, Transform3D(Basis(), Vector3(0, deck_y, 0)), ramp.map(func(q): return Vector2(q[0], q[1])), W * 0.5, Color(0.26, 0.27, 0.28))
+		# Angled landing deck line and centre line.
+		var a0 = Vector3(-W * 0.05, deck_y + 0.0015, hl * 0.9)
+		var a1 = a0 + Vector3(-sin(ang) * L * 0.75, 0, -cos(ang) * L * 0.75)
+		for k in [-1.0, 1.0]:
+			var off = Vector3(cos(ang), 0, -sin(ang)) * 0.03 * k
+			decal(st, I, [a0 + off, a0 + off + Vector3(0.002, 0, 0), a1 + off + Vector3(0.002, 0, 0), a1 + off], Color(0.9, 0.9, 0.85))
+		decal(st, I, [Vector3(-0.0015, deck_y + 0.0016, -hl * 0.9), Vector3(0.0015, deck_y + 0.0016, -hl * 0.9),
+			Vector3(0.0015, deck_y + 0.0016, hl * 0.2), Vector3(-0.0015, deck_y + 0.0016, hl * 0.2)], Color(0.92, 0.85, 0.3))
+		# Hull number painted on the deck.
+		box(st, I, Vector3(0, deck_y + 0.001, -hl * 0.55), Vector3(0.03, 0.001, 0.04), Color(0.88, 0.88, 0.85))
+		# Island (one or two).
+		var islands = look.get("islands", [[0.15, 0.16, 0.08]])
+		for isl in islands:
+			var iz = float(isl[0]) * L
+			var il = float(isl[1]) * L
+			var ih = float(isl[2])
+			var ix = W * 0.4
+			box(st, I, Vector3(ix, deck_y + ih / 2.0, iz), Vector3(0.035, ih, il), "camo_light", 0.08)
+			box(st, I, Vector3(ix - 0.018, deck_y + ih * 0.8, iz - il * 0.3), Vector3(0.001, 0.01, il * 0.5), GLASS)
+			cyl(st, I, Vector3(ix, deck_y + ih, iz + il * 0.1), 0.004, 0.05, DARK, 6, "y")
+			box(st, I, Vector3(ix, deck_y + ih + 0.03, iz + il * 0.1), Vector3(0.03, 0.004, 0.01), Color(0.3, 0.3, 0.3))
+			decal(st, I, [Vector3(ix, deck_y + ih + 0.06, iz + il * 0.1), Vector3(ix, deck_y + ih + 0.06, iz + il * 0.1 + 0.025),
+				Vector3(ix, deck_y + ih + 0.045, iz + il * 0.1 + 0.025), Vector3(ix, deck_y + ih + 0.045, iz + il * 0.1)], nation_color, Vector3.RIGHT)
+		# Parked aircraft: small grey jets or rotors along the deck edge.
+		var parked = int(f(look, "parked", 4))
+		var heli_deck = b(look, "helo_only")
+		for k in parked:
+			var pz = hl * 0.2 + k * 0.045
+			var px = W * 0.25 if k % 2 == 0 else -W * 0.3
+			if pz > hl * 0.9:
+				pz = -hl * 0.5 + (k - 3) * 0.05
+				px = W * 0.3
+			var jet = Transform3D(Basis(Vector3.UP, deg_to_rad(150 if k % 2 == 0 else 210)), Vector3(px, deck_y + 0.004, pz))
+			if heli_deck:
+				box(st, jet, Vector3.ZERO, Vector3(0.008, 0.007, 0.035), Color(0.4, 0.42, 0.42))
+				box(st, jet, Vector3(0, 0.006, 0), Vector3(0.05, 0.001, 0.003), DARK)
+			else:
+				box(st, jet, Vector3.ZERO, Vector3(0.007, 0.005, 0.04), Color(0.55, 0.57, 0.58), 0.2)
+				plate(st, jet * Transform3D(Basis(), Vector3(0, 0.002, 0)), [Vector2(-0.018, 0.008), Vector2(0.018, 0.008), Vector2(0.004, -0.006), Vector2(-0.004, -0.006)], 0.002, Color(0.55, 0.57, 0.58))
+				box(st, jet, Vector3(0, 0.008, 0.016), Vector3(0.001, 0.01, 0.01), Color(0.55, 0.57, 0.58))
+		# CIWS mounts on sponsons.
+		for c in [[W * 0.5, -hl * 0.6], [-W * 0.55, hl * 0.7]]:
+			cyl(st, I, Vector3(c[0], deck_y - 0.01, c[1]), 0.009, 0.012, Color(0.85, 0.85, 0.83), 8, "y")
+			sphere(st, I, Vector3(c[0], deck_y + 0.008, c[1]), Vector3(0.01, 0.012, 0.01), Color(0.9, 0.9, 0.88), 4, 8)
+		# Waterline stripe.
+		loft(st, Transform3D(Basis(), Vector3(0, -0.001, 0)), [[-hl + L * 0.05, 0.0, 0.001, 0.004], [-hl + L * 0.2, 0.0, B * 0.42, 0.004],
+			[hl - L * 0.05, 0.0, B * 0.5, 0.004], [hl, 0.0, B * 0.48, 0.004]], WATERLINE, 10)
+	add_part(root, key, "Carrier", fill)
+	var radar = look.get("radar", "bar")
+	if radar != "":
+		var islands = look.get("islands", [[0.15, 0.16, 0.08]])
+		var rnode = Node3D.new()
+		rnode.name = "Radar"
+		rnode.position = Vector3(W * 0.4, D + 0.012 + float(islands[0][2]) + 0.035, float(islands[0][0]) * L + float(islands[0][1]) * L * 0.1)
 		root.add_child(rnode)
 		var radar_fill = func(st):
 			build_radar(st, radar)

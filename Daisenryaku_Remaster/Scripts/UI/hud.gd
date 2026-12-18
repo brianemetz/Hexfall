@@ -56,6 +56,7 @@ func _ready():
 	build_side_panel()
 	build_log()
 	build_banner()
+	build_radio()
 
 
 # Move the existing End Turn button (and its signal) into the HUD.
@@ -130,10 +131,14 @@ func show_unit(unit):
 	]
 	if unit.get("attack_vs") != null and not unit.attack_vs.is_empty():
 		stats.append(["TYPE", str(unit.target_class).to_upper()])
-		for target in ["soft", "hard", "air", "naval"]:
+		for target in ["soft", "hard", "air", "naval", "sub"]:
 			stats.append(["vs " + target.to_upper(), str(unit.attack_vs.get(target, 0))])
 	else:
 		stats.insert(0, ["ATK", str(unit.attack)])
+	if unit.has_method("is_flying") and (unit.is_flying() or unit.is_submarine):
+		stats.append(["ALT" if unit.is_flying() else "DEPTH", unit.get_altitude_name()])
+	if unit.get("cargo") != null and unit.cargo_capacity() > 0:
+		stats.append(["CARGO", str(unit.cargo.size()) + "/" + str(unit.cargo_capacity())])
 	if unit.get("fuel") != null:
 		stats.append(["FUEL", str(unit.fuel) + "/" + str(unit.max_fuel)])
 	if unit.get("ammo") != null:
@@ -463,6 +468,99 @@ func build_banner():
 	banner_label = make_label("", 34, Color.WHITE)
 	banner_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	banner.add_child(banner_label)
+
+
+# ------------------------------------------------------------
+# RADIO (campaign messages)
+# ------------------------------------------------------------
+# Story messages from scenario events: a speaker, their unit and a few
+# lines, shown under the top bar. They queue up; click to skip one.
+
+var radio: PanelContainer
+var radio_flag: TextureRect
+var radio_speaker: Label
+var radio_role: Label
+var radio_text: Label
+var radio_queue = []
+var radio_busy = false
+var radio_tween: Tween
+
+
+func build_radio():
+	radio = PanelContainer.new()
+	radio.name = "Radio"
+	radio.set_anchors_and_offsets_preset(Control.PRESET_CENTER_TOP)
+	radio.offset_top = 62
+	radio.offset_left = -300
+	radio.offset_right = 300
+	radio.grow_horizontal = Control.GROW_DIRECTION_BOTH
+	radio.mouse_filter = Control.MOUSE_FILTER_STOP
+	radio.visible = false
+	radio.add_theme_stylebox_override("panel", make_box(Color(0.04, 0.06, 0.08, 0.93), ACCENT, 1, 4, 14, 10, [4, 0, 0, 0]))
+	radio.gui_input.connect(func(event):
+		if event is InputEventMouseButton and event.pressed:
+			next_radio())
+	add_child(radio)
+	var row = HBoxContainer.new()
+	row.add_theme_constant_override("separation", 12)
+	row.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	radio.add_child(row)
+	radio_flag = TextureRect.new()
+	radio_flag.custom_minimum_size = Vector2(42, 28)
+	radio_flag.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	radio_flag.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	radio_flag.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
+	row.add_child(radio_flag)
+	var column = VBoxContainer.new()
+	column.add_theme_constant_override("separation", 2)
+	column.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	column.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	row.add_child(column)
+	var head = HBoxContainer.new()
+	head.add_theme_constant_override("separation", 10)
+	head.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	column.add_child(head)
+	radio_speaker = make_label("", 15, ACCENT)
+	head.add_child(radio_speaker)
+	radio_role = make_label("", 12, TEXT_DIM)
+	radio_role.size_flags_vertical = Control.SIZE_SHRINK_END
+	head.add_child(radio_role)
+	radio_text = make_label("", 14, TEXT)
+	radio_text.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	radio_text.custom_minimum_size.x = 520
+	column.add_child(radio_text)
+
+
+func show_radio(speaker: String, role: String, text: String, nation := ""):
+	radio_queue.append({ "speaker": speaker, "role": role, "text": text, "nation": nation })
+	log_message(speaker + ": " + text, ACCENT.lerp(TEXT, 0.4))
+	if not radio_busy:
+		next_radio()
+
+
+func next_radio():
+	if radio_tween and radio_tween.is_valid():
+		radio_tween.kill()
+	if radio_queue.is_empty():
+		radio_busy = false
+		radio.visible = false
+		return
+	radio_busy = true
+	var m = radio_queue.pop_front()
+	radio_speaker.text = m["speaker"].to_upper()
+	radio_role.text = m["role"]
+	radio_text.text = m["text"]
+	radio_flag.texture = Nations.get_flag(m["nation"]) if m["nation"] != "" else null
+	radio_flag.visible = m["nation"] != ""
+	radio.visible = true
+	radio.modulate.a = 0.0
+	# Reading time grows with the length of the message.
+	var hold = clamp(3.0 + m["text"].length() / 22.0, 4.0, 12.0)
+	radio_tween = create_tween()
+	radio_tween.tween_property(radio, "modulate:a", 1.0, 0.25)
+	radio_tween.tween_interval(hold)
+	radio_tween.tween_property(radio, "modulate:a", 0.0, 0.4)
+	radio_tween.tween_callback(next_radio)
 
 
 # ------------------------------------------------------------

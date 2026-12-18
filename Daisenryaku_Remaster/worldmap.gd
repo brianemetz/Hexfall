@@ -30,6 +30,7 @@ const DIG_IN_BONUS = 20          # extra defense % while dug in
 var scenario = {}
 var nations = []             # turn order, one per player slot
 var controllers = {}         # nation -> "human" or "ai"
+var teams = {}               # nation -> team number (same number = allies)
 var eliminated = []          # nations knocked out of the game
 var original_capitals = {}   # nation -> [cells] it started with
 
@@ -84,8 +85,13 @@ func _ready():
 	create_properties()
 	setup_units()
 
-	for nation in nations:
-		funds[nation] = int(scenario.get("starting_funds", 1000)) + int(Nations.get_modifier(nation, "starting_funds_add", 0))
+	var slots = scenario.get("slots", [])
+	for i in nations.size():
+		var nation = nations[i]
+		var start_funds = int(scenario.get("starting_funds", 1000))
+		if i < slots.size() and slots[i].has("funds"):
+			start_funds = int(slots[i]["funds"])
+		funds[nation] = start_funds + int(Nations.get_modifier(nation, "starting_funds_add", 0))
 		original_capitals[nation] = []
 		for prop in properties.values():
 			if prop.nation == nation and prop.property_type == "Capital":
@@ -103,6 +109,7 @@ func _ready():
 			resume_loaded_game()
 			return
 
+	announce_objective()
 	start_turn()
 
 
@@ -126,16 +133,37 @@ func setup_players():
 	for i in slots.size():
 		var nation = slots[i]["default_nation"]
 		var controller = slots[i].get("default_controller", "human")
+		var team = int(slots[i].get("team", i))
 		if i < GameSession.players.size():
 			nation = GameSession.players[i]["nation"]
 			controller = GameSession.players[i]["controller"]
+			team = int(GameSession.players[i].get("team", team))
 		nations.append(nation)
 		controllers[nation] = controller
+		teams[nation] = team
 		var doctrine = 0
 		if i < GameSession.players.size():
 			doctrine = int(GameSession.players[i].get("doctrine", 0))
 		chosen.append({ "nation": nation, "doctrine": doctrine })
 	Nations.apply_choices(chosen)
+
+
+# Nations on the same team are allies: they cannot attack each other or
+# take each other's property, they share what they can see, they can pass
+# through each other's units, and they win together.
+func are_allies(a, b) -> bool:
+	if a == b:
+		return true
+	return teams.has(a) and teams.has(b) and teams[a] == teams[b]
+
+
+func is_enemy(a, b) -> bool:
+	return not are_allies(a, b) and a != Nations.NEUTRAL and b != Nations.NEUTRAL and a != "" and b != ""
+
+
+func team_name(nation) -> String:
+	var members = nations.filter(func(n): return are_allies(n, nation))
+	return " & ".join(members.map(func(n): return Nations.get_display_name(n)))
 
 
 func is_ai(nation) -> bool:
@@ -169,11 +197,109 @@ func setup_units():
 
 	for entry in units_data:
 		var nation = nations[int(entry["slot"])]
-		var type_name = UnitCatalog.get_unit_for_role(nation, entry["role"])
+		var type_name = ""
+		# A scenario may name an exact unit; fall back to the role if the
+		# nation playing that slot does not field it.
+		if entry.has("unit") and UnitCatalog.has_type(entry["unit"]) and UnitCatalog.get_data(entry["unit"]).get("nation", "") == nation:
+			type_name = entry["unit"]
+		else:
+			type_name = UnitCatalog.get_unit_for_role(nation, entry["role"])
 		if type_name == "":
 			push_warning(nation + " has no unit for role " + entry["role"])
 			continue
-		spawn_unit(type_name, ScenarioLoader.cell_from(entry["cell"]))
+		var unit = spawn_unit(type_name, ScenarioLoader.cell_from(entry["cell"]))
+		load_scenario_cargo(unit, entry.get("cargo", []))
+
+
+# Scenario units can start with cargo: troops in a transport helicopter,
+# aircraft aboard a carrier. Each entry is a unit name or a role.
+func load_scenario_cargo(unit, cargo: Array):
+	for item in cargo:
+		if unit.cargo.size() >= unit.cargo_capacity():
+			return
+		var type_name = str(item)
+		if not UnitCatalog.has_type(type_name) or UnitCatalog.get_data(type_name).get("nation", "") != unit.nation:
+			type_name = ""
+			for t in UnitCatalog.get_units_for_role(unit.nation, str(item)):
+				var d = UnitCatalog.get_data(t)
+				if unit.carrier_capacity > 0 and (d.get("carrier_ops", false) or d.get("icon", "") == "rotary") and not d.has("transport"):
+					type_name = t
+				elif unit.transport_capacity > 0 and d.get("can_capture", false):
+					type_name = t
+			if type_name == "":
+				continue
+		var passenger = spawn_unit(type_name, unit.hex_position)
+		var entry = SaveSystem.unit_state(passenger)
+		entry["ready"] = true
+		unit.cargo.append(entry)
+		passenger.remove_from_group("units")
+		passenger.queue_free()
+
+
+# ------------------------------------------------------------
+# SCENARIO EVENTS (campaign story)
+# ------------------------------------------------------------
+# "events": [{ "turn": 3, "slot": 0, "speaker": "...", "role": "...",
+#   "nation_slot": 2, "text": "...", "units": [{unit/role, cell, slot}],
+#   "funds": [[slot, amount]] }]
+# An event fires at the start of the given turn for the given slot
+# (default: the first player). Units arrive as reinforcements; they
+# skip a cell that is taken and use the nearest free one.
+
+var fired_events = {}
+
+
+func run_scenario_events():
+	var events = scenario.get("events", [])
+	for i in events.size():
+		var ev = events[i]
+		if fired_events.has(i):
+			continue
+		var slot = int(ev.get("slot", 0))
+		if slot >= nations.size() or nations[slot] != current_side or int(ev.get("turn", 1)) != turn_number:
+			continue
+		fired_events[i] = true
+		for u in ev.get("units", []):
+			var owner_slot = int(u.get("slot", 0))
+			if owner_slot >= nations.size() or nations[owner_slot] in eliminated:
+				continue
+			var nation = nations[owner_slot]
+			var type_name = ""
+			if u.has("unit") and UnitCatalog.has_type(u["unit"]) and UnitCatalog.get_data(u["unit"]).get("nation", "") == nation:
+				type_name = u["unit"]
+			else:
+				type_name = UnitCatalog.get_unit_for_role(nation, str(u.get("role", "infantry")))
+			var cell = free_cell_near(ScenarioLoader.cell_from(u["cell"]), UnitCatalog.get_data(type_name).get("move_type", "foot") if type_name != "" else "foot")
+			if type_name == "" or cell == null:
+				continue
+			var unit = spawn_unit(type_name, cell)
+			load_scenario_cargo(unit, u.get("cargo", []))
+		for f in ev.get("funds", []):
+			if int(f[0]) < nations.size():
+				funds[nations[int(f[0])]] += int(f[1])
+		if ev.has("text"):
+			var who = ""
+			if ev.has("nation_slot") and int(ev["nation_slot"]) < nations.size():
+				who = nations[int(ev["nation_slot"])]
+			hud.show_radio(str(ev.get("speaker", "")), str(ev.get("role", "")), str(ev["text"]), who)
+	update_fog()
+	update_turn_display()
+
+
+func free_cell_near(cell, move_type: String):
+	var seen = { cell: true }
+	var queue = [cell]
+	while not queue.is_empty():
+		var c = queue.pop_front()
+		if tilemap.get_cell_source_id(c) != -1 and get_unit_at(c) == null and get_terrain_cost(c, move_type) < TerrainDatabase.IMPASSABLE:
+			return c
+		if seen.size() > 80:
+			break
+		for n in get_neighbors(c):
+			if not seen.has(n):
+				seen[n] = true
+				queue.append(n)
+	return null
 
 
 func spawn_unit(type_name, cell):
@@ -181,18 +307,28 @@ func spawn_unit(type_name, cell):
 	unit.apply_catalog(type_name)
 	$Units.add_child(unit)
 	unit.set_hex(cell, tilemap)
+	update_over_water(unit)
 	return unit
 
 
 # Called at the start of every side's turn (and once at game start).
 func start_turn():
 	fog.clear_reveals()
+	for sub in revealed_subs.keys():
+		if not is_instance_valid(sub) or sub.nation == current_side:
+			revealed_subs.erase(sub)
 	start_of_turn_upkeep(current_side)
 	collect_income(current_side)
 	update_fog()
 	update_turn_display()
 	hud.show_banner(Nations.get_display_name(current_side).to_upper() + "  -  TURN " + str(turn_number) + "   ·   " + Nations.get_doctrine_name(current_side).to_upper(), hud.nation_color(current_side))
 	print("Current Turn: ", current_side)
+	var limit = int(scenario.get("turn_limit", 0))
+	if limit > 0 and current_side == nations[0]:
+		var left = limit - turn_number + 1
+		hud.log_message(str(left) + (" turn" if left == 1 else " turns") + " left", Color(1, 0.85, 0.3) if left <= 3 else hud.TEXT_DIM)
+
+	run_scenario_events()
 
 	if is_ai(current_side):
 		run_ai_turn.call_deferred()
@@ -321,7 +457,7 @@ func _unhandled_input(event):
 		elif event.button_index == MOUSE_BUTTON_RIGHT:
 			# Right-click steps back: target choice -> menu -> nothing.
 			var selected_unit = get_selected_unit()
-			if selected_unit and (mode == "move" or mode == "attack"):
+			if selected_unit and (mode == "move" or mode == "attack" or mode == "unload"):
 				open_command_menu(selected_unit)
 			else:
 				deselect_all_units()
@@ -369,6 +505,15 @@ func handle_cell_click(cell):
 				open_command_menu(selected_unit)
 			return
 
+		"unload":
+			if unload_cells(selected_unit).has(cell):
+				unload_to(selected_unit, cell)
+				highlights.clear()
+				after_action(selected_unit)
+			else:
+				open_command_menu(selected_unit)
+			return
+
 		"attack":
 			if clicked_unit and can_attack(selected_unit, clicked_unit):
 				begin_attack(selected_unit, clicked_unit)
@@ -389,6 +534,9 @@ func handle_cell_click(cell):
 		return
 
 	# Clicked an enemy: attack if it is in range.
+	if clicked_unit and are_allies(clicked_unit.nation, selected_unit.nation):
+		update_unit_info(clicked_unit)
+		return
 	if clicked_unit and clicked_unit.nation != selected_unit.nation:
 		if can_attack(selected_unit, clicked_unit):
 			begin_attack(selected_unit, clicked_unit)
@@ -425,8 +573,20 @@ func get_commands(unit):
 			"hint": "Attack an enemy in range (1 AP, once per turn)" },
 		{ "id": "capture", "label": "CAPTURE", "enabled": can_capture_now(unit),
 			"hint": "Infantry only: take this property (1 AP per turn of progress)" },
-		{ "id": "supply", "label": "SUPPLY", "enabled": can_supply_now(unit),
-			"hint": "On your own property: refill fuel and ammo, repair " + str(get_repair_amount(unit.nation)) + " HP (1 AP)" },
+		{ "id": "load", "label": "BOARD", "enabled": can_board_now(unit), "hidden": not unit.can_capture,
+			"hint": "Board a landed transport helicopter next to this unit (1 AP)" },
+		{ "id": "unload", "label": "UNLOAD", "enabled": can_unload_now(unit), "hidden": unit.transport_capacity <= 0,
+			"hint": cargo_hint(unit) },
+		{ "id": "climb", "label": "TAKE OFF" if unit.is_flying() and unit.altitude == 0 else "CLIMB", "enabled": can_change_altitude(unit, 1), "hidden": not unit.is_flying(),
+			"hint": altitude_hint(unit, 1) },
+		{ "id": "dive", "label": "LAND" if unit.is_flying() and unit.altitude == 1 and not is_water_cell(unit.hex_position) else "DESCEND", "enabled": can_change_altitude(unit, -1), "hidden": not unit.is_flying(),
+			"hint": altitude_hint(unit, -1) },
+		{ "id": "embark", "label": "LAND ON CARRIER", "enabled": can_embark_now(unit), "hidden": not (unit.is_flying() and unit.carrier_ops),
+			"hint": "Land on a friendly carrier next to this aircraft. Aboard, it is repaired and resupplied like at an airport" },
+		{ "id": "launch", "label": "LAUNCH", "enabled": can_launch_now(unit), "hidden": unit.carrier_capacity <= 0,
+			"hint": carrier_hint(unit) },
+		{ "id": "submerge", "label": "SURFACE" if unit.submerged else "DIVE", "enabled": can_toggle_dive(unit), "hidden": not unit.is_submarine,
+			"hint": "Surface: hit like a ship, seen by everyone. Dive: only anti-submarine weapons can hit it and enemies need sonar close by to find it" },
 		{ "id": "dig_in", "label": "DIG IN", "enabled": unit.category == "ground" and unit.action_points > 0,
 			"hint": "+" + str(get_dig_in_bonus(unit.nation)) + "% defense until your next turn (ends this unit's turn)" },
 		{ "id": "wait", "label": "WAIT", "enabled": unit.action_points > 0,
@@ -454,8 +614,22 @@ func _on_command_chosen(command_id):
 		"capture":
 			do_capture(unit)
 			after_action(unit)
-		"supply":
-			do_supply(unit)
+		"load":
+			board_transport(unit)
+		"unload":
+			begin_unload(unit)
+		"embark":
+			embark_on_carrier(unit)
+		"launch":
+			begin_unload(unit)
+		"submerge":
+			toggle_dive(unit)
+			after_action(unit)
+		"climb":
+			change_altitude(unit, 1)
+			after_action(unit)
+		"dive":
+			change_altitude(unit, -1)
 			after_action(unit)
 		"dig_in":
 			unit.set_fortified(true)
@@ -480,8 +654,147 @@ func after_action(unit):
 		deselect_all_units()
 
 
+# ------------------------------------------------------------
+# AIR LAYERS
+# ------------------------------------------------------------
+# Aircraft fly at one of these layers. Changing layer costs no AP, up to
+# two steps per turn (take off and climb, or descend and land).
+#   LANDED   Helicopters on any flat land hex, jets only on an Airport.
+#            Cannot move or attack; hit like armor by ground weapons.
+#            No fuel burn, and resupplied on its own property.
+#   SURFACE  Helicopters hovering over water: under the radar, so SAMs
+#            (range 2+) cannot lock on. Cannot move from here.
+#   LOW      1 fuel per hex. Hit by everything; SAMs do 15% less
+#            (terrain masking). Full damage against the ground.
+#   MEDIUM   1.5 fuel per hex. Guns, MGs and short-range MANPADS (range 1)
+#            do 40% less. 10% less damage against the ground. Vision +1.
+#   HIGH     Jets only. 2 fuel per hex. Range-1 ground weapons cannot
+#            reach it. 30% less damage against the ground (bombers
+#            excepted). Vision +2.
+# Air-to-air: 25% less damage per layer of difference.
+
+const HELI_LANDING = ["Plain", "Road", "Desert", "Wasteland", "Snowfield", "Capital", "City", "Factory", "Airport", "Port", "Bridge"]
+const WATER_TERRAIN = ["River", "Lake", "Shallows", "DeepSea"]
+
+func is_water_cell(cell) -> bool:
+	return get_terrain_name(cell) in WATER_TERRAIN
+
+
+# Keep the unit's "over water" flag in step with where it is.
+func update_over_water(unit):
+	if unit.is_flying():
+		unit.over_water = is_water_cell(unit.hex_position)
+
+
+# Can this aircraft go down to layer 0 where it is now?
+func can_set_down(unit) -> bool:
+	var terrain = get_terrain_name(unit.hex_position)
+	if unit.is_helicopter:
+		return terrain in HELI_LANDING or terrain in WATER_TERRAIN
+	return terrain == "Airport"
+
+
+func can_change_altitude(unit, direction: int) -> bool:
+	if not unit.is_flying() or unit.altitude_steps_left <= 0:
+		return false
+	if unit.action_points <= 0 and unit.altitude > 0:
+		return false
+	var target = unit.altitude + direction
+	if target < 0 or target > unit.max_altitude:
+		return false
+	if target == 0 and not can_set_down(unit):
+		return false
+	return true
+
+
+func altitude_name_for(unit, layer: int) -> String:
+	if layer == 0:
+		return "SURFACE" if is_water_cell(unit.hex_position) else "LANDED"
+	return unit.ALTITUDE_NAMES[clampi(layer, 0, 3)]
+
+
+func altitude_hint(unit, direction: int) -> String:
+	if not unit.is_flying():
+		return ""
+	var target = clampi(unit.altitude + direction, 0, unit.max_altitude)
+	if target == 0 and not can_set_down(unit):
+		return "Cannot land here (" + ("flat land or water" if unit.is_helicopter else "airports only") + ")"
+	var name = altitude_name_for(unit, target)
+	var verb = "Take off to" if unit.altitude == 0 and direction > 0 else ("Land" if target == 0 and name == "LANDED" else ("Climb to" if direction > 0 else "Descend to"))
+	var text = verb + (" " + name if verb != "Land" else "")
+	if target > 0:
+		text += " (" + str(unit.ALTITUDE_FUEL[target]).trim_suffix(".0") + " fuel per hex)"
+	return text + "  ·  free, " + str(unit.altitude_steps_left) + " change(s) left"
+
+
+func change_altitude(unit, direction: int):
+	if not can_change_altitude(unit, direction):
+		return
+	unit.altitude += direction
+	unit.altitude_steps_left -= 1
+	unit.has_changed_altitude = true
+	update_over_water(unit)
+	unit.refresh_look()
+	if not unit.has_moved:
+		unit.reachable_cells = get_reachable_hexes(unit)
+	var text = unit.unit_name + " "
+	if unit.altitude == 0:
+		text += "lands" if not unit.over_water else "drops to the surface"
+	elif direction > 0 and unit.altitude == 1:
+		text += "takes off"
+	else:
+		text += ("climbs" if direction > 0 else "descends") + " to " + unit.get_altitude_name()
+	print(text)
+	hud.log_message(text, hud.nation_color(unit.nation))
+	play_sound("altitude")
+	update_fog()
+
+
+# Damage multiplier from flight layers (1.0 when nobody is flying).
+func altitude_factor(attacker, defender, weapon: int) -> float:
+	var factor = 1.0
+	if defender.is_airborne():
+		if attacker.is_flying():
+			factor *= 1.0 - 0.25 * abs(attacker.altitude - defender.altitude)
+		else:
+			var reach = attacker.get_weapon_range(weapon).y
+			if defender.altitude == 1 and reach >= 2:
+				factor *= 0.85
+			elif defender.altitude == 2 and reach <= 1:
+				factor *= 0.6
+	elif defender.is_landed():
+		factor *= 1.2       # parked aircraft are easy prey
+	elif attacker.is_flying():
+		var bomber = UnitCatalog.get_role(attacker.unit_name) == "bomber"
+		if attacker.altitude == 2:
+			factor *= 0.9
+		elif attacker.altitude >= 3 and not bomber:
+			factor *= 0.7
+	return factor
+
+
+# Layers that put a target out of reach of a weapon.
+func altitude_blocks(attacker, defender, weapon: int) -> bool:
+	# Landed aircraft cannot fight at all.
+	if attacker.is_landed():
+		return true
+	if not defender.is_airborne() or attacker.is_flying():
+		return false
+	var reach = attacker.get_weapon_range(weapon).y
+	# HIGH: out of reach of guns and MANPADS.
+	if defender.altitude >= 3 and reach <= 1:
+		return true
+	# SURFACE: under the radar, SAMs cannot lock on.
+	if defender.altitude == 0 and reach >= 2:
+		return true
+	return false
+
+
 func can_move(unit):
 	if unit.action_points <= 0 or unit.has_moved or unit.fuel <= 0:
+		return false
+	# Aircraft on the ground (or hovering at the surface) take off first.
+	if unit.is_flying() and unit.altitude == 0:
 		return false
 	# Artillery-type units cannot move after firing.
 	if unit.has_attacked and not unit.move_and_fire:
@@ -496,17 +809,8 @@ func can_capture_now(unit):
 		and unit.can_capture
 		and unit.action_points > 0
 		and not unit.has_captured
-		and prop.nation != unit.nation
+		and not are_allies(prop.nation, unit.nation)
 	)
-
-
-func can_supply_now(unit):
-	var prop = properties.get(unit.hex_position)
-	if prop == null or prop.nation != unit.nation or not can_resupply(prop, unit):
-		return false
-	if unit.action_points <= 0 or unit.has_supplied:
-		return false
-	return unit.fuel < unit.max_fuel or unit.ammo < unit.max_ammo or unit.hp < unit.max_hp
 
 
 func do_capture(unit):
@@ -514,11 +818,16 @@ func do_capture(unit):
 	unit.has_captured = true
 	unit.spend_action()
 
+	var previous_owner = prop.nation
 	var captured = false
 	for i in max(1, int(Nations.get_modifier(unit.nation, "capture_power", 1))):
 		if prop.advance_capture(unit.nation):
 			captured = true
 			break
+	if captured:
+		compute_territory()
+		if previous_owner in nations and is_enemy(previous_owner, unit.nation) and not is_ai(previous_owner):
+			play_sound("alert")
 	if captured and can_hear_cells([prop.hex_position]):
 		play_sound("capture")
 		hud.log_message(unit.nation + " captured a " + prop.property_type + " at " + str(prop.hex_position), hud.nation_color(unit.nation))
@@ -527,15 +836,376 @@ func do_capture(unit):
 		hud.log_message(unit.unit_name + " capturing " + prop.property_type + ": " + str(prop.capture_left) + " turn(s) left", hud.nation_color(unit.nation))
 
 
-func do_supply(unit):
-	unit.fuel = unit.max_fuel
-	unit.ammo = unit.max_ammo
-	unit.refill_extra_ammo()
-	unit.hp = min(unit.hp + get_repair_amount(unit.nation), unit.max_hp)
-	unit.has_supplied = true
-	unit.spend_action()
-	unit.queue_redraw()
-	hud.log_message(unit.unit_name + " resupplied and repaired", hud.nation_color(unit.nation))
+# ------------------------------------------------------------
+# SUPPLY
+# ------------------------------------------------------------
+# At the start of each turn units are resupplied automatically:
+#   Own base                 1.5 x supply  (heal, fuel, ammo): ground units
+#                            on any property, landed jets at airports,
+#                            landed helicopters on any property, ships at ports
+#   Own territory            0.5 x supply  (heal, fuel, ammo) for ground units
+#                            and landed helicopters on other hexes
+#   Supply truck / tanker    1.0 x supply to every unit next to it
+#                            (fuel and ammo; tankers fuel only; no repairs)
+# 1.0 supply = the nation's repair amount in HP (20 by default) plus
+# 40% of the unit's fuel and ammo.
+const SUPPLY_FRACTION = 0.4
+const PROPERTY_SUPPLY = 1.5      # on a base that serves the unit
+const TERRITORY_SUPPLY = 0.5     # anywhere else inside own territory
+const TERRITORY_RADIUS = 3       # hexes around each property (capital +1)
+const VEHICLE_SUPPLY = 1.0
+
+
+func property_supply_factor(_prop) -> float:
+	return PROPERTY_SUPPLY
+
+
+# Territory: every hex within TERRITORY_RADIUS of an owned property
+# belongs to the owner of the nearest one (hexes equally near two
+# different nations stay neutral). Rebuilt each turn and on capture.
+var territory = {}
+
+func compute_territory():
+	territory = {}
+	var owned = properties.values().filter(func(p): return p.nation != Nations.NEUTRAL and p.nation != "")
+	if owned.is_empty():
+		return
+	for cell in tilemap.get_used_cells():
+		var best = 999
+		var owner = ""
+		for prop in owned:
+			var reach = TERRITORY_RADIUS + (1 if prop.property_type == "Capital" else 0)
+			var d = hex_distance(cell, prop.hex_position)
+			if d > reach:
+				continue
+			if d < best:
+				best = d
+				owner = prop.nation
+			elif d == best and owner != prop.nation:
+				owner = "-"
+		if owner != "" and owner != "-":
+			territory[cell] = owner
+
+
+func territory_of(cell) -> String:
+	return territory.get(cell, "")
+
+
+# Adds `factor` supply to a unit. Returns true if anything changed.
+func give_supply(unit, factor: float, heal: bool, ammo: bool) -> bool:
+	var changed = false
+	if heal and unit.hp < unit.max_hp:
+		unit.hp = min(unit.hp + int(round(get_repair_amount(unit.nation) * factor)), unit.max_hp)
+		changed = true
+	if unit.fuel < unit.max_fuel:
+		unit.fuel = min(unit.fuel + int(ceil(unit.max_fuel * SUPPLY_FRACTION * factor)), unit.max_fuel)
+		changed = true
+	if ammo:
+		if unit.ammo < unit.max_ammo:
+			unit.ammo = min(unit.ammo + int(ceil(unit.max_ammo * SUPPLY_FRACTION * factor)), unit.max_ammo)
+			changed = true
+		for i in unit.extra_ammo.size():
+			var top = unit.get_weapon_max_ammo(i + 1)
+			if int(unit.extra_ammo[i]) < top:
+				unit.extra_ammo[i] = min(int(unit.extra_ammo[i]) + int(ceil(top * SUPPLY_FRACTION * factor)), top)
+				changed = true
+	if changed:
+		unit.queue_redraw()
+	return changed
+
+
+# Who a supply vehicle can serve: trucks serve ground units and landed
+# helicopters; tankers serve aircraft in the air.
+func can_serve(provider, unit) -> bool:
+	if unit == provider or unit.nation != provider.nation:
+		return false
+	if hex_distance(provider.hex_position, unit.hex_position) != 1:
+		return false
+	match provider.supply_kind:
+		"ground":
+			return unit.category == "ground" or (unit.is_helicopter and unit.is_landed())
+		"air":
+			return provider.is_airborne() and unit.is_airborne()
+	return false
+
+
+func run_supply(nation):
+	var served = 0
+	var repaired = false
+	for unit in get_units():
+		if unit.nation != nation:
+			continue
+		var prop = properties.get(unit.hex_position)
+		var factor = 0.0
+		if prop and prop.nation == nation and can_resupply(prop, unit):
+			factor = property_supply_factor(prop)
+		elif territory_of(unit.hex_position) == nation and (unit.category == "ground" or (unit.is_helicopter and unit.is_landed())):
+			factor = TERRITORY_SUPPLY
+		if factor > 0.0:
+			var hurt = unit.hp < unit.max_hp
+			if give_supply(unit, factor, true, true):
+				served += 1
+				repaired = repaired or hurt
+	for provider in get_units():
+		if provider.nation != nation or provider.supply_kind == "":
+			continue
+		for unit in get_units():
+			if can_serve(provider, unit) and give_supply(unit, VEHICLE_SUPPLY, false, provider.supply_kind == "ground"):
+				served += 1
+	if served > 0:
+		print(nation, ": ", served, " unit(s) resupplied")
+	if served > 0 and not (fog.enabled and is_ai(nation)):
+		hud.log_message(str(served) + " unit(s) resupplied", hud.nation_color(nation))
+		play_sound("supply")
+	if repaired and can_hear_cells([]):
+		play_sound("repair")
+
+
+# ------------------------------------------------------------
+# TRANSPORT HELICOPTERS
+# ------------------------------------------------------------
+# Infantry boards a landed transport next to it; the transport flies
+# them and sets them down next to it after landing. Unloaded troops act
+# on the next turn. If the transport is shot down, its cargo is lost.
+
+func transports_near(unit) -> Array:
+	var result = []
+	for other in get_units():
+		if other.nation == unit.nation and other.transport_capacity > other.cargo.size() and other.is_landed() \
+				and hex_distance(other.hex_position, unit.hex_position) == 1:
+			result.append(other)
+	return result
+
+
+func can_board_now(unit) -> bool:
+	return unit.can_capture and unit.action_points > 0 and not transports_near(unit).is_empty()
+
+
+func board_transport(unit):
+	var options = transports_near(unit)
+	if options.is_empty():
+		return
+	var transport = options[0]
+	transport.cargo.append(SaveSystem.unit_state(unit))
+	hud.log_message(unit.unit_name + " boards " + transport.unit_name, hud.nation_color(unit.nation))
+	print(unit.unit_name, " boards ", transport.unit_name)
+	unit.remove_from_group("units")
+	unit.queue_free()
+	transport.refresh_look()
+	update_fog()
+	deselect_all_units()
+
+
+func unload_cells(transport) -> Array:
+	var cells = []
+	for cell in get_neighbors(transport.hex_position):
+		if tilemap.get_cell_source_id(cell) == -1 or get_unit_at(cell) != null:
+			continue
+		# Carriers launch aircraft into any free hex; troops need ground.
+		if transport.carrier_capacity <= 0 and get_terrain_cost(cell, "foot") >= TerrainDatabase.IMPASSABLE:
+			continue
+		cells.append(cell)
+	return cells
+
+
+func can_unload_now(unit) -> bool:
+	return unit.transport_capacity > 0 and not unit.cargo.is_empty() and unit.is_landed() and not unload_cells(unit).is_empty()
+
+
+func cargo_hint(unit) -> String:
+	if unit.transport_capacity <= 0:
+		return ""
+	var names = unit.cargo.map(func(e): return str(e.get("type", "?")))
+	var text = "Carrying " + str(unit.cargo.size()) + "/" + str(unit.transport_capacity)
+	if not names.is_empty():
+		text += ": " + ", ".join(names)
+	return text + ". Land, then unload next to the helicopter"
+
+
+func begin_unload(unit):
+	mode = "unload"
+	command_menu.close()
+	highlights.clear()
+	for cell in unload_cells(unit):
+		highlights.set_cell(cell, 0, Vector2i(0, 0))
+	if unit.carrier_capacity > 0:
+		hud.log_message("Choose where to launch " + str(next_launch(unit).get("type", "the aircraft")) + " (right-click to cancel)", hud.TEXT_DIM)
+	else:
+		hud.log_message("Choose where to set the troops down (right-click to cancel)", hud.TEXT_DIM)
+
+
+func unload_to(transport, cell) -> Object:
+	if transport.cargo.is_empty() or not cell in unload_cells(transport):
+		return null
+	if transport.carrier_capacity > 0:
+		return launch_to(transport, cell)
+	var entry = transport.cargo.pop_front()
+	var unit = spawn_unit(entry["type"], cell)
+	SaveSystem.apply_state(unit, entry)
+	unit.hex_position = cell
+	unit.set_hex(cell, tilemap)
+	unit.finish_turn()
+	transport.refresh_look()
+	hud.log_message(transport.unit_name + " sets down " + unit.unit_name, hud.nation_color(transport.nation))
+	print(transport.unit_name, " sets down ", unit.unit_name, " at ", cell)
+	update_fog()
+	return unit
+
+
+# ------------------------------------------------------------
+# AIRCRAFT CARRIERS
+# ------------------------------------------------------------
+# Helicopters, and jets marked carrier_ops, land on a friendly carrier
+# next to them. Aboard they are repaired and resupplied like at an
+# airport (1.5) at the start of each of the carrier's turns, and are
+# ready to fly again. LAUNCH puts one into a hex next to the carrier at
+# LOW altitude; an aircraft that spent a full turn aboard can act at once.
+
+func carriers_near(unit) -> Array:
+	var result = []
+	for other in get_units():
+		if other.nation == unit.nation and other.carrier_capacity > other.cargo.size() \
+				and hex_distance(other.hex_position, unit.hex_position) == 1:
+			result.append(other)
+	return result
+
+
+func can_embark_now(unit) -> bool:
+	return unit.is_flying() and unit.carrier_ops and unit.action_points > 0 \
+		and unit.altitude <= 1 and not carriers_near(unit).is_empty()
+
+
+func embark_on_carrier(unit):
+	var options = carriers_near(unit)
+	if options.is_empty():
+		return
+	var carrier = options[0]
+	var entry = SaveSystem.unit_state(unit)
+	entry["ready"] = false
+	carrier.cargo.append(entry)
+	hud.log_message(unit.unit_name + " lands on " + carrier.unit_name, hud.nation_color(unit.nation))
+	print(unit.unit_name, " lands on ", carrier.unit_name)
+	play_sound("altitude")
+	unit.remove_from_group("units")
+	unit.queue_free()
+	carrier.refresh_look()
+	update_fog()
+	deselect_all_units()
+
+
+# The aircraft LAUNCH sends next: a ready one first.
+func next_launch(carrier) -> Dictionary:
+	for entry in carrier.cargo:
+		if entry.get("ready", false):
+			return entry
+	return carrier.cargo[0] if not carrier.cargo.is_empty() else {}
+
+
+func can_launch_now(unit) -> bool:
+	return unit.carrier_capacity > 0 and not unit.cargo.is_empty() and not unload_cells(unit).is_empty()
+
+
+func carrier_hint(unit) -> String:
+	if unit.carrier_capacity <= 0:
+		return ""
+	var names = unit.cargo.map(func(e): return str(e.get("type", "?")) + ("" if e.get("ready", false) else " (refuelling)"))
+	var text = "Aircraft " + str(unit.cargo.size()) + "/" + str(unit.carrier_capacity)
+	if not names.is_empty():
+		text += ": " + ", ".join(names)
+	return text + ". Launch one into a hex next to the carrier"
+
+
+func launch_to(carrier, cell) -> Object:
+	var entry = next_launch(carrier)
+	if entry.is_empty():
+		return null
+	carrier.cargo.erase(entry)
+	var unit = spawn_unit(entry["type"], cell)
+	SaveSystem.apply_state(unit, entry)
+	unit.set_hex(cell, tilemap)
+	unit.hex_position = cell
+	unit.altitude = 1
+	update_over_water(unit)
+	if entry.get("ready", false):
+		unit.reset_turn()
+	else:
+		unit.finish_turn()
+	carrier.refresh_look()
+	hud.log_message(carrier.unit_name + " launches " + unit.unit_name, hud.nation_color(carrier.nation))
+	print(carrier.unit_name, " launches ", unit.unit_name)
+	play_sound("altitude")
+	update_fog()
+	return unit
+
+
+# Start of the carrier's turn: aircraft aboard are serviced like at an
+# airport and become ready to launch.
+func service_carrier_aircraft(nation) -> int:
+	var serviced = 0
+	for carrier in get_units():
+		if carrier.nation != nation or carrier.carrier_capacity <= 0:
+			continue
+		for entry in carrier.cargo:
+			var data = UnitCatalog.get_data(entry["type"])
+			var max_hp = int(data.get("hp", 100))
+			var repair = int(round(get_repair_amount(nation) * PROPERTY_SUPPLY))
+			entry["hp"] = min(int(entry["hp"]) + repair, max_hp)
+			entry["fuel"] = min(int(entry["fuel"]) + int(ceil(int(data.get("fuel", 0)) * SUPPLY_FRACTION * PROPERTY_SUPPLY)), int(data.get("fuel", 0)))
+			entry["ammo"] = min(int(entry["ammo"]) + int(ceil(int(data.get("ammo", 0)) * SUPPLY_FRACTION * PROPERTY_SUPPLY)), int(data.get("ammo", 0)))
+			var extra = data.get("weapons", [])
+			var ammo_list = entry.get("weapon_ammo", [])
+			for i in min(extra.size(), ammo_list.size()):
+				var full = int(extra[i].get("ammo", 0))
+				ammo_list[i] = min(int(ammo_list[i]) + int(ceil(full * SUPPLY_FRACTION * PROPERTY_SUPPLY)), full)
+			entry["ready"] = true
+			serviced += 1
+	return serviced
+
+
+# ------------------------------------------------------------
+# SUBMARINES
+# ------------------------------------------------------------
+# A submerged submarine is hit as "sub": only torpedoes, depth charges
+# and other anti-submarine weapons reach it. Enemies find it only when
+# one of their units is next to it, or a sonar unit (ASW ships,
+# submarines, naval helicopters) is within its sonar radius. A sub that
+# fires is revealed until the end of the turn.
+
+var revealed_subs = {}   # subs that fired: seen by everyone until their next turn
+
+
+func can_toggle_dive(unit) -> bool:
+	return unit.is_submarine and unit.altitude_steps_left > 0 and (unit.action_points > 0 or not unit.has_moved)
+
+
+func toggle_dive(unit):
+	if not can_toggle_dive(unit):
+		return
+	unit.submerged = not unit.submerged
+	unit.altitude_steps_left -= 1
+	hud.log_message(unit.unit_name + (" dives" if unit.submerged else " surfaces"), hud.nation_color(unit.nation))
+	print(unit.unit_name, " dives" if unit.submerged else " surfaces")
+	play_sound("altitude")
+	update_fog()
+
+
+func sub_detected(sub, nation) -> bool:
+	for unit in get_units():
+		if not are_allies(unit.nation, nation) or unit == sub:
+			continue
+		var d = hex_distance(unit.hex_position, sub.hex_position)
+		if d <= 1 or (d <= unit.sonar and not unit.is_landed()):
+			return true
+	return false
+
+
+# True for an enemy submarine that is submerged and not found by sonar.
+func is_hidden_sub(unit, nation) -> bool:
+	if not (unit.is_submarine and unit.submerged) or are_allies(unit.nation, nation):
+		return false
+	if revealed_subs.has(unit) or (fog and unit in fog.revealed_units):
+		return false
+	return not sub_detected(unit, nation)
 
 
 func create_camera():
@@ -732,7 +1402,7 @@ func move_unit_to_cell(unit, target_cell):
 	var stop_index = path.size() - 1
 	for i in range(1, path.size()):
 		var occupant = get_unit_at(path[i])
-		if occupant and occupant.nation != unit.nation:
+		if occupant and not are_allies(occupant.nation, unit.nation):
 			stop_index = i - 1
 			hud.log_message("Ambush! " + unit.unit_name + " ran into a hidden " + occupant.unit_name, Color(1, 0.6, 0.3))
 			reveal_unit(occupant)
@@ -740,8 +1410,9 @@ func move_unit_to_cell(unit, target_cell):
 	path = path.slice(0, stop_index + 1)
 	var final_cell = path[path.size() - 1]
 
-	unit.fuel = max(unit.fuel - unit.reachable_cells.get(final_cell, 0), 0)
+	unit.fuel = max(unit.fuel - int(ceil(unit.reachable_cells.get(final_cell, 0) * unit.fuel_per_hex())), 0)
 	unit.hex_position = final_cell
+	update_over_water(unit)
 	unit.has_moved = true
 	unit.spend_action()
 
@@ -751,7 +1422,10 @@ func move_unit_to_cell(unit, target_cell):
 	unit.animate_along(points)
 
 	if can_hear_cells(path):
-		play_sound("move")
+		if sound and sound.has_method("play_move"):
+			sound.play_move(UnitCatalog.get_role(unit.unit_name))
+		else:
+			play_sound("move")
 	print(unit.unit_name, " moved to ", final_cell)
 
 	update_fog()
@@ -765,7 +1439,8 @@ func get_reachable_hexes(unit):
 
 	var start_cell = unit.hex_position
 	# A unit cannot move further than its remaining fuel allows.
-	var movement_points = min(unit.movement, unit.fuel)
+	# Aircraft burn more fuel per hex the higher they fly.
+	var movement_points = min(unit.movement, int(floor(unit.fuel / unit.fuel_per_hex())))
 
 	var best_cost = { start_cell: 0 }
 	var parents = {}
@@ -787,7 +1462,7 @@ func get_reachable_hexes(unit):
 			# Enemy units the player can see block the path; friendly
 			# units can be passed through. Hidden enemies cause an ambush.
 			var occupant = get_unit_at(neighbor)
-			if occupant and occupant.nation != unit.nation and is_unit_visible_to(occupant, unit.nation):
+			if occupant and not are_allies(occupant.nation, unit.nation) and is_unit_visible_to(occupant, unit.nation):
 				continue
 
 			var new_cost = best_cost[current_cell] + get_terrain_cost(neighbor, unit.move_type)
@@ -804,7 +1479,7 @@ func get_reachable_hexes(unit):
 	var reachable = {}
 	for cell in best_cost.keys():
 		var occupant = get_unit_at(cell)
-		if cell == start_cell or occupant == null or (occupant.nation != unit.nation and not is_unit_visible_to(occupant, unit.nation)):
+		if cell == start_cell or occupant == null or (not are_allies(occupant.nation, unit.nation) and not is_unit_visible_to(occupant, unit.nation)):
 			reachable[cell] = best_cost[cell]
 
 	unit.reachable_parents = parents
@@ -879,8 +1554,9 @@ func can_attack(attacker, defender):
 	if attacker.has_moved and not attacker.move_and_fire:
 		return false
 
-	# Players can only target enemies they can see (the computer sees all).
-	if not is_ai(attacker.nation) and not is_unit_visible_to(defender, attacker.nation):
+	# Players can only target enemies they can see. The computer sees
+	# everything except submerged submarines its sonar has not found.
+	if not is_unit_visible_to(defender, attacker.nation) and (not is_ai(attacker.nation) or is_hidden_sub(defender, attacker.nation)):
 		return false
 
 	return not usable_weapons(attacker, defender).is_empty()
@@ -890,7 +1566,7 @@ func can_attack(attacker, defender):
 # defender's type and reach it from where the attacker stands.
 func usable_weapons(attacker, defender) -> Array:
 	var result = []
-	if defender.nation == attacker.nation:
+	if are_allies(defender.nation, attacker.nation):
 		return result
 	for weapon in attacker.get_weapon_count():
 		if attacker.get_weapon_ammo(weapon) <= 0:
@@ -901,7 +1577,9 @@ func usable_weapons(attacker, defender) -> Array:
 
 
 func in_weapon_range(attacker, defender, weapon: int) -> bool:
-	if attacker.get_weapon_attack(weapon, defender.target_class) <= 0:
+	if attacker.get_weapon_attack(weapon, defender.get_target_class()) <= 0:
+		return false
+	if altitude_blocks(attacker, defender, weapon):
 		return false
 	var reach = attacker.get_weapon_range(weapon)
 	var distance = hex_distance(attacker.hex_position, defender.hex_position)
@@ -910,7 +1588,7 @@ func in_weapon_range(attacker, defender, weapon: int) -> bool:
 
 # Range and side check with any weapon.
 func in_attack_range(attacker, defender):
-	if defender.nation == attacker.nation:
+	if are_allies(defender.nation, attacker.nation):
 		return false
 	return not usable_weapons(attacker, defender).is_empty()
 
@@ -941,7 +1619,7 @@ func has_targets(unit):
 # the defender's armor and the defender's terrain.
 func calculate_damage(attacker, defender, weapon := 0, attacker_hp := -1):
 
-	var base = attacker.get_weapon_attack(weapon, defender.target_class)
+	var base = attacker.get_weapon_attack(weapon, defender.get_target_class())
 	var hp_now = attacker.hp if attacker_hp < 0 else attacker_hp
 	var health = float(hp_now) / float(attacker.max_hp)
 	var armor = 100.0 / (100.0 + defender.defense)
@@ -954,7 +1632,80 @@ func calculate_damage(attacker, defender, weapon := 0, attacker_hp := -1):
 		terrain_bonus += get_dig_in_bonus(defender.nation)
 
 	var damage = base * health * armor * (1.0 - terrain_bonus / 100.0) * DAMAGE_SCALE
+	damage *= combat_modifiers(attacker, defender)["mult"]
+	damage *= altitude_factor(attacker, defender, weapon)
 	return max(1, int(round(damage)))
+
+
+# Adjacency and spotting bonuses, on top of the base damage:
+#   Flanking  +10% per other friendly unit next to the target (max +30%)
+#   Support   -5% per friendly unit next to the defender (max -15%)
+#   Spotted   +20% for artillery when a friendly scout is within 3 hexes
+#             of the target
+# Aircraft neither flank nor give support, and cannot be flanked.
+const FLANK_BONUS = 0.10
+const FLANK_MAX = 3
+const SUPPORT_BONUS = 0.05
+const SUPPORT_MAX = 3
+const SPOTTER_BONUS = 0.20
+const SPOTTER_RANGE = 3
+
+func combat_modifiers(attacker, defender) -> Dictionary:
+	var flank = 0
+	var support = 0
+	var spotted = false
+	var target_cell = defender.hex_position
+	var indirect = not attacker.move_and_fire
+	for unit in get_units():
+		if unit == attacker or unit == defender or unit.hp <= 0:
+			continue
+		if are_allies(unit.nation, attacker.nation):
+			if indirect and unit.is_scout and hex_distance(unit.hex_position, target_cell) <= SPOTTER_RANGE:
+				spotted = true
+			if unit.category != "air" and defender.category != "air" and hex_distance(unit.hex_position, target_cell) == 1:
+				flank += 1
+		elif are_allies(unit.nation, defender.nation) and defender.category != "air":
+			if unit.category != "air" and hex_distance(unit.hex_position, target_cell) == 1:
+				support += 1
+	flank = min(flank, FLANK_MAX)
+	support = min(support, SUPPORT_MAX)
+	var mult = (1.0 + flank * FLANK_BONUS) * (1.0 - support * SUPPORT_BONUS)
+	if spotted:
+		mult *= 1.0 + SPOTTER_BONUS
+	var notes = []
+	if flank > 0:
+		notes.append("flank +" + str(flank * 10) + "%")
+	if support > 0:
+		notes.append("support -" + str(support * 5) + "%")
+	if spotted:
+		notes.append("spotted +20%")
+	return { "mult": mult, "flank": flank, "support": support, "spotted": spotted, "notes": notes }
+
+
+# Enemy units caught in an area weapon's blast around the target
+# (friendly units are never hit). Aircraft are not caught.
+func splash_targets(attacker, defender, weapon: int) -> Array:
+	var result = []
+	var area = attacker.get_weapon_area(weapon)
+	if area <= 0:
+		return result
+	for unit in get_units():
+		if unit == defender or unit.hp <= 0 or are_allies(unit.nation, attacker.nation):
+			continue
+		if unit.is_airborne() or unit.get_target_class() == "sub":
+			continue
+		if hex_distance(unit.hex_position, defender.hex_position) > area:
+			continue
+		if attacker.get_weapon_attack(weapon, unit.get_target_class()) <= 0:
+			continue
+		result.append(unit)
+	return result
+
+
+const SPLASH_FACTOR = 0.5
+
+func splash_damage(attacker, unit, weapon: int) -> int:
+	return max(1, int(round(calculate_damage(attacker, unit, weapon) * SPLASH_FACTOR)))
 
 
 # The weapon that does the most damage to this defender (-1 if none).
@@ -964,6 +1715,8 @@ func best_weapon(attacker, defender, attacker_hp := -1) -> int:
 	var best_score = -1.0
 	for weapon in usable_weapons(attacker, defender):
 		var score = calculate_damage(attacker, defender, weapon, attacker_hp) + attacker.get_weapon_ammo(weapon) * 0.001
+		for other in splash_targets(attacker, defender, weapon):
+			score += splash_damage(attacker, other, weapon) * 0.8
 		if score > best_score:
 			best_score = score
 			best = weapon
@@ -994,11 +1747,18 @@ func begin_attack(attacker, defender):
 		var weapon = weapons[i]
 		var p = predict_attack(attacker, defender, weapon)
 		var text = attacker.get_weapon_name(weapon) + "   " + str(p["damage"]) + " dmg"
+		var caught = splash_targets(attacker, defender, weapon).size()
+		if attacker.get_weapon_area(weapon) > 0:
+			text += "   [AREA" + (" +" + str(caught) + "]" if caught > 0 else "]")
 		text += "   ammo " + str(attacker.get_weapon_ammo(weapon)) + "/" + str(attacker.get_weapon_max_ammo(weapon))
 		if p["counter"] > 0:
 			text += "   counter " + str(p["counter"])
 		if weapon == best:
 			text += "   *"
+		if i == 0:
+			var notes = combat_modifiers(attacker, defender)["notes"]
+			if not notes.is_empty():
+				text += "   (" + ", ".join(notes) + ")"
 		weapon_menu.add_item(text, i)
 		weapon_menu.set_item_metadata(i, weapon)
 	weapon_menu.set_meta("attacker", attacker)
@@ -1033,15 +1793,40 @@ func attack_unit(attacker, defender, weapon := -1):
 	var damage = calculate_damage(attacker, defender, weapon)
 	attacker.spend_weapon(weapon)
 	var audible = can_hear_cells([attacker.hex_position, defender.hex_position])
+	# A submarine that fires gives its position away for the rest of the turn.
+	if attacker.is_submarine and attacker.submerged:
+		revealed_subs[attacker] = true
 	if audible:
 		play_fire_sound(attacker)
 	defender.take_damage(damage)
+	if audible and defender.hp > 0 and damage > 0:
+		play_sound("hit")
 
 	var weapon_text = " (" + attacker.get_weapon_name(weapon) + ")"
-	print(attacker.unit_name, " attacks ", defender.unit_name, weapon_text, " for ", damage, ". HP left: ", defender.hp)
-	hud.log_message(attacker.unit_name + weapon_text + " hits " + defender.unit_name + " for " + str(damage) + " (HP " + str(defender.hp) + ")", hud.nation_color(attacker.nation))
+	var mods = combat_modifiers(attacker, defender)
+	var notes = mods["notes"].duplicate()
+	var alt = altitude_factor(attacker, defender, weapon)
+	if alt < 0.999:
+		notes.append("altitude -" + str(int(round((1.0 - alt) * 100))) + "%")
+	var mod_text = "" if notes.is_empty() else "  [" + ", ".join(notes) + "]"
+	print(attacker.unit_name, " attacks ", defender.unit_name, weapon_text, " for ", damage, ". HP left: ", defender.hp, mod_text)
+	hud.log_message(attacker.unit_name + weapon_text + " hits " + defender.unit_name + " for " + str(damage) + " (HP " + str(defender.hp) + ")" + mod_text, hud.nation_color(attacker.nation))
+
+	# Area weapons: the blast also hits enemy units around the target.
+	# Splash damage is half a direct hit, and splashed units cannot reply.
+	var splashed = []
+	var splash_info = []
+	for other in splash_targets(attacker, defender, weapon):
+		var hit = splash_damage(attacker, other, weapon)
+		other.take_damage(hit)
+		splashed.append(other)
+		splash_info.append({ "cell": other.hex_position, "damage": hit, "name": other.unit_name })
+		print("  splash: ", other.unit_name, " takes ", hit, ". HP left: ", other.hp)
+		hud.log_message("  Blast catches " + other.unit_name + " for " + str(hit) + " (HP " + str(other.hp) + ")", hud.nation_color(attacker.nation))
+	if attacker.get_weapon_area(weapon) > 0 and audible:
+		play_sound("explosion")
 	var counter_damage = 0
-	var reply = counter_weapon(defender, attacker)
+	var reply = counter_weapon(defender, attacker) if not attacker.expendable else -1
 
 	if reply >= 0:
 		var counter = calculate_damage(defender, attacker, reply)
@@ -1066,11 +1851,16 @@ func attack_unit(attacker, defender, weapon := -1):
 		"attacker_hp_before": attacker_hp_before, "defender_hp_before": defender_hp_before,
 		"attacker_hp_after": attacker.hp, "defender_hp_after": defender.hp,
 		"damage": damage, "counter": counter_damage,
+		"area": attacker.get_weapon_area(weapon), "splash": splash_info,
+		"modifiers": mods["notes"],
 	}
 	combat_happened.emit(last_combat)
 
-	for unit in [defender, attacker]:
-		if unit.hp <= 0:
+	# Explosive drones are used up by their attack.
+	if attacker.expendable:
+		attacker.hp = 0
+	for unit in [defender, attacker] + splashed:
+		if is_instance_valid(unit) and unit.is_in_group("units") and unit.hp <= 0:
 			destroy_unit(unit)
 
 	if not check_victory():
@@ -1082,6 +1872,9 @@ func destroy_unit(unit):
 	if can_hear_cells([unit.hex_position]):
 		play_sound("explosion")
 	hud.log_message(unit.unit_name + " destroyed!", Color(1, 0.6, 0.3))
+	if not unit.cargo.is_empty():
+		hud.log_message("  " + str(unit.cargo.size()) + " unit(s) on board lost", Color(1, 0.6, 0.3))
+		unit.cargo.clear()
 
 	# Leave the group right away so the dead unit is not found
 	# by get_unit_at() before it is actually freed.
@@ -1090,28 +1883,44 @@ func destroy_unit(unit):
 	update_fog()
 
 
-# Start of a side's turn: aircraft and ships burn fuel, and aircraft
-# that run dry crash. (Resupply is now the SUPPLY command.)
+# Start of a side's turn: aircraft in the air and ships burn fuel
+# (aircraft that run dry crash), then bases and supply vehicles resupply.
 func start_of_turn_upkeep(nation):
 
 	for unit in get_units():
 		if unit.nation != nation or unit.fuel_per_turn <= 0:
 			continue
+		if unit.is_landed():
+			continue
 
 		unit.fuel = max(unit.fuel - unit.fuel_per_turn, 0)
-		if unit.fuel <= 0 and unit.category == "air":
+		if unit.fuel <= 0 and unit.is_airborne():
 			hud.log_message(unit.unit_name + " ran out of fuel and crashed", Color(1, 0.6, 0.3))
 			destroy_unit(unit)
 
+	compute_territory()
+	run_supply(nation)
+	var serviced = service_carrier_aircraft(nation)
+	if serviced > 0 and not (fog.enabled and is_ai(nation)):
+		hud.log_message(str(serviced) + " aircraft serviced aboard carriers", hud.nation_color(nation))
 
-# Ground units resupply on any own property; aircraft only at
-# airports, ships only at ports (capitals supply everything).
+
+# Could this unit resupply at this property (once it gets there and,
+# for aircraft, lands)?
+func is_supply_site(prop, unit) -> bool:
+	if unit.category == "air":
+		return prop.property_type == "Airport" or (unit.is_helicopter and get_terrain_name(prop.hex_position) in HELI_LANDING)
+	return can_resupply(prop, unit)
+
+
+# Ground units resupply on any own property; aircraft only once landed
+# (jets at airports, helicopters on any own property); ships at ports.
 func can_resupply(prop, unit):
+	if unit.category == "air":
+		return unit.is_landed() and (unit.is_helicopter or prop.property_type in ["Airport", "Capital"])
 	if prop.property_type == "Capital":
 		return true
 	match unit.category:
-		"air":
-			return prop.property_type == "Airport"
 		"naval":
 			return prop.property_type == "Port"
 		_:
@@ -1128,6 +1937,8 @@ func end_turn():
 		return
 
 	deselect_all_units()
+	if not is_ai(current_side):
+		play_sound("end_turn")
 
 	# Capture progress is lost if the capturing unit left the property.
 	reset_abandoned_captures(current_side)
@@ -1136,6 +1947,9 @@ func end_turn():
 		return
 
 	advance_to_next_side()
+
+	if check_turn_limit():
+		return
 
 	for unit in get_units():
 		unit.reset_turn()
@@ -1244,6 +2058,9 @@ func open_production_menu(prop):
 		var type_name = options[i]
 		var cost = UnitCatalog.get_cost(type_name)
 		var unit_class = UnitCatalog.get_data(type_name).get("class", "")
+		var year = int(UnitCatalog.get_data(type_name).get("year", 0))
+		if year > 0:
+			unit_class += " (" + str(year) + ")"
 		production_menu.add_item(type_name + "   " + unit_class + "   $" + str(cost), i)
 		production_menu.set_item_disabled(i, cost > funds[current_side])
 		production_menu.set_item_metadata(i, type_name)
@@ -1295,6 +2112,9 @@ func build_unit(type_name, cell):
 		return null
 
 	var unit = spawn_unit(type_name, cell)
+	# New aircraft start on the ground at their airfield.
+	if unit.is_flying() and can_set_down(unit):
+		unit.altitude = 0
 	update_fog()
 	if can_hear_cells([cell]):
 		play_sound("build")
@@ -1338,18 +2158,77 @@ func check_victory():
 		if not nation in eliminated and has_lost(nation):
 			eliminate(nation)
 
+	# In the campaign the player's own defeat ends the mission, even if
+	# allied computer forces are still fighting.
+	if GameSession.campaign_chapter >= 0 and nations[0] in eliminated:
+		var foes = nations.filter(func(n): return is_enemy(n, nations[0]) and not n in eliminated)
+		finish_game(foes[0] if not foes.is_empty() else "")
+		return true
+
 	var alive = nations.filter(func(n): return not n in eliminated)
-	if alive.size() > 1:
+	if alive.any(func(n): return is_enemy(n, alive[0])):
 		return false
 
-	winner = alive[0] if alive.size() == 1 else ""
+	finish_game(alive[0] if not alive.is_empty() else "")
+	return true
+
+
+func finish_game(winning_nation: String):
+	# With allies, a human on the winning team is named as the winner.
+	for n in nations:
+		if winning_nation != "" and not is_ai(n) and are_allies(n, winning_nation):
+			winning_nation = n
+			break
+	winner = winning_nation
 	game_over = true
 	deselect_all_units()
 	hud.show_game_over(winner)
-	play_sound("victory")
-	hud.log_message("GAME OVER: " + Nations.get_display_name(winner) + " wins", Color(1, 0.85, 0.3))
+	# A human who lost hears the defeat sting; otherwise the victory one.
+	var humans = nations.filter(func(n): return not is_ai(n))
+	if not humans.is_empty() and not humans.any(func(n): return winner != "" and are_allies(n, winner)):
+		play_sound("defeat")
+	else:
+		play_sound("victory")
+	var winner_text = team_name(winner) if winner != "" else "Nobody"
+	hud.log_message("GAME OVER: " + winner_text + (" win" if nations.filter(func(n): return winner != "" and are_allies(n, winner)).size() > 1 else " wins"), Color(1, 0.85, 0.3))
 	print("GAME OVER: ", winner, " wins")
+	if GameSession.campaign_chapter >= 0:
+		# Back to the campaign screen for the debriefing.
+		GameSession.campaign_result = "win" if winner != "" and are_allies(winner, nations[0]) else "loss"
+		get_tree().create_timer(3.5).timeout.connect(func():
+			if is_inside_tree():
+				get_tree().change_scene_to_file("res://Scenes/campaign.tscn"))
+
+
+# Scenarios with "turn_limit": when that many full turns have been played,
+# "on_turn_limit" decides the result for the first slot (usually the player):
+# "slot0_wins" (hold out) or "slot0_loses" (ran out of time).
+func check_turn_limit() -> bool:
+	var limit = int(scenario.get("turn_limit", 0))
+	if limit <= 0 or turn_number <= limit:
+		return false
+	var first = nations[0]
+	if scenario.get("on_turn_limit", "slot0_loses") == "slot0_wins":
+		hud.log_message(Nations.get_display_name(first) + " held out for " + str(limit) + " turns!", Color(1, 0.85, 0.3))
+		finish_game(first)
+	else:
+		hud.log_message("Time is up.", Color(1, 0.6, 0.3))
+		var others = nations.filter(func(n): return is_enemy(n, first) and not n in eliminated)
+		finish_game(others[0] if not others.is_empty() else "")
 	return true
+
+
+# Tell the player what this scenario asks of them.
+func announce_objective():
+	var limit = int(scenario.get("turn_limit", 0))
+	var text = str(scenario.get("objective", ""))
+	if text == "" and limit > 0:
+		if scenario.get("on_turn_limit", "slot0_loses") == "slot0_wins":
+			text = "Hold out for " + str(limit) + " turns, or defeat the enemy."
+		else:
+			text = "Defeat the enemy within " + str(limit) + " turns."
+	if text != "":
+		hud.log_message("OBJECTIVE: " + text, Color(1, 0.85, 0.3))
 
 
 # A knocked-out nation's units leave the map. Its properties go to
@@ -1399,9 +2278,38 @@ func get_fog_viewer():
 	return ""
 
 
+var seen_enemies = {}       # enemy units the fog viewer could already see
+var seen_viewer = ""
+
+
 func update_fog():
 	if fog:
 		fog.recompute(get_fog_viewer())
+		check_new_sightings()
+
+
+# Alert the player when an enemy unit comes out of the fog of war.
+func check_new_sightings():
+	var viewer = get_fog_viewer()
+	if not fog.enabled or viewer == "":
+		return
+	if viewer != seen_viewer:
+		seen_viewer = viewer
+		seen_enemies.clear()
+		for unit in get_units():
+			if not are_allies(unit.nation, viewer) and fog.is_visible_to(unit, viewer):
+				seen_enemies[unit] = true
+		return
+	var spotted = false
+	var now = {}
+	for unit in get_units():
+		if not are_allies(unit.nation, viewer) and fog.is_visible_to(unit, viewer):
+			now[unit] = true
+			if not seen_enemies.has(unit):
+				spotted = true
+	seen_enemies = now
+	if spotted:
+		play_sound("alert")
 
 
 # On the computer's turn with fog of war on, you only hear what happens in

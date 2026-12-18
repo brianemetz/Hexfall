@@ -332,6 +332,8 @@ func play(info: Dictionary) -> void:
 
 	# Attacker fires.
 	await volley(attackers, defenders, true, a_role, info.get("weapon_name", ""))
+	if int(info.get("area", 0)) > 0:
+		await area_blast(defenders, info.get("splash", []).size())
 	await count_down(right_plate, d_before, d_after, d_max, int(info.get("damage", 0)), false)
 	knock_out(defenders, model_count(d_after, d_max))
 
@@ -381,6 +383,25 @@ func volley(shooters: Array, targets: Array, left_side: bool, role: String, weap
 			SoundHook.fire(self, role)
 		await pause(0.12)
 	await pause(flight + 0.1)
+
+
+# Area weapons: the salvo saturates the whole target area, not just the
+# vehicles, so a carpet of blasts walks across the defender's side.
+func area_blast(targets: Array, caught: int) -> void:
+	if targets.is_empty() or _skip:
+		return
+	var center = Vector3.ZERO
+	for t in targets:
+		center += t.position
+	center /= targets.size()
+	weapon_label.text += "  -  AREA STRIKE" + ("  (+" + str(caught) + " nearby hit)" if caught > 0 else "")
+	for k in 10:
+		if _skip:
+			return
+		var p = center + Vector3(randf_range(-0.9, 0.9), 0.05, randf_range(-0.7, 0.7))
+		effects.explosion(p, k % 3 == 0)
+		await pause(0.07)
+	await pause(0.25)
 
 
 func recoil(holder: Node3D, left_side: bool):
