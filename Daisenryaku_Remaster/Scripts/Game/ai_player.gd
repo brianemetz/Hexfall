@@ -370,10 +370,25 @@ func attack_score(unit, enemy) -> float:
 		score += enemy_value * 0.5
 	else:
 		score -= min(outcome["counter"], unit.hp) * own_value / 100.0 * 0.8
+	# Finish off damaged units, and pile on targets our allies are fighting.
+	if enemy.hp < 100:
+		score += (100 - enemy.hp) * enemy_value / 400.0
+	if allied_neighbors(enemy, unit.nation) > 0:
+		score *= 1.15
 	# Missiles are limited: save them for targets worth the shot.
 	if weapon > 0 and unit.get_weapon_ammo(weapon) <= 1 and enemy_value < own_value * 0.4:
 		score *= 0.6
 	return score
+
+
+# Units of other friendly nations (not our own) next to this cell.
+func allied_neighbors(target, nation) -> int:
+	var count = 0
+	for cell in world.get_neighbors(target.hex_position):
+		var u = world.get_unit_at(cell)
+		if u and u.nation != nation and world.are_allies(u.nation, nation):
+			count += 1
+	return count
 
 
 func best_move_and_attack(unit) -> Dictionary:
@@ -453,7 +468,8 @@ func choose_goal(unit):
 	# Everyone else: enemies this unit can hurt, then enemy property.
 	for enemy in world.get_units():
 		if world.is_enemy(enemy.nation, unit.nation) and unit.can_hurt(enemy.get_target_class()) and not world.is_hidden_sub(enemy, unit.nation):
-			candidates.append([enemy.hex_position, 1.0])
+			# Help allies who are already fighting this enemy.
+			candidates.append([enemy.hex_position, 0.75 if allied_neighbors(enemy, unit.nation) > 0 else 1.0])
 	for prop in world.properties.values():
 		if world.is_enemy(prop.nation, unit.nation):
 			candidates.append([prop.hex_position, 1.3 if prop.property_type != "Capital" else 0.9])
@@ -728,8 +744,12 @@ func build_units(nation):
 	var sites = world.properties.values().filter(
 		func(p): return p.nation == nation and p.produces != "" and world.get_unit_at(p.hex_position) == null)
 	# Ground factories first, they are the backbone.
-	sites.sort_custom(func(a, b): return a.produces == "ground" and b.produces != "ground")
+	var order = { "ground": 0, "naval": 1, "air": 2 }
+	sites.sort_custom(func(a, b): return order.get(a.produces, 3) < order.get(b.produces, 3))
 
+	# Midgame, save up for a first carrier: hold back on aircraft until
+	# there is enough money for it.
+	var carrier_fund = carrier_savings_target(nation, sites)
 	for site in sites:
 		if not world.can_build_more(nation):
 			return
@@ -746,11 +766,31 @@ func build_units(nation):
 				continue
 			type_name = options[0]
 		# Keep some money if it is a luxury purchase on a non-ground site.
-		if site.produces != "ground" and world.funds[nation] - UnitCatalog.get_cost(type_name) < 300:
+		# (Rich sides spend freely instead of hoarding.)
+		if site.produces != "ground" and world.funds[nation] < 2000 and world.funds[nation] - UnitCatalog.get_cost(type_name) < 300:
+			continue
+		if carrier_fund > 0 and site.produces == "air" and world.funds[nation] - UnitCatalog.get_cost(type_name) < carrier_fund:
 			continue
 		world.build_unit(type_name, site.hex_position)
 		if UnitCatalog.get_role(type_name) == "infantry":
 			my_infantry += 1
+
+
+# How much money to keep for a first carrier (0 = not saving).
+func carrier_savings_target(nation, sites) -> int:
+	if world.turn_number < 6 or not sites.any(func(p): return p.produces == "naval"):
+		return 0
+	if world.get_units().any(func(u): return u.nation == nation and u.carrier_capacity > 0):
+		return 0
+	if not UnitCatalog.get_buildable(nation, "air").any(func(t): return UnitCatalog.get_data(t).get("carrier_ops", false)):
+		return 0
+	var cheapest = 0
+	for t in UnitCatalog.get_buildable(nation, "naval"):
+		if str(UnitCatalog.get_data(t).get("naval_class", "")) == "carrier":
+			var c = UnitCatalog.get_cost(t)
+			if cheapest == 0 or c < cheapest:
+				cheapest = c
+	return cheapest + 200 if cheapest > 0 else 0
 
 
 # Once the army is big enough, keep one supply truck per 8 ground units
@@ -764,6 +804,17 @@ func pick_support(nation, produces) -> String:
 		return ""
 	# A transport helicopter for every 6 infantry, from airports.
 	if produces == "air":
+		# Fill empty carrier decks with carrier jets.
+		var deck_space = 0
+		for c in mine:
+			deck_space += max(0, c.carrier_capacity - c.cargo.size())
+		var deck_jets = mine.filter(func(u): return u.is_flying() and u.carrier_ops and not u.is_helicopter).size()
+		if deck_space > 0 and deck_jets < 4 and rng.randf() < 0.6:
+			var jets = UnitCatalog.get_buildable(nation, produces).filter(func(t):
+				var d = UnitCatalog.get_data(t)
+				return d.get("carrier_ops", false) and UnitCatalog.get_cost(t) <= world.funds[nation])
+			if not jets.is_empty():
+				return jets[jets.size() - 1]
 		var infantry = mine.filter(func(u): return u.can_capture).size()
 		var lifts = mine.filter(func(u): return u.transport_capacity > 0).size()
 		if infantry >= 4 and lifts < infantry / 6 + 1 and rng.randf() < 0.5:
@@ -793,16 +844,23 @@ func pick_ship(nation, mine) -> String:
 		return ""
 	var carriers = mine.filter(func(u): return u.carrier_capacity > 0).size()
 	var flyers = mine.filter(func(u): return u.is_flying() and u.carrier_ops).size()
+	# A carrier is worth it if we have (or can buy) jets for its deck and
+	# can still afford a few escorts afterwards.
+	var deck_jets_buildable = UnitCatalog.get_buildable(nation, "air").any(func(t): return UnitCatalog.get_data(t).get("carrier_ops", false))
+	var carrier_ok = carriers < 1 + flyers / 8 and (flyers >= 2 or deck_jets_buildable)
 	var by_class = {}
 	for t in options:
 		var cls = str(UnitCatalog.get_data(t).get("naval_class", "destroyer"))
-		if cls == "carrier" and (carriers >= 1 or flyers < 2):
+		if cls == "carrier" and (not carrier_ok or world.funds[nation] < UnitCatalog.get_cost(t) + 200):
 			continue
 		if not by_class.has(cls):
 			by_class[cls] = []
 		by_class[cls].append(t)
 	if by_class.is_empty():
 		return ""
+	# The first carrier is a priority once we can afford it.
+	if by_class.has("carrier") and carriers == 0 and rng.randf() < 0.7:
+		return by_class["carrier"][0]
 	var total = 0
 	for cls in by_class.keys():
 		total += NAVAL_WEIGHTS.get(cls, 1)
@@ -828,7 +886,7 @@ func pick_unit(nation, role, money) -> String:
 			affordable.append(type_name)
 	if affordable.is_empty():
 		return UnitCatalog.get_unit_for_role(nation, role)
-	if rng.randf() < 0.6:
+	if rng.randf() < (0.85 if money > 3000 else 0.6):
 		return affordable[affordable.size() - 1]
 	return affordable[rng.randi_range(0, affordable.size() - 1)]
 

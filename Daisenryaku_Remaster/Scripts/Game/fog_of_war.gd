@@ -52,7 +52,10 @@ func compute_visible(nation) -> Dictionary:
 	var cells = {}
 	for unit in world.get_units():
 		if world.are_allies(unit.nation, nation):
-			add_radius(cells, unit.hex_position, get_vision(unit))
+			var radius = get_vision(unit)
+			if world.has_method("weather_vision_penalty"):
+				radius = max(1, radius - world.weather_vision_penalty(unit))
+			add_radius(cells, unit.hex_position, radius)
 	for prop in world.properties.values():
 		if world.are_allies(prop.nation, nation) and prop.nation != Nations.NEUTRAL:
 			add_radius(cells, prop.hex_position, PROPERTY_VISION)

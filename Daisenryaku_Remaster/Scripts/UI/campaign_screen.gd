@@ -622,6 +622,9 @@ func launch_mission(index: int):
 	GameSession.load_path = ""
 	GameSession.campaign_chapter = index
 	GameSession.campaign_result = ""
+	GameSession.era_year = 0
+	GameSession.weather = true
+	GameSession.editor_scenario = ""
 	get_tree().change_scene_to_file(WORLD_MAP)
 
 

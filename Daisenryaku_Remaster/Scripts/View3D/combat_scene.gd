@@ -264,17 +264,30 @@ func make_ground(terrain: String, x_from: float, x_to: float) -> Node3D:
 	return ground
 
 
-func model_count(hp: int, max_hp: int) -> int:
+# One model per sub-unit still alive (ships: up to MAX_MODELS by HP).
+func model_count(hp: int, max_hp: int, subs := 0) -> int:
 	if hp <= 0:
 		return 0
-	return clampi(int(ceil(float(hp) / float(max_hp) * MAX_MODELS)), 1, MAX_MODELS)
+	var top = subs if subs > 0 else MAX_MODELS
+	return clampi(int(ceil(float(hp) / float(max_hp) * top - 0.001)), 1, top)
+
+
+# Formation spots: the classic five, then further ranks behind them.
+func formation_slots(count: int) -> Array:
+	var slots = [Vector2(1.0, 0.35), Vector2(1.75, -0.45), Vector2(1.7, 0.95), Vector2(2.5, 0.25), Vector2(2.55, -1.0)]
+	var extra = [Vector2(3.3, 0.9), Vector2(3.35, -0.35), Vector2(1.05, -1.25), Vector2(4.1, 0.25), Vector2(2.45, 1.6)]
+	for v in extra:
+		if slots.size() >= count:
+			break
+		slots.append(v)
+	return slots
 
 
 # Spreads `count` models of a unit over its half of the stage.
 func place_formation(unit_name: String, nation: String, role: String, count: int, left_side: bool) -> Array:
 	var models = []
 	var sign = -1.0 if left_side else 1.0
-	var slots = [Vector2(1.0, 0.35), Vector2(1.75, -0.45), Vector2(1.7, 0.95), Vector2(2.5, 0.25), Vector2(2.55, -1.0)]
+	var slots = formation_slots(count)
 	var air = UnitModels.HOVER.get(role, 0.0)
 	var spec = { "unit_name": unit_name, "nation": nation }
 	for i in count:
@@ -284,7 +297,7 @@ func place_formation(unit_name: String, nation: String, role: String, count: int
 		holder.position = Vector3(slot.x * sign, (0.5 + air * 0.35 + 0.07 * i) if air > 0 else 0.0, slot.y)
 		# Models face -Z; turn them to face the other side.
 		holder.rotation.y = -PI / 2.0 if left_side else PI / 2.0
-		model.scale *= (1.8 if role != "infantry" else 1.7)
+		model.scale *= (1.8 if role != "infantry" else 1.7) * (1.0 if count <= 5 else 0.85)
 		holder.add_child(model)
 		stage.add_child(holder)
 		models.append(holder)
@@ -318,14 +331,16 @@ func play(info: Dictionary) -> void:
 	var d_before = int(info.get("defender_hp_before", d_max))
 	var a_after = int(info.get("attacker_hp_after", a_before))
 	var d_after = int(info.get("defender_hp_after", d_before))
+	var a_subs = int(info.get("attacker_subs", 0))
+	var d_subs = int(info.get("defender_subs", 0))
 
 	set_plate(left_plate, a_name, info.get("attacker_nation", ""), a_before, a_max, "ATTACKING")
 	set_plate(right_plate, d_name, info.get("defender_nation", ""), d_before, d_max, "DEFENDING")
 	weapon_label.text = str(info.get("weapon_name", ""))
 	damage_label.visible = false
 
-	var attackers = place_formation(a_name, info.get("attacker_nation", ""), a_role, model_count(a_before, a_max), true)
-	var defenders = place_formation(d_name, info.get("defender_nation", ""), d_role, model_count(d_before, d_max), false)
+	var attackers = place_formation(a_name, info.get("attacker_nation", ""), a_role, model_count(a_before, a_max, a_subs), true)
+	var defenders = place_formation(d_name, info.get("defender_nation", ""), d_role, model_count(d_before, d_max, d_subs), false)
 
 	show_frame()
 	await pause(0.45)
@@ -335,16 +350,16 @@ func play(info: Dictionary) -> void:
 	if int(info.get("area", 0)) > 0:
 		await area_blast(defenders, info.get("splash", []).size())
 	await count_down(right_plate, d_before, d_after, d_max, int(info.get("damage", 0)), false)
-	knock_out(defenders, model_count(d_after, d_max))
+	knock_out(defenders, model_count(d_after, d_max, d_subs))
 
 	# Counterattack.
 	if int(info.get("counter", 0)) > 0 and d_after > 0:
 		await pause(0.35)
 		weapon_label.text = str(info.get("reply_name", "")) + "  (return fire)"
-		var alive = defenders.slice(0, model_count(d_after, d_max))
+		var alive = defenders.slice(0, model_count(d_after, d_max, d_subs))
 		await volley(alive, attackers, false, d_role, info.get("reply_name", ""))
 		await count_down(left_plate, a_before, a_after, a_max, int(info.get("counter", 0)), true)
-		knock_out(attackers, model_count(a_after, a_max))
+		knock_out(attackers, model_count(a_after, a_max, a_subs))
 
 	await pause(0.8)
 	await hide_frame()

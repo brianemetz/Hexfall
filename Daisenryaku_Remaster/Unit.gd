@@ -65,6 +65,15 @@ var altitude = 0
 var max_altitude = 0
 var over_water = false            # set by the map: layer 0 over water = SURFACE
 var altitude_steps_left = ALTITUDE_STEPS
+var xp = 0                  # experience (see WorldMap VETERANCY)
+var icon_scale = 1.0          # map symbol scale (symbols are high definition)
+
+# Sub-units: a land or air unit is a group of vehicles, aircraft or
+# squads. Each one still alive fires in combat, so a battered unit hits
+# back with fewer shots. Ships are single vessels (max_strength 0).
+const SUB_UNITS = { "infantry": 10, "armor": 8, "tank": 8, "ifv": 8, "artillery": 6,
+	"air_defense": 6, "rotary": 6, "fixed_wing": 6, "bomber": 4 }
+var max_strength = 0
 var has_changed_altitude = false  # kept for old saves
 var is_helicopter = false
 # Transport helicopters carry infantry; cargo holds saved unit states.
@@ -149,7 +158,12 @@ func apply_catalog(type_name: String):
 		attack_vs[target] = int(data["attack"][target])
 		attack = max(attack, attack_vs[target])
 
+	max_strength = 0 if category == "naval" else int(data.get("sub_units", SUB_UNITS.get(str(data.get("icon", "")), 6)))
 	$Sprite2D.texture = load(UnitCatalog.get_texture_path(type_name))
+	# Symbols are drawn in high definition; show them 32 px wide on the map.
+	if $Sprite2D.texture:
+		icon_scale = 32.0 / float($Sprite2D.texture.get_width())
+	$Sprite2D.scale = Vector2.ONE * icon_scale
 	_catalog_applied = true
 	queue_redraw()
 
@@ -164,6 +178,17 @@ func can_hurt(target_class_name: String) -> bool:
 		if get_weapon_attack(weapon, target_class_name) > 0:
 			return true
 	return false
+
+
+# Sub-units alive at this HP (ships: 0, they have no sub-units).
+func strength_at(at_hp: int) -> int:
+	if max_strength <= 0 or at_hp <= 0:
+		return 0
+	return clampi(int(ceil(float(at_hp) / float(max_hp) * max_strength - 0.001)), 1, max_strength)
+
+
+func get_strength() -> int:
+	return strength_at(hp)
 
 
 func get_weapon_count() -> int:
@@ -260,17 +285,17 @@ func toggle_selection():
 	selected = !selected
 
 	if selected:
-		sprite.scale = Vector2(1.2, 1.2)
+		sprite.scale = Vector2.ONE * icon_scale * 1.2
 		print(unit_name + " selected")
 	else:
-		sprite.scale = Vector2(1.0, 1.0)
+		sprite.scale = Vector2.ONE * icon_scale
 		print(unit_name + " deselected")
 
 
 func deselect():
 	selected = false
 	targeted = false
-	sprite.scale = Vector2(1.0, 1.0)
+	sprite.scale = Vector2.ONE * icon_scale
 	sprite.modulate = Color.WHITE
 	refresh_look()
 
@@ -365,7 +390,15 @@ func _draw():
 		draw_colored_polygon(shield, Color(0.91, 0.72, 0.29))
 		draw_polyline(shield + PackedVector2Array([shield[0]]), Color.BLACK, 1.0)
 
-	if hp >= max_hp or hp <= 0:
+	if hp <= 0:
+		return
+	# Sub-units left, in the corner of the symbol.
+	if max_strength > 0:
+		var font = ThemeDB.fallback_font
+		var text = str(get_strength())
+		draw_string_outline(font, Vector2(9, 17), text, HORIZONTAL_ALIGNMENT_LEFT, -1, 11, 3, Color.BLACK)
+		draw_string(font, Vector2(9, 17), text, HORIZONTAL_ALIGNMENT_LEFT, -1, 11, Color.WHITE)
+	if hp >= max_hp:
 		return
 	var ratio = float(hp) / float(max_hp)
 	var color = Color(0.35, 0.85, 0.35) if ratio > 0.5 else (Color(0.95, 0.75, 0.2) if ratio > 0.25 else Color(0.9, 0.25, 0.2))

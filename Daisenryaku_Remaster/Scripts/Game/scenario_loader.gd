@@ -14,6 +14,9 @@ extends RefCounted
 #               rotary, fixed_wing, naval) so any nation can fill a slot.
 
 const SCENARIO_DIR = "res://Data/scenarios/"
+# Maps made in the map editor in an exported game are saved here; when the
+# editor runs inside the Godot editor they go straight into SCENARIO_DIR.
+const USER_DIR = "user://scenarios/"
 
 const CHAR_TO_TERRAIN = {
 	".": "Plain", "=": "Road", "C": "City", "K": "Capital", "F": "Factory",
@@ -25,19 +28,21 @@ const CHAR_TO_TERRAIN = {
 }
 
 
-static func list_scenarios() -> Array:
+static func list_scenarios(include_campaign := false) -> Array:
 	var result = []
-	var dir = DirAccess.open(SCENARIO_DIR)
-	if dir == null:
-		return result
-	for file_name in dir.get_files():
-		# Exported builds may list "x.json.remap"; strip that suffix.
-		file_name = file_name.trim_suffix(".remap")
-		if not file_name.ends_with(".json"):
+	var ids = {}
+	for dir_path in [SCENARIO_DIR, USER_DIR]:
+		var dir = DirAccess.open(dir_path)
+		if dir == null:
 			continue
-		var id = file_name.get_basename()
+		for file_name in dir.get_files():
+			# Exported builds may list "x.json.remap"; strip that suffix.
+			file_name = file_name.trim_suffix(".remap")
+			if file_name.ends_with(".json"):
+				ids[file_name.get_basename()] = true
+	for id in ids.keys():
 		var data = load_scenario(id)
-		if data.is_empty() or data.get("campaign_only", false):
+		if data.is_empty() or (data.get("campaign_only", false) and not include_campaign):
 			continue
 		data["id"] = id
 		result.append(data)
@@ -50,7 +55,9 @@ static func list_scenarios() -> Array:
 
 
 static func load_scenario(id: String) -> Dictionary:
-	var path = SCENARIO_DIR + id + ".json"
+	var path = USER_DIR + id + ".json"
+	if not FileAccess.file_exists(path):
+		path = SCENARIO_DIR + id + ".json"
 	var file = FileAccess.open(path, FileAccess.READ)
 	if file == null:
 		push_error("Scenario not found: " + path)
@@ -60,6 +67,31 @@ static func load_scenario(id: String) -> Dictionary:
 		push_error("Scenario is not valid JSON: " + path)
 		return {}
 	return parsed
+
+
+# A file-name-safe id from a map name ("Hill 112!" -> "hill_112").
+static func make_id(name: String) -> String:
+	var out = ""
+	for ch in name.to_lower():
+		if (ch >= "a" and ch <= "z") or (ch >= "0" and ch <= "9"):
+			out += ch
+		elif not out.ends_with("_"):
+			out += "_"
+	out = out.strip_edges().trim_prefix("_").trim_suffix("_")
+	return out if out != "" else "custom_map"
+
+
+# Writes a scenario made in the map editor; returns the path or "".
+static func save_scenario(id: String, data: Dictionary) -> String:
+	var dir_path = SCENARIO_DIR if OS.has_feature("editor") else USER_DIR
+	DirAccess.make_dir_recursive_absolute(dir_path)
+	var path = dir_path + id + ".json"
+	var file = FileAccess.open(path, FileAccess.WRITE)
+	if file == null:
+		return ""
+	file.store_string(JSON.stringify(data, " "))
+	file.close()
+	return path
 
 
 # Paint the scenario's text map onto the TileMapLayer.

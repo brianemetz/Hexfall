@@ -13,7 +13,9 @@
     "'scout': true marks a reconnaissance unit; friendly artillery gets +20% against targets within 3 hexes of it. 'vision' overrides the sight radius.",
     "'supply': 'ground' (trucks: refuel and rearm adjacent ground units and landed helicopters) or 'air' (tankers: refuel adjacent airborne aircraft). 'transport': number of infantry units a helicopter can carry.",
     "'expendable': true = the unit is destroyed when it attacks (explosive drones).",
-    "'naval_class': patrol / corvette / frigate / destroyer / cruiser / submarine / carrier / drone boat. 'year': year it entered service. 'submarine': true dives (hit as 'sub', hidden unless enemy 'sonar' is within that many hexes, or a unit is adjacent). 'carrier': aircraft it can hold; 'carrier_ops': true lets a jet land on one (helicopters always can). Attack key 'sub' = damage against submerged submarines."
+    "'naval_class': patrol / corvette / frigate / destroyer / cruiser / submarine / carrier / drone boat. 'year': year it entered service. 'submarine': true dives (hit as 'sub', hidden unless enemy 'sonar' is within that many hexes, or a unit is adjacent). 'carrier': aircraft it can hold; 'carrier_ops': true lets a jet land on one (helicopters always can). Attack key 'sub' = damage against submerged submarines.",
+    "year: the year the unit (or this variant) entered service. The Skirmish era filter only lets players build units from that year or earlier.",
+    "variant_of: the unit this one is an older or newer version of (tools/variants.py)."
   ],
   "units": {
     "US Army Rifle Squad": {
@@ -52,7 +54,8 @@
           "min_range": 1,
           "max_range": 1
         }
-      ]
+      ],
+      "year": 1960
     },
     "Motor Rifle Squad": {
       "nation": "Russia",
@@ -90,7 +93,8 @@
           "min_range": 1,
           "max_range": 1
         }
-      ]
+      ],
+      "year": 1960
     },
     "M2 Bradley": {
       "nation": "USA",
@@ -137,7 +141,8 @@
           "min_range": 1,
           "max_range": 1
         }
-      ]
+      ],
+      "year": 1981
     },
     "BMP-3": {
       "nation": "Russia",
@@ -184,7 +189,8 @@
           "min_range": 1,
           "max_range": 1
         }
-      ]
+      ],
+      "year": 1987
     },
     "M1A2 Abrams": {
       "nation": "USA",
@@ -242,7 +248,8 @@
           "min_range": 1,
           "max_range": 2
         }
-      ]
+      ],
+      "year": 1992
     },
     "T-80": {
       "nation": "Russia",
@@ -300,7 +307,8 @@
           "min_range": 1,
           "max_range": 2
         }
-      ]
+      ],
+      "year": 1976
     },
     "M109 Paladin": {
       "nation": "USA",
@@ -348,7 +356,8 @@
           "max_range": 4,
           "area": 1
         }
-      ]
+      ],
+      "year": 1994
     },
     "2S19 Msta": {
       "nation": "Russia",
@@ -396,7 +405,8 @@
           "max_range": 4,
           "area": 1
         }
-      ]
+      ],
+      "year": 1989
     },
     "M1097 Avenger": {
       "nation": "USA",
@@ -443,7 +453,8 @@
           "min_range": 1,
           "max_range": 1
         }
-      ]
+      ],
+      "year": 1989
     },
     "2K22 Tunguska": {
       "nation": "Russia",
@@ -490,7 +501,8 @@
           "min_range": 1,
           "max_range": 1
         }
-      ]
+      ],
+      "year": 1982
     },
     "AH-64 Apache": {
       "nation": "USA",
@@ -547,7 +559,8 @@
           "min_range": 1,
           "max_range": 1
         }
-      ]
+      ],
+      "year": 1986
     },
     "Mi-28": {
       "nation": "Russia",
@@ -604,7 +617,8 @@
           "min_range": 1,
           "max_range": 1
         }
-      ]
+      ],
+      "year": 2009
     },
     "F-16 Fighting Falcon": {
       "nation": "USA",
@@ -670,7 +684,8 @@
           "min_range": 1,
           "max_range": 1
         }
-      ]
+      ],
+      "year": 1978
     },
     "Su-27": {
       "nation": "Russia",
@@ -736,7 +751,8 @@
           "min_range": 1,
           "max_range": 1
         }
-      ]
+      ],
+      "year": 1985
     },
     "Arleigh Burke": {
       "nation": "USA",
@@ -912,7 +928,8 @@
           "min_range": 1,
           "max_range": 1
         }
-      ]
+      ],
+      "year": 1960
     },
     "Puma IFV": {
       "nation": "Germany",
@@ -959,7 +976,8 @@
           "min_range": 1,
           "max_range": 1
         }
-      ]
+      ],
+      "year": 2015
     },
     "Leopard 2A7": {
       "nation": "Germany",
@@ -1016,7 +1034,8 @@
           "min_range": 1,
           "max_range": 2
         }
-      ]
+      ],
+      "year": 2014
     },
     "PzH 2000": {
       "nation": "Germany",
@@ -1064,7 +1083,8 @@
           "max_range": 5,
           "area": 1
         }
-      ]
+      ],
+      "year": 1998
     },
     "Gepard": {
       "nation": "Germany",
@@ -1111,7 +1131,8 @@
           "min_range": 1,
           "max_range": 1
         }
-      ]
+      ],
+      "year": 1976
     },
     "Tiger UHT": {
       "nation": "Germany",
@@ -1168,7 +1189,8 @@
           "min_range": 1,
           "max_range": 1
         }
-      ]
+      ],
+      "year": 2005
     },
     "Eurofighter Typhoon": {
       "nation": "Germany",
@@ -1234,7 +1256,8 @@
           "min_range": 1,
           "max_range": 1
         }
-      ]
+      ],
+      "year": 2003
     },
     "F125 Frigate": {
       "nation": "Germany",
@@ -1341,7 +1364,8 @@
           "min_range": 1,
           "max_range": 1
         }
-      ]
+      ],
+      "year": 1960
     },
     "Warrior IFV": {
       "nation": "UK",
@@ -1388,7 +1412,8 @@
           "min_range": 1,
           "max_range": 1
         }
-      ]
+      ],
+      "year": 1988
     },
     "Challenger 3": {
       "nation": "UK",
@@ -1445,7 +1470,8 @@
           "min_range": 1,
           "max_range": 2
         }
-      ]
+      ],
+      "year": 2027
     },
     "AS90": {
       "nation": "UK",
@@ -1493,7 +1519,8 @@
           "max_range": 4,
           "area": 1
         }
-      ]
+      ],
+      "year": 1993
     },
     "Stormer HVM": {
       "nation": "UK",
@@ -1540,7 +1567,8 @@
           "min_range": 1,
           "max_range": 1
         }
-      ]
+      ],
+      "year": 1997
     },
     "Apache AH1": {
       "nation": "UK",
@@ -1597,7 +1625,8 @@
           "min_range": 1,
           "max_range": 1
         }
-      ]
+      ],
+      "year": 2001
     },
     "Typhoon FGR4": {
       "nation": "UK",
@@ -1663,7 +1692,8 @@
           "min_range": 1,
           "max_range": 1
         }
-      ]
+      ],
+      "year": 2007
     },
     "Type 45 Destroyer": {
       "nation": "UK",
@@ -1770,7 +1800,8 @@
           "min_range": 1,
           "max_range": 1
         }
-      ]
+      ],
+      "year": 1960
     },
     "ZBD-04A": {
       "nation": "China",
@@ -1817,7 +1848,8 @@
           "min_range": 1,
           "max_range": 1
         }
-      ]
+      ],
+      "year": 2011
     },
     "ZTZ-99A": {
       "nation": "China",
@@ -1874,7 +1906,8 @@
           "min_range": 1,
           "max_range": 2
         }
-      ]
+      ],
+      "year": 2011
     },
     "PLZ-05": {
       "nation": "China",
@@ -1922,7 +1955,8 @@
           "max_range": 4,
           "area": 1
         }
-      ]
+      ],
+      "year": 2008
     },
     "PGZ-09": {
       "nation": "China",
@@ -1969,7 +2003,8 @@
           "min_range": 1,
           "max_range": 1
         }
-      ]
+      ],
+      "year": 2009
     },
     "Z-10": {
       "nation": "China",
@@ -2026,7 +2061,8 @@
           "min_range": 1,
           "max_range": 1
         }
-      ]
+      ],
+      "year": 2012
     },
     "J-10C": {
       "nation": "China",
@@ -2092,7 +2128,8 @@
           "min_range": 1,
           "max_range": 1
         }
-      ]
+      ],
+      "year": 2018
     },
     "Type 052D Destroyer": {
       "nation": "China",
@@ -2199,7 +2236,8 @@
           "min_range": 1,
           "max_range": 1
         }
-      ]
+      ],
+      "year": 1960
     },
     "Type 89 IFV": {
       "nation": "Japan",
@@ -2246,7 +2284,8 @@
           "min_range": 1,
           "max_range": 1
         }
-      ]
+      ],
+      "year": 1989
     },
     "Type 10": {
       "nation": "Japan",
@@ -2303,7 +2342,8 @@
           "min_range": 1,
           "max_range": 2
         }
-      ]
+      ],
+      "year": 2012
     },
     "Type 99 SPH": {
       "nation": "Japan",
@@ -2351,7 +2391,8 @@
           "max_range": 4,
           "area": 1
         }
-      ]
+      ],
+      "year": 1999
     },
     "Type 87 SPAAG": {
       "nation": "Japan",
@@ -2398,7 +2439,8 @@
           "min_range": 1,
           "max_range": 1
         }
-      ]
+      ],
+      "year": 1987
     },
     "AH-64DJP": {
       "nation": "Japan",
@@ -2455,7 +2497,8 @@
           "min_range": 1,
           "max_range": 1
         }
-      ]
+      ],
+      "year": 2006
     },
     "F-2": {
       "nation": "Japan",
@@ -2521,7 +2564,8 @@
           "min_range": 1,
           "max_range": 1
         }
-      ]
+      ],
+      "year": 2000
     },
     "Kongo-class Destroyer": {
       "nation": "Japan",
@@ -2628,7 +2672,8 @@
           "min_range": 1,
           "max_range": 1
         }
-      ]
+      ],
+      "year": 1960
     },
     "VBCI": {
       "nation": "France",
@@ -2675,7 +2720,8 @@
           "min_range": 1,
           "max_range": 1
         }
-      ]
+      ],
+      "year": 2008
     },
     "Leclerc XLR": {
       "nation": "France",
@@ -2733,7 +2779,8 @@
           "min_range": 1,
           "max_range": 2
         }
-      ]
+      ],
+      "year": 2024
     },
     "CAESAR": {
       "nation": "France",
@@ -2781,7 +2828,8 @@
           "max_range": 4,
           "area": 1
         }
-      ]
+      ],
+      "year": 2008
     },
     "Crotale NG": {
       "nation": "France",
@@ -2828,7 +2876,8 @@
           "min_range": 1,
           "max_range": 1
         }
-      ]
+      ],
+      "year": 1990
     },
     "Tigre HAD": {
       "nation": "France",
@@ -2885,7 +2934,8 @@
           "min_range": 1,
           "max_range": 1
         }
-      ]
+      ],
+      "year": 2013
     },
     "Rafale F4": {
       "nation": "France",
@@ -2951,7 +3001,8 @@
           "min_range": 1,
           "max_range": 1
         }
-      ]
+      ],
+      "year": 2023
     },
     "FREMM Aquitaine": {
       "nation": "France",
@@ -3058,7 +3109,8 @@
           "min_range": 1,
           "max_range": 1
         }
-      ]
+      ],
+      "year": 1960
     },
     "Borsuk IFV": {
       "nation": "Poland",
@@ -3105,7 +3157,8 @@
           "min_range": 1,
           "max_range": 1
         }
-      ]
+      ],
+      "year": 2025
     },
     "K2PL": {
       "nation": "Poland",
@@ -3163,7 +3216,8 @@
           "min_range": 1,
           "max_range": 2
         }
-      ]
+      ],
+      "year": 2026
     },
     "AHS Krab": {
       "nation": "Poland",
@@ -3211,7 +3265,8 @@
           "max_range": 4,
           "area": 1
         }
-      ]
+      ],
+      "year": 2008
     },
     "Poprad SHORAD": {
       "nation": "Poland",
@@ -3258,7 +3313,8 @@
           "min_range": 1,
           "max_range": 1
         }
-      ]
+      ],
+      "year": 2019
     },
     "Mi-24W Hind": {
       "nation": "Poland",
@@ -3315,7 +3371,8 @@
           "min_range": 1,
           "max_range": 1
         }
-      ]
+      ],
+      "year": 1980
     },
     "FA-50PL": {
       "nation": "Poland",
@@ -3381,7 +3438,8 @@
           "min_range": 1,
           "max_range": 1
         }
-      ]
+      ],
+      "year": 2023
     },
     "Miecznik Frigate": {
       "nation": "Poland",
@@ -3488,7 +3546,8 @@
           "min_range": 1,
           "max_range": 1
         }
-      ]
+      ],
+      "year": 1992
     },
     "BMP-2": {
       "nation": "Ukraine",
@@ -3535,7 +3594,8 @@
           "min_range": 1,
           "max_range": 1
         }
-      ]
+      ],
+      "year": 1980
     },
     "T-64BV": {
       "nation": "Ukraine",
@@ -3593,7 +3653,8 @@
           "min_range": 1,
           "max_range": 2
         }
-      ]
+      ],
+      "year": 1985
     },
     "2S22 Bohdana": {
       "nation": "Ukraine",
@@ -3641,7 +3702,8 @@
           "max_range": 4,
           "area": 1
         }
-      ]
+      ],
+      "year": 2022
     },
     "Buk-M1": {
       "nation": "Ukraine",
@@ -3688,7 +3750,8 @@
           "min_range": 1,
           "max_range": 1
         }
-      ]
+      ],
+      "year": 1983
     },
     "Mi-24P": {
       "nation": "Ukraine",
@@ -3745,7 +3808,8 @@
           "min_range": 1,
           "max_range": 1
         }
-      ]
+      ],
+      "year": 1981
     },
     "Su-25 Grach": {
       "nation": "Ukraine",
@@ -3811,7 +3875,8 @@
           "min_range": 1,
           "max_range": 1
         }
-      ]
+      ],
+      "year": 1981
     },
     "Hetman Sahaidachny": {
       "nation": "Ukraine",
@@ -3918,7 +3983,8 @@
           "min_range": 1,
           "max_range": 1
         }
-      ]
+      ],
+      "year": 1960
     },
     "Namer APC": {
       "nation": "Israel",
@@ -3965,7 +4031,8 @@
           "min_range": 1,
           "max_range": 1
         }
-      ]
+      ],
+      "year": 2008
     },
     "Merkava Mk4": {
       "nation": "Israel",
@@ -4023,7 +4090,8 @@
           "min_range": 1,
           "max_range": 2
         }
-      ]
+      ],
+      "year": 2004
     },
     "M109 Doher": {
       "nation": "Israel",
@@ -4071,7 +4139,8 @@
           "max_range": 4,
           "area": 1
         }
-      ]
+      ],
+      "year": 1990
     },
     "Iron Dome Battery": {
       "nation": "Israel",
@@ -4118,7 +4187,8 @@
           "min_range": 1,
           "max_range": 1
         }
-      ]
+      ],
+      "year": 2011
     },
     "AH-64 Saraf": {
       "nation": "Israel",
@@ -4175,7 +4245,8 @@
           "min_range": 1,
           "max_range": 1
         }
-      ]
+      ],
+      "year": 2005
     },
     "F-15I Ra'am": {
       "nation": "Israel",
@@ -4241,7 +4312,8 @@
           "min_range": 1,
           "max_range": 1
         }
-      ]
+      ],
+      "year": 1998
     },
     "Sa'ar 6 Corvette": {
       "nation": "Israel",
@@ -4348,7 +4420,8 @@
           "min_range": 1,
           "max_range": 1
         }
-      ]
+      ],
+      "year": 1960
     },
     "Boraq IFV": {
       "nation": "Iran",
@@ -4395,7 +4468,8 @@
           "min_range": 1,
           "max_range": 1
         }
-      ]
+      ],
+      "year": 2008
     },
     "Karrar": {
       "nation": "Iran",
@@ -4453,7 +4527,8 @@
           "min_range": 1,
           "max_range": 2
         }
-      ]
+      ],
+      "year": 2017
     },
     "Raad-2": {
       "nation": "Iran",
@@ -4501,7 +4576,8 @@
           "max_range": 4,
           "area": 1
         }
-      ]
+      ],
+      "year": 1997
     },
     "Bavar-373": {
       "nation": "Iran",
@@ -4548,7 +4624,8 @@
           "min_range": 1,
           "max_range": 1
         }
-      ]
+      ],
+      "year": 2019
     },
     "AH-1J Cobra": {
       "nation": "Iran",
@@ -4605,7 +4682,8 @@
           "min_range": 1,
           "max_range": 1
         }
-      ]
+      ],
+      "year": 1974
     },
     "F-14A Tomcat": {
       "nation": "Iran",
@@ -4671,7 +4749,8 @@
           "min_range": 1,
           "max_range": 1
         }
-      ]
+      ],
+      "year": 1974
     },
     "Jamaran Frigate": {
       "nation": "Iran",
@@ -4778,7 +4857,8 @@
           "min_range": 1,
           "max_range": 1
         }
-      ]
+      ],
+      "year": 1992
     },
     "BTR-82A": {
       "nation": "Belarus",
@@ -4825,7 +4905,8 @@
           "min_range": 1,
           "max_range": 1
         }
-      ]
+      ],
+      "year": 2013
     },
     "T-72B3": {
       "nation": "Belarus",
@@ -4883,7 +4964,8 @@
           "min_range": 1,
           "max_range": 2
         }
-      ]
+      ],
+      "year": 2013
     },
     "Polonez MLRS": {
       "nation": "Belarus",
@@ -4931,7 +5013,8 @@
           "max_range": 6,
           "area": 1
         }
-      ]
+      ],
+      "year": 2016
     },
     "Tor-M2": {
       "nation": "Belarus",
@@ -4978,7 +5061,8 @@
           "min_range": 1,
           "max_range": 1
         }
-      ]
+      ],
+      "year": 2016
     },
     "Mi-35M": {
       "nation": "Belarus",
@@ -5035,7 +5119,8 @@
           "min_range": 1,
           "max_range": 1
         }
-      ]
+      ],
+      "year": 2005
     },
     "Su-30SM": {
       "nation": "Belarus",
@@ -5101,7 +5186,8 @@
           "min_range": 1,
           "max_range": 1
         }
-      ]
+      ],
+      "year": 2012
     },
     "Project 1204 River Gunboat": {
       "nation": "Belarus",
@@ -5208,7 +5294,8 @@
           "min_range": 1,
           "max_range": 1
         }
-      ]
+      ],
+      "year": 1960
     },
     "VTT-323": {
       "nation": "North Korea",
@@ -5255,7 +5342,8 @@
           "min_range": 1,
           "max_range": 1
         }
-      ]
+      ],
+      "year": 1973
     },
     "Pokpung-ho": {
       "nation": "North Korea",
@@ -5313,7 +5401,8 @@
           "min_range": 1,
           "max_range": 2
         }
-      ]
+      ],
+      "year": 2002
     },
     "Koksan M1989": {
       "nation": "North Korea",
@@ -5361,7 +5450,8 @@
           "max_range": 6,
           "area": 1
         }
-      ]
+      ],
+      "year": 1989
     },
     "Pongae-5 SAM": {
       "nation": "North Korea",
@@ -5408,7 +5498,8 @@
           "min_range": 1,
           "max_range": 1
         }
-      ]
+      ],
+      "year": 2017
     },
     "Mi-24D Hind": {
       "nation": "North Korea",
@@ -5465,7 +5556,8 @@
           "min_range": 1,
           "max_range": 1
         }
-      ]
+      ],
+      "year": 1973
     },
     "MiG-29 Fulcrum": {
       "nation": "North Korea",
@@ -5531,7 +5623,8 @@
           "min_range": 1,
           "max_range": 1
         }
-      ]
+      ],
+      "year": 1983
     },
     "Najin-class Frigate": {
       "nation": "North Korea",
@@ -5638,7 +5731,8 @@
           "min_range": 1,
           "max_range": 1
         }
-      ]
+      ],
+      "year": 1975
     },
     "Stryker ICV": {
       "nation": "USA",
@@ -5675,7 +5769,8 @@
           "min_range": 1,
           "max_range": 1
         }
-      ]
+      ],
+      "year": 2002
     },
     "M60A3 Patton": {
       "nation": "USA",
@@ -5723,7 +5818,8 @@
           "min_range": 1,
           "max_range": 1
         }
-      ]
+      ],
+      "year": 1978
     },
     "M1A2 SEPv3": {
       "nation": "USA",
@@ -5781,7 +5877,8 @@
           "min_range": 1,
           "max_range": 2
         }
-      ]
+      ],
+      "year": 2020
     },
     "M142 HIMARS": {
       "nation": "USA",
@@ -5831,7 +5928,8 @@
           "max_range": 9
         }
       ],
-      "area": 1
+      "area": 1,
+      "year": 2005
     },
     "MIM-104 Patriot": {
       "nation": "USA",
@@ -5868,7 +5966,8 @@
           "min_range": 1,
           "max_range": 2
         }
-      ]
+      ],
+      "year": 1984
     },
     "AH-1Z Viper": {
       "nation": "USA",
@@ -5925,7 +6024,8 @@
           "min_range": 1,
           "max_range": 1
         }
-      ]
+      ],
+      "year": 2010
     },
     "F-22 Raptor": {
       "nation": "USA",
@@ -5981,7 +6081,8 @@
           "min_range": 1,
           "max_range": 1
         }
-      ]
+      ],
+      "year": 2005
     },
     "F-15E Strike Eagle": {
       "nation": "USA",
@@ -6047,7 +6148,8 @@
           "min_range": 1,
           "max_range": 1
         }
-      ]
+      ],
+      "year": 1988
     },
     "A-10 Thunderbolt II": {
       "nation": "USA",
@@ -6114,7 +6216,8 @@
           "min_range": 1,
           "max_range": 1
         }
-      ]
+      ],
+      "year": 1977
     },
     "F-35A Lightning II": {
       "nation": "USA",
@@ -6181,7 +6284,8 @@
           "min_range": 1,
           "max_range": 1
         }
-      ]
+      ],
+      "year": 2016
     },
     "B-52H Stratofortress": {
       "nation": "USA",
@@ -6229,7 +6333,8 @@
           "min_range": 1,
           "max_range": 2
         }
-      ]
+      ],
+      "year": 1961
     },
     "B-1B Lancer": {
       "nation": "USA",
@@ -6277,7 +6382,8 @@
           "min_range": 1,
           "max_range": 2
         }
-      ]
+      ],
+      "year": 1986
     },
     "LCS Freedom": {
       "nation": "USA",
@@ -6443,7 +6549,8 @@
           "min_range": 1,
           "max_range": 1
         }
-      ]
+      ],
+      "year": 1960
     },
     "BTR-90": {
       "nation": "Russia",
@@ -6480,7 +6587,8 @@
           "min_range": 1,
           "max_range": 1
         }
-      ]
+      ],
+      "year": 2008
     },
     "T-72B3M": {
       "nation": "Russia",
@@ -6528,7 +6636,8 @@
           "min_range": 1,
           "max_range": 1
         }
-      ]
+      ],
+      "year": 2017
     },
     "T-90M Proryv": {
       "nation": "Russia",
@@ -6586,7 +6695,8 @@
           "min_range": 1,
           "max_range": 2
         }
-      ]
+      ],
+      "year": 2020
     },
     "T-14 Armata": {
       "nation": "Russia",
@@ -6644,7 +6754,8 @@
           "min_range": 1,
           "max_range": 2
         }
-      ]
+      ],
+      "year": 2026
     },
     "BM-30 Smerch": {
       "nation": "Russia",
@@ -6683,7 +6794,8 @@
           "max_range": 7
         }
       ],
-      "area": 1
+      "area": 1,
+      "year": 1989
     },
     "S-400 Triumf": {
       "nation": "Russia",
@@ -6720,7 +6832,8 @@
           "min_range": 1,
           "max_range": 2
         }
-      ]
+      ],
+      "year": 2007
     },
     "Ka-52 Alligator": {
       "nation": "Russia",
@@ -6777,7 +6890,8 @@
           "min_range": 1,
           "max_range": 1
         }
-      ]
+      ],
+      "year": 2011
     },
     "Su-35S": {
       "nation": "Russia",
@@ -6833,7 +6947,8 @@
           "min_range": 1,
           "max_range": 1
         }
-      ]
+      ],
+      "year": 2014
     },
     "Su-34 Fullback": {
       "nation": "Russia",
@@ -6899,7 +7014,8 @@
           "min_range": 1,
           "max_range": 1
         }
-      ]
+      ],
+      "year": 2014
     },
     "Su-25SM": {
       "nation": "Russia",
@@ -6966,7 +7082,8 @@
           "min_range": 1,
           "max_range": 1
         }
-      ]
+      ],
+      "year": 2009
     },
     "Su-57 Felon": {
       "nation": "Russia",
@@ -7033,7 +7150,8 @@
           "min_range": 1,
           "max_range": 1
         }
-      ]
+      ],
+      "year": 2020
     },
     "Tu-22M3 Backfire": {
       "nation": "Russia",
@@ -7081,7 +7199,8 @@
           "min_range": 1,
           "max_range": 2
         }
-      ]
+      ],
+      "year": 1983
     },
     "Tu-160 Blackjack": {
       "nation": "Russia",
@@ -7129,7 +7248,8 @@
           "min_range": 1,
           "max_range": 2
         }
-      ]
+      ],
+      "year": 1987
     },
     "Buyan-M Corvette": {
       "nation": "Russia",
@@ -7295,7 +7415,8 @@
           "min_range": 1,
           "max_range": 1
         }
-      ]
+      ],
+      "year": 1997
     },
     "Boxer APC": {
       "nation": "Germany",
@@ -7332,7 +7453,8 @@
           "min_range": 1,
           "max_range": 1
         }
-      ]
+      ],
+      "year": 2011
     },
     "Leopard 1A5": {
       "nation": "Germany",
@@ -7379,7 +7501,8 @@
           "min_range": 1,
           "max_range": 1
         }
-      ]
+      ],
+      "year": 1987
     },
     "Leopard 2A8": {
       "nation": "Germany",
@@ -7436,7 +7559,8 @@
           "min_range": 1,
           "max_range": 2
         }
-      ]
+      ],
+      "year": 2026
     },
     "MARS II": {
       "nation": "Germany",
@@ -7475,7 +7599,8 @@
           "max_range": 7
         }
       ],
-      "area": 1
+      "area": 1,
+      "year": 2014
     },
     "IRIS-T SLM": {
       "nation": "Germany",
@@ -7512,7 +7637,8 @@
           "min_range": 1,
           "max_range": 2
         }
-      ]
+      ],
+      "year": 2022
     },
     "Tornado IDS": {
       "nation": "Germany",
@@ -7578,7 +7704,8 @@
           "min_range": 1,
           "max_range": 1
         }
-      ]
+      ],
+      "year": 1981
     },
     "F-35A (Luftwaffe)": {
       "nation": "Germany",
@@ -7645,7 +7772,8 @@
           "min_range": 1,
           "max_range": 1
         }
-      ]
+      ],
+      "year": 2027
     },
     "K130 Braunschweig": {
       "nation": "Germany",
@@ -7742,7 +7870,8 @@
           "min_range": 1,
           "max_range": 1
         }
-      ]
+      ],
+      "year": 1960
     },
     "Ajax": {
       "nation": "UK",
@@ -7779,7 +7908,8 @@
           "min_range": 1,
           "max_range": 1
         }
-      ]
+      ],
+      "year": 2025
     },
     "Challenger 2": {
       "nation": "UK",
@@ -7826,7 +7956,8 @@
           "min_range": 1,
           "max_range": 1
         }
-      ]
+      ],
+      "year": 1998
     },
     "M270A2 MLRS": {
       "nation": "UK",
@@ -7865,7 +7996,8 @@
           "max_range": 7
         }
       ],
-      "area": 1
+      "area": 1,
+      "year": 2023
     },
     "Sky Sabre": {
       "nation": "UK",
@@ -7902,7 +8034,8 @@
           "min_range": 1,
           "max_range": 2
         }
-      ]
+      ],
+      "year": 2021
     },
     "Wildcat AH1": {
       "nation": "UK",
@@ -7959,7 +8092,8 @@
           "min_range": 1,
           "max_range": 1
         }
-      ]
+      ],
+      "year": 2014
     },
     "F-35B Lightning II": {
       "nation": "UK",
@@ -8027,7 +8161,8 @@
           "max_range": 1
         }
       ],
-      "carrier_ops": true
+      "carrier_ops": true,
+      "year": 2018
     },
     "Tornado GR4": {
       "nation": "UK",
@@ -8093,7 +8228,8 @@
           "min_range": 1,
           "max_range": 1
         }
-      ]
+      ],
+      "year": 1998
     },
     "Type 23 Frigate": {
       "nation": "UK",
@@ -8248,7 +8384,8 @@
           "min_range": 1,
           "max_range": 1
         }
-      ]
+      ],
+      "year": 1980
     },
     "ZBL-08": {
       "nation": "China",
@@ -8285,7 +8422,8 @@
           "min_range": 1,
           "max_range": 1
         }
-      ]
+      ],
+      "year": 2009
     },
     "Type 96B": {
       "nation": "China",
@@ -8332,7 +8470,8 @@
           "min_range": 1,
           "max_range": 1
         }
-      ]
+      ],
+      "year": 2016
     },
     "Type 15 Light Tank": {
       "nation": "China",
@@ -8379,7 +8518,8 @@
           "min_range": 1,
           "max_range": 1
         }
-      ]
+      ],
+      "year": 2018
     },
     "PHL-16": {
       "nation": "China",
@@ -8418,7 +8558,8 @@
           "max_range": 7
         }
       ],
-      "area": 1
+      "area": 1,
+      "year": 2019
     },
     "HQ-9": {
       "nation": "China",
@@ -8455,7 +8596,8 @@
           "min_range": 1,
           "max_range": 2
         }
-      ]
+      ],
+      "year": 1997
     },
     "Z-19": {
       "nation": "China",
@@ -8512,7 +8654,8 @@
           "min_range": 1,
           "max_range": 1
         }
-      ]
+      ],
+      "year": 2012
     },
     "J-20 Mighty Dragon": {
       "nation": "China",
@@ -8579,7 +8722,8 @@
           "min_range": 1,
           "max_range": 1
         }
-      ]
+      ],
+      "year": 2017
     },
     "J-16": {
       "nation": "China",
@@ -8645,7 +8789,8 @@
           "min_range": 1,
           "max_range": 1
         }
-      ]
+      ],
+      "year": 2014
     },
     "H-6K": {
       "nation": "China",
@@ -8693,7 +8838,8 @@
           "min_range": 1,
           "max_range": 2
         }
-      ]
+      ],
+      "year": 2011
     },
     "Type 056A Corvette": {
       "nation": "China",
@@ -8859,7 +9005,8 @@
           "min_range": 1,
           "max_range": 1
         }
-      ]
+      ],
+      "year": 2004
     },
     "Type 96 APC": {
       "nation": "Japan",
@@ -8896,7 +9043,8 @@
           "min_range": 1,
           "max_range": 1
         }
-      ]
+      ],
+      "year": 1996
     },
     "Type 74": {
       "nation": "Japan",
@@ -8943,7 +9091,8 @@
           "min_range": 1,
           "max_range": 1
         }
-      ]
+      ],
+      "year": 1975
     },
     "Type 16 MCV": {
       "nation": "Japan",
@@ -8990,7 +9139,8 @@
           "min_range": 1,
           "max_range": 1
         }
-      ]
+      ],
+      "year": 2016
     },
     "JGSDF MLRS": {
       "nation": "Japan",
@@ -9029,7 +9179,8 @@
           "max_range": 7
         }
       ],
-      "area": 1
+      "area": 1,
+      "year": 1992
     },
     "Type 03 Chu-SAM": {
       "nation": "Japan",
@@ -9066,7 +9217,8 @@
           "min_range": 1,
           "max_range": 2
         }
-      ]
+      ],
+      "year": 2003
     },
     "AH-1S Cobra": {
       "nation": "Japan",
@@ -9123,7 +9275,8 @@
           "min_range": 1,
           "max_range": 1
         }
-      ]
+      ],
+      "year": 1979
     },
     "F-15J Eagle": {
       "nation": "Japan",
@@ -9179,7 +9332,8 @@
           "min_range": 1,
           "max_range": 1
         }
-      ]
+      ],
+      "year": 1981
     },
     "F-35A (JASDF)": {
       "nation": "Japan",
@@ -9246,7 +9400,8 @@
           "min_range": 1,
           "max_range": 1
         }
-      ]
+      ],
+      "year": 2018
     },
     "Mogami-class Frigate": {
       "nation": "Japan",
@@ -9401,7 +9556,8 @@
           "min_range": 1,
           "max_range": 1
         }
-      ]
+      ],
+      "year": 1960
     },
     "VAB": {
       "nation": "France",
@@ -9438,7 +9594,8 @@
           "min_range": 1,
           "max_range": 1
         }
-      ]
+      ],
+      "year": 1976
     },
     "AMX-30B2": {
       "nation": "France",
@@ -9486,7 +9643,8 @@
           "min_range": 1,
           "max_range": 1
         }
-      ]
+      ],
+      "year": 1982
     },
     "AMX-10 RC": {
       "nation": "France",
@@ -9534,7 +9692,8 @@
           "min_range": 1,
           "max_range": 1
         }
-      ]
+      ],
+      "year": 1981
     },
     "LRU": {
       "nation": "France",
@@ -9573,7 +9732,8 @@
           "max_range": 7
         }
       ],
-      "area": 1
+      "area": 1,
+      "year": 2014
     },
     "SAMP/T Mamba": {
       "nation": "France",
@@ -9610,7 +9770,8 @@
           "min_range": 1,
           "max_range": 2
         }
-      ]
+      ],
+      "year": 2010
     },
     "SA342 Gazelle": {
       "nation": "France",
@@ -9667,7 +9828,8 @@
           "min_range": 1,
           "max_range": 1
         }
-      ]
+      ],
+      "year": 1973
     },
     "Mirage 2000D": {
       "nation": "France",
@@ -9733,7 +9895,8 @@
           "min_range": 1,
           "max_range": 1
         }
-      ]
+      ],
+      "year": 1993
     },
     "Gowind Corvette": {
       "nation": "France",
@@ -9899,7 +10062,8 @@
           "min_range": 1,
           "max_range": 1
         }
-      ]
+      ],
+      "year": 1990
     },
     "Rosomak APC": {
       "nation": "Poland",
@@ -9936,7 +10100,8 @@
           "min_range": 1,
           "max_range": 1
         }
-      ]
+      ],
+      "year": 2004
     },
     "PT-91 Twardy": {
       "nation": "Poland",
@@ -9984,7 +10149,8 @@
           "min_range": 1,
           "max_range": 1
         }
-      ]
+      ],
+      "year": 1995
     },
     "Abrams SEPv3 PL": {
       "nation": "Poland",
@@ -10042,7 +10208,8 @@
           "min_range": 1,
           "max_range": 2
         }
-      ]
+      ],
+      "year": 2025
     },
     "K239 Chunmoo": {
       "nation": "Poland",
@@ -10081,7 +10248,8 @@
           "max_range": 7
         }
       ],
-      "area": 1
+      "area": 1,
+      "year": 2023
     },
     "Wisla Patriot": {
       "nation": "Poland",
@@ -10118,7 +10286,8 @@
           "min_range": 1,
           "max_range": 2
         }
-      ]
+      ],
+      "year": 2023
     },
     "AH-64E Guardian": {
       "nation": "Poland",
@@ -10175,7 +10344,8 @@
           "min_range": 1,
           "max_range": 1
         }
-      ]
+      ],
+      "year": 2028
     },
     "F-16C Jastrzab": {
       "nation": "Poland",
@@ -10231,7 +10401,8 @@
           "min_range": 1,
           "max_range": 1
         }
-      ]
+      ],
+      "year": 2006
     },
     "F-35A Husarz": {
       "nation": "Poland",
@@ -10298,7 +10469,8 @@
           "min_range": 1,
           "max_range": 1
         }
-      ]
+      ],
+      "year": 2026
     },
     "ORP Kaszub": {
       "nation": "Poland",
@@ -10395,7 +10567,8 @@
           "min_range": 1,
           "max_range": 1
         }
-      ]
+      ],
+      "year": 2016
     },
     "BTR-4 Bucephalus": {
       "nation": "Ukraine",
@@ -10432,7 +10605,8 @@
           "min_range": 1,
           "max_range": 1
         }
-      ]
+      ],
+      "year": 2014
     },
     "T-72AMT": {
       "nation": "Ukraine",
@@ -10480,7 +10654,8 @@
           "min_range": 1,
           "max_range": 1
         }
-      ]
+      ],
+      "year": 2018
     },
     "T-84 Oplot": {
       "nation": "Ukraine",
@@ -10538,7 +10713,8 @@
           "min_range": 1,
           "max_range": 2
         }
-      ]
+      ],
+      "year": 2001
     },
     "BM-21 Grad": {
       "nation": "Ukraine",
@@ -10577,7 +10753,8 @@
           "max_range": 7
         }
       ],
-      "area": 1
+      "area": 1,
+      "year": 1963
     },
     "S-300PS": {
       "nation": "Ukraine",
@@ -10614,7 +10791,8 @@
           "min_range": 1,
           "max_range": 2
         }
-      ]
+      ],
+      "year": 1985
     },
     "MiG-29MU2": {
       "nation": "Ukraine",
@@ -10670,7 +10848,8 @@
           "min_range": 1,
           "max_range": 1
         }
-      ]
+      ],
+      "year": 2020
     },
     "F-16AM": {
       "nation": "Ukraine",
@@ -10736,7 +10915,8 @@
           "min_range": 1,
           "max_range": 1
         }
-      ]
+      ],
+      "year": 2024
     },
     "Gyurza-M Gunboat": {
       "nation": "Ukraine",
@@ -10822,7 +11002,8 @@
           "min_range": 1,
           "max_range": 1
         }
-      ]
+      ],
+      "year": 1960
     },
     "Eitan AFV": {
       "nation": "Israel",
@@ -10859,7 +11040,8 @@
           "min_range": 1,
           "max_range": 1
         }
-      ]
+      ],
+      "year": 2023
     },
     "Magach 6": {
       "nation": "Israel",
@@ -10907,7 +11089,8 @@
           "min_range": 1,
           "max_range": 1
         }
-      ]
+      ],
+      "year": 1980
     },
     "Merkava Mk5 Barak": {
       "nation": "Israel",
@@ -10965,7 +11148,8 @@
           "min_range": 1,
           "max_range": 2
         }
-      ]
+      ],
+      "year": 2023
     },
     "PULS": {
       "nation": "Israel",
@@ -11004,7 +11188,8 @@
           "max_range": 7
         }
       ],
-      "area": 1
+      "area": 1,
+      "year": 2023
     },
     "David's Sling": {
       "nation": "Israel",
@@ -11041,7 +11226,8 @@
           "min_range": 1,
           "max_range": 2
         }
-      ]
+      ],
+      "year": 2017
     },
     "F-16I Sufa": {
       "nation": "Israel",
@@ -11107,7 +11293,8 @@
           "min_range": 1,
           "max_range": 1
         }
-      ]
+      ],
+      "year": 2004
     },
     "F-35I Adir": {
       "nation": "Israel",
@@ -11174,7 +11361,8 @@
           "min_range": 1,
           "max_range": 1
         }
-      ]
+      ],
+      "year": 2017
     },
     "Sa'ar 4.5 Missile Boat": {
       "nation": "Israel",
@@ -11260,7 +11448,8 @@
           "min_range": 1,
           "max_range": 1
         }
-      ]
+      ],
+      "year": 1985
     },
     "Rakhsh APC": {
       "nation": "Iran",
@@ -11297,7 +11486,8 @@
           "min_range": 1,
           "max_range": 1
         }
-      ]
+      ],
+      "year": 2016
     },
     "Zulfiqar": {
       "nation": "Iran",
@@ -11345,7 +11535,8 @@
           "min_range": 1,
           "max_range": 1
         }
-      ]
+      ],
+      "year": 1997
     },
     "Fajr-5": {
       "nation": "Iran",
@@ -11384,7 +11575,8 @@
           "max_range": 7
         }
       ],
-      "area": 1
+      "area": 1,
+      "year": 1990
     },
     "Herz-9 SHORAD": {
       "nation": "Iran",
@@ -11421,7 +11613,8 @@
           "min_range": 1,
           "max_range": 3
         }
-      ]
+      ],
+      "year": 2015
     },
     "F-4E Phantom II": {
       "nation": "Iran",
@@ -11487,7 +11680,8 @@
           "min_range": 1,
           "max_range": 1
         }
-      ]
+      ],
+      "year": 1971
     },
     "Kowsar": {
       "nation": "Iran",
@@ -11554,7 +11748,8 @@
           "min_range": 1,
           "max_range": 1
         }
-      ]
+      ],
+      "year": 2018
     },
     "Seraj Fast Attack Craft": {
       "nation": "Iran",
@@ -11640,7 +11835,8 @@
           "min_range": 1,
           "max_range": 1
         }
-      ]
+      ],
+      "year": 1992
     },
     "Cayman Armored Car": {
       "nation": "Belarus",
@@ -11679,7 +11875,8 @@
         }
       ],
       "scout": true,
-      "vision": 6
+      "vision": 6,
+      "year": 2014
     },
     "T-72BM": {
       "nation": "Belarus",
@@ -11727,7 +11924,8 @@
           "min_range": 1,
           "max_range": 1
         }
-      ]
+      ],
+      "year": 1985
     },
     "2S5 Giatsint": {
       "nation": "Belarus",
@@ -11775,7 +11973,8 @@
           "max_range": 5,
           "area": 1
         }
-      ]
+      ],
+      "year": 1978
     },
     "Buk-MB3K": {
       "nation": "Belarus",
@@ -11812,7 +12011,8 @@
           "min_range": 1,
           "max_range": 2
         }
-      ]
+      ],
+      "year": 2021
     },
     "MiG-29BM": {
       "nation": "Belarus",
@@ -11878,7 +12078,8 @@
           "min_range": 1,
           "max_range": 1
         }
-      ]
+      ],
+      "year": 2004
     },
     "Yak-130": {
       "nation": "Belarus",
@@ -11945,7 +12146,8 @@
           "min_range": 1,
           "max_range": 1
         }
-      ]
+      ],
+      "year": 2010
     },
     "KPA Storm Corps": {
       "nation": "North Korea",
@@ -11983,7 +12185,8 @@
           "min_range": 1,
           "max_range": 1
         }
-      ]
+      ],
+      "year": 1970
     },
     "M-2010 APC": {
       "nation": "North Korea",
@@ -12020,7 +12223,8 @@
           "min_range": 1,
           "max_range": 1
         }
-      ]
+      ],
+      "year": 2010
     },
     "Chonma-ho": {
       "nation": "North Korea",
@@ -12068,7 +12272,8 @@
           "min_range": 1,
           "max_range": 1
         }
-      ]
+      ],
+      "year": 1980
     },
     "Chonma-20": {
       "nation": "North Korea",
@@ -12126,7 +12331,8 @@
           "min_range": 1,
           "max_range": 2
         }
-      ]
+      ],
+      "year": 2020
     },
     "KN-25 MLRS": {
       "nation": "North Korea",
@@ -12165,7 +12371,8 @@
           "max_range": 7
         }
       ],
-      "area": 1
+      "area": 1,
+      "year": 2019
     },
     "M1992 SPAAG": {
       "nation": "North Korea",
@@ -12202,7 +12409,8 @@
           "min_range": 1,
           "max_range": 3
         }
-      ]
+      ],
+      "year": 1992
     },
     "MiG-21bis": {
       "nation": "North Korea",
@@ -12268,7 +12476,8 @@
           "min_range": 1,
           "max_range": 1
         }
-      ]
+      ],
+      "year": 1972
     },
     "Su-25K": {
       "nation": "North Korea",
@@ -12335,7 +12544,8 @@
           "min_range": 1,
           "max_range": 1
         }
-      ]
+      ],
+      "year": 1987
     },
     "Il-28 Beagle": {
       "nation": "North Korea",
@@ -12383,7 +12593,8 @@
           "min_range": 1,
           "max_range": 2
         }
-      ]
+      ],
+      "year": 1950
     },
     "Nampo-class Corvette": {
       "nation": "North Korea",
@@ -12471,7 +12682,8 @@
           "max_range": 9
         }
       ],
-      "area": 1
+      "area": 1,
+      "year": 2026
     },
     "HIMARS (ZSU)": {
       "nation": "Ukraine",
@@ -12512,7 +12724,8 @@
           "area": 1
         }
       ],
-      "area": 1
+      "area": 1,
+      "year": 2022
     },
     "Tornado-S": {
       "nation": "Russia",
@@ -12552,7 +12765,8 @@
           "area": 1
         }
       ],
-      "area": 1
+      "area": 1,
+      "year": 2019
     },
     "PCH-191": {
       "nation": "China",
@@ -12592,7 +12806,8 @@
           "max_range": 10
         }
       ],
-      "area": 1
+      "area": 1,
+      "year": 2019
     },
     "M1127 Stryker RV": {
       "nation": "USA",
@@ -12641,7 +12856,8 @@
         }
       ],
       "scout": true,
-      "vision": 6
+      "vision": 6,
+      "year": 2002
     },
     "BRDM-2": {
       "nation": "Russia",
@@ -12680,7 +12896,8 @@
         }
       ],
       "scout": true,
-      "vision": 6
+      "vision": 6,
+      "year": 1963
     },
     "Fennek": {
       "nation": "Germany",
@@ -12729,7 +12946,8 @@
         }
       ],
       "scout": true,
-      "vision": 7
+      "vision": 7,
+      "year": 2003
     },
     "Jackal": {
       "nation": "UK",
@@ -12778,7 +12996,8 @@
         }
       ],
       "scout": true,
-      "vision": 6
+      "vision": 6,
+      "year": 2008
     },
     "CSK-181 Mengshi": {
       "nation": "China",
@@ -12827,7 +13046,8 @@
         }
       ],
       "scout": true,
-      "vision": 6
+      "vision": 6,
+      "year": 2015
     },
     "Type 87 RCV": {
       "nation": "Japan",
@@ -12866,7 +13086,8 @@
         }
       ],
       "scout": true,
-      "vision": 6
+      "vision": 6,
+      "year": 1987
     },
     "VBL": {
       "nation": "France",
@@ -12915,7 +13136,8 @@
         }
       ],
       "scout": true,
-      "vision": 6
+      "vision": 6,
+      "year": 1990
     },
     "BRDM-2M-98": {
       "nation": "Poland",
@@ -12964,7 +13186,8 @@
         }
       ],
       "scout": true,
-      "vision": 6
+      "vision": 6,
+      "year": 1998
     },
     "Kozak-2": {
       "nation": "Ukraine",
@@ -13013,7 +13236,8 @@
         }
       ],
       "scout": true,
-      "vision": 6
+      "vision": 6,
+      "year": 2015
     },
     "Ze'ev Recon": {
       "nation": "Israel",
@@ -13062,7 +13286,8 @@
         }
       ],
       "scout": true,
-      "vision": 7
+      "vision": 7,
+      "year": 2021
     },
     "Safir jeep": {
       "nation": "Iran",
@@ -13111,7 +13336,8 @@
         }
       ],
       "scout": true,
-      "vision": 6
+      "vision": 6,
+      "year": 2006
     },
     "KPA BRDM-2": {
       "nation": "North Korea",
@@ -13160,7 +13386,8 @@
         }
       ],
       "scout": true,
-      "vision": 6
+      "vision": 6,
+      "year": 1970
     },
     "M977 HEMTT": {
       "nation": "USA",
@@ -13189,7 +13416,8 @@
       "weapon": "None",
       "weapons": [],
       "supply": "ground",
-      "vision": 2
+      "vision": 2,
+      "year": 1982
     },
     "KC-130J Hercules": {
       "nation": "USA",
@@ -13218,7 +13446,8 @@
       "weapon": "None",
       "weapons": [],
       "supply": "air",
-      "vision": 4
+      "vision": 4,
+      "year": 2004
     },
     "KC-46 Pegasus": {
       "nation": "USA",
@@ -13247,7 +13476,8 @@
       "weapon": "None",
       "weapons": [],
       "supply": "air",
-      "vision": 4
+      "vision": 4,
+      "year": 2019
     },
     "UH-60M Black Hawk": {
       "nation": "USA",
@@ -13275,7 +13505,8 @@
       "class": "transport helicopter",
       "weapon": "Door guns",
       "weapons": [],
-      "transport": 1
+      "transport": 1,
+      "year": 2007
     },
     "CH-47F Chinook": {
       "nation": "USA",
@@ -13303,7 +13534,8 @@
       "class": "heavy transport helicopter",
       "weapon": "Door guns",
       "weapons": [],
-      "transport": 2
+      "transport": 2,
+      "year": 2007
     },
     "OH-58D Kiowa Warrior": {
       "nation": "USA",
@@ -13343,7 +13575,8 @@
         }
       ],
       "scout": true,
-      "vision": 7
+      "vision": 7,
+      "year": 1985
     },
     "KamAZ-5350 Supply": {
       "nation": "Russia",
@@ -13372,7 +13605,8 @@
       "weapon": "None",
       "weapons": [],
       "supply": "ground",
-      "vision": 2
+      "vision": 2,
+      "year": 2003
     },
     "Il-78M Midas": {
       "nation": "Russia",
@@ -13401,7 +13635,8 @@
       "weapon": "None",
       "weapons": [],
       "supply": "air",
-      "vision": 4
+      "vision": 4,
+      "year": 1987
     },
     "Mi-8AMTSh Terminator": {
       "nation": "Russia",
@@ -13440,7 +13675,8 @@
           "max_range": 1
         }
       ],
-      "transport": 1
+      "transport": 1,
+      "year": 2010
     },
     "Mi-26 Halo": {
       "nation": "Russia",
@@ -13468,7 +13704,8 @@
       "class": "heavy transport helicopter",
       "weapon": "Door guns",
       "weapons": [],
-      "transport": 2
+      "transport": 2,
+      "year": 1983
     },
     "Ka-226 Recon": {
       "nation": "Russia",
@@ -13508,7 +13745,8 @@
         }
       ],
       "scout": true,
-      "vision": 7
+      "vision": 7,
+      "year": 2015
     },
     "Rheinmetall HX Supply": {
       "nation": "Germany",
@@ -13537,7 +13775,8 @@
       "weapon": "None",
       "weapons": [],
       "supply": "ground",
-      "vision": 2
+      "vision": 2,
+      "year": 2005
     },
     "A400M Atlas": {
       "nation": "Germany",
@@ -13566,7 +13805,8 @@
       "weapon": "None",
       "weapons": [],
       "supply": "air",
-      "vision": 4
+      "vision": 4,
+      "year": 2013
     },
     "NH90 TTH": {
       "nation": "Germany",
@@ -13594,7 +13834,8 @@
       "class": "transport helicopter",
       "weapon": "Door guns",
       "weapons": [],
-      "transport": 1
+      "transport": 1,
+      "year": 2007
     },
     "CH-53G": {
       "nation": "Germany",
@@ -13622,7 +13863,8 @@
       "class": "heavy transport helicopter",
       "weapon": "Door guns",
       "weapons": [],
-      "transport": 2
+      "transport": 2,
+      "year": 1973
     },
     "H145M LUH": {
       "nation": "Germany",
@@ -13662,7 +13904,8 @@
         }
       ],
       "scout": true,
-      "vision": 7
+      "vision": 7,
+      "year": 2015
     },
     "MAN SV Supply": {
       "nation": "UK",
@@ -13691,7 +13934,8 @@
       "weapon": "None",
       "weapons": [],
       "supply": "ground",
-      "vision": 2
+      "vision": 2,
+      "year": 2007
     },
     "Voyager KC2": {
       "nation": "UK",
@@ -13720,7 +13964,8 @@
       "weapon": "None",
       "weapons": [],
       "supply": "air",
-      "vision": 4
+      "vision": 4,
+      "year": 2011
     },
     "Merlin HC4": {
       "nation": "UK",
@@ -13748,7 +13993,8 @@
       "class": "transport helicopter",
       "weapon": "Door guns",
       "weapons": [],
-      "transport": 1
+      "transport": 1,
+      "year": 2018
     },
     "Chinook HC6": {
       "nation": "UK",
@@ -13776,7 +14022,8 @@
       "class": "heavy transport helicopter",
       "weapon": "Door guns",
       "weapons": [],
-      "transport": 2
+      "transport": 2,
+      "year": 2014
     },
     "Gazelle AH1": {
       "nation": "UK",
@@ -13816,7 +14063,8 @@
         }
       ],
       "scout": true,
-      "vision": 7
+      "vision": 7,
+      "year": 1974
     },
     "Shaanxi SX2190 Supply": {
       "nation": "China",
@@ -13845,7 +14093,8 @@
       "weapon": "None",
       "weapons": [],
       "supply": "ground",
-      "vision": 2
+      "vision": 2,
+      "year": 2007
     },
     "YY-20A": {
       "nation": "China",
@@ -13874,7 +14123,8 @@
       "weapon": "None",
       "weapons": [],
       "supply": "air",
-      "vision": 4
+      "vision": 4,
+      "year": 2022
     },
     "Z-20": {
       "nation": "China",
@@ -13902,7 +14152,8 @@
       "class": "transport helicopter",
       "weapon": "Door guns",
       "weapons": [],
-      "transport": 1
+      "transport": 1,
+      "year": 2019
     },
     "Z-8G": {
       "nation": "China",
@@ -13930,7 +14181,8 @@
       "class": "heavy transport helicopter",
       "weapon": "Door guns",
       "weapons": [],
-      "transport": 2
+      "transport": 2,
+      "year": 2018
     },
     "Z-11WB": {
       "nation": "China",
@@ -13970,7 +14222,8 @@
         }
       ],
       "scout": true,
-      "vision": 7
+      "vision": 7,
+      "year": 2016
     },
     "Type 73 Heavy Truck": {
       "nation": "Japan",
@@ -13999,7 +14252,8 @@
       "weapon": "None",
       "weapons": [],
       "supply": "ground",
-      "vision": 2
+      "vision": 2,
+      "year": 1973
     },
     "KC-46A (JASDF)": {
       "nation": "Japan",
@@ -14028,7 +14282,8 @@
       "weapon": "None",
       "weapons": [],
       "supply": "air",
-      "vision": 4
+      "vision": 4,
+      "year": 2021
     },
     "UH-60JA": {
       "nation": "Japan",
@@ -14056,7 +14311,8 @@
       "class": "transport helicopter",
       "weapon": "Door guns",
       "weapons": [],
-      "transport": 1
+      "transport": 1,
+      "year": 1997
     },
     "CH-47JA": {
       "nation": "Japan",
@@ -14084,7 +14340,8 @@
       "class": "heavy transport helicopter",
       "weapon": "Door guns",
       "weapons": [],
-      "transport": 2
+      "transport": 2,
+      "year": 1995
     },
     "OH-1 Ninja": {
       "nation": "Japan",
@@ -14123,7 +14380,8 @@
         }
       ],
       "scout": true,
-      "vision": 7
+      "vision": 7,
+      "year": 2000
     },
     "TRM 10000 Supply": {
       "nation": "France",
@@ -14152,7 +14410,8 @@
       "weapon": "None",
       "weapons": [],
       "supply": "ground",
-      "vision": 2
+      "vision": 2,
+      "year": 1985
     },
     "A330 Phenix": {
       "nation": "France",
@@ -14181,7 +14440,8 @@
       "weapon": "None",
       "weapons": [],
       "supply": "air",
-      "vision": 4
+      "vision": 4,
+      "year": 2018
     },
     "NH90 Caiman": {
       "nation": "France",
@@ -14209,7 +14469,8 @@
       "class": "transport helicopter",
       "weapon": "Door guns",
       "weapons": [],
-      "transport": 1
+      "transport": 1,
+      "year": 2012
     },
     "AS555 Fennec": {
       "nation": "France",
@@ -14249,7 +14510,8 @@
         }
       ],
       "scout": true,
-      "vision": 7
+      "vision": 7,
+      "year": 1990
     },
     "Jelcz 662 Supply": {
       "nation": "Poland",
@@ -14278,7 +14540,8 @@
       "weapon": "None",
       "weapons": [],
       "supply": "ground",
-      "vision": 2
+      "vision": 2,
+      "year": 2008
     },
     "W-3 Sokol": {
       "nation": "Poland",
@@ -14317,7 +14580,8 @@
           "max_range": 1
         }
       ],
-      "transport": 1
+      "transport": 1,
+      "year": 1987
     },
     "SW-4 Puszczyk": {
       "nation": "Poland",
@@ -14357,7 +14621,8 @@
         }
       ],
       "scout": true,
-      "vision": 7
+      "vision": 7,
+      "year": 2010
     },
     "KrAZ-6322 Supply": {
       "nation": "Ukraine",
@@ -14386,7 +14651,8 @@
       "weapon": "None",
       "weapons": [],
       "supply": "ground",
-      "vision": 2
+      "vision": 2,
+      "year": 1994
     },
     "Mi-8MSB-V": {
       "nation": "Ukraine",
@@ -14425,7 +14691,8 @@
           "max_range": 1
         }
       ],
-      "transport": 1
+      "transport": 1,
+      "year": 2014
     },
     "Mi-2MSB": {
       "nation": "Ukraine",
@@ -14465,7 +14732,8 @@
         }
       ],
       "scout": true,
-      "vision": 7
+      "vision": 7,
+      "year": 2016
     },
     "Actros Supply Truck": {
       "nation": "Israel",
@@ -14494,7 +14762,8 @@
       "weapon": "None",
       "weapons": [],
       "supply": "ground",
-      "vision": 2
+      "vision": 2,
+      "year": 1996
     },
     "KC-707 Re'em": {
       "nation": "Israel",
@@ -14523,7 +14792,8 @@
       "weapon": "None",
       "weapons": [],
       "supply": "air",
-      "vision": 4
+      "vision": 4,
+      "year": 1988
     },
     "UH-60 Yanshuf": {
       "nation": "Israel",
@@ -14551,7 +14821,8 @@
       "class": "transport helicopter",
       "weapon": "Door guns",
       "weapons": [],
-      "transport": 1
+      "transport": 1,
+      "year": 1994
     },
     "CH-53 Yasur": {
       "nation": "Israel",
@@ -14579,7 +14850,8 @@
       "class": "heavy transport helicopter",
       "weapon": "Door guns",
       "weapons": [],
-      "transport": 2
+      "transport": 2,
+      "year": 1969
     },
     "Bell 206 Saifan": {
       "nation": "Israel",
@@ -14619,7 +14891,8 @@
         }
       ],
       "scout": true,
-      "vision": 7
+      "vision": 7,
+      "year": 1971
     },
     "Zafar Supply Truck": {
       "nation": "Iran",
@@ -14648,7 +14921,8 @@
       "weapon": "None",
       "weapons": [],
       "supply": "ground",
-      "vision": 2
+      "vision": 2,
+      "year": 2000
     },
     "Boeing 707 Tanker (IRIAF)": {
       "nation": "Iran",
@@ -14677,7 +14951,8 @@
       "weapon": "None",
       "weapons": [],
       "supply": "air",
-      "vision": 4
+      "vision": 4,
+      "year": 1975
     },
     "Bell 214 Isfahan": {
       "nation": "Iran",
@@ -14705,7 +14980,8 @@
       "class": "transport helicopter",
       "weapon": "Door guns",
       "weapons": [],
-      "transport": 1
+      "transport": 1,
+      "year": 1975
     },
     "Shahed 285": {
       "nation": "Iran",
@@ -14745,7 +15021,8 @@
         }
       ],
       "scout": true,
-      "vision": 7
+      "vision": 7,
+      "year": 2009
     },
     "MAZ-6317 Supply": {
       "nation": "Belarus",
@@ -14774,7 +15051,8 @@
       "weapon": "None",
       "weapons": [],
       "supply": "ground",
-      "vision": 2
+      "vision": 2,
+      "year": 1995
     },
     "Mi-8MTV-5": {
       "nation": "Belarus",
@@ -14813,7 +15091,8 @@
           "max_range": 1
         }
       ],
-      "transport": 1
+      "transport": 1,
+      "year": 2010
     },
     "Sungri-58 Supply": {
       "nation": "North Korea",
@@ -14842,7 +15121,8 @@
       "weapon": "None",
       "weapons": [],
       "supply": "ground",
-      "vision": 2
+      "vision": 2,
+      "year": 1958
     },
     "KPA Mi-8T": {
       "nation": "North Korea",
@@ -14881,7 +15161,8 @@
           "max_range": 1
         }
       ],
-      "transport": 1
+      "transport": 1,
+      "year": 1970
     },
     "KPA MD 500": {
       "nation": "North Korea",
@@ -14921,7 +15202,8 @@
         }
       ],
       "scout": true,
-      "vision": 7
+      "vision": 7,
+      "year": 1985
     },
     "Spruance-class Destroyer": {
       "nation": "USA",
@@ -19469,6 +19751,2167 @@
       ],
       "carrier_ops": true,
       "year": 1988
+    },
+    "F-15C Eagle": {
+      "nation": "USA",
+      "category": "air",
+      "icon": "fixed_wing",
+      "cost": 990,
+      "target_class": "air",
+      "move_type": "air",
+      "movement": 12,
+      "hp": 100,
+      "defense": 46,
+      "fuel": 80,
+      "ammo": 6,
+      "fuel_per_turn": 7,
+      "attack": {
+        "soft": 18,
+        "hard": 12,
+        "air": 29,
+        "naval": 15
+      },
+      "min_range": 1,
+      "max_range": 1,
+      "move_and_fire": true,
+      "can_capture": false,
+      "class": "air superiority fighter",
+      "weapon": "Internal cannon",
+      "weapons": [
+        {
+          "name": "AIM-120 AMRAAM",
+          "attack": {
+            "air": 53
+          },
+          "ammo": 2,
+          "min_range": 1,
+          "max_range": 2
+        },
+        {
+          "name": "AIM-9X Sidewinder",
+          "attack": {
+            "air": 48
+          },
+          "ammo": 2,
+          "min_range": 1,
+          "max_range": 1
+        }
+      ],
+      "year": 1979,
+      "variant_of": "F-15E Strike Eagle"
+    },
+    "F-15EX Eagle II": {
+      "nation": "USA",
+      "category": "air",
+      "icon": "fixed_wing",
+      "cost": 1480,
+      "target_class": "air",
+      "move_type": "air",
+      "movement": 12,
+      "hp": 100,
+      "defense": 56,
+      "fuel": 80,
+      "ammo": 6,
+      "fuel_per_turn": 7,
+      "attack": {
+        "soft": 24,
+        "hard": 16,
+        "air": 39,
+        "naval": 20
+      },
+      "min_range": 1,
+      "max_range": 1,
+      "move_and_fire": true,
+      "can_capture": false,
+      "class": "strike fighter",
+      "weapon": "Internal cannon",
+      "weapons": [
+        {
+          "name": "AIM-120 AMRAAM",
+          "attack": {
+            "air": 72
+          },
+          "ammo": 2,
+          "min_range": 1,
+          "max_range": 2
+        },
+        {
+          "name": "AIM-9X Sidewinder",
+          "attack": {
+            "air": 66
+          },
+          "ammo": 2,
+          "min_range": 1,
+          "max_range": 1
+        },
+        {
+          "name": "AGM-65 Maverick",
+          "attack": {
+            "hard": 37,
+            "naval": 34
+          },
+          "ammo": 2,
+          "min_range": 1,
+          "max_range": 1
+        },
+        {
+          "name": "GBU-31 JDAM",
+          "attack": {
+            "soft": 48,
+            "hard": 29
+          },
+          "ammo": 2,
+          "min_range": 1,
+          "max_range": 1
+        }
+      ],
+      "year": 2024,
+      "variant_of": "F-15E Strike Eagle"
+    },
+    "F-16 Block 70 Viper": {
+      "nation": "USA",
+      "category": "air",
+      "icon": "fixed_wing",
+      "cost": 1500,
+      "target_class": "air",
+      "move_type": "air",
+      "movement": 12,
+      "hp": 100,
+      "defense": 60,
+      "fuel": 80,
+      "ammo": 6,
+      "fuel_per_turn": 7,
+      "attack": {
+        "soft": 20,
+        "hard": 14,
+        "air": 77,
+        "naval": 16
+      },
+      "min_range": 1,
+      "max_range": 1,
+      "move_and_fire": true,
+      "can_capture": false,
+      "class": "multirole fighter",
+      "weapon": "Internal cannon",
+      "weapons": [
+        {
+          "name": "AIM-120 AMRAAM",
+          "attack": {
+            "air": 141
+          },
+          "ammo": 2,
+          "min_range": 1,
+          "max_range": 2
+        },
+        {
+          "name": "AIM-9X Sidewinder",
+          "attack": {
+            "air": 129
+          },
+          "ammo": 2,
+          "min_range": 1,
+          "max_range": 1
+        },
+        {
+          "name": "AGM-65 Maverick",
+          "attack": {
+            "hard": 31,
+            "naval": 30
+          },
+          "ammo": 2,
+          "min_range": 1,
+          "max_range": 1
+        },
+        {
+          "name": "GBU-31 JDAM",
+          "attack": {
+            "soft": 41,
+            "hard": 24
+          },
+          "ammo": 2,
+          "min_range": 1,
+          "max_range": 1
+        }
+      ],
+      "year": 2023,
+      "variant_of": "F-16 Fighting Falcon"
+    },
+    "F/A-18C Hornet": {
+      "nation": "USA",
+      "category": "air",
+      "icon": "fixed_wing",
+      "cost": 980,
+      "target_class": "air",
+      "move_type": "air",
+      "movement": 12,
+      "hp": 100,
+      "defense": 44,
+      "fuel": 80,
+      "ammo": 6,
+      "fuel_per_turn": 7,
+      "attack": {
+        "soft": 13,
+        "hard": 8,
+        "air": 47,
+        "naval": 10
+      },
+      "min_range": 1,
+      "max_range": 1,
+      "move_and_fire": true,
+      "can_capture": false,
+      "class": "carrier multirole fighter",
+      "weapon": "Internal cannon",
+      "weapons": [
+        {
+          "name": "AIM-120 AMRAAM",
+          "attack": {
+            "air": 88
+          },
+          "ammo": 2,
+          "min_range": 1,
+          "max_range": 2
+        },
+        {
+          "name": "AIM-9X Sidewinder",
+          "attack": {
+            "air": 79
+          },
+          "ammo": 2,
+          "min_range": 1,
+          "max_range": 1
+        },
+        {
+          "name": "AGM-84 Harpoon (air)",
+          "attack": {
+            "hard": 19,
+            "naval": 18
+          },
+          "ammo": 2,
+          "min_range": 1,
+          "max_range": 1
+        }
+      ],
+      "carrier_ops": true,
+      "year": 1987,
+      "variant_of": "F/A-18E Super Hornet"
+    },
+    "M1 Abrams": {
+      "nation": "USA",
+      "category": "ground",
+      "icon": "armor",
+      "cost": 530,
+      "texture": "res://Assets/Units/tank_friendly.png",
+      "target_class": "hard",
+      "move_type": "tracked",
+      "movement": 6,
+      "hp": 100,
+      "defense": 82,
+      "fuel": 60,
+      "ammo": 7,
+      "fuel_per_turn": 0,
+      "attack": {
+        "soft": 45,
+        "hard": 82,
+        "air": 0,
+        "naval": 9
+      },
+      "min_range": 1,
+      "max_range": 1,
+      "move_and_fire": true,
+      "can_capture": false,
+      "class": "main battle tank",
+      "weapon": "Main gun (APFSDS)",
+      "weapons": [
+        {
+          "name": "HE-FRAG shells",
+          "attack": {
+            "soft": 71,
+            "hard": 28
+          },
+          "ammo": 4,
+          "min_range": 1,
+          "max_range": 1
+        },
+        {
+          "name": "Coaxial MG",
+          "attack": {
+            "soft": 37
+          },
+          "ammo": 9,
+          "min_range": 1,
+          "max_range": 1
+        }
+      ],
+      "year": 1980,
+      "variant_of": "M1A2 Abrams"
+    },
+    "M1A1 Abrams": {
+      "nation": "USA",
+      "category": "ground",
+      "icon": "armor",
+      "cost": 530,
+      "texture": "res://Assets/Units/tank_friendly.png",
+      "target_class": "hard",
+      "move_type": "tracked",
+      "movement": 6,
+      "hp": 100,
+      "defense": 82,
+      "fuel": 60,
+      "ammo": 7,
+      "fuel_per_turn": 0,
+      "attack": {
+        "soft": 45,
+        "hard": 82,
+        "air": 0,
+        "naval": 9
+      },
+      "min_range": 1,
+      "max_range": 1,
+      "move_and_fire": true,
+      "can_capture": false,
+      "class": "main battle tank",
+      "weapon": "Main gun (APFSDS)",
+      "weapons": [
+        {
+          "name": "HE-FRAG shells",
+          "attack": {
+            "soft": 71,
+            "hard": 28
+          },
+          "ammo": 4,
+          "min_range": 1,
+          "max_range": 1
+        },
+        {
+          "name": "Coaxial MG",
+          "attack": {
+            "soft": 37
+          },
+          "ammo": 9,
+          "min_range": 1,
+          "max_range": 1
+        }
+      ],
+      "year": 1985,
+      "variant_of": "M1A2 Abrams"
+    },
+    "M60A1 Patton": {
+      "nation": "USA",
+      "category": "ground",
+      "icon": "armor",
+      "cost": 380,
+      "texture": "res://Assets/Units/tank_friendly.png",
+      "target_class": "hard",
+      "move_type": "tracked",
+      "movement": 6,
+      "hp": 100,
+      "defense": 68,
+      "fuel": 60,
+      "ammo": 7,
+      "fuel_per_turn": 0,
+      "attack": {
+        "soft": 37,
+        "hard": 68,
+        "air": 0,
+        "naval": 7
+      },
+      "min_range": 1,
+      "max_range": 1,
+      "move_and_fire": true,
+      "can_capture": false,
+      "class": "older tank",
+      "weapon": "Main gun (APFSDS)",
+      "weapons": [
+        {
+          "name": "HE-FRAG shells",
+          "attack": {
+            "soft": 59,
+            "hard": 23
+          },
+          "ammo": 4,
+          "min_range": 1,
+          "max_range": 1
+        }
+      ],
+      "year": 1962,
+      "variant_of": "M60A3 Patton"
+    },
+    "M2A4 Bradley": {
+      "nation": "USA",
+      "category": "ground",
+      "icon": "ifv",
+      "cost": 540,
+      "target_class": "hard",
+      "move_type": "tracked",
+      "movement": 6,
+      "hp": 100,
+      "defense": 58,
+      "fuel": 70,
+      "ammo": 8,
+      "fuel_per_turn": 0,
+      "attack": {
+        "soft": 88,
+        "hard": 57,
+        "air": 19,
+        "naval": 0
+      },
+      "min_range": 1,
+      "max_range": 1,
+      "move_and_fire": true,
+      "can_capture": false,
+      "class": "infantry fighting vehicle",
+      "weapon": "Autocannon",
+      "weapons": [
+        {
+          "name": "TOW-2B ATGM",
+          "attack": {
+            "hard": 81,
+            "naval": 24
+          },
+          "ammo": 2,
+          "min_range": 1,
+          "max_range": 2
+        },
+        {
+          "name": "Coaxial MG",
+          "attack": {
+            "soft": 71
+          },
+          "ammo": 9,
+          "min_range": 1,
+          "max_range": 1
+        }
+      ],
+      "year": 2022,
+      "variant_of": "M2 Bradley"
+    },
+    "M109A2 Howitzer": {
+      "nation": "USA",
+      "category": "ground",
+      "icon": "artillery",
+      "cost": 400,
+      "target_class": "soft",
+      "move_type": "tracked",
+      "movement": 4,
+      "hp": 100,
+      "defense": 25,
+      "fuel": 50,
+      "ammo": 6,
+      "fuel_per_turn": 0,
+      "attack": {
+        "soft": 76,
+        "hard": 59,
+        "air": 0,
+        "naval": 38
+      },
+      "min_range": 2,
+      "max_range": 4,
+      "move_and_fire": false,
+      "can_capture": false,
+      "class": "self-propelled gun",
+      "weapon": "155mm HE",
+      "weapons": [
+        {
+          "name": "Guided shell",
+          "attack": {
+            "hard": 74,
+            "soft": 53
+          },
+          "ammo": 1,
+          "min_range": 2,
+          "max_range": 4
+        },
+        {
+          "name": "Cluster rounds",
+          "attack": {
+            "soft": 92
+          },
+          "ammo": 1,
+          "min_range": 2,
+          "max_range": 4,
+          "area": 1
+        }
+      ],
+      "year": 1979,
+      "variant_of": "M109 Paladin"
+    },
+    "AH-64E Apache Guardian": {
+      "nation": "USA",
+      "category": "air",
+      "icon": "rotary",
+      "cost": 1000,
+      "target_class": "air",
+      "move_type": "air",
+      "movement": 8,
+      "hp": 100,
+      "defense": 46,
+      "fuel": 60,
+      "ammo": 6,
+      "fuel_per_turn": 4,
+      "attack": {
+        "soft": 101,
+        "hard": 70,
+        "air": 14,
+        "naval": 42
+      },
+      "min_range": 1,
+      "max_range": 1,
+      "move_and_fire": true,
+      "can_capture": false,
+      "class": "attack helicopter",
+      "weapon": "Chin cannon",
+      "weapons": [
+        {
+          "name": "AGM-114 Hellfire",
+          "attack": {
+            "hard": 121,
+            "naval": 45
+          },
+          "ammo": 2,
+          "min_range": 1,
+          "max_range": 2
+        },
+        {
+          "name": "Unguided rockets",
+          "attack": {
+            "soft": 115,
+            "hard": 50
+          },
+          "ammo": 2,
+          "min_range": 1,
+          "max_range": 1
+        },
+        {
+          "name": "AIM-9X Sidewinder AAM",
+          "attack": {
+            "air": 63
+          },
+          "ammo": 1,
+          "min_range": 1,
+          "max_range": 1
+        }
+      ],
+      "year": 2012,
+      "variant_of": "AH-64 Apache"
+    },
+    "AH-1W SuperCobra": {
+      "nation": "USA",
+      "category": "air",
+      "icon": "rotary",
+      "cost": 480,
+      "target_class": "air",
+      "move_type": "air",
+      "movement": 8,
+      "hp": 100,
+      "defense": 28,
+      "fuel": 60,
+      "ammo": 6,
+      "fuel_per_turn": 4,
+      "attack": {
+        "soft": 60,
+        "hard": 42,
+        "air": 8,
+        "naval": 25
+      },
+      "min_range": 1,
+      "max_range": 1,
+      "move_and_fire": true,
+      "can_capture": false,
+      "class": "older attack helicopter",
+      "weapon": "Chin cannon",
+      "weapons": [
+        {
+          "name": "AGM-114 Hellfire",
+          "attack": {
+            "hard": 72,
+            "naval": 28
+          },
+          "ammo": 2,
+          "min_range": 1,
+          "max_range": 2
+        },
+        {
+          "name": "Unguided rockets",
+          "attack": {
+            "soft": 69,
+            "hard": 30
+          },
+          "ammo": 2,
+          "min_range": 1,
+          "max_range": 1
+        }
+      ],
+      "year": 1986,
+      "variant_of": "AH-1Z Viper"
+    },
+    "UH-1H Iroquois": {
+      "nation": "USA",
+      "category": "air",
+      "icon": "rotary",
+      "cost": 330,
+      "target_class": "air",
+      "move_type": "air",
+      "movement": 9,
+      "hp": 90,
+      "defense": 12,
+      "fuel": 70,
+      "ammo": 6,
+      "fuel_per_turn": 4,
+      "attack": {
+        "soft": 24,
+        "hard": 6,
+        "air": 3,
+        "naval": 0
+      },
+      "min_range": 1,
+      "max_range": 1,
+      "move_and_fire": true,
+      "can_capture": false,
+      "class": "utility helicopter",
+      "weapon": "Door guns",
+      "weapons": [],
+      "transport": 1,
+      "year": 1967,
+      "variant_of": "UH-60M Black Hawk"
+    },
+    "T-72B": {
+      "nation": "Russia",
+      "category": "ground",
+      "icon": "armor",
+      "cost": 300,
+      "texture": "res://Assets/Units/tank_hostile.png",
+      "target_class": "hard",
+      "move_type": "tracked",
+      "movement": 6,
+      "hp": 100,
+      "defense": 60,
+      "fuel": 55,
+      "ammo": 7,
+      "fuel_per_turn": 0,
+      "attack": {
+        "soft": 34,
+        "hard": 60,
+        "air": 0,
+        "naval": 7
+      },
+      "min_range": 1,
+      "max_range": 1,
+      "move_and_fire": true,
+      "can_capture": false,
+      "class": "older tank",
+      "weapon": "Main gun (APFSDS)",
+      "weapons": [
+        {
+          "name": "HE-FRAG shells",
+          "attack": {
+            "soft": 54,
+            "hard": 21
+          },
+          "ammo": 4,
+          "min_range": 1,
+          "max_range": 1
+        }
+      ],
+      "year": 1985,
+      "variant_of": "T-72B3M"
+    },
+    "T-90A": {
+      "nation": "Russia",
+      "category": "ground",
+      "icon": "armor",
+      "cost": 580,
+      "texture": "res://Assets/Units/tank_hostile.png",
+      "target_class": "hard",
+      "move_type": "tracked",
+      "movement": 6,
+      "hp": 100,
+      "defense": 85,
+      "fuel": 55,
+      "ammo": 7,
+      "fuel_per_turn": 0,
+      "attack": {
+        "soft": 46,
+        "hard": 84,
+        "air": 0,
+        "naval": 10
+      },
+      "min_range": 1,
+      "max_range": 1,
+      "move_and_fire": true,
+      "can_capture": false,
+      "class": "modern main battle tank",
+      "weapon": "Main gun (APFSDS)",
+      "weapons": [
+        {
+          "name": "HE-FRAG shells",
+          "attack": {
+            "soft": 75,
+            "hard": 29
+          },
+          "ammo": 4,
+          "min_range": 1,
+          "max_range": 1
+        },
+        {
+          "name": "Coaxial MG",
+          "attack": {
+            "soft": 39
+          },
+          "ammo": 9,
+          "min_range": 1,
+          "max_range": 1
+        },
+        {
+          "name": "Gun-launched ATGM",
+          "attack": {
+            "hard": 92,
+            "air": 21
+          },
+          "ammo": 1,
+          "min_range": 1,
+          "max_range": 2
+        }
+      ],
+      "year": 2004,
+      "variant_of": "T-90M Proryv"
+    },
+    "T-80BV": {
+      "nation": "Russia",
+      "category": "ground",
+      "icon": "armor",
+      "cost": 610,
+      "texture": "res://Assets/Units/tank_hostile.png",
+      "target_class": "hard",
+      "move_type": "tracked",
+      "movement": 6,
+      "hp": 100,
+      "defense": 82,
+      "fuel": 55,
+      "ammo": 7,
+      "fuel_per_turn": 0,
+      "attack": {
+        "soft": 53,
+        "hard": 95,
+        "air": 0,
+        "naval": 11
+      },
+      "min_range": 1,
+      "max_range": 1,
+      "move_and_fire": true,
+      "can_capture": false,
+      "class": "main battle tank",
+      "weapon": "Main gun (APFSDS)",
+      "weapons": [
+        {
+          "name": "HE-FRAG shells",
+          "attack": {
+            "soft": 84,
+            "hard": 32
+          },
+          "ammo": 4,
+          "min_range": 1,
+          "max_range": 1
+        },
+        {
+          "name": "Coaxial MG",
+          "attack": {
+            "soft": 44
+          },
+          "ammo": 9,
+          "min_range": 1,
+          "max_range": 1
+        },
+        {
+          "name": "Gun-launched ATGM",
+          "attack": {
+            "hard": 103,
+            "air": 24
+          },
+          "ammo": 1,
+          "min_range": 1,
+          "max_range": 2
+        }
+      ],
+      "year": 1985,
+      "variant_of": "T-80"
+    },
+    "T-80BVM": {
+      "nation": "Russia",
+      "category": "ground",
+      "icon": "armor",
+      "cost": 760,
+      "texture": "res://Assets/Units/tank_hostile.png",
+      "target_class": "hard",
+      "move_type": "tracked",
+      "movement": 6,
+      "hp": 100,
+      "defense": 88,
+      "fuel": 55,
+      "ammo": 7,
+      "fuel_per_turn": 0,
+      "attack": {
+        "soft": 63,
+        "hard": 113,
+        "air": 0,
+        "naval": 13
+      },
+      "min_range": 1,
+      "max_range": 1,
+      "move_and_fire": true,
+      "can_capture": false,
+      "class": "main battle tank",
+      "weapon": "Main gun (APFSDS)",
+      "weapons": [
+        {
+          "name": "HE-FRAG shells",
+          "attack": {
+            "soft": 100,
+            "hard": 38
+          },
+          "ammo": 4,
+          "min_range": 1,
+          "max_range": 1
+        },
+        {
+          "name": "Coaxial MG",
+          "attack": {
+            "soft": 53
+          },
+          "ammo": 9,
+          "min_range": 1,
+          "max_range": 1
+        },
+        {
+          "name": "Gun-launched ATGM",
+          "attack": {
+            "hard": 123,
+            "air": 28
+          },
+          "ammo": 1,
+          "min_range": 1,
+          "max_range": 2
+        }
+      ],
+      "year": 2018,
+      "variant_of": "T-80"
+    },
+    "2S3 Akatsiya": {
+      "nation": "Russia",
+      "category": "ground",
+      "icon": "artillery",
+      "cost": 430,
+      "target_class": "soft",
+      "move_type": "tracked",
+      "movement": 4,
+      "hp": 100,
+      "defense": 28,
+      "fuel": 50,
+      "ammo": 6,
+      "fuel_per_turn": 0,
+      "attack": {
+        "soft": 85,
+        "hard": 65,
+        "air": 0,
+        "naval": 42
+      },
+      "min_range": 2,
+      "max_range": 4,
+      "move_and_fire": false,
+      "can_capture": false,
+      "class": "self-propelled gun",
+      "weapon": "155mm HE",
+      "weapons": [
+        {
+          "name": "Guided shell",
+          "attack": {
+            "hard": 81,
+            "soft": 59
+          },
+          "ammo": 1,
+          "min_range": 2,
+          "max_range": 4
+        },
+        {
+          "name": "Cluster rounds",
+          "attack": {
+            "soft": 102
+          },
+          "ammo": 1,
+          "min_range": 2,
+          "max_range": 4,
+          "area": 1
+        }
+      ],
+      "year": 1971,
+      "variant_of": "2S19 Msta"
+    },
+    "S-300PMU2": {
+      "nation": "Russia",
+      "category": "ground",
+      "icon": "air_defense",
+      "cost": 610,
+      "target_class": "hard",
+      "move_type": "wheeled",
+      "movement": 5,
+      "hp": 100,
+      "defense": 31,
+      "fuel": 60,
+      "ammo": 4,
+      "fuel_per_turn": 0,
+      "attack": {
+        "soft": 0,
+        "hard": 0,
+        "air": 98,
+        "naval": 0
+      },
+      "min_range": 2,
+      "max_range": 4,
+      "move_and_fire": false,
+      "can_capture": false,
+      "class": "long-range SAM",
+      "weapon": "Long-range SAM",
+      "weapons": [
+        {
+          "name": "Short-range interceptor",
+          "attack": {
+            "air": 68
+          },
+          "ammo": 2,
+          "min_range": 1,
+          "max_range": 2
+        }
+      ],
+      "year": 2001,
+      "variant_of": "S-400 Triumf"
+    },
+    "Su-27SM3": {
+      "nation": "Russia",
+      "category": "air",
+      "icon": "fixed_wing",
+      "cost": 1220,
+      "target_class": "air",
+      "move_type": "air",
+      "movement": 12,
+      "hp": 100,
+      "defense": 56,
+      "fuel": 85,
+      "ammo": 6,
+      "fuel_per_turn": 7,
+      "attack": {
+        "soft": 14,
+        "hard": 10,
+        "air": 69,
+        "naval": 12
+      },
+      "min_range": 1,
+      "max_range": 1,
+      "move_and_fire": true,
+      "can_capture": false,
+      "class": "multirole fighter",
+      "weapon": "Internal cannon",
+      "weapons": [
+        {
+          "name": "R-77",
+          "attack": {
+            "air": 126
+          },
+          "ammo": 2,
+          "min_range": 1,
+          "max_range": 2
+        },
+        {
+          "name": "R-73",
+          "attack": {
+            "air": 115
+          },
+          "ammo": 2,
+          "min_range": 1,
+          "max_range": 1
+        },
+        {
+          "name": "Kh-38",
+          "attack": {
+            "hard": 20,
+            "naval": 21
+          },
+          "ammo": 2,
+          "min_range": 1,
+          "max_range": 1
+        },
+        {
+          "name": "KAB-500",
+          "attack": {
+            "soft": 29,
+            "hard": 15
+          },
+          "ammo": 2,
+          "min_range": 1,
+          "max_range": 1
+        }
+      ],
+      "year": 2011,
+      "variant_of": "Su-27"
+    },
+    "Su-24M Fencer": {
+      "nation": "Russia",
+      "category": "air",
+      "icon": "fixed_wing",
+      "cost": 860,
+      "target_class": "air",
+      "move_type": "air",
+      "movement": 12,
+      "hp": 100,
+      "defense": 42,
+      "fuel": 85,
+      "ammo": 6,
+      "fuel_per_turn": 7,
+      "attack": {
+        "soft": 13,
+        "hard": 8,
+        "air": 27,
+        "naval": 10
+      },
+      "min_range": 1,
+      "max_range": 1,
+      "move_and_fire": true,
+      "can_capture": false,
+      "class": "strike aircraft",
+      "weapon": "Internal cannon",
+      "weapons": [
+        {
+          "name": "R-77",
+          "attack": {
+            "air": 49
+          },
+          "ammo": 2,
+          "min_range": 1,
+          "max_range": 2
+        },
+        {
+          "name": "R-73",
+          "attack": {
+            "air": 45
+          },
+          "ammo": 2,
+          "min_range": 1,
+          "max_range": 1
+        },
+        {
+          "name": "Kh-38",
+          "attack": {
+            "hard": 19,
+            "naval": 18
+          },
+          "ammo": 2,
+          "min_range": 1,
+          "max_range": 1
+        }
+      ],
+      "year": 1983,
+      "variant_of": "Su-34 Fullback"
+    },
+    "Su-57M": {
+      "nation": "Russia",
+      "category": "air",
+      "icon": "fixed_wing",
+      "cost": 1420,
+      "target_class": "air",
+      "move_type": "air",
+      "movement": 12,
+      "hp": 100,
+      "defense": 60,
+      "fuel": 85,
+      "ammo": 6,
+      "fuel_per_turn": 7,
+      "attack": {
+        "soft": 14,
+        "hard": 8,
+        "air": 67,
+        "naval": 12
+      },
+      "min_range": 1,
+      "max_range": 1,
+      "move_and_fire": true,
+      "can_capture": false,
+      "vision": 5,
+      "class": "stealth fighter",
+      "weapon": "Internal cannon",
+      "weapons": [
+        {
+          "name": "R-77",
+          "attack": {
+            "air": 123
+          },
+          "ammo": 2,
+          "min_range": 1,
+          "max_range": 2
+        },
+        {
+          "name": "R-73",
+          "attack": {
+            "air": 112
+          },
+          "ammo": 2,
+          "min_range": 1,
+          "max_range": 1
+        },
+        {
+          "name": "Kh-38",
+          "attack": {
+            "hard": 19,
+            "naval": 20
+          },
+          "ammo": 2,
+          "min_range": 1,
+          "max_range": 1
+        },
+        {
+          "name": "KAB-500",
+          "attack": {
+            "soft": 27,
+            "hard": 15
+          },
+          "ammo": 2,
+          "min_range": 1,
+          "max_range": 1
+        }
+      ],
+      "year": 2027,
+      "variant_of": "Su-57 Felon"
+    },
+    "Leopard 2A4": {
+      "nation": "Germany",
+      "category": "ground",
+      "icon": "armor",
+      "cost": 500,
+      "target_class": "hard",
+      "move_type": "tracked",
+      "movement": 6,
+      "hp": 100,
+      "defense": 80,
+      "fuel": 60,
+      "ammo": 7,
+      "fuel_per_turn": 0,
+      "attack": {
+        "soft": 41,
+        "hard": 76,
+        "air": 0,
+        "naval": 8
+      },
+      "min_range": 1,
+      "max_range": 1,
+      "move_and_fire": true,
+      "can_capture": false,
+      "class": "main battle tank",
+      "weapon": "Main gun (APFSDS)",
+      "weapons": [
+        {
+          "name": "HE-FRAG shells",
+          "attack": {
+            "soft": 66,
+            "hard": 26
+          },
+          "ammo": 4,
+          "min_range": 1,
+          "max_range": 1
+        },
+        {
+          "name": "Coaxial MG",
+          "attack": {
+            "soft": 34
+          },
+          "ammo": 9,
+          "min_range": 1,
+          "max_range": 1
+        }
+      ],
+      "year": 1985,
+      "variant_of": "Leopard 2A7"
+    },
+    "Leopard 2A6": {
+      "nation": "Germany",
+      "category": "ground",
+      "icon": "armor",
+      "cost": 560,
+      "target_class": "hard",
+      "move_type": "tracked",
+      "movement": 6,
+      "hp": 100,
+      "defense": 83,
+      "fuel": 60,
+      "ammo": 7,
+      "fuel_per_turn": 0,
+      "attack": {
+        "soft": 45,
+        "hard": 84,
+        "air": 0,
+        "naval": 9
+      },
+      "min_range": 1,
+      "max_range": 1,
+      "move_and_fire": true,
+      "can_capture": false,
+      "class": "main battle tank",
+      "weapon": "Main gun (APFSDS)",
+      "weapons": [
+        {
+          "name": "HE-FRAG shells",
+          "attack": {
+            "soft": 72,
+            "hard": 29
+          },
+          "ammo": 4,
+          "min_range": 1,
+          "max_range": 1
+        },
+        {
+          "name": "Coaxial MG",
+          "attack": {
+            "soft": 38
+          },
+          "ammo": 9,
+          "min_range": 1,
+          "max_range": 1
+        },
+        {
+          "name": "Gun-launched ATGM",
+          "attack": {
+            "hard": 92,
+            "air": 0
+          },
+          "ammo": 1,
+          "min_range": 1,
+          "max_range": 2
+        }
+      ],
+      "year": 2001,
+      "variant_of": "Leopard 2A7"
+    },
+    "Marder 1A3": {
+      "nation": "Germany",
+      "category": "ground",
+      "icon": "ifv",
+      "cost": 350,
+      "target_class": "hard",
+      "move_type": "tracked",
+      "movement": 6,
+      "hp": 100,
+      "defense": 52,
+      "fuel": 70,
+      "ammo": 8,
+      "fuel_per_turn": 0,
+      "attack": {
+        "soft": 60,
+        "hard": 42,
+        "air": 13,
+        "naval": 0
+      },
+      "min_range": 1,
+      "max_range": 1,
+      "move_and_fire": true,
+      "can_capture": false,
+      "class": "infantry fighting vehicle",
+      "weapon": "Autocannon",
+      "weapons": [
+        {
+          "name": "Spike-LR ATGM",
+          "attack": {
+            "hard": 55,
+            "naval": 17
+          },
+          "ammo": 2,
+          "min_range": 1,
+          "max_range": 2
+        }
+      ],
+      "year": 1988,
+      "variant_of": "Puma IFV"
+    },
+    "Challenger 1": {
+      "nation": "UK",
+      "category": "ground",
+      "icon": "armor",
+      "cost": 380,
+      "target_class": "hard",
+      "move_type": "tracked",
+      "movement": 5,
+      "hp": 100,
+      "defense": 71,
+      "fuel": 60,
+      "ammo": 7,
+      "fuel_per_turn": 0,
+      "attack": {
+        "soft": 37,
+        "hard": 68,
+        "air": 0,
+        "naval": 7
+      },
+      "min_range": 1,
+      "max_range": 1,
+      "move_and_fire": true,
+      "can_capture": false,
+      "class": "older tank",
+      "weapon": "Main gun (APFSDS)",
+      "weapons": [
+        {
+          "name": "HE-FRAG shells",
+          "attack": {
+            "soft": 58,
+            "hard": 24
+          },
+          "ammo": 4,
+          "min_range": 1,
+          "max_range": 1
+        }
+      ],
+      "year": 1983,
+      "variant_of": "Challenger 2"
+    },
+    "Chieftain Mk10": {
+      "nation": "UK",
+      "category": "ground",
+      "icon": "armor",
+      "cost": 320,
+      "target_class": "hard",
+      "move_type": "tracked",
+      "movement": 5,
+      "hp": 100,
+      "defense": 67,
+      "fuel": 60,
+      "ammo": 7,
+      "fuel_per_turn": 0,
+      "attack": {
+        "soft": 31,
+        "hard": 59,
+        "air": 0,
+        "naval": 6
+      },
+      "min_range": 1,
+      "max_range": 1,
+      "move_and_fire": true,
+      "can_capture": false,
+      "class": "main battle tank",
+      "weapon": "Main gun (APFSDS)",
+      "weapons": [
+        {
+          "name": "HE-FRAG shells",
+          "attack": {
+            "soft": 50,
+            "hard": 20
+          },
+          "ammo": 4,
+          "min_range": 1,
+          "max_range": 1
+        }
+      ],
+      "year": 1966,
+      "variant_of": "Challenger 2"
+    },
+    "Harrier GR9": {
+      "nation": "UK",
+      "category": "air",
+      "icon": "fixed_wing",
+      "cost": 910,
+      "target_class": "air",
+      "move_type": "air",
+      "movement": 9,
+      "hp": 100,
+      "defense": 40,
+      "fuel": 81,
+      "ammo": 6,
+      "fuel_per_turn": 7,
+      "attack": {
+        "soft": 18,
+        "hard": 13,
+        "air": 10,
+        "naval": 12
+      },
+      "min_range": 1,
+      "max_range": 1,
+      "move_and_fire": true,
+      "can_capture": false,
+      "class": "STOVL attack jet",
+      "weapon": "Internal cannon",
+      "weapons": [
+        {
+          "name": "CRV7 rockets",
+          "attack": {
+            "soft": 32,
+            "hard": 18
+          },
+          "ammo": 2,
+          "min_range": 1,
+          "max_range": 1
+        },
+        {
+          "name": "Sea Eagle anti-ship",
+          "attack": {
+            "hard": 29,
+            "naval": 26
+          },
+          "ammo": 2,
+          "min_range": 1,
+          "max_range": 1
+        },
+        {
+          "name": "1000 lb bombs",
+          "attack": {
+            "soft": 37,
+            "hard": 23
+          },
+          "ammo": 2,
+          "min_range": 1,
+          "max_range": 1
+        },
+        {
+          "name": "AIM-120 AMRAAM",
+          "attack": {
+            "air": 30
+          },
+          "ammo": 1,
+          "min_range": 1,
+          "max_range": 1
+        }
+      ],
+      "carrier_ops": true,
+      "year": 2006,
+      "variant_of": "Sea Harrier FA2"
+    },
+    "Leclerc": {
+      "nation": "France",
+      "category": "ground",
+      "icon": "armor",
+      "cost": 490,
+      "texture": "res://Assets/Units/tank_friendly.png",
+      "target_class": "hard",
+      "move_type": "tracked",
+      "movement": 6,
+      "hp": 100,
+      "defense": 79,
+      "fuel": 59,
+      "ammo": 7,
+      "fuel_per_turn": 0,
+      "attack": {
+        "soft": 43,
+        "hard": 77,
+        "air": 0,
+        "naval": 9
+      },
+      "min_range": 1,
+      "max_range": 1,
+      "move_and_fire": true,
+      "can_capture": false,
+      "class": "main battle tank",
+      "weapon": "Main gun (APFSDS)",
+      "weapons": [
+        {
+          "name": "HE-FRAG shells",
+          "attack": {
+            "soft": 68,
+            "hard": 27
+          },
+          "ammo": 4,
+          "min_range": 1,
+          "max_range": 1
+        },
+        {
+          "name": "Coaxial MG",
+          "attack": {
+            "soft": 36
+          },
+          "ammo": 9,
+          "min_range": 1,
+          "max_range": 1
+        }
+      ],
+      "year": 1992,
+      "variant_of": "Leclerc XLR"
+    },
+    "Rafale B": {
+      "nation": "France",
+      "category": "air",
+      "icon": "fixed_wing",
+      "cost": 930,
+      "target_class": "air",
+      "move_type": "air",
+      "movement": 12,
+      "hp": 100,
+      "defense": 48,
+      "fuel": 81,
+      "ammo": 6,
+      "fuel_per_turn": 7,
+      "attack": {
+        "soft": 15,
+        "hard": 10,
+        "air": 54,
+        "naval": 13
+      },
+      "min_range": 1,
+      "max_range": 1,
+      "move_and_fire": true,
+      "can_capture": false,
+      "class": "multirole fighter",
+      "weapon": "Internal cannon",
+      "weapons": [
+        {
+          "name": "MICA",
+          "attack": {
+            "air": 98
+          },
+          "ammo": 2,
+          "min_range": 1,
+          "max_range": 2
+        },
+        {
+          "name": "MICA IR",
+          "attack": {
+            "air": 90
+          },
+          "ammo": 2,
+          "min_range": 1,
+          "max_range": 1
+        },
+        {
+          "name": "AASM Hammer",
+          "attack": {
+            "hard": 24,
+            "naval": 24
+          },
+          "ammo": 2,
+          "min_range": 1,
+          "max_range": 1
+        }
+      ],
+      "year": 2006,
+      "variant_of": "Rafale F4"
+    },
+    "Mirage F1": {
+      "nation": "France",
+      "category": "air",
+      "icon": "fixed_wing",
+      "cost": 880,
+      "target_class": "air",
+      "move_type": "air",
+      "movement": 12,
+      "hp": 100,
+      "defense": 43,
+      "fuel": 81,
+      "ammo": 6,
+      "fuel_per_turn": 7,
+      "attack": {
+        "soft": 18,
+        "hard": 12,
+        "air": 26,
+        "naval": 15
+      },
+      "min_range": 1,
+      "max_range": 1,
+      "move_and_fire": true,
+      "can_capture": false,
+      "class": "multirole fighter",
+      "weapon": "Internal cannon",
+      "weapons": [
+        {
+          "name": "MICA",
+          "attack": {
+            "air": 48
+          },
+          "ammo": 2,
+          "min_range": 1,
+          "max_range": 2
+        },
+        {
+          "name": "MICA IR",
+          "attack": {
+            "air": 44
+          },
+          "ammo": 2,
+          "min_range": 1,
+          "max_range": 1
+        },
+        {
+          "name": "AASM Hammer",
+          "attack": {
+            "hard": 28,
+            "naval": 26
+          },
+          "ammo": 2,
+          "min_range": 1,
+          "max_range": 1
+        }
+      ],
+      "year": 1973,
+      "variant_of": "Mirage 2000D"
+    },
+    "ZTZ-99": {
+      "nation": "China",
+      "category": "ground",
+      "icon": "armor",
+      "cost": 500,
+      "target_class": "hard",
+      "move_type": "tracked",
+      "movement": 6,
+      "hp": 100,
+      "defense": 79,
+      "fuel": 60,
+      "ammo": 7,
+      "fuel_per_turn": 0,
+      "attack": {
+        "soft": 45,
+        "hard": 81,
+        "air": 0,
+        "naval": 9
+      },
+      "min_range": 1,
+      "max_range": 1,
+      "move_and_fire": true,
+      "can_capture": false,
+      "class": "main battle tank",
+      "weapon": "Main gun (APFSDS)",
+      "weapons": [
+        {
+          "name": "HE-FRAG shells",
+          "attack": {
+            "soft": 73,
+            "hard": 28
+          },
+          "ammo": 4,
+          "min_range": 1,
+          "max_range": 1
+        },
+        {
+          "name": "Coaxial MG",
+          "attack": {
+            "soft": 38
+          },
+          "ammo": 9,
+          "min_range": 1,
+          "max_range": 1
+        }
+      ],
+      "year": 2001,
+      "variant_of": "ZTZ-99A"
+    },
+    "ZTZ-96A": {
+      "nation": "China",
+      "category": "ground",
+      "icon": "armor",
+      "cost": 380,
+      "target_class": "hard",
+      "move_type": "tracked",
+      "movement": 6,
+      "hp": 100,
+      "defense": 67,
+      "fuel": 60,
+      "ammo": 7,
+      "fuel_per_turn": 0,
+      "attack": {
+        "soft": 40,
+        "hard": 72,
+        "air": 0,
+        "naval": 8
+      },
+      "min_range": 1,
+      "max_range": 1,
+      "move_and_fire": true,
+      "can_capture": false,
+      "class": "older tank",
+      "weapon": "Main gun (APFSDS)",
+      "weapons": [
+        {
+          "name": "HE-FRAG shells",
+          "attack": {
+            "soft": 65,
+            "hard": 25
+          },
+          "ammo": 4,
+          "min_range": 1,
+          "max_range": 1
+        },
+        {
+          "name": "Coaxial MG",
+          "attack": {
+            "soft": 34
+          },
+          "ammo": 9,
+          "min_range": 1,
+          "max_range": 1
+        }
+      ],
+      "year": 2006,
+      "variant_of": "Type 96B"
+    },
+    "J-10A": {
+      "nation": "China",
+      "category": "air",
+      "icon": "fixed_wing",
+      "cost": 920,
+      "target_class": "air",
+      "move_type": "air",
+      "movement": 12,
+      "hp": 100,
+      "defense": 50,
+      "fuel": 80,
+      "ammo": 6,
+      "fuel_per_turn": 7,
+      "attack": {
+        "soft": 15,
+        "hard": 10,
+        "air": 56,
+        "naval": 12
+      },
+      "min_range": 1,
+      "max_range": 1,
+      "move_and_fire": true,
+      "can_capture": false,
+      "class": "multirole fighter",
+      "weapon": "Internal cannon",
+      "weapons": [
+        {
+          "name": "PL-15",
+          "attack": {
+            "air": 102
+          },
+          "ammo": 2,
+          "min_range": 1,
+          "max_range": 2
+        },
+        {
+          "name": "PL-10",
+          "attack": {
+            "air": 93
+          },
+          "ammo": 2,
+          "min_range": 1,
+          "max_range": 1
+        },
+        {
+          "name": "KD-88",
+          "attack": {
+            "hard": 23,
+            "naval": 22
+          },
+          "ammo": 2,
+          "min_range": 1,
+          "max_range": 1
+        }
+      ],
+      "year": 2005,
+      "variant_of": "J-10C"
+    },
+    "J-11B": {
+      "nation": "China",
+      "category": "air",
+      "icon": "fixed_wing",
+      "cost": 1010,
+      "target_class": "air",
+      "move_type": "air",
+      "movement": 12,
+      "hp": 100,
+      "defense": 48,
+      "fuel": 80,
+      "ammo": 6,
+      "fuel_per_turn": 7,
+      "attack": {
+        "soft": 19,
+        "hard": 13,
+        "air": 31,
+        "naval": 16
+      },
+      "min_range": 1,
+      "max_range": 1,
+      "move_and_fire": true,
+      "can_capture": false,
+      "class": "air superiority fighter",
+      "weapon": "Internal cannon",
+      "weapons": [
+        {
+          "name": "PL-15",
+          "attack": {
+            "air": 56
+          },
+          "ammo": 2,
+          "min_range": 1,
+          "max_range": 2
+        },
+        {
+          "name": "PL-10",
+          "attack": {
+            "air": 51
+          },
+          "ammo": 2,
+          "min_range": 1,
+          "max_range": 1
+        },
+        {
+          "name": "KD-88",
+          "attack": {
+            "hard": 29,
+            "naval": 27
+          },
+          "ammo": 2,
+          "min_range": 1,
+          "max_range": 1
+        }
+      ],
+      "year": 2007,
+      "variant_of": "J-16"
+    },
+    "Type 90": {
+      "nation": "Japan",
+      "category": "ground",
+      "icon": "armor",
+      "cost": 520,
+      "target_class": "hard",
+      "move_type": "tracked",
+      "movement": 7,
+      "hp": 100,
+      "defense": 77,
+      "fuel": 60,
+      "ammo": 7,
+      "fuel_per_turn": 0,
+      "attack": {
+        "soft": 44,
+        "hard": 80,
+        "air": 0,
+        "naval": 9
+      },
+      "min_range": 1,
+      "max_range": 1,
+      "move_and_fire": true,
+      "can_capture": false,
+      "class": "main battle tank",
+      "weapon": "Main gun (APFSDS)",
+      "weapons": [
+        {
+          "name": "HE-FRAG shells",
+          "attack": {
+            "soft": 71,
+            "hard": 28
+          },
+          "ammo": 4,
+          "min_range": 1,
+          "max_range": 1
+        },
+        {
+          "name": "Coaxial MG",
+          "attack": {
+            "soft": 37
+          },
+          "ammo": 9,
+          "min_range": 1,
+          "max_range": 1
+        }
+      ],
+      "year": 1990,
+      "variant_of": "Type 10"
+    },
+    "F-15J Kai": {
+      "nation": "Japan",
+      "category": "air",
+      "icon": "fixed_wing",
+      "cost": 1650,
+      "target_class": "air",
+      "move_type": "air",
+      "movement": 13,
+      "hp": 100,
+      "defense": 63,
+      "fuel": 80,
+      "ammo": 6,
+      "fuel_per_turn": 7,
+      "attack": {
+        "soft": 13,
+        "hard": 8,
+        "air": 81,
+        "naval": 14
+      },
+      "min_range": 1,
+      "max_range": 1,
+      "move_and_fire": true,
+      "can_capture": false,
+      "class": "air superiority fighter",
+      "weapon": "Internal cannon",
+      "weapons": [
+        {
+          "name": "AAM-4",
+          "attack": {
+            "air": 153
+          },
+          "ammo": 2,
+          "min_range": 1,
+          "max_range": 2
+        },
+        {
+          "name": "AAM-5",
+          "attack": {
+            "air": 140
+          },
+          "ammo": 2,
+          "min_range": 1,
+          "max_range": 1
+        },
+        {
+          "name": "GCS-1 (light)",
+          "attack": {
+            "soft": 30,
+            "hard": 20
+          },
+          "ammo": 1,
+          "min_range": 1,
+          "max_range": 1
+        }
+      ],
+      "year": 2027,
+      "variant_of": "F-15J Eagle"
+    },
+    "Merkava Mk3": {
+      "nation": "Israel",
+      "category": "ground",
+      "icon": "armor",
+      "cost": 620,
+      "texture": "res://Assets/Units/tank_friendly.png",
+      "target_class": "hard",
+      "move_type": "tracked",
+      "movement": 6,
+      "hp": 100,
+      "defense": 87,
+      "fuel": 59,
+      "ammo": 7,
+      "fuel_per_turn": 0,
+      "attack": {
+        "soft": 50,
+        "hard": 92,
+        "air": 0,
+        "naval": 10
+      },
+      "min_range": 1,
+      "max_range": 1,
+      "move_and_fire": true,
+      "can_capture": false,
+      "class": "main battle tank",
+      "weapon": "Main gun (APFSDS)",
+      "weapons": [
+        {
+          "name": "HE-FRAG shells",
+          "attack": {
+            "soft": 80,
+            "hard": 32
+          },
+          "ammo": 4,
+          "min_range": 1,
+          "max_range": 1
+        },
+        {
+          "name": "Coaxial MG",
+          "attack": {
+            "soft": 42
+          },
+          "ammo": 9,
+          "min_range": 1,
+          "max_range": 1
+        }
+      ],
+      "year": 1990,
+      "variant_of": "Merkava Mk4"
+    },
+    "F-15A Baz": {
+      "nation": "Israel",
+      "category": "air",
+      "icon": "fixed_wing",
+      "cost": 840,
+      "target_class": "air",
+      "move_type": "air",
+      "movement": 12,
+      "hp": 100,
+      "defense": 47,
+      "fuel": 81,
+      "ammo": 6,
+      "fuel_per_turn": 7,
+      "attack": {
+        "soft": 14,
+        "hard": 10,
+        "air": 50,
+        "naval": 12
+      },
+      "min_range": 1,
+      "max_range": 1,
+      "move_and_fire": true,
+      "can_capture": false,
+      "class": "air superiority fighter",
+      "weapon": "Internal cannon",
+      "weapons": [
+        {
+          "name": "Python-5",
+          "attack": {
+            "air": 91
+          },
+          "ammo": 2,
+          "min_range": 1,
+          "max_range": 2
+        },
+        {
+          "name": "Python-5",
+          "attack": {
+            "air": 83
+          },
+          "ammo": 2,
+          "min_range": 1,
+          "max_range": 1
+        }
+      ],
+      "year": 1977,
+      "variant_of": "F-15I Ra'am"
+    },
+    "T-72M1": {
+      "nation": "Poland",
+      "category": "ground",
+      "icon": "armor",
+      "cost": 340,
+      "texture": "res://Assets/Units/tank_friendly.png",
+      "target_class": "hard",
+      "move_type": "tracked",
+      "movement": 6,
+      "hp": 100,
+      "defense": 63,
+      "fuel": 59,
+      "ammo": 7,
+      "fuel_per_turn": 0,
+      "attack": {
+        "soft": 36,
+        "hard": 65,
+        "air": 0,
+        "naval": 7
+      },
+      "min_range": 1,
+      "max_range": 1,
+      "move_and_fire": true,
+      "can_capture": false,
+      "class": "older tank",
+      "weapon": "Main gun (APFSDS)",
+      "weapons": [
+        {
+          "name": "HE-FRAG shells",
+          "attack": {
+            "soft": 58,
+            "hard": 22
+          },
+          "ammo": 4,
+          "min_range": 1,
+          "max_range": 1
+        }
+      ],
+      "year": 1982,
+      "variant_of": "PT-91 Twardy"
+    },
+    "T-64BM Bulat": {
+      "nation": "Ukraine",
+      "category": "ground",
+      "icon": "armor",
+      "cost": 660,
+      "texture": "res://Assets/Units/tank_friendly.png",
+      "target_class": "hard",
+      "move_type": "tracked",
+      "movement": 6,
+      "hp": 100,
+      "defense": 83,
+      "fuel": 59,
+      "ammo": 7,
+      "fuel_per_turn": 0,
+      "attack": {
+        "soft": 54,
+        "hard": 98,
+        "air": 0,
+        "naval": 11
+      },
+      "min_range": 1,
+      "max_range": 1,
+      "move_and_fire": true,
+      "can_capture": false,
+      "class": "main battle tank",
+      "weapon": "Main gun (APFSDS)",
+      "weapons": [
+        {
+          "name": "HE-FRAG shells",
+          "attack": {
+            "soft": 86,
+            "hard": 33
+          },
+          "ammo": 4,
+          "min_range": 1,
+          "max_range": 1
+        },
+        {
+          "name": "Coaxial MG",
+          "attack": {
+            "soft": 44
+          },
+          "ammo": 9,
+          "min_range": 1,
+          "max_range": 1
+        },
+        {
+          "name": "Gun-launched ATGM",
+          "attack": {
+            "hard": 107,
+            "air": 24
+          },
+          "ammo": 1,
+          "min_range": 1,
+          "max_range": 2
+        }
+      ],
+      "year": 2005,
+      "variant_of": "T-64BV"
+    },
+    "Chonma-216": {
+      "nation": "North Korea",
+      "category": "ground",
+      "icon": "armor",
+      "cost": 400,
+      "texture": "res://Assets/Units/tank_friendly.png",
+      "target_class": "hard",
+      "move_type": "tracked",
+      "movement": 6,
+      "hp": 100,
+      "defense": 63,
+      "fuel": 59,
+      "ammo": 7,
+      "fuel_per_turn": 0,
+      "attack": {
+        "soft": 38,
+        "hard": 71,
+        "air": 0,
+        "naval": 8
+      },
+      "min_range": 1,
+      "max_range": 1,
+      "move_and_fire": true,
+      "can_capture": false,
+      "class": "older tank",
+      "weapon": "Main gun (APFSDS)",
+      "weapons": [
+        {
+          "name": "HE-FRAG shells",
+          "attack": {
+            "soft": 62,
+            "hard": 25
+          },
+          "ammo": 4,
+          "min_range": 1,
+          "max_range": 1
+        },
+        {
+          "name": "Coaxial MG",
+          "attack": {
+            "soft": 32
+          },
+          "ammo": 9,
+          "min_range": 1,
+          "max_range": 1
+        }
+      ],
+      "year": 2010,
+      "variant_of": "Chonma-ho"
     }
   }
 }

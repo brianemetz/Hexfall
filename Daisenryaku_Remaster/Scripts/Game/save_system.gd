@@ -42,6 +42,10 @@ static func save_game(world, save_name := "") -> String:
 		"players": GameSession.players,
 		"fog_of_war": GameSession.fog_of_war,
 		"campaign_chapter": GameSession.campaign_chapter,
+		"era_year": GameSession.era_year,
+		"weather_on": GameSession.weather,
+		"weather": world.weather,
+		"fired_events": world.fired_events.keys(),
 		"turn_number": world.turn_number,
 		"current_side": world.current_side,
 		"funds": world.funds,
@@ -105,6 +109,8 @@ static func prepare_load(path: String) -> bool:
 	GameSession.fog_of_war = data.get("fog_of_war", false)
 	GameSession.campaign_chapter = int(data.get("campaign_chapter", -1))
 	GameSession.campaign_result = ""
+	GameSession.era_year = int(data.get("era_year", 0))
+	GameSession.weather = bool(data.get("weather_on", true))
 	GameSession.load_path = path
 	return true
 
@@ -119,6 +125,10 @@ static func apply_to_world(world, path: String) -> bool:
 	world.current_side = data["current_side"]
 	world.eliminated = data.get("eliminated", [])
 	world.had_capital = data.get("had_capital", {})
+	world.weather = str(data.get("weather", "clear"))
+	world.fired_events = {}
+	for i in data.get("fired_events", []):
+		world.fired_events[int(i)] = true
 
 	world.funds = {}
 	for nation in data["funds"].keys():
@@ -164,7 +174,7 @@ static func unit_state(unit) -> Dictionary:
 		"has_moved": unit.has_moved, "has_attacked": unit.has_attacked,
 		"has_captured": unit.has_captured, "has_supplied": unit.has_supplied,
 		"fortified": unit.fortified,
-		"altitude": unit.altitude, "altitude_steps": unit.altitude_steps_left,
+		"altitude": unit.altitude, "altitude_steps": unit.altitude_steps_left, "xp": unit.xp,
 		"cargo": unit.cargo.duplicate(true),
 		"submerged": unit.submerged,
 	}
@@ -185,6 +195,7 @@ static func apply_state(unit, entry: Dictionary):
 	unit.set_fortified(entry.get("fortified", false))
 	unit.altitude = clampi(int(entry.get("altitude", unit.altitude)), 0, unit.max_altitude)
 	unit.altitude_steps_left = int(entry.get("altitude_steps", unit.ALTITUDE_STEPS))
+	unit.xp = int(entry.get("xp", 0))
 	unit.cargo = entry.get("cargo", []).duplicate(true)
 	unit.submerged = bool(entry.get("submerged", unit.submerged)) and unit.is_submarine
 	unit.refresh_look()

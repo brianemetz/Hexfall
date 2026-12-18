@@ -6,6 +6,7 @@ extends Control
 const WORLD_MAP = "res://world_map.tscn"
 const CAMPAIGN = "res://Scenes/campaign.tscn"
 const UNIT_VIEWER = "res://Scenes/unit_viewer.tscn"
+const MAP_EDITOR = "res://Scenes/map_editor.tscn"
 const GAME_TITLE = "PROJECT HEXFALL"      # working title - rename freely
 const SUBTITLE = "Modern combined-arms hex strategy"
 
@@ -17,6 +18,9 @@ var slot_rows = []        # [{ nation: OptionButton, controller: OptionButton }]
 var fog_check: CheckBox
 var view_3d_check: CheckBox
 var battle_check: CheckBox
+var era_pick: OptionButton
+var weather_check: CheckBox
+const ERAS = [[0, "Any era"], [1989, "Cold War (to 1989)"], [1999, "1990s (to 1999)"], [2009, "2000s (to 2009)"], [2019, "2010s (to 2019)"], [2026, "Today (to 2026)"]]
 var start_button: Button
 var warning: Label
 var description: Label
@@ -82,6 +86,11 @@ func _ready():
 	var viewer = UIStyle.button("Unit Viewer", false, 260)
 	viewer.pressed.connect(func(): get_tree().change_scene_to_file(UNIT_VIEWER))
 	left.add_child(viewer)
+	var editor = UIStyle.button("Map Editor", false, 260)
+	editor.pressed.connect(func():
+		GameSession.editor_scenario = ""
+		get_tree().change_scene_to_file(MAP_EDITOR))
+	left.add_child(editor)
 	var settings = UIStyle.button("Settings", false, 260)
 	settings.pressed.connect(show_settings)
 	left.add_child(settings)
@@ -177,6 +186,26 @@ func show_new_game():
 	battle_check.button_pressed = GameSession.battle_scenes
 	battle_check.add_theme_color_override("font_color", UIStyle.TEXT)
 	page.add_child(battle_check)
+
+	weather_check = CheckBox.new()
+	weather_check.text = "Weather (rain, snow and storms change from turn to turn)"
+	weather_check.button_pressed = GameSession.weather
+	weather_check.add_theme_color_override("font_color", UIStyle.TEXT)
+	page.add_child(weather_check)
+
+	var era_row = HBoxContainer.new()
+	era_row.add_theme_constant_override("separation", 10)
+	var era_title = UIStyle.label("Era", 15, UIStyle.TEXT)
+	era_title.custom_minimum_size.x = 90
+	era_row.add_child(era_title)
+	era_pick = OptionButton.new()
+	era_pick.tooltip_text = "Only units in service by that year can be built. Starting units use the newest of their kind from the era."
+	for e in ERAS:
+		era_pick.add_item(e[1])
+	era_pick.select(max(0, ERAS.map(func(e): return e[0]).find(GameSession.era_year)))
+	era_row.add_child(era_pick)
+	page.add_child(era_row)
+	page.add_child(GameSettings.make_difficulty_row())
 
 	warning = UIStyle.label("", 13, Color(1, 0.55, 0.45))
 	page.add_child(warning)
@@ -306,11 +335,14 @@ func validate():
 
 func start_game():
 	GameSession.campaign_chapter = -1
+	GameSession.editor_scenario = ""
 	GameSession.scenario_id = selected_scenario["id"]
 	GameSession.players = chosen_players()
 	GameSession.fog_of_war = fog_check.button_pressed
 	GameSession.view_3d = view_3d_check.button_pressed
 	GameSession.battle_scenes = battle_check.button_pressed
+	GameSession.era_year = ERAS[era_pick.selected][0]
+	GameSession.weather = weather_check.button_pressed
 	GameSession.load_path = ""
 	get_tree().change_scene_to_file(WORLD_MAP)
 
@@ -335,6 +367,7 @@ func show_settings():
 		GameSettings.team_colors = on
 		GameSettings.save())
 	page.add_child(team_check)
+	page.add_child(GameSettings.make_difficulty_row())
 
 
 # ------------------------------------------------------------

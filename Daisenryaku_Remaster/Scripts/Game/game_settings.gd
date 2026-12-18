@@ -8,6 +8,11 @@ const PATH = "user://settings.cfg"
 
 static var master_volume = 0.8     # 0.0 - 1.0
 static var team_colors = true      # 3D units painted in their side's color
+static var difficulty = 1          # 0 easy, 1 normal, 2 hard (computer players)
+
+const DIFFICULTY_NAMES = ["Easy", "Normal", "Hard"]
+# Computer players' income and starting money, by difficulty.
+const AI_INCOME = [0.75, 1.0, 1.3]
 static var _loaded = false
 
 
@@ -17,6 +22,7 @@ static func load_and_apply():
 		if config.load(PATH) == OK:
 			master_volume = clampf(float(config.get_value("audio", "master_volume", master_volume)), 0.0, 1.0)
 			team_colors = bool(config.get_value("video", "team_colors", team_colors))
+			difficulty = clampi(int(config.get_value("game", "difficulty", difficulty)), 0, 2)
 		_loaded = true
 	apply()
 
@@ -32,6 +38,7 @@ static func save():
 	config.load(PATH)
 	config.set_value("audio", "master_volume", master_volume)
 	config.set_value("video", "team_colors", team_colors)
+	config.set_value("game", "difficulty", difficulty)
 	config.save(PATH)
 
 
@@ -71,4 +78,23 @@ static func make_volume_row() -> Control:
 	slider.gui_input.connect(func(event):
 		if event is InputEventMouseButton and not event.pressed:
 			save())
+	return row
+
+
+# A "Difficulty  [Normal v]" row for the menus.
+static func make_difficulty_row() -> Control:
+	var row = HBoxContainer.new()
+	row.add_theme_constant_override("separation", 10)
+	var title = UIStyle.label("Difficulty", 15, UIStyle.TEXT)
+	title.custom_minimum_size.x = 90
+	row.add_child(title)
+	var pick = OptionButton.new()
+	for n in DIFFICULTY_NAMES:
+		pick.add_item(n)
+	pick.select(difficulty)
+	pick.tooltip_text = "Easy: computer players earn 25% less.  Hard: they earn 30% more and start richer."
+	pick.item_selected.connect(func(i):
+		difficulty = i
+		save())
+	row.add_child(pick)
 	return row

@@ -28,6 +28,16 @@ static var load_path = ""
 static var campaign_chapter = -1
 static var campaign_result = ""
 
+# Map editor: the scenario being test-played, so leaving the game returns
+# to the editor with it open ("" = not from the editor).
+static var editor_scenario = ""
+
+# Skirmish era filter: only units in service by this year (0 = any era).
+static var era_year = 0
+
+# Weather on (rain, snow and storms change from turn to turn).
+static var weather = true
+
 
 static func reset_defaults():
 	scenario_id = "sandbox"
@@ -39,3 +49,6 @@ static func reset_defaults():
 	load_path = ""
 	campaign_chapter = -1
 	campaign_result = ""
+	editor_scenario = ""
+	era_year = 0
+	weather = true

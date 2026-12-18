@@ -92,6 +92,9 @@ func _ready():
 		if i < slots.size() and slots[i].has("funds"):
 			start_funds = int(slots[i]["funds"])
 		funds[nation] = start_funds + int(Nations.get_modifier(nation, "starting_funds_add", 0))
+		# Hard: computer enemies of a human start richer; Easy: poorer.
+		if is_ai(nation) and has_human_enemy(nation):
+			funds[nation] = int(round(funds[nation] * (0.85 + 0.15 * GameSettings.difficulty + (0.1 if GameSettings.difficulty == 2 else 0.0))))
 		original_capitals[nation] = []
 		for prop in properties.values():
 			if prop.nation == nation and prop.property_type == "Capital":
@@ -99,6 +102,11 @@ func _ready():
 		had_capital[nation] = not original_capitals[nation].is_empty()
 
 	current_side = nations[0]
+	climate = detect_climate()
+	weather_rng.randomize()
+	combat_rng.randomize()
+	if scenario.has("weather") and GameSession.weather:
+		weather = str(scenario["weather"])
 	create_camera()
 	ai = AI_SCRIPT.new(self)
 
@@ -110,11 +118,16 @@ func _ready():
 			return
 
 	announce_objective()
+	show_weather()
+	if weather != "clear":
+		announce_weather()
 	start_turn()
 
 
 # After loading a save: no income or upkeep, just pick up where it was.
 func resume_loaded_game():
+	weather_round = turn_number
+	show_weather()
 	update_fog()
 	update_turn_display()
 	hud.log_message("Game loaded", hud.TEXT_DIM)
@@ -164,6 +177,12 @@ func is_enemy(a, b) -> bool:
 func team_name(nation) -> String:
 	var members = nations.filter(func(n): return are_allies(n, nation))
 	return " & ".join(members.map(func(n): return Nations.get_display_name(n)))
+
+
+# Difficulty only changes computer players that fight a human (computer
+# allies of the player are never weakened).
+func has_human_enemy(nation) -> bool:
+	return nations.any(func(n): return not is_ai(n) and is_enemy(n, nation))
 
 
 func is_ai(nation) -> bool:
@@ -317,6 +336,7 @@ func start_turn():
 	for sub in revealed_subs.keys():
 		if not is_instance_valid(sub) or sub.nation == current_side:
 			revealed_subs.erase(sub)
+	update_weather()
 	start_of_turn_upkeep(current_side)
 	collect_income(current_side)
 	update_fog()
@@ -702,6 +722,8 @@ func can_change_altitude(unit, direction: int) -> bool:
 	var target = unit.altitude + direction
 	if target < 0 or target > unit.max_altitude:
 		return false
+	if unit.altitude == 0 and direction > 0 and is_grounded():
+		return false
 	if target == 0 and not can_set_down(unit):
 		return false
 	return true
@@ -717,6 +739,8 @@ func altitude_hint(unit, direction: int) -> String:
 	if not unit.is_flying():
 		return ""
 	var target = clampi(unit.altitude + direction, 0, unit.max_altitude)
+	if unit.altitude == 0 and direction > 0 and is_grounded():
+		return "Grounded by the " + weather_info()["name"].to_lower()
 	if target == 0 and not can_set_down(unit):
 		return "Cannot land here (" + ("flat land or water" if unit.is_helicopter else "airports only") + ")"
 	var name = altitude_name_for(unit, target)
@@ -1102,7 +1126,7 @@ func next_launch(carrier) -> Dictionary:
 
 
 func can_launch_now(unit) -> bool:
-	return unit.carrier_capacity > 0 and not unit.cargo.is_empty() and not unload_cells(unit).is_empty()
+	return not is_grounded() and unit.carrier_capacity > 0 and not unit.cargo.is_empty() and not unload_cells(unit).is_empty()
 
 
 func carrier_hint(unit) -> String:
@@ -1440,7 +1464,7 @@ func get_reachable_hexes(unit):
 	var start_cell = unit.hex_position
 	# A unit cannot move further than its remaining fuel allows.
 	# Aircraft burn more fuel per hex the higher they fly.
-	var movement_points = min(unit.movement, int(floor(unit.fuel / unit.fuel_per_hex())))
+	var movement_points = min(max(unit.movement - weather_move_penalty(unit), 1), int(floor(unit.fuel / unit.fuel_per_hex())))
 
 	var best_cost = { start_cell: 0 }
 	var parents = {}
@@ -1617,24 +1641,92 @@ func has_targets(unit):
 
 # Damage = weapon vs target type, scaled by the attacker's health,
 # the defender's armor and the defender's terrain.
-func calculate_damage(attacker, defender, weapon := 0, attacker_hp := -1):
+# ------------------------------------------------------------
+# HIT CHANCE AND SUB-UNITS
+# ------------------------------------------------------------
+# Every sub-unit still alive fires one shot, and each shot hits with a
+# chance that depends on range, the target's cover (terrain, digging in),
+# high ground and the weather. Each hit does a share of the unit's
+# full-strength damage. Ships fire SHIP_SALVOS salvos, fewer when damaged.
+# calculate_damage() gives the average result (used for previews and the
+# computer's planning); roll_damage() rolls the dice for a real attack.
+const BASE_HIT = 0.75            # hit chance in the open, at close range
+const RANGE_PENALTY = 0.2        # hit chance lost at a weapon's longest range
+const HIGH_GROUND_BONUS = 0.1    # firing down from hills or mountains
+const SHIP_SALVOS = 4
+const HIGH_GROUND = ["Hill", "SnowyHill", "Mountain", "SnowyPeaks"]
+var random_hits = true           # tests turn this off for repeatable results
+var combat_rng = RandomNumberGenerator.new()
 
-	var base = attacker.get_weapon_attack(weapon, defender.get_target_class())
-	var hp_now = attacker.hp if attacker_hp < 0 else attacker_hp
-	var health = float(hp_now) / float(attacker.max_hp)
-	var armor = 100.0 / (100.0 + defender.defense)
 
-	var terrain_bonus = 0
+func max_shots(unit) -> int:
+	return unit.max_strength if unit.max_strength > 0 else SHIP_SALVOS
+
+
+func shots_at(unit, at_hp: int) -> int:
+	if at_hp <= 0:
+		return 0
+	if unit.max_strength > 0:
+		return unit.strength_at(at_hp)
+	return clampi(int(ceil(float(at_hp) / float(unit.max_hp) * SHIP_SALVOS - 0.001)), 1, SHIP_SALVOS)
+
+
+# Chance that one shot hits, 5% to 95%.
+func hit_chance(attacker, defender, weapon := 0) -> float:
+	var p = BASE_HIT
+	# Cover: terrain and digging in protect ground units.
+	var cover = 0
 	if defender.category == "ground":
-		terrain_bonus = TerrainDatabase.get_defense_bonus(get_terrain_name(defender.hex_position))
+		cover = TerrainDatabase.get_defense_bonus(get_terrain_name(defender.hex_position))
+		if defender.fortified:
+			cover += get_dig_in_bonus(defender.nation)
+	p *= 1.0 - cover / 100.0
+	# Range: the farther, the harder to hit.
+	var reach = attacker.get_weapon_range(weapon)
+	var distance = hex_distance(attacker.hex_position, defender.hex_position)
+	if reach.y > 1 and distance > 1:
+		p *= 1.0 - RANGE_PENALTY * float(distance - 1) / float(max(reach.y - 1, 1))
+	# High ground.
+	if attacker.category == "ground" and not defender.is_flying() \
+			and get_terrain_name(attacker.hex_position) in HIGH_GROUND and not get_terrain_name(defender.hex_position) in HIGH_GROUND:
+		p *= 1.0 + HIGH_GROUND_BONUS
+	p *= weather_factor(attacker, weapon)
+	return clampf(p, 0.05, 0.95)
 
-	if defender.fortified and defender.category == "ground":
-		terrain_bonus += get_dig_in_bonus(defender.nation)
 
-	var damage = base * health * armor * (1.0 - terrain_bonus / 100.0) * DAMAGE_SCALE
-	damage *= combat_modifiers(attacker, defender)["mult"]
-	damage *= altitude_factor(attacker, defender, weapon)
-	return max(1, int(round(damage)))
+# Damage of one hit (in HP).
+func damage_per_hit(attacker, defender, weapon := 0) -> float:
+	var base = attacker.get_weapon_attack(weapon, defender.get_target_class())
+	var armor = 100.0 / (100.0 + defender.defense)
+	var full = base * armor * DAMAGE_SCALE
+	full *= combat_modifiers(attacker, defender)["mult"]
+	full *= altitude_factor(attacker, defender, weapon)
+	full *= veterancy_factor(attacker, defender)
+	return full / float(max_shots(attacker)) / BASE_HIT
+
+
+# Average damage of an attack.
+func calculate_damage(attacker, defender, weapon := 0, attacker_hp := -1):
+	var hp_now = attacker.hp if attacker_hp < 0 else attacker_hp
+	var expected = damage_per_hit(attacker, defender, weapon) * shots_at(attacker, hp_now) * hit_chance(attacker, defender, weapon)
+	return max(1, int(round(expected)))
+
+
+# A real attack: every sub-unit shoots. Returns damage, hits and shots.
+func roll_damage(attacker, defender, weapon := 0, attacker_hp := -1) -> Dictionary:
+	var hp_now = attacker.hp if attacker_hp < 0 else attacker_hp
+	var shots = shots_at(attacker, hp_now)
+	var p = hit_chance(attacker, defender, weapon)
+	if not random_hits:
+		return { "damage": calculate_damage(attacker, defender, weapon, hp_now), "hits": int(round(shots * p)), "shots": shots, "chance": p }
+	var hits = 0
+	for i in shots:
+		if combat_rng.randf() < p:
+			hits += 1
+	var damage = int(round(damage_per_hit(attacker, defender, weapon) * hits))
+	if hits > 0:
+		damage = max(1, damage)
+	return { "damage": damage, "hits": hits, "shots": shots, "chance": p }
 
 
 # Adjacency and spotting bonuses, on top of the base damage:
@@ -1746,7 +1838,7 @@ func begin_attack(attacker, defender):
 	for i in weapons.size():
 		var weapon = weapons[i]
 		var p = predict_attack(attacker, defender, weapon)
-		var text = attacker.get_weapon_name(weapon) + "   " + str(p["damage"]) + " dmg"
+		var text = attacker.get_weapon_name(weapon) + "   ~" + str(p["damage"]) + " dmg   " + str(shots_at(attacker, attacker.hp)) + " shots @ " + str(int(round(hit_chance(attacker, defender, weapon) * 100))) + "%"
 		var caught = splash_targets(attacker, defender, weapon).size()
 		if attacker.get_weapon_area(weapon) > 0:
 			text += "   [AREA" + (" +" + str(caught) + "]" if caught > 0 else "]")
@@ -1790,7 +1882,8 @@ func attack_unit(attacker, defender, weapon := -1):
 
 	var attacker_hp_before = attacker.hp
 	var defender_hp_before = defender.hp
-	var damage = calculate_damage(attacker, defender, weapon)
+	var roll = roll_damage(attacker, defender, weapon)
+	var damage = roll["damage"]
 	attacker.spend_weapon(weapon)
 	var audible = can_hear_cells([attacker.hex_position, defender.hex_position])
 	# A submarine that fires gives its position away for the rest of the turn.
@@ -1808,9 +1901,20 @@ func attack_unit(attacker, defender, weapon := -1):
 	var alt = altitude_factor(attacker, defender, weapon)
 	if alt < 0.999:
 		notes.append("altitude -" + str(int(round((1.0 - alt) * 100))) + "%")
+	var wf = weather_factor(attacker, weapon)
+	if wf < 0.999:
+		notes.append(weather_info()["name"].to_lower())
+	if rank_of(attacker) > 0:
+		notes.append(RANKS[rank_of(attacker)]["name"].to_lower() + " +" + str(rank_of(attacker) * 6) + "%")
+	if rank_of(defender) > 0:
+		notes.append("defender " + RANKS[rank_of(defender)]["name"].to_lower())
 	var mod_text = "" if notes.is_empty() else "  [" + ", ".join(notes) + "]"
-	print(attacker.unit_name, " attacks ", defender.unit_name, weapon_text, " for ", damage, ". HP left: ", defender.hp, mod_text)
-	hud.log_message(attacker.unit_name + weapon_text + " hits " + defender.unit_name + " for " + str(damage) + " (HP " + str(defender.hp) + ")" + mod_text, hud.nation_color(attacker.nation))
+	var shot_text = "  " + str(roll["hits"]) + "/" + str(roll["shots"]) + " hit (" + str(int(round(roll["chance"] * 100))) + "%)"
+	print(attacker.unit_name, " attacks ", defender.unit_name, weapon_text, " for ", damage, shot_text, ". HP left: ", defender.hp, mod_text)
+	if roll["hits"] == 0:
+		hud.log_message(attacker.unit_name + weapon_text + " misses " + defender.unit_name + shot_text + mod_text, hud.nation_color(attacker.nation))
+	else:
+		hud.log_message(attacker.unit_name + weapon_text + " hits " + defender.unit_name + " for " + str(damage) + shot_text + " (HP " + str(defender.hp) + ")" + mod_text, hud.nation_color(attacker.nation))
 
 	# Area weapons: the blast also hits enemy units around the target.
 	# Splash damage is half a direct hit, and splashed units cannot reply.
@@ -1829,7 +1933,8 @@ func attack_unit(attacker, defender, weapon := -1):
 	var reply = counter_weapon(defender, attacker) if not attacker.expendable else -1
 
 	if reply >= 0:
-		var counter = calculate_damage(defender, attacker, reply)
+		var counter_roll = roll_damage(defender, attacker, reply)
+		var counter = counter_roll["damage"]
 		counter_damage = counter
 		defender.spend_weapon(reply)
 		if audible:
@@ -1837,7 +1942,7 @@ func attack_unit(attacker, defender, weapon := -1):
 		attacker.take_damage(counter)
 
 		print(defender.unit_name, " counterattacks for ", counter, ". HP left: ", attacker.hp)
-		hud.log_message("  " + defender.unit_name + " returns fire (" + defender.get_weapon_name(reply) + "): " + str(counter) + " (HP " + str(attacker.hp) + ")", hud.nation_color(defender.nation))
+		hud.log_message("  " + defender.unit_name + " returns fire (" + defender.get_weapon_name(reply) + "): " + str(counter) + "  " + str(counter_roll["hits"]) + "/" + str(counter_roll["shots"]) + " hit (HP " + str(attacker.hp) + ")", hud.nation_color(defender.nation))
 
 	last_combat = {
 		"attacker": attacker, "defender": defender, "weapon": weapon, "reply_weapon": reply,
@@ -1851,10 +1956,16 @@ func attack_unit(attacker, defender, weapon := -1):
 		"attacker_hp_before": attacker_hp_before, "defender_hp_before": defender_hp_before,
 		"attacker_hp_after": attacker.hp, "defender_hp_after": defender.hp,
 		"damage": damage, "counter": counter_damage,
+		"attacker_subs": attacker.max_strength, "defender_subs": defender.max_strength,
 		"area": attacker.get_weapon_area(weapon), "splash": splash_info,
 		"modifiers": mods["notes"],
 	}
 	combat_happened.emit(last_combat)
+
+	# Experience: both sides learn from the fight; a kill is worth more.
+	if not attacker.expendable:
+		give_xp(attacker, 1 + (3 if defender.hp <= 0 else 0) + splashed.filter(func(u): return u.hp <= 0).size() * 3)
+	give_xp(defender, 1 + (3 if reply >= 0 and attacker.hp <= 0 else 0))
 
 	# Explosive drones are used up by their attack.
 	if attacker.expendable:
@@ -2017,6 +2128,8 @@ func collect_income(nation):
 		if prop.nation == nation:
 			total += prop.income
 	total = int(round(total * Nations.get_modifier(nation, "income_mult", 1.0)))
+	if is_ai(nation) and has_human_enemy(nation):
+		total = int(round(total * GameSettings.AI_INCOME[GameSettings.difficulty]))
 
 	funds[nation] = funds.get(nation, 0) + total
 	print(nation, " collects ", total, " income. Funds: ", funds[nation])
@@ -2354,3 +2467,193 @@ func play_fire_sound(unit):
 func play_sound(sound_name):
 	if sound:
 		sound.play(sound_name)
+
+
+# ------------------------------------------------------------
+# WEATHER
+# ------------------------------------------------------------
+# Weather changes at the start of every round (when the first player's
+# turn begins). The map's climate decides what can happen: temperate maps
+# get rain and storms, snowy maps snow and storms, deserts sandstorms.
+#   move      ground units move this many hexes less (ships 1 less in a storm)
+#   air_move  flying units move this many hexes less
+#   vision    everyone sees this many hexes less (minimum 1)
+#   ranged    damage factor for artillery, missiles and other ranged fire
+#   air       damage factor for attacks by flying units
+#   grounded  aircraft cannot take off or launch from carriers
+# A scenario can force one kind with "weather": "snow", or set the climate
+# with "climate": "temperate" / "snow" / "desert".
+
+const WEATHER_INFO = {
+	"clear": { "name": "Clear", "move": 0, "air_move": 0, "vision": 0, "ranged": 1.0, "air": 1.0, "grounded": false },
+	"rain": { "name": "Rain", "move": 1, "air_move": 0, "vision": 1, "ranged": 0.9, "air": 0.9, "grounded": false },
+	"snow": { "name": "Snow", "move": 2, "air_move": 1, "vision": 1, "ranged": 0.9, "air": 0.85, "grounded": false },
+	"storm": { "name": "Storm", "move": 1, "air_move": 2, "vision": 2, "ranged": 0.8, "air": 0.7, "grounded": true },
+	"sandstorm": { "name": "Sandstorm", "move": 1, "air_move": 1, "vision": 2, "ranged": 0.8, "air": 0.8, "grounded": true },
+}
+const WEATHER_CHANGES = {
+	"temperate": { "clear": { "clear": 0.65, "rain": 0.25, "storm": 0.10 }, "rain": { "clear": 0.45, "rain": 0.40, "storm": 0.15 },
+		"storm": { "clear": 0.30, "rain": 0.60, "storm": 0.10 } },
+	"snow": { "clear": { "clear": 0.55, "snow": 0.35, "storm": 0.10 }, "snow": { "clear": 0.35, "snow": 0.50, "storm": 0.15 },
+		"storm": { "clear": 0.25, "snow": 0.65, "storm": 0.10 } },
+	"desert": { "clear": { "clear": 0.82, "sandstorm": 0.18 }, "sandstorm": { "clear": 0.6, "sandstorm": 0.4 } },
+}
+
+var weather = "clear"
+var climate = "temperate"
+var weather_round = 1
+var weather_rng = RandomNumberGenerator.new()
+
+
+func weather_info() -> Dictionary:
+	return WEATHER_INFO.get(weather, WEATHER_INFO["clear"])
+
+
+func detect_climate() -> String:
+	if scenario.has("climate"):
+		return str(scenario["climate"])
+	var snow = 0
+	var desert = 0
+	var land = 0
+	for cell in tilemap.get_used_cells():
+		var t = get_terrain_name(cell)
+		if t in WATER_TERRAIN:
+			continue
+		land += 1
+		if t in ["Snowfield", "SnowyGrove", "SnowyHill", "SnowyPeaks"]:
+			snow += 1
+		elif t in ["Desert", "Wasteland"]:
+			desert += 1
+	if land > 0 and snow > land * 0.25:
+		return "snow"
+	if land > 0 and desert > land * 0.3:
+		return "desert"
+	return "temperate"
+
+
+# Start of a round: maybe change the weather.
+func update_weather():
+	if turn_number == weather_round:
+		return
+	weather_round = turn_number
+	if not GameSession.weather:
+		return
+	var before = weather
+	if scenario.has("weather"):
+		weather = str(scenario["weather"])
+	else:
+		var table = WEATHER_CHANGES.get(climate, WEATHER_CHANGES["temperate"])
+		var options = table.get(weather, table.values()[0])
+		var roll = weather_rng.randf()
+		for kind in options:
+			roll -= options[kind]
+			if roll <= 0.0:
+				weather = kind
+				break
+	if weather != before:
+		announce_weather()
+	show_weather()
+
+
+func announce_weather():
+	var info = weather_info()
+	var text = "Weather: " + info["name"]
+	var effects = weather_effects_text()
+	if effects != "":
+		text += " - " + effects
+	hud.log_message(text, Color(0.6, 0.8, 1.0))
+	print(text)
+
+
+func weather_effects_text() -> String:
+	var info = weather_info()
+	var parts = []
+	if info["move"] > 0:
+		parts.append("ground units move " + str(info["move"]) + " less")
+	if info["air_move"] > 0:
+		parts.append("aircraft move " + str(info["air_move"]) + " less")
+	if info["vision"] > 0:
+		parts.append("vision -" + str(info["vision"]))
+	if info["ranged"] < 1.0:
+		parts.append("ranged fire -" + str(int(round((1.0 - info["ranged"]) * 100))) + "%")
+	if info["grounded"]:
+		parts.append("aircraft cannot take off")
+	return ", ".join(parts)
+
+
+func show_weather():
+	if hud.has_method("set_weather"):
+		hud.set_weather(weather_info()["name"], weather_effects_text())
+	if board and board.has_method("set_weather"):
+		board.set_weather(weather)
+
+
+func weather_move_penalty(unit) -> int:
+	var info = weather_info()
+	if unit.is_flying() and unit.altitude > 0:
+		return info["air_move"]
+	if unit.category == "naval":
+		return 1 if weather == "storm" else 0
+	if unit.category == "ground":
+		return info["move"]
+	return 0
+
+
+func weather_vision_penalty(_unit) -> int:
+	return weather_info()["vision"]
+
+
+func weather_factor(attacker, weapon := 0) -> float:
+	var info = weather_info()
+	if attacker.is_airborne():
+		return info["air"]
+	if not attacker.move_and_fire or attacker.get_weapon_range(weapon).y > 1:
+		return info["ranged"]
+	return 1.0
+
+
+func is_grounded() -> bool:
+	return weather_info()["grounded"]
+
+
+# ------------------------------------------------------------
+# VETERANCY
+# ------------------------------------------------------------
+# Units earn experience: 1 point for each attack they make or survive,
+# 3 for each enemy they destroy. Each rank adds 6% to the damage they
+# deal and takes 5% off the damage they receive.
+
+const RANKS = [
+	{ "name": "Green", "xp": 0, "stars": "" },
+	{ "name": "Veteran", "xp": 4, "stars": "*" },
+	{ "name": "Elite", "xp": 9, "stars": "**" },
+	{ "name": "Ace", "xp": 16, "stars": "***" },
+]
+const RANK_ATTACK = 0.06
+const RANK_DEFENSE = 0.05
+
+
+func rank_of(unit) -> int:
+	var rank = 0
+	for i in RANKS.size():
+		if int(unit.xp) >= RANKS[i]["xp"]:
+			rank = i
+	return rank
+
+
+func veterancy_factor(attacker, defender) -> float:
+	return (1.0 + rank_of(attacker) * RANK_ATTACK) * (1.0 - rank_of(defender) * RANK_DEFENSE)
+
+
+func give_xp(unit, amount: int):
+	if not is_instance_valid(unit) or unit.hp <= 0:
+		return
+	var before = rank_of(unit)
+	unit.xp += amount
+	var after = rank_of(unit)
+	if after > before:
+		var text = unit.unit_name + " is promoted to " + RANKS[after]["name"] + "!"
+		hud.log_message(text, Color(1, 0.85, 0.3))
+		print(text)
+		if not is_ai(unit.nation):
+			play_sound("capture")

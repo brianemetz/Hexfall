@@ -592,6 +592,13 @@ put("Super Etendard", jet(**dict(wing="swept", L=0.46, span=0.3, engines=1, tail
 put("Sea Harrier FA2", jet(**dict(wing="swept", L=0.44, span=0.3, engines=1, tails=1, intake="side", chord=0.16, sweep=0.12, tip_chord=0.05, stores=3, dihedral=-8)), "air", pal="air_us_dark")
 put("F-35B (JMSDF)", jet(**dict(STEALTH, engines=1, fuse_w=0.037, stores=1)), "air", pal="air_us_dark")
 
+# Variants (tools/variants.py): the base unit's look with small changes.
+from variants import VARIANTS, deep_merge
+for vname, vbase, vyear, vextra in VARIANTS:
+    d = deep_merge({k: v for k, v in L[vbase].items() if k != "seed"}, vextra.get("look", {}))
+    d.update({k: v for k, v in paint(vname, d.get("palette"), "ground").items() if k == "seed"})
+    L[vname] = d
+
 missing = [n for n in U if n not in L]
 print("missing", missing)
 # Make sure every look is unique.

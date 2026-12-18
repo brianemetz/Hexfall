@@ -80,10 +80,11 @@ func show_main_page(note := ""):
 	load.pressed.connect(show_load_page)
 	content.add_child(load)
 
-	var menu = UIStyle.button("Main Menu")
+	var from_editor = GameSession.editor_scenario != ""
+	var menu = UIStyle.button("Back to Map Editor" if from_editor else "Main Menu")
 	menu.pressed.connect(func():
 		Engine.time_scale = 1.0
-		world.get_tree().change_scene_to_file(MAIN_MENU))
+		world.get_tree().change_scene_to_file("res://Scenes/map_editor.tscn" if from_editor else MAIN_MENU))
 	content.add_child(menu)
 
 	var quit = UIStyle.button("Quit to Desktop")

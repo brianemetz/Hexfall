@@ -131,10 +131,17 @@ static func get_buildable(nation: String, category: String) -> Array:
 	var result = []
 	for type_name in get_units().keys():
 		var data = get_units()[type_name]
-		if data["nation"] == nation and data["category"] == category:
+		if data["nation"] == nation and data["category"] == category and in_era(type_name):
 			result.append(type_name)
 	result.sort_custom(func(a, b): return get_units()[a]["cost"] < get_units()[b]["cost"])
 	return result
+
+
+# Era filter (Skirmish): with GameSession.era_year set, only units that
+# entered service by that year can be built or placed.
+static func in_era(type_name: String) -> bool:
+	var era = int(GameSession.era_year)
+	return era <= 0 or int(get_data(type_name).get("year", 0)) <= era
 
 
 static func get_cost(type_name: String) -> int:
@@ -142,22 +149,37 @@ static func get_cost(type_name: String) -> int:
 
 
 # The unit a nation fields for a role (an "icon" kind such as "armor").
-# Returns "" if the nation has no unit for that role.
+# Returns "" if the nation has no unit for that role. With an era filter it
+# picks the newest unit of that era, or the oldest one if none fits.
 static func get_unit_for_role(nation: String, role: String) -> String:
+	var first = ""
+	var best = ""
+	var oldest = ""
 	for type_name in get_units().keys():
 		var data = get_units()[type_name]
 		if data["nation"] == nation and data["icon"] == role:
-			return type_name
-	return ""
+			if first == "":
+				first = type_name
+			if oldest == "" or int(data.get("year", 0)) < int(get_units()[oldest].get("year", 0)):
+				oldest = type_name
+			if in_era(type_name) and (best == "" or int(data.get("year", 0)) > int(get_units()[best].get("year", 0))):
+				best = type_name
+	if int(GameSession.era_year) <= 0:
+		return first
+	return best if best != "" else oldest
 
 
-# Every unit a nation fields for a role, cheapest first.
+# Every unit a nation fields for a role, cheapest first (only the era's
+# units when an era filter is on and the era has any).
 static func get_units_for_role(nation: String, role: String) -> Array:
 	var result = []
 	for type_name in get_units().keys():
 		var data = get_units()[type_name]
 		if data["nation"] == nation and data["icon"] == role:
 			result.append(type_name)
+	var in_time = result.filter(func(t): return in_era(t))
+	if not in_time.is_empty():
+		result = in_time
 	result.sort_custom(func(a, b): return get_units()[a]["cost"] < get_units()[b]["cost"])
 	return result
 

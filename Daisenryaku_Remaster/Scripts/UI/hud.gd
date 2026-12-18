@@ -27,6 +27,7 @@ var side_flag: TextureRect
 var side_chip: PanelContainer
 var side_value: Label
 var funds_value: Label
+var weather_value: Label
 
 var unit_header: PanelContainer
 var unit_name_label: Label
@@ -95,6 +96,13 @@ func set_turn(turn_number: int, side: String, funds: int):
 	funds_value.text = "$ " + format_number(funds)
 
 
+func set_weather(weather_name: String, effects: String):
+	if weather_value == null:
+		return
+	weather_value.text = weather_name.to_upper()
+	weather_value.tooltip_text = weather_name + (": " + effects if effects != "" else ": no effect")
+
+
 func show_unit(unit):
 	unit_empty.visible = false
 	unit_body.visible = true
@@ -125,6 +133,7 @@ func show_unit(unit):
 		range_text = str(unit.min_range) + "-" + str(unit.max_range)
 
 	var stats = [
+		["UNITS", str(unit.get_strength()) + "/" + str(unit.max_strength) if unit.get("max_strength") != null and unit.max_strength > 0 else "1 SHIP"],
 		["DEF", str(unit.defense)],
 		["MOV", str(unit.movement)],
 		["RNG", range_text],
@@ -139,10 +148,15 @@ func show_unit(unit):
 		stats.append(["ALT" if unit.is_flying() else "DEPTH", unit.get_altitude_name()])
 	if unit.get("cargo") != null and unit.cargo_capacity() > 0:
 		stats.append(["CARGO", str(unit.cargo.size()) + "/" + str(unit.cargo_capacity())])
+	if unit.get("xp") != null:
+		var world_map = get_parent()
+		while world_map and not world_map.has_method("rank_of"):
+			world_map = world_map.get_parent()
+		if world_map:
+			var rank = world_map.rank_of(unit)
+			stats.append(["RANK", world_map.RANKS[rank]["name"].to_upper() + " " + world_map.RANKS[rank]["stars"]])
 	if unit.get("fuel") != null:
 		stats.append(["FUEL", str(unit.fuel) + "/" + str(unit.max_fuel)])
-	if unit.get("ammo") != null:
-		stats.append(["AMMO", str(unit.ammo) + "/" + str(unit.max_ammo)])
 
 	# Weapons line under the stat grid.
 	var weapon_info = unit_stats.get_parent().get_node_or_null("WeaponInfo")
@@ -325,11 +339,17 @@ func build_top_bar():
 	funds_value = make_label("$ 0", 18, TEXT)
 	row.add_child(funds_value)
 
+	row.add_child(make_separator())
+	weather_value = make_label("CLEAR", 15, Color(0.6, 0.8, 1.0))
+	weather_value.mouse_filter = Control.MOUSE_FILTER_PASS
+	weather_value.tooltip_text = "Weather"
+	row.add_child(weather_value)
+
 	var spacer = Control.new()
 	spacer.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	row.add_child(spacer)
 
-	row.add_child(make_label("WASD / Arrows / Edges: scroll    Wheel: zoom    Right-click: cancel    Enter: end turn    M: mute    Esc: menu", 12, TEXT_DIM))
+	row.add_child(make_label("WASD: scroll   Wheel: zoom   Right-click: cancel   Enter: end turn   Esc: menu", 12, TEXT_DIM))
 
 	var menu_button = Button.new()
 	menu_button.text = "MENU"

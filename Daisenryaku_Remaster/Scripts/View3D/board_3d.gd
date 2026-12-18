@@ -202,6 +202,7 @@ func create_environment():
 	var world_env = WorldEnvironment.new()
 	world_env.environment = env
 	add_child(world_env)
+	weather_env = env
 
 	var sun = DirectionalLight3D.new()
 	sun.name = "Sun"
@@ -212,6 +213,7 @@ func create_environment():
 	sun.directional_shadow_max_distance = 45.0
 	sun.shadow_blur = 1.5
 	add_child(sun)
+	weather_sun = sun
 
 
 # ------------------------------------------------------------
@@ -708,6 +710,7 @@ func _process(delta):
 	if world == null:
 		return
 	drift_clouds(delta)
+	update_weather_fx(delta)
 	sync_state()
 	sync_cursor()
 	sync_units()
@@ -935,3 +938,122 @@ func sync_properties():
 			add_child(view)
 			property_views[prop] = view
 		PropertyModels.update_view(view, prop, self)
+
+
+# ------------------------------------------------------------
+# Weather: rain, snow, storms and sandstorms. A particle box follows the
+# camera; the sun dims and the haze thickens. Storms flash with lightning.
+# ------------------------------------------------------------
+
+const WEATHER_LOOK = {
+	"clear": { "fog": 0.006, "sun": 1.1, "fog_color": Color(0.16, 0.20, 0.27) },
+	"rain": { "fog": 0.014, "sun": 0.72, "fog_color": Color(0.18, 0.21, 0.26) },
+	"snow": { "fog": 0.02, "sun": 0.8, "fog_color": Color(0.45, 0.49, 0.55) },
+	"storm": { "fog": 0.024, "sun": 0.45, "fog_color": Color(0.1, 0.12, 0.16) },
+	"sandstorm": { "fog": 0.035, "sun": 0.7, "fog_color": Color(0.46, 0.36, 0.22) },
+}
+
+var weather_env: Environment
+var weather_sun: DirectionalLight3D
+var weather_fx: CPUParticles3D
+var weather_kind = ""
+var lightning_timer = 5.0
+var lightning_left = 0.0
+
+
+func set_weather(kind: String):
+	if kind == weather_kind:
+		return
+	weather_kind = kind
+	var look = WEATHER_LOOK.get(kind, WEATHER_LOOK["clear"])
+	if weather_env:
+		weather_env.fog_density = look["fog"]
+		weather_env.fog_light_color = look["fog_color"]
+	if weather_sun:
+		weather_sun.light_energy = look["sun"]
+	if weather_fx:
+		weather_fx.queue_free()
+		weather_fx = null
+	if kind in ["rain", "storm", "snow", "sandstorm"]:
+		weather_fx = make_precipitation(kind)
+		add_child(weather_fx)
+		update_weather_fx(0.0)
+
+
+func make_precipitation(kind: String) -> CPUParticles3D:
+	var p = CPUParticles3D.new()
+	p.name = "Weather"
+	p.local_coords = false
+	p.emission_shape = CPUParticles3D.EMISSION_SHAPE_BOX
+	p.emission_box_extents = Vector3(16, 0.2, 12)
+	var mat = StandardMaterial3D.new()
+	mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	mat.cull_mode = BaseMaterial3D.CULL_DISABLED
+	var mesh
+	match kind:
+		"rain", "storm":
+			mesh = QuadMesh.new()
+			mesh.size = Vector2(0.012, 0.42)
+			mat.billboard_mode = BaseMaterial3D.BILLBOARD_FIXED_Y
+			mat.albedo_color = Color(0.7, 0.8, 0.95, 0.35)
+			p.amount = 2600 if kind == "storm" else 1500
+			p.lifetime = 0.8
+			p.direction = Vector3(0.25 if kind == "storm" else 0.08, -1, 0)
+			p.spread = 3.0
+			p.gravity = Vector3(0, -6, 0)
+			p.initial_velocity_min = 11.0
+			p.initial_velocity_max = 14.0
+		"snow":
+			mesh = QuadMesh.new()
+			mesh.size = Vector2(0.05, 0.05)
+			mat.billboard_mode = BaseMaterial3D.BILLBOARD_ENABLED
+			mat.albedo_color = Color(0.95, 0.97, 1.0, 0.8)
+			p.amount = 3000
+			p.lifetime = 5.0
+			# Spread flakes through the whole air column so they show at once.
+			p.emission_box_extents = Vector3(16, 3.0, 12)
+			p.direction = Vector3(0.1, -1, 0)
+			p.spread = 25.0
+			p.gravity = Vector3(0, -0.3, 0)
+			p.initial_velocity_min = 1.0
+			p.initial_velocity_max = 1.6
+		"sandstorm":
+			mesh = QuadMesh.new()
+			mesh.size = Vector2(0.06, 0.03)
+			mat.billboard_mode = BaseMaterial3D.BILLBOARD_ENABLED
+			mat.albedo_color = Color(0.75, 0.6, 0.38, 0.45)
+			p.amount = 1800
+			p.lifetime = 2.0
+			p.emission_box_extents = Vector3(16, 2.5, 12)
+			p.direction = Vector3(1, -0.08, 0.2)
+			p.spread = 12.0
+			p.gravity = Vector3.ZERO
+			p.initial_velocity_min = 7.0
+			p.initial_velocity_max = 10.0
+	mesh.material = mat
+	p.mesh = mesh
+	p.preprocess = p.lifetime
+	p.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	return p
+
+
+func update_weather_fx(delta: float):
+	if weather_fx and world.camera and world.camera.get("focus") != null:
+		var height = 6.0
+		if weather_kind == "sandstorm":
+			height = 1.5
+		elif weather_kind == "snow":
+			height = 3.2
+		weather_fx.global_position = to_3d(world.camera.focus, height)
+	if weather_kind == "storm" and weather_sun:
+		if lightning_left > 0.0:
+			lightning_left -= delta
+			if lightning_left <= 0.0:
+				weather_sun.light_energy = WEATHER_LOOK["storm"]["sun"]
+		else:
+			lightning_timer -= delta
+			if lightning_timer <= 0.0:
+				lightning_timer = randf_range(4.0, 10.0)
+				lightning_left = randf_range(0.06, 0.14)
+				weather_sun.light_energy = 3.2
