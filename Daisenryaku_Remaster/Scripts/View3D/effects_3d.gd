@@ -7,6 +7,7 @@ extends Node3D
 var _fire_material: StandardMaterial3D
 var _smoke_material: StandardMaterial3D
 var _tracer_material: StandardMaterial3D
+var _trail_material: StandardMaterial3D
 
 
 func _ready():
@@ -22,6 +23,11 @@ func _ready():
 	_smoke_material.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
 	_smoke_material.albedo_color = Color(0.18, 0.17, 0.16, 0.8)
 	_smoke_material.roughness = 1.0
+
+	_trail_material = StandardMaterial3D.new()
+	_trail_material.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	_trail_material.albedo_color = Color(0.86, 0.86, 0.84, 0.55)
+	_trail_material.roughness = 1.0
 
 	_tracer_material = StandardMaterial3D.new()
 	_tracer_material.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
@@ -84,6 +90,68 @@ func projectile(from: Vector3, to: Vector3, arc: float, time: float, on_hit: Cal
 	var tween = create_tween()
 	tween.tween_method(fly, 0.0, 1.0, time)
 	tween.tween_callback(arrive)
+
+
+# A missile: bright motor, white smoke trail, slight wobble.
+func missile(from: Vector3, to: Vector3, arc: float, time: float, on_hit: Callable):
+	flash_light(from, 1.5, 0.2)
+	var body = sphere(0.02, _fire_material)
+	body.position = from
+	add_child(body)
+	var state = { "last_puff": 0.0 }
+	var fly = func(t):
+		var p = from.lerp(to, t)
+		p.y += sin(t * PI) * arc
+		p += Vector3(sin(t * 23.0), cos(t * 19.0), 0) * 0.008 * (1.0 - t)
+		body.position = p
+		if t - state["last_puff"] > 0.04:
+			state["last_puff"] = t
+			trail_puff(p)
+	var arrive = func():
+		body.queue_free()
+		on_hit.call()
+	var tween = create_tween()
+	tween.tween_method(fly, 0.0, 1.0, time).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
+	tween.tween_callback(arrive)
+
+
+func trail_puff(pos: Vector3):
+	var puff = sphere(0.018, _trail_material)
+	puff.position = pos
+	add_child(puff)
+	var tween = create_tween()
+	tween.tween_property(puff, "scale", Vector3.ONE * 2.6, 0.9).set_ease(Tween.EASE_OUT)
+	tween.parallel().tween_property(puff, "position:y", pos.y + 0.06, 0.9)
+	tween.parallel().tween_property(puff.material_override, "albedo_color:a", 0.0, 0.9)
+	tween.tween_callback(puff.queue_free)
+
+
+# Dust kicked up by a moving ground vehicle.
+func dust(pos: Vector3, color := Color(0.55, 0.48, 0.36, 0.5)):
+	var m = _trail_material.duplicate()
+	m.albedo_color = color
+	var puff = sphere(0.03, m)
+	puff.position = pos + Vector3(randf_range(-0.05, 0.05), 0.02, randf_range(-0.05, 0.05))
+	add_child(puff)
+	var tween = create_tween()
+	tween.tween_property(puff, "scale", Vector3.ONE * randf_range(2.5, 3.5), 1.1).set_ease(Tween.EASE_OUT)
+	tween.parallel().tween_property(puff, "position:y", puff.position.y + 0.08, 1.1)
+	tween.parallel().tween_property(puff.material_override, "albedo_color:a", 0.0, 1.1)
+	tween.tween_callback(puff.queue_free)
+
+
+func chimney_smoke(pos: Vector3):
+	var m = _trail_material.duplicate()
+	m.albedo_color = Color(0.5, 0.5, 0.5, 0.45)
+	var puff = sphere(0.025, m)
+	puff.position = pos
+	add_child(puff)
+	var drift = Vector3(randf_range(0.15, 0.3), randf_range(0.35, 0.5), randf_range(-0.05, 0.1))
+	var tween = create_tween()
+	tween.tween_property(puff, "position", pos + drift, 3.0)
+	tween.parallel().tween_property(puff, "scale", Vector3.ONE * 4.0, 3.0)
+	tween.parallel().tween_property(puff.material_override, "albedo_color:a", 0.0, 3.0)
+	tween.tween_callback(puff.queue_free)
 
 
 func explosion(pos: Vector3, big := false):

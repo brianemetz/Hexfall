@@ -9,6 +9,7 @@ extends RefCounted
 # 0.5 units long.
 
 const Kit = preload("res://Scripts/View3D/mesh_kit.gd")
+const Vehicles = preload("res://Scripts/View3D/vehicle_builder.gd")
 const HP_SHADER = preload("res://Scripts/View3D/hp_bar.gdshader")
 
 const OLIVE = Color(0.33, 0.36, 0.24)
@@ -39,7 +40,7 @@ static func create_view(unit) -> Node3D:
 
 	var model = make_model(unit, role)
 	model.name = "Body"
-	model.scale = Vector3.ONE * 1.35
+	model.scale *= 1.35
 	model_holder.add_child(model)
 
 	var team = MeshInstance3D.new()
@@ -86,12 +87,26 @@ static func create_view(unit) -> Node3D:
 		stem.position.y = HOVER[role] / 2.0
 		view.add_child(stem)
 
+	# Rotor blur discs and ship wakes.
+	if role == "rotary":
+		for rotor_name in ["Rotor", "Rotor2"]:
+			var rotor_node = model.get_node_or_null(rotor_name)
+			if rotor_node:
+				rotor_node.add_child(make_rotor_disc(0.27))
+	if role == "naval":
+		var wake = make_wake()
+		wake.name = "Wake"
+		model_holder.add_child(wake)
+
 	var sandbags = make_sandbags()
 	sandbags.name = "DugIn"
 	view.add_child(sandbags)
 
 	view.set_meta("last_hp", unit.hp)
-	view.set_meta("last_ammo", unit.ammo)
+	var shots = unit.ammo
+	for x in unit.extra_ammo:
+		shots += int(x)
+	view.set_meta("last_ammo", shots)
 	view.set_meta("last_pos", unit.position)
 	view.set_meta("facing", 0.0)
 	view.set_meta("initialized", false)
@@ -115,6 +130,12 @@ static func update_view(view: Node3D, unit, board):
 	# Face the direction of travel.
 	var last = view.get_meta("last_pos")
 	var moved = unit.position - last
+	if moved.length() > 0.3 and not HOVER.has(role) and role != "naval" and view.visible and board.effects != null:
+		var now = Time.get_ticks_msec()
+		if now - int(view.get_meta("dust_at", 0)) > 70:
+			view.set_meta("dust_at", now)
+			var back = Vector3(moved.x, 0, moved.y).normalized() * -0.2
+			board.effects.dust(view.position + back, Color(0.55, 0.49, 0.38, 0.45) if role != "infantry" else Color(0.55, 0.49, 0.38, 0.2))
 	if moved.length() > 0.5:
 		view.set_meta("facing", atan2(-moved.x, -moved.y))
 	view.set_meta("last_pos", unit.position)
@@ -130,12 +151,27 @@ static func update_view(view: Node3D, unit, board):
 		var rotor = model_holder.get_node_or_null("Body/Rotor")
 		if rotor:
 			rotor.rotation.y += 0.6
+		var rotor2 = model_holder.get_node_or_null("Body/Rotor2")
+		if rotor2:
+			rotor2.rotation.y -= 0.6
+		var tail_rotor = model_holder.get_node_or_null("Body/TailRotor")
+		if tail_rotor:
+			tail_rotor.rotation.x += 0.9
 	elif role == "naval":
 		model_holder.rotation.z = sin(t * 1.3 + view.position.x) * 0.03
 		model_holder.position.y = sin(t * 1.7 + view.position.z) * 0.012
+		var wake = model_holder.get_node_or_null("Wake")
+		if wake:
+			var speed = clamp(moved.length() / 3.0, 0.0, 1.0)
+			wake.set_meta("strength", lerp(float(wake.get_meta("strength", 0.3)), 0.3 + speed * 0.7, 0.1))
+			wake.material_override.set_shader_parameter("strength", wake.get_meta("strength"))
+			wake.material_override.set_shader_parameter("time", t)
 	var radar = model_holder.get_node_or_null("Body/Radar")
+	if radar == null:
+		radar = model_holder.get_node_or_null("Body/Turret/Radar")
 	if radar:
 		radar.rotation.y += 0.05
+	aim_turret(view, model_holder)
 
 	view.visible = unit.visible
 
@@ -143,11 +179,10 @@ static func update_view(view: Node3D, unit, board):
 	var body = model_holder.get_node("Body")
 	var done = unit.is_done() if unit.has_method("is_done") else false
 	var shade = Color(0.5, 0.5, 0.5) if done else Color.WHITE
-	for child in body.get_children():
-		if child is MeshInstance3D and child.material_override is StandardMaterial3D:
-			child.material_override.albedo_color = shade
-	if body is MeshInstance3D and body.material_override is StandardMaterial3D:
-		body.material_override.albedo_color = shade
+	if view.get_meta("shade", Color.WHITE) != shade:
+		view.set_meta("shade", shade)
+		for material in body_materials(view, body):
+			material.albedo_color = shade
 
 	var team = view.get_node("Team")
 	var pulse = 1.0
@@ -168,6 +203,38 @@ static func update_view(view: Node3D, unit, board):
 	hp.material_override.set_shader_parameter("fill_color", bar_color)
 
 	view.get_node("DugIn").visible = unit.fortified
+
+
+# All StandardMaterial3D overrides in the model (cached), for dimming
+# units that have finished their turn.
+static func body_materials(view: Node3D, body: Node) -> Array:
+	if view.has_meta("materials"):
+		return view.get_meta("materials")
+	var list = []
+	var stack = [body]
+	while not stack.is_empty():
+		var node = stack.pop_back()
+		if node is MeshInstance3D and node.material_override is StandardMaterial3D and node.name != "Blur":
+			list.append(node.material_override)
+		for child in node.get_children():
+			stack.append(child)
+	view.set_meta("materials", list)
+	return list
+
+
+# Turn the turret toward the last target (set by Board3D when the unit
+# fires), then slowly back to the front.
+static func aim_turret(view: Node3D, model_holder: Node3D):
+	var turret = model_holder.get_node_or_null("Body/Turret")
+	if turret == null:
+		return
+	var want = 0.0
+	if view.has_meta("aim_until") and Time.get_ticks_msec() < int(view.get_meta("aim_until")):
+		var target: Vector3 = view.get_meta("aim_at")
+		var local = target - view.global_position
+		var world_angle = atan2(-local.x, -local.z)
+		want = wrapf(world_angle - model_holder.rotation.y, -PI, PI)
+	turret.rotation.y = lerp_angle(turret.rotation.y, want, 0.12)
 
 
 static func initial_facing(unit, board) -> float:
@@ -198,6 +265,11 @@ static func make_model(unit, role: String) -> Node3D:
 	var imported = load_imported_model(unit.unit_name, unit.nation, role)
 	if imported != null:
 		return imported
+
+	# Detailed per-unit model (Data/unit_looks.json).
+	var detailed = Vehicles.build(unit.unit_name, Nations.get_color(unit.nation))
+	if detailed != null:
+		return detailed
 
 	var key = role + "|" + unit.nation
 	var root = Node3D.new()
@@ -436,6 +508,63 @@ static func build_role_mesh(role: String, nation_color: Color) -> Mesh:
 		_:
 			Kit.box(st, I, Vector3(0, 0.08, 0), Vector3(0.3, 0.16, 0.4), camo(OLIVE, nation_color))
 	return st.commit()
+
+
+static func make_rotor_disc(radius: float) -> MeshInstance3D:
+	var disc = MeshInstance3D.new()
+	disc.name = "Blur"
+	var mesh = CylinderMesh.new()
+	mesh.top_radius = radius
+	mesh.bottom_radius = radius
+	mesh.height = 0.002
+	mesh.radial_segments = 32
+	mesh.rings = 1
+	disc.mesh = mesh
+	var m = StandardMaterial3D.new()
+	m.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	m.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	m.albedo_color = Color(0.1, 0.1, 0.1, 0.18)
+	m.cull_mode = BaseMaterial3D.CULL_DISABLED
+	disc.material_override = m
+	disc.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	return disc
+
+
+const WAKE_SHADER = """
+shader_type spatial;
+render_mode unshaded, blend_mix, cull_disabled, depth_draw_never;
+uniform float strength = 0.4;
+uniform float time = 0.0;
+void fragment() {
+	// UV.y: 0 at the stern, 1 far behind. UV.x across.
+	float along = UV.y;
+	float across = abs(UV.x - 0.5) * 2.0;
+	float spread = 0.25 + along * 0.75;
+	float edge = smoothstep(spread, spread - 0.25, across) * smoothstep(spread - 0.6, spread - 0.25, across);
+	float center = smoothstep(0.35, 0.0, across) * (1.0 - along);
+	float ripple = 0.6 + 0.4 * sin(along * 40.0 - time * 6.0 + across * 8.0);
+	float a = (edge * 0.8 + center * 0.6) * (1.0 - along) * ripple * strength;
+	ALBEDO = vec3(0.95, 0.97, 1.0);
+	ALPHA = clamp(a, 0.0, 0.85);
+}
+"""
+static var _wake_shader: Shader
+
+
+static func make_wake() -> MeshInstance3D:
+	if _wake_shader == null:
+		_wake_shader = Shader.new()
+		_wake_shader.code = WAKE_SHADER
+	var wake = MeshInstance3D.new()
+	var quad = PlaneMesh.new()
+	quad.size = Vector2(0.4, 0.7)
+	wake.mesh = quad
+	wake.position = Vector3(0, 0.01, 0.55)
+	var m = ShaderMaterial.new()
+	m.shader = _wake_shader
+	wake.material_override = m
+	wake.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	return wake
 
 
 static func make_sandbags() -> MeshInstance3D:

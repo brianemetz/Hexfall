@@ -2,7 +2,8 @@
 
 The unit card shows a picture of the selected unit. Drop an image in this folder named
 exactly like the unit and the game uses it automatically (after Godot imports it).
-Until then it shows a generic silhouette from `Generic/`.
+Until then it shows a render of the unit's own 3D model from `Rendered/` (made by the game's
+model builder), or a generic silhouette from `Generic/`.
 
 * Formats: `.png`, `.jpg`, `.jpeg`, `.webp` or `.svg`.
 * Size: anything works. About 480 x 208 (wide, 2.3 : 1) fills the frame best; side-on photos look best.

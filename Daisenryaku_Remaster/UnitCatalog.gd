@@ -85,7 +85,8 @@ static func get_texture_path(type_name: String) -> String:
 
 # Picture for the unit card. Looks for a real image first:
 #   res://Assets/Portraits/<unit name>.png (.jpg / .jpeg / .webp / .svg)
-# and falls back to a generic silhouette for the unit's class or role.
+# then a render of the unit's 3D model (Assets/Portraits/Rendered), and
+# falls back to a generic silhouette for the unit's class or role.
 const GENERIC_BY_CLASS = {
 	"older tank": "armor_old", "light tank": "armor_light", "wheeled tank destroyer": "armor_light",
 	"armored personnel carrier": "apc", "rocket artillery": "mlrs", "long-range SAM": "sam",
@@ -107,6 +108,11 @@ static func get_portrait(type_name: String) -> Texture2D:
 		if ResourceLoader.exists(stem + ext):
 			texture = load(stem + ext)
 			break
+	# A render of the unit's own 3D model (Assets/Portraits/Rendered).
+	if texture == null:
+		var rendered = "res://Assets/Portraits/Rendered/" + portrait_file_name(type_name) + ".png"
+		if ResourceLoader.exists(rendered):
+			texture = load(rendered)
 	if texture == null and has_type(type_name):
 		var data = get_data(type_name)
 		var generic = GENERIC_BY_CLASS.get(data.get("class", ""), data["icon"])

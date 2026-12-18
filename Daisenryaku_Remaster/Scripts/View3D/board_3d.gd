@@ -102,6 +102,7 @@ func setup(world_map):
 	build_terrain()
 	build_water()
 	build_cursor()
+	build_cloud_shadows()
 
 
 # ------------------------------------------------------------
@@ -507,9 +508,10 @@ func build_cursor():
 # Every frame: mirror the 2D game state
 # ------------------------------------------------------------
 
-func _process(_delta):
+func _process(delta):
 	if world == null:
 		return
+	drift_clouds(delta)
 	sync_state()
 	sync_cursor()
 	sync_units()
@@ -580,11 +582,12 @@ func detect_combat():
 		if not is_instance_valid(unit) or not unit.is_in_group("units"):
 			hit_points.append(view.global_position + Vector3(0, 0.15 + view.get_node("Model").position.y, 0))
 			continue
-		if unit.ammo < view.get_meta("last_ammo"):
+		var shots = shots_left(unit)
+		if shots < view.get_meta("last_ammo"):
 			shooters.append(unit)
 		if unit.hp < view.get_meta("last_hp"):
 			hit_points.append(view.global_position + Vector3(0, 0.15 + view.get_node("Model").position.y, 0))
-		view.set_meta("last_ammo", unit.ammo)
+		view.set_meta("last_ammo", shots)
 		view.set_meta("last_hp", unit.hp)
 
 	for shooter in shooters:
@@ -601,14 +604,99 @@ func detect_combat():
 			effects.muzzle_flash(from)
 			continue
 		var dir = target - from
-		view.set_meta("facing", atan2(-dir.x, -dir.z))
+		# Units with a turret swing it toward the target; others turn.
+		if view.get_node_or_null("Model/Body/Turret") != null:
+			view.set_meta("aim_at", target)
+			view.set_meta("aim_until", Time.get_ticks_msec() + 2500)
+		else:
+			view.set_meta("facing", atan2(-dir.x, -dir.z))
 		var role = view.get_meta("role")
+		var weapon_name = ""
+		if world.last_combat.get("attacker") == shooter:
+			weapon_name = str(world.last_combat.get("weapon_name", ""))
+		elif world.last_combat.get("defender") == shooter:
+			weapon_name = str(world.last_combat.get("reply_name", ""))
+		var missile = is_missile_name(weapon_name)
 		var arc = 0.0
 		if role == "artillery" or (shooter.min_range > 1):
 			arc = 0.6 + best * 0.15
-		var fly_time = 0.18 + best * 0.06 + arc * 0.4
+		elif missile:
+			arc = 0.08 + best * 0.03
+		var fly_time = 0.18 + best * 0.06 + arc * 0.4 + (0.25 if missile else 0.0)
 		var hit_at = target
-		effects.projectile(from, target, arc, fly_time, func(): effects.explosion(hit_at))
+		if missile:
+			effects.missile(from, target, arc, fly_time, func(): effects.explosion(hit_at, true))
+		else:
+			effects.projectile(from, target, arc, fly_time, func(): effects.explosion(hit_at))
+
+
+static func shots_left(unit) -> int:
+	var total = unit.ammo
+	for x in unit.extra_ammo:
+		total += int(x)
+	return total
+
+
+static func is_missile_name(weapon_name: String) -> bool:
+	var lower = weapon_name.to_lower()
+	for word in ["missile", "sam", "atgm", "rocket", "javelin", "hellfire", "spike", "kornet", "stinger", "igla", "aam",
+			"amraam", "sidewinder", "maverick", "harpoon", "tomahawk", "launcher", "r-7", "kh-", "ataka", "vikhr", "brimstone",
+			"meteor", "mica", "pl-", "manpads", "anti-ship", "cruise", "rpg", "tow", "torpedo"]:
+		if lower.contains(word):
+			return true
+	return false
+
+
+# ------------------------------------------------------------
+# Cloud shadows: invisible clouds that only cast shadows, drifting
+# slowly across the map.
+# ------------------------------------------------------------
+
+var clouds: Node3D
+var cloud_span = Vector2.ZERO
+
+
+func build_cloud_shadows():
+	clouds = Node3D.new()
+	clouds.name = "CloudShadows"
+	add_child(clouds)
+	var size = Vector2(used_rect.size) * Vector2(1.0, 0.75)
+	cloud_span = size + Vector2(12, 12)
+	var origin = Vector2(used_rect.position) * Vector2(1.0, 0.75)
+	var cloud_rng = RandomNumberGenerator.new()
+	cloud_rng.seed = 77
+	var count = int(clamp(size.x * size.y / 110.0, 2, 7))
+	var material = StandardMaterial3D.new()
+	for i in count:
+		var cloud = Node3D.new()
+		cloud.position = Vector3(origin.x - 6 + cloud_rng.randf() * cloud_span.x, 6.0 + cloud_rng.randf() * 1.5, origin.y - 6 + cloud_rng.randf() * cloud_span.y)
+		for k in cloud_rng.randi_range(3, 5):
+			var puff = MeshInstance3D.new()
+			var sphere_mesh = SphereMesh.new()
+			var r = cloud_rng.randf_range(0.45, 0.95)
+			sphere_mesh.radius = r
+			sphere_mesh.height = r * 0.9
+			sphere_mesh.radial_segments = 10
+			sphere_mesh.rings = 5
+			puff.mesh = sphere_mesh
+			puff.material_override = material
+			puff.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_SHADOWS_ONLY
+			puff.position = Vector3(cloud_rng.randf_range(-1.1, 1.1), cloud_rng.randf_range(-0.2, 0.2), cloud_rng.randf_range(-0.6, 0.6))
+			cloud.add_child(puff)
+		clouds.add_child(cloud)
+
+
+func drift_clouds(delta: float):
+	if clouds == null:
+		return
+	var min_x = float(used_rect.position.x) - 6.0
+	for cloud in clouds.get_children():
+		cloud.position.x += delta * 0.25
+		cloud.position.z += delta * 0.06
+		if cloud.position.x > min_x + cloud_span.x:
+			cloud.position.x -= cloud_span.x
+		if cloud.position.z > float(used_rect.position.y) * 0.75 - 6.0 + cloud_span.y:
+			cloud.position.z -= cloud_span.y
 
 
 # Point above a unit's model (for the command menu).

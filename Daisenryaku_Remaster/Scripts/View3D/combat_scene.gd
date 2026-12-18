@@ -284,7 +284,7 @@ func place_formation(unit_name: String, nation: String, role: String, count: int
 		holder.position = Vector3(slot.x * sign, (0.5 + air * 0.35 + 0.07 * i) if air > 0 else 0.0, slot.y)
 		# Models face -Z; turn them to face the other side.
 		holder.rotation.y = -PI / 2.0 if left_side else PI / 2.0
-		model.scale = Vector3.ONE * (1.45 if role != "infantry" else 1.8)
+		model.scale *= (1.8 if role != "infantry" else 1.7)
 		holder.add_child(model)
 		stage.add_child(holder)
 		models.append(holder)
@@ -361,9 +361,7 @@ func volley(shooters: Array, targets: Array, left_side: bool, role: String, weap
 	if shooters.is_empty() or targets.is_empty() or _skip:
 		return
 	var lower = weapon_name.to_lower()
-	var missile = lower.contains("missile") or lower.contains("sam") or lower.contains("atgm") or lower.contains("rocket") \
-		or lower.contains("javelin") or lower.contains("hellfire") or lower.contains("spike") or lower.contains("kornet") \
-		or lower.contains("stinger") or lower.contains("igla") or lower.contains("aam")
+	var missile = BOARD_SCRIPT.is_missile_name(weapon_name)
 	var arc = 1.4 if role in ["artillery"] else (0.5 if role in ["mlrs"] or lower.contains("rocket") else (0.15 if missile else 0.0))
 	var flight = 0.7 if arc > 1.0 else (0.45 if missile else 0.22)
 	for i in shooters.size():
@@ -374,8 +372,11 @@ func volley(shooters: Array, targets: Array, left_side: bool, role: String, weap
 		var from = gun_point(shooter, left_side)
 		var to = hit_point(target) + Vector3(randf_range(-0.1, 0.1), randf_range(-0.05, 0.1), randf_range(-0.15, 0.15))
 		recoil(shooter, left_side)
-		var boom = func(): effects.explosion(to, false)
-		effects.projectile(from, to, arc, flight, boom)
+		var boom = func(): effects.explosion(to, missile)
+		if missile:
+			effects.missile(from, to, arc, flight, boom)
+		else:
+			effects.projectile(from, to, arc, flight, boom)
 		if i < 2:
 			SoundHook.fire(self, role)
 		await pause(0.12)
