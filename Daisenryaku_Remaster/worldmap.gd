@@ -64,6 +64,7 @@ var command_menu
 #   "move"   choosing where to move
 #   "attack" choosing what to attack
 var mode = "idle"
+var face_before = null      # facing to restore if a FACE order is cancelled
 var production_menu: PopupMenu
 var weapon_menu: PopupMenu
 var last_combat = {}
@@ -260,6 +261,8 @@ func load_scenario_cargo(unit, cargo: Array):
 				if unit.carrier_capacity > 0 and (d.get("carrier_ops", false) or d.get("icon", "") == "rotary") and not d.has("transport"):
 					type_name = t
 				elif unit.transport_capacity > 0 and d.get("can_capture", false):
+					type_name = t
+				elif is_sealift(unit) and d.get("category", "") == "ground" and type_name == "":
 					type_name = t
 			if type_name == "":
 				continue
@@ -494,13 +497,19 @@ func _unhandled_input(event):
 		elif event.button_index == MOUSE_BUTTON_RIGHT:
 			# Right-click steps back: target choice -> menu -> nothing.
 			var selected_unit = get_selected_unit()
-			if selected_unit and (mode == "move" or mode == "attack" or mode == "unload"):
+			if selected_unit and mode == "face":
+				cancel_facing(selected_unit)
+				open_command_menu(selected_unit)
+			elif selected_unit and (mode == "move" or mode == "attack" or mode == "unload"):
 				open_command_menu(selected_unit)
 			else:
 				deselect_all_units()
 
 	elif event is InputEventMouseMotion:
-		update_hover(get_mouse_cell())
+		var hover_cell = get_mouse_cell()
+		update_hover(hover_cell)
+		if mode == "face" and hover_cell != null and get_selected_unit():
+			aim_facing(get_selected_unit(), hover_cell)
 
 	elif event is InputEventKey and event.pressed and not event.echo:
 
@@ -535,6 +544,13 @@ func handle_cell_click(cell):
 		return
 
 	match mode:
+		"face":
+			aim_facing(selected_unit, cell)
+			face_before = null
+			play_sound("click")
+			open_command_menu(selected_unit)
+			return
+
 		"move":
 			if cell != selected_unit.hex_position and selected_unit.reachable_cells.has(cell):
 				move_unit_to_cell(selected_unit, cell)
@@ -610,8 +626,8 @@ func get_commands(unit):
 			"hint": "Attack an enemy in range (1 AP, once per turn)" },
 		{ "id": "capture", "label": "CAPTURE", "enabled": can_capture_now(unit),
 			"hint": "Infantry only: take this property (1 AP per turn of progress)" },
-		{ "id": "load", "label": "BOARD", "enabled": can_board_now(unit), "hidden": not unit.can_capture,
-			"hint": "Board a landed transport helicopter next to this unit (1 AP)" },
+		{ "id": "load", "label": "BOARD", "enabled": can_board_now(unit), "hidden": unit.category != "ground",
+			"hint": "Board a landed transport helicopter (infantry) or a landing ship in the shallows or a port (any ground unit) next to this unit (1 AP)" },
 		{ "id": "unload", "label": "UNLOAD", "enabled": can_unload_now(unit), "hidden": unit.transport_capacity <= 0,
 			"hint": cargo_hint(unit) },
 		{ "id": "climb", "label": "TAKE OFF" if unit.is_flying() and unit.altitude == 0 else "CLIMB", "enabled": can_change_altitude(unit, 1), "hidden": not unit.is_flying(),
@@ -624,8 +640,10 @@ func get_commands(unit):
 			"hint": carrier_hint(unit) },
 		{ "id": "submerge", "label": "SURFACE" if unit.submerged else "DIVE", "enabled": can_toggle_dive(unit), "hidden": not unit.is_submarine,
 			"hint": "Surface: hit like a ship, seen by everyone. Dive: only anti-submarine weapons can hit it and enemies need sonar close by to find it" },
-		{ "id": "dig_in", "label": "DIG IN", "enabled": unit.category == "ground" and unit.action_points > 0,
+		{ "id": "dig_in", "label": "DIG IN", "enabled": unit.category == "ground" and unit.action_points > 0 and not is_water_cell(unit.hex_position),
 			"hint": "+" + str(get_dig_in_bonus(unit.nation)) + "% defense until your next turn (ends this unit's turn)" },
+		{ "id": "face", "label": "FACE", "enabled": not unit.is_done(),
+			"hint": "Turn the unit to face a direction (free). Point with the mouse and click" },
 		{ "id": "wait", "label": "WAIT", "enabled": unit.action_points > 0,
 			"hint": "End this unit's turn" },
 	]
@@ -673,6 +691,12 @@ func _on_command_chosen(command_id):
 			unit.finish_turn()
 			hud.log_message(unit.unit_name + " digs in", hud.nation_color(unit.nation))
 			after_action(unit)
+		"face":
+			mode = "face"
+			command_menu.close()
+			highlights.clear()
+			face_before = unit.get_meta("facing") if unit.has_meta("facing") else null
+			hud.log_message("Point to choose a facing, click to confirm (right-click to cancel)", hud.TEXT_DIM)
 		"wait":
 			unit.finish_turn()
 			after_action(unit)
@@ -689,6 +713,38 @@ func after_action(unit):
 		open_command_menu(unit)
 	else:
 		deselect_all_units()
+
+
+# ------------------------------------------------------------
+# FACING
+# ------------------------------------------------------------
+# A unit's facing is stored as metadata on the Unit: "facing" is the
+# heading in the 3D view's convention (radians, 0 = up the map, toward -y),
+# snapped to the six hex directions. "facing_serial" goes up on every
+# order so the 3D view knows to turn the model, even to the same angle.
+
+func aim_facing(unit, cell):
+	var dir = tilemap.map_to_local(cell) - unit.position
+	if dir.length() < 1.0:
+		return
+	set_unit_facing(unit, atan2(-dir.x, -dir.y))
+
+
+func set_unit_facing(unit, angle):
+	# Pointy-top hexes: neighbours lie at 30 + 60k degrees in this convention.
+	var step = PI / 3.0
+	var snapped = round((angle - PI / 6.0) / step) * step + PI / 6.0
+	unit.set_meta("facing", wrapf(snapped, -PI, PI))
+	unit.set_meta("facing_serial", int(unit.get_meta("facing_serial", 0)) + 1)
+
+
+func cancel_facing(unit):
+	if face_before != null:
+		set_unit_facing(unit, face_before)
+	elif unit.has_meta("facing"):
+		unit.remove_meta("facing")
+		unit.set_meta("facing_serial", int(unit.get_meta("facing_serial", 0)) + 1)
+	face_before = null
 
 
 # ------------------------------------------------------------
@@ -1020,14 +1076,38 @@ func run_supply(nation):
 func transports_near(unit) -> Array:
 	var result = []
 	for other in get_units():
-		if other.nation == unit.nation and other.transport_capacity > other.cargo.size() and other.is_landed() \
-				and hex_distance(other.hex_position, unit.hex_position) == 1:
+		if other.nation != unit.nation or other.transport_capacity <= other.cargo.size() \
+				or hex_distance(other.hex_position, unit.hex_position) != 1:
+			continue
+		if is_sealift(other):
+			# Landing ships take any ground unit, from the shallows or a port.
+			if unit.category == "ground" and at_landing_spot(other):
+				result.append(other)
+		elif other.is_landed() and unit.can_capture:
 			result.append(other)
 	return result
 
 
 func can_board_now(unit) -> bool:
-	return unit.can_capture and unit.action_points > 0 and not transports_near(unit).is_empty()
+	return unit.category == "ground" and unit.action_points > 0 and not transports_near(unit).is_empty()
+
+
+# ------------------------------------------------------------
+# LANDING SHIPS
+# ------------------------------------------------------------
+# A landing ship is a naval transport ("transport" slots on a ship). It
+# loads ground units of any kind standing next to it and sets them down
+# on any hex next to it they can enter, but only while it sits in
+# Shallows or a Port. Ground units can also wade through Shallows on
+# their own, slowly (see TerrainDatabase) and with no cover.
+const LANDING_TERRAIN = ["Shallows", "Port"]
+
+func is_sealift(unit) -> bool:
+	return unit.category == "naval" and unit.transport_capacity > 0
+
+
+func at_landing_spot(unit) -> bool:
+	return get_terrain_name(unit.hex_position) in LANDING_TERRAIN
 
 
 func board_transport(unit):
@@ -1047,18 +1127,26 @@ func board_transport(unit):
 
 func unload_cells(transport) -> Array:
 	var cells = []
+	var move_type = "foot"
+	if is_sealift(transport) and not transport.cargo.is_empty():
+		var t = str(transport.cargo[0].get("type", ""))
+		move_type = str(UnitCatalog.get_data(t).get("move_type", "tracked")) if UnitCatalog.has_type(t) else "tracked"
 	for cell in get_neighbors(transport.hex_position):
 		if tilemap.get_cell_source_id(cell) == -1 or get_unit_at(cell) != null:
 			continue
 		# Carriers launch aircraft into any free hex; troops need ground.
-		if transport.carrier_capacity <= 0 and get_terrain_cost(cell, "foot") >= TerrainDatabase.IMPASSABLE:
+		if transport.carrier_capacity <= 0 and get_terrain_cost(cell, move_type) >= TerrainDatabase.IMPASSABLE:
 			continue
 		cells.append(cell)
 	return cells
 
 
 func can_unload_now(unit) -> bool:
-	return unit.transport_capacity > 0 and not unit.cargo.is_empty() and unit.is_landed() and not unload_cells(unit).is_empty()
+	if unit.transport_capacity <= 0 or unit.cargo.is_empty():
+		return false
+	if is_sealift(unit):
+		return at_landing_spot(unit) and not unload_cells(unit).is_empty()
+	return unit.is_landed() and not unload_cells(unit).is_empty()
 
 
 func cargo_hint(unit) -> String:
@@ -1068,6 +1156,8 @@ func cargo_hint(unit) -> String:
 	var text = "Carrying " + str(unit.cargo.size()) + "/" + str(unit.transport_capacity)
 	if not names.is_empty():
 		text += ": " + ", ".join(names)
+	if is_sealift(unit):
+		return text + ". Move into shallows or a port, then unload onto the shore next to the ship"
 	return text + ". Land, then unload next to the helicopter"
 
 
@@ -1080,7 +1170,7 @@ func begin_unload(unit):
 	if unit.carrier_capacity > 0:
 		hud.log_message("Choose where to launch " + str(next_launch(unit).get("type", "the aircraft")) + " (right-click to cancel)", hud.TEXT_DIM)
 	else:
-		hud.log_message("Choose where to set the troops down (right-click to cancel)", hud.TEXT_DIM)
+		hud.log_message("Choose where to set " + str(unit.cargo[0].get("type", "the troops")) + " down (right-click to cancel)", hud.TEXT_DIM)
 
 
 func unload_to(transport, cell) -> Object:
@@ -1458,6 +1548,10 @@ func move_unit_to_cell(unit, target_cell):
 			break
 	path = path.slice(0, stop_index + 1)
 	var final_cell = path[path.size() - 1]
+	# The unit ends facing the way it drove in; FACE can turn it after.
+	if path.size() > 1:
+		var last_step = tilemap.map_to_local(path[path.size() - 1]) - tilemap.map_to_local(path[path.size() - 2])
+		set_unit_facing(unit, atan2(-last_step.x, -last_step.y))
 
 	unit.fuel = max(unit.fuel - int(ceil(unit.reachable_cells.get(final_cell, 0) * unit.fuel_per_hex())), 0)
 	unit.hex_position = final_cell
@@ -2291,6 +2385,13 @@ func create_properties():
 			properties[cell].nation = nations[int(entry["slot"])]
 			properties[cell].queue_redraw()
 
+	# Real-geography maps name their towns.
+	for entry in scenario.get("properties", []) + scenario.get("place_names", []):
+		var cell = ScenarioLoader.cell_from(entry["cell"])
+		if entry.has("name") and properties.has(cell):
+			properties[cell].place_name = str(entry["name"])
+			properties[cell].queue_redraw()
+
 
 func count_properties(nation, type_name = ""):
 	var count = 0
@@ -2680,6 +2781,8 @@ const WEATHER_CHANGES = {
 var weather = "clear"
 var climate = "temperate"
 var weather_round = 1
+var weather_since = 0         # round the current weather began
+const WEATHER_MIN_ROUNDS = 3  # weather holds at least this many rounds before it can change
 var weather_rng = RandomNumberGenerator.new()
 
 
@@ -2720,15 +2823,18 @@ func update_weather():
 	if scenario.has("weather"):
 		weather = str(scenario["weather"])
 	else:
-		var table = WEATHER_CHANGES.get(climate, WEATHER_CHANGES["temperate"])
-		var options = table.get(weather, table.values()[0])
-		var roll = weather_rng.randf()
-		for kind in options:
-			roll -= options[kind]
-			if roll <= 0.0:
-				weather = kind
-				break
+		# Weather settles in for a few rounds before it can change.
+		if turn_number - weather_since >= WEATHER_MIN_ROUNDS:
+			var table = WEATHER_CHANGES.get(climate, WEATHER_CHANGES["temperate"])
+			var options = table.get(weather, table.values()[0])
+			var roll = weather_rng.randf()
+			for kind in options:
+				roll -= options[kind]
+				if roll <= 0.0:
+					weather = kind
+					break
 	if weather != before:
+		weather_since = turn_number
 		announce_weather()
 	show_weather()
 

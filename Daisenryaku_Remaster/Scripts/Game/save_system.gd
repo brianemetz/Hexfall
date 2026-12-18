@@ -45,6 +45,7 @@ static func save_game(world, save_name := "") -> String:
 		"era_year": GameSession.era_year,
 		"weather_on": GameSession.weather,
 		"weather": world.weather,
+		"weather_since": world.weather_since,
 		"fired_events": world.fired_events.keys(),
 		"turn_number": world.turn_number,
 		"current_side": world.current_side,
@@ -126,6 +127,7 @@ static func apply_to_world(world, path: String) -> bool:
 	world.eliminated = data.get("eliminated", [])
 	world.had_capital = data.get("had_capital", {})
 	world.weather = str(data.get("weather", "clear"))
+	world.weather_since = int(data.get("weather_since", data.get("turn_number", 0)))
 	world.fired_events = {}
 	for i in data.get("fired_events", []):
 		world.fired_events[int(i)] = true
@@ -177,6 +179,7 @@ static func unit_state(unit) -> Dictionary:
 		"altitude": unit.altitude, "altitude_steps": unit.altitude_steps_left, "xp": unit.xp,
 		"cargo": unit.cargo.duplicate(true),
 		"submerged": unit.submerged,
+		"facing": unit.get_meta("facing") if unit.has_meta("facing") else null,
 	}
 
 
@@ -198,4 +201,9 @@ static func apply_state(unit, entry: Dictionary):
 	unit.xp = int(entry.get("xp", 0))
 	unit.cargo = entry.get("cargo", []).duplicate(true)
 	unit.submerged = bool(entry.get("submerged", unit.submerged)) and unit.is_submarine
+	# Facing chosen with the FACE order (radians); the 3D view watches
+	# "facing_serial" to know it changed.
+	if entry.get("facing") != null:
+		unit.set_meta("facing", float(entry["facing"]))
+		unit.set_meta("facing_serial", int(unit.get_meta("facing_serial", 0)) + 1)
 	unit.refresh_look()

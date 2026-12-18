@@ -1,0 +1,463 @@
+{
+ "name": "Cold Water",
+ "description": "Sweep the North Korean navy from the relay coast so the landing fleet can get through.",
+ "campaign_only": true,
+ "starting_funds": 600,
+ "map": [
+  "MhMhMMhMMMhMhhMhhhMMhh.ggghs~~~~~~~~~~~~~~~~~~~~~~~~~~",
+  "hhhhhMhhMMMhfhhghMMhMhP.sss~~~~~~~~~~~~~~~~~~~~~~~~~~~",
+  "hAhhhhhMMMMMhhfhhhMMhh=ss~~~~~~~~~~~~~~~~~~~~~~~~~~~~~",
+  "h=hMhMhMMMhMhWfhhMhhMh=hs~~~~~~~~~~~~~~~~~~~~~~~~~~~~~",
+  "hg=MMMMh.hMMMhfhh.hhhh=.s~~~~~~~~~~~~~~~~~~~~~~~~~~~~~",
+  "gh=hMMh.Chhhhhh=C====Phs~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~",
+  "hhh=MMhhh=Mhhhh=hh=ghhss~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~",
+  "hhM=Mhhh=hhMhh=ghgPgss~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~",
+  "ghhh=====hfhhh=ghgsss~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~",
+  "..hghhhh=====Khs.s~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~",
+  ".h.ghhhhfCfsssssss~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~",
+  "...hhMhhfsssssgss~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~",
+  ".h.hhhhhssssssss~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~",
+  "..hhCghgssss~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~",
+  "w..hhhghss~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~",
+  "...hfgsss~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~",
+  "...fsssss~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~",
+  ".ssssss~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~",
+  ".ssssss~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~",
+  "ssssss~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~",
+  ".ssss~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~",
+  "ssss~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~",
+  "h.s~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~",
+  "..s~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~",
+  "wss~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~",
+  "ws~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~",
+  "ws~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~",
+  "ws~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~",
+  ".s~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~",
+  "gs~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~",
+  "sfs~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~",
+  "gss~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~",
+  "ssss~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~",
+  "sss~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~",
+  "ssss~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~",
+  "sssss~~~s~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~",
+  "gsssss~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~",
+  "...sss~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~"
+ ],
+ "slots": [
+  {
+   "default_nation": "Japan",
+   "default_controller": "human",
+   "team": 0,
+   "funds": 600
+  },
+  {
+   "default_nation": "USA",
+   "default_controller": "ai",
+   "team": 0,
+   "funds": 400
+  },
+  {
+   "default_nation": "North Korea",
+   "default_controller": "ai",
+   "team": 1,
+   "funds": 1600
+  }
+ ],
+ "properties": [
+  {
+   "cell": [
+    13,
+    9
+   ],
+   "slot": 2,
+   "name": "Sinpo"
+  },
+  {
+   "cell": [
+    16,
+    5
+   ],
+   "slot": 2,
+   "name": "Pukchong"
+  },
+  {
+   "cell": [
+    9,
+    10
+   ],
+   "slot": 2,
+   "name": "Hongwon"
+  },
+  {
+   "cell": [
+    1,
+    2
+   ],
+   "slot": 2
+  },
+  {
+   "cell": [
+    21,
+    5
+   ],
+   "slot": 2
+  },
+  {
+   "cell": [
+    22,
+    1
+   ],
+   "slot": 2
+  }
+ ],
+ "units": [
+  {
+   "role": "naval",
+   "cell": [
+    40,
+    17
+   ],
+   "slot": 0,
+   "unit": "Izumo-class Carrier",
+   "cargo": [
+    "F-35B (JMSDF)",
+    "SH-60K"
+   ]
+  },
+  {
+   "role": "naval",
+   "cell": [
+    41,
+    17
+   ],
+   "slot": 0,
+   "unit": "Maya-class Destroyer"
+  },
+  {
+   "role": "naval",
+   "cell": [
+    39,
+    17
+   ],
+   "slot": 0,
+   "unit": "Kongo-class Destroyer"
+  },
+  {
+   "role": "naval",
+   "cell": [
+    40,
+    16
+   ],
+   "slot": 0,
+   "unit": "Akizuki-class Destroyer"
+  },
+  {
+   "role": "naval",
+   "cell": [
+    41,
+    16
+   ],
+   "slot": 0,
+   "unit": "Mogami-class Frigate"
+  },
+  {
+   "role": "naval",
+   "cell": [
+    40,
+    18
+   ],
+   "slot": 0,
+   "unit": "Mogami-class Frigate"
+  },
+  {
+   "role": "naval",
+   "cell": [
+    41,
+    18
+   ],
+   "slot": 0,
+   "unit": "Taigei-class Submarine"
+  },
+  {
+   "role": "naval",
+   "cell": [
+    43,
+    30
+   ],
+   "slot": 1,
+   "unit": "Nimitz-class Carrier",
+   "cargo": [
+    "F/A-18E Super Hornet",
+    "F/A-18E Super Hornet",
+    "MH-60R Seahawk"
+   ]
+  },
+  {
+   "role": "naval",
+   "cell": [
+    44,
+    30
+   ],
+   "slot": 1,
+   "unit": "Ticonderoga Cruiser"
+  },
+  {
+   "role": "naval",
+   "cell": [
+    42,
+    30
+   ],
+   "slot": 1,
+   "unit": "Arleigh Burke Flight III"
+  },
+  {
+   "role": "naval",
+   "cell": [
+    42,
+    29
+   ],
+   "slot": 1,
+   "unit": "Virginia-class Submarine"
+  },
+  {
+   "role": "naval",
+   "cell": [
+    16,
+    13
+   ],
+   "slot": 2,
+   "unit": "Najin-class Frigate"
+  },
+  {
+   "role": "naval",
+   "cell": [
+    17,
+    13
+   ],
+   "slot": 2,
+   "unit": "Najin-class Frigate"
+  },
+  {
+   "role": "naval",
+   "cell": [
+    15,
+    13
+   ],
+   "slot": 2,
+   "unit": "Choe Hyon-class Destroyer"
+  },
+  {
+   "role": "naval",
+   "cell": [
+    16,
+    12
+   ],
+   "slot": 2,
+   "unit": "Nampo-class Corvette"
+  },
+  {
+   "role": "naval",
+   "cell": [
+    17,
+    12
+   ],
+   "slot": 2,
+   "unit": "Nampo-class Corvette"
+  },
+  {
+   "role": "naval",
+   "cell": [
+    16,
+    14
+   ],
+   "slot": 2,
+   "unit": "Nampo-class Corvette"
+  },
+  {
+   "role": "naval",
+   "cell": [
+    17,
+    14
+   ],
+   "slot": 2,
+   "unit": "Sang-O Submarine"
+  },
+  {
+   "role": "naval",
+   "cell": [
+    18,
+    13
+   ],
+   "slot": 2,
+   "unit": "Sang-O Submarine"
+  },
+  {
+   "role": "naval",
+   "cell": [
+    18,
+    12
+   ],
+   "slot": 2,
+   "unit": "Sang-O Submarine"
+  },
+  {
+   "role": "naval",
+   "cell": [
+    18,
+    14
+   ],
+   "slot": 2,
+   "unit": "Romeo-class Submarine"
+  },
+  {
+   "role": "naval",
+   "cell": [
+    14,
+    13
+   ],
+   "slot": 2,
+   "unit": "Romeo-class Submarine"
+  },
+  {
+   "role": "fixed_wing",
+   "cell": [
+    11,
+    7
+   ],
+   "slot": 2,
+   "unit": "MiG-29 Fulcrum"
+  },
+  {
+   "role": "fixed_wing",
+   "cell": [
+    12,
+    7
+   ],
+   "slot": 2,
+   "unit": "Su-25K"
+  },
+  {
+   "role": "artillery",
+   "cell": [
+    10,
+    7
+   ],
+   "slot": 2,
+   "unit": "KN-25 MLRS"
+  },
+  {
+   "role": "air_defense",
+   "cell": [
+    11,
+    6
+   ],
+   "slot": 2,
+   "unit": "Pongae-5 SAM"
+  },
+  {
+   "role": "infantry",
+   "cell": [
+    12,
+    6
+   ],
+   "slot": 2,
+   "unit": "KPA Rifle Squad"
+  },
+  {
+   "role": "infantry",
+   "cell": [
+    11,
+    8
+   ],
+   "slot": 2,
+   "unit": "KPA Rifle Squad"
+  }
+ ],
+ "events": [
+  {
+   "turn": 1,
+   "speaker": "Cdr. Isamu Kurogane",
+   "role": "Escort Group Kestrel",
+   "nation_slot": 0,
+   "text": "The landing fleet sails in a week. Until then this sea belongs to their submarines. We are going to change that. Helicopters up, sonar on, and nobody trusts a contact until it has been seen twice."
+  },
+  {
+   "turn": 1,
+   "speaker": "Capt. Marisol Vantreese",
+   "role": "USS Harbinger",
+   "nation_slot": 1,
+   "text": "Harbinger on station to the south-east with Hornets on deck. Point them at the coast batteries and we will keep the sky clear."
+  },
+  {
+   "turn": 3,
+   "speaker": "Signals intercept",
+   "role": "North Korean Coastal Command",
+   "nation_slot": 2,
+   "text": "All boats, sortie. The enemy fleet is landing at Hamhung. Repeat, the enemy is landing now."
+  },
+  {
+   "turn": 4,
+   "speaker": "Cdr. Isamu Kurogane",
+   "role": "Escort Group Kestrel",
+   "nation_slot": 0,
+   "text": "Nobody is landing anywhere. LANTERN is showing them our landing a week early, so they come out to fight. Good. Let them come."
+  },
+  {
+   "turn": 7,
+   "speaker": "Signals intercept",
+   "role": "North Korean Coastal Command",
+   "nation_slot": 2,
+   "text": "Reserve submarines, out of the pens. Fast boats to the north.",
+   "units": [
+    {
+     "role": "naval",
+     "cell": [
+      19,
+      11
+     ],
+     "slot": 0,
+     "unit": "Sang-O Submarine"
+    },
+    {
+     "role": "naval",
+     "cell": [
+      20,
+      11
+     ],
+     "slot": 0,
+     "unit": "Romeo-class Submarine"
+    },
+    {
+     "role": "naval",
+     "cell": [
+      18,
+      11
+     ],
+     "slot": 0,
+     "unit": "Nampo-class Corvette"
+    }
+   ]
+  },
+  {
+   "turn": 12,
+   "speaker": "Capt. Marisol Vantreese",
+   "role": "USS Harbinger",
+   "nation_slot": 1,
+   "text": "Their pens at Sinpo are nearly empty. Six more turns and the approaches are ours."
+  }
+ ],
+ "objective": "Defeat North Korea within 18 turns: sink its fleet and coastal forces, or capture the naval base at Sinpo. A US carrier group fights beside you.",
+ "unit_cap": 50,
+ "place_names": [
+  {
+   "cell": [
+    4,
+    13
+   ],
+   "name": "Toejo"
+  }
+ ],
+ "real_area": "127.50E..130.13E, 39.14N..40.35N, 226 x 138 km",
+ "turn_limit": 18,
+ "on_turn_limit": "slot0_loses"
+}

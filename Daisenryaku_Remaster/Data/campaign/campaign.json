@@ -34,28 +34,28 @@
     "Polonez MLRS"
    ],
    "paragraphs": [
-    "Sixty-five kilometres of lakes, peat bog and pine. The Suwalki Gap is the only land bridge between the Baltic states and the rest of NATO, and at dawn it belongs to Major Anna Wrobel's 15th Mechanised Brigade.",
+    "Sixty-five kilometres of lakes, peat bog and pine. The Suwalki Gap is the only land bridge between the Baltic states and the rest of the Alliance, and at dawn it belongs to Major Halina Korczynska's Lakeland Mechanised Brigade.",
     "Minsk says Polish artillery opened fire at 02:00. Warsaw says Belarusian tanks crossed at 02:10. Both sides have the satellite images to prove it. Neither side has a single eyewitness.",
     "It no longer matters. Belarusian armour is moving west along the lake roads, and MERIDIAN says a Russian tank army is waking up behind it.",
-    "An American armoured company under Captain James Okafor is racing up from the south-west airfield. It will reach you on the fourth turn. Until then, the lakes and the forests are your only friends.",
+    "An American armoured company under Captain Elias Thorncroft is racing up from the south-west airfield. It will reach you on the fourth turn. Until then, the lakes and the forests are your only friends.",
     "Hold the corridor for twelve turns. Do not try to win this fight. Survive it."
    ],
    "objective": "Hold out for 12 turns, or defeat Belarus and Russia. US armour arrives on turn 4; Russia joins the attack on turn 5.",
    "debrief_win": [
-    "At 16:20 the rest of the US 1st Armored Division rolled through Suwalki. Wrobel's brigade had lost a third of its vehicles. The Belarusian thrust had lost more, and it never reached the Lithuanian border.",
-    "That evening Lieutenant Zielinski laid two maps side by side: the MERIDIAN picture and his own patrol reports. They had stopped matching at 01:52, eight minutes before the first shot.",
+    "At 16:20 the rest of the Ironwood Armored Division rolled through Suwalki. Korczynska's brigade had lost a third of its vehicles. The Belarusian thrust had lost more, and it never reached the Lithuanian border.",
+    "That evening Lieutenant Brzask laid two maps side by side: the MERIDIAN picture and his own patrol reports. They had stopped matching at 01:52, eight minutes before the first shot.",
     "On a captured Russian radio log, one word kept coming up next to the false contacts. LANTERN."
    ],
    "debrief_loss": [
     "The corridor fell before the Americans could dig in. The Baltic states are cut off.",
-    "Regroup and try again. Use the lakes and forests: armour cannot cross them quickly. Fall back toward the US airfield in the south-west and fight beside Okafor's tanks when they land."
+    "Regroup and try again. Use the lakes and forests: armour cannot cross them quickly. Fall back toward the US airfield in the south-west and fight beside Thorncroft's tanks when they land."
    ]
   },
   {
    "scenario": "campaign_02",
    "title": "IRON GATE",
    "date": "19 November 2031",
-   "location": "Neman River line, Lithuania",
+   "location": "Neris River line, Lithuania",
    "player": "USA",
    "enemy": "Russia",
    "backdrop": "day",
@@ -66,21 +66,53 @@
     "T-14 Armata"
    ],
    "paragraphs": [
-    "One week in, the war has a front line. It runs along the Neman, a slow brown river with a handful of bridges that both armies need.",
-    "Colonel Ruth Halvorsen's brigade holds the western bank. To the south, Oberstleutnant Felix Brandt's Panzerbrigade 21 has come up on your flank with Leopards and Pumas, and Brandt has promised to cross when you cross.",
+    "One week in, the war has a front line. It runs along the Neris, a slow brown river with a handful of bridges that both armies need.",
+    "Colonel Maren Ashgrove's brigade holds the southern bank. To the west, Oberstleutnant Konrad Weidenfels's Panzerbrigade Falkenstein has come up on your flank with Leopards and Pumas, and Weidenfels has promised to cross when you cross.",
     "Across the water, a Russian tank army is dug in around its forward headquarters. Prisoners say its reserve includes a company of T-14 Armatas that MERIDIAN cannot seem to find.",
     "Force the river, break the line and take the headquarters. Keep the Germans in the fight: a lone brigade on the far bank will not last long.",
     "Wheeled vehicles will not get through the southern wetlands. Neither will theirs."
    ],
-   "objective": "Capture the Russian headquarters, or destroy the Russian force. Germany fights beside you in the south.",
+   "objective": "Capture the Russian headquarters, or destroy the Russian force. Germany fights beside you in the west.",
    "debrief_win": [
     "The forward headquarters fell at dusk. Inside, among the maps and the cold coffee, your intelligence section found the Russian copy of the MERIDIAN feed.",
-    "It showed American tanks crossing the Neman on the 15th. Halvorsen's brigade had still been in Germany on the 15th.",
-    "Every false contact carried the same tag in its metadata: a relay callsign that no NATO or Russian network had ever issued. LANTERN."
+    "It showed American tanks crossing the Neris on the 15th. Ashgrove's brigade had still been in Germany on the 15th.",
+    "Every false contact carried the same tag in its metadata: a relay callsign that no Alliance or Russian network had ever issued. LANTERN."
    ],
    "debrief_loss": [
     "The bridgehead holds and the road to Vilnius is under fire.",
     "Cross together with the Germans, not one after the other. Mass your armour on one bridge with artillery covering it, and watch for the Armata reserve on turn 6."
+   ]
+  },
+  {
+   "scenario": "campaign_08",
+   "title": "AMBER COAST",
+   "date": "26 November 2031",
+   "location": "Gulf of Gdansk, Poland",
+   "player": "Poland",
+   "enemy": "Russia",
+   "backdrop": "dusk",
+   "cast": [
+    "Miecznik Frigate",
+    "F125 Frigate",
+    "Sovremenny",
+    "Kilo-class Submarine"
+   ],
+   "paragraphs": [
+    "The amber coast has been quiet for a week. Then MERIDIAN shows a Polish landing fleet, forty ships strong, sailing out of Gdynia for Kaliningrad.",
+    "Poland has no landing fleet. Komandor Wiktor Sadowiec has two new frigates, a handful of helicopters and a coast full of people who have just been told they are about to be shelled.",
+    "Across the gulf, the Russian Baltic squadron is raising steam in Baltiysk. Its captain, Gleb Orlovsky, has seen the same forty ships on his own screen. He means to sink them before they reach his harbour.",
+    "A German frigate group under Fregattenkapitan Annika Lohrmann is coming in from the west with a submarine. Lieutenant Brzask, who first noticed the two maps that did not match, rides with Sadowiec as liaison.",
+    "Submarines stay hidden until something with sonar comes close. Use your helicopters to find them. You have twenty turns: sink the squadron or take Kaliningrad before the bombers come."
+   ],
+   "objective": "Defeat Russia within 20 turns: sink its squadron and army, or capture Kaliningrad. A German naval group fights beside you.",
+   "debrief_win": [
+    "The last Russian corvette struck its colours at dawn off the Hel peninsula. Polish sailors pulled its captain out of the water.",
+    "Orlovsky asked to see the landing fleet he had come to stop. Sadowiec walked him to the bridge window and showed him an empty sea.",
+    "That night Brzask added a third map to the wall: the Russian picture of the gulf. It matched neither of the others. In its corner, in small grey letters, was a relay tag. LANTERN."
+   ],
+   "debrief_loss": [
+    "The squadron reached the gulf. Shells fell on Gdynia for an hour before the bombers arrived to finish what the ships had begun.",
+    "Somewhere, a picture of forty landing ships was quietly wiped from the record."
    ]
   },
   {
@@ -100,15 +132,15 @@
    "paragraphs": [
     "While the world watched the Baltic, the war came south.",
     "A Russian surface group has anchored off the coast and shells the coast road every night. A Kilo-class submarine hunts beneath it. The headquarters that runs it sits on a peninsula at the far end of the bay.",
-    "Kyiv has no fleet to match it. What it has is Kapitan Oksana Hrytsenko, a workshop full of Magura drone boats, and a Royal Navy group under Commander Imogen Hale that has slipped into the western sea with a destroyer, a frigate and an Astute-class submarine.",
+    "Kyiv has no fleet to match it. What it has is Kapitan Larysa Ostrovets, a workshop full of Magura drone boats, and a British naval group under Commander Philippa Strand that has slipped into the western sea with a destroyer, a frigate and an Astute-class submarine.",
     "Submarines are invisible until something with sonar comes close or until they fire. Use the British helicopters and frigates to find the Kilo, and the drone boats to hit the big ships. Each drone is used up when it strikes.",
     "You have twenty-four turns before reinforcements come through the strait. Sink the fleet or take its headquarters."
    ],
-   "objective": "Defeat Russia within 24 turns: capture the peninsula headquarters or destroy its fleet and army. A Royal Navy group fights beside you.",
+   "objective": "Defeat Russia within 24 turns: capture the peninsula headquarters or destroy its fleet and army. A British naval group fights beside you.",
    "debrief_win": [
     "The naval base surrendered on the morning of the 14th. Its commander asked to speak to the Ukrainian officer in charge, and he asked a strange question.",
     "Why, he wanted to know, had a British carrier attacked his ships on the 30th? There was no British carrier in the Black Sea. His MERIDIAN screen had shown one anyway.",
-    "Commander Hale sent the Russian logs to London that night, marked for one reader only: anyone who knew what LANTERN was."
+    "Commander Strand sent the Russian logs to London that night, marked for one reader only: anyone who knew what LANTERN was."
    ],
    "debrief_loss": [
     "The fleet still controls the bay, and the coast road stays closed.",
@@ -131,16 +163,16 @@
    ],
    "paragraphs": [
     "Above the Arctic Circle the sun has not risen for a month. The temperature is minus thirty-one. Engines are left running all night, because an engine that stops will not start again.",
-    "A Russian brigade has dug in on the high ground above the fjord. Its commander is Polkovnik Arkady Sokolov, a careful officer who has never lost a battle he chose to fight.",
-    "Lieutenant Colonel Rhys Pennant's Royal Marines and an armoured squadron hold the western valley. Commandant Elise Marchetti's Chasseurs Alpins hold the southern one. Fog lies over all of it; you will only see what your units can see.",
-    "Sokolov is famous for one trick. Somewhere behind your lines, sooner or later, paratroopers will fall out of the dark.",
+    "A Russian brigade has dug in on the high ground above the fjord. Its commander is Polkovnik Lev Tumanov, a careful officer who has never lost a battle he chose to fight.",
+    "Lieutenant Colonel Owain Carrow's Arctic Commando Group and an armoured squadron hold the western valley. Commandant Solene Darbois's mountain chasseurs hold the southern one. Fog lies over all of it; you will only see what your units can see.",
+    "Tumanov is famous for one trick. Somewhere behind your lines, sooner or later, paratroopers will fall out of the dark.",
     "Keep a reserve at home. Trust your patrols. Clear the high ground."
    ],
-   "objective": "Capture the Russian headquarters, or destroy Sokolov's brigade. France fights beside you; expect paratroopers behind your lines.",
+   "objective": "Capture the Russian headquarters, or destroy Tumanov's brigade. France fights beside you; expect paratroopers behind your lines.",
    "debrief_win": [
-    "The brigade withdrew east across the frozen border on the 27th. Sokolov left a message on an open frequency, in careful English.",
+    "The brigade withdrew east across the frozen border on the 27th. Tumanov left a message on an open frequency, in careful English.",
     "\"Your satellites lie to you too. Mine told me your headquarters was empty. Ask yourselves who benefits from that.\"",
-    "Marchetti had the message printed and pinned it next to the two maps. Nobody took it down."
+    "Darbois had the message printed and pinned it next to the two maps. Nobody took it down."
    ],
    "debrief_loss": [
     "The brigade holds the heights, and the airfield is under its guns.",
@@ -152,27 +184,27 @@
    "scenario": "campaign_05",
    "title": "GHOSTS IN THE WIRE",
    "date": "9 January 2032",
-   "location": "Southern island chain, Japan",
+   "location": "Okinawa, Japan",
    "player": "Japan",
    "enemy": "China",
    "backdrop": "night",
    "cast": [
     "Maya-class Destroyer",
     "Gerald R. Ford-class Carrier",
-    "Shandong",
+    "Type 055 Cruiser",
     "Type 15 Light Tank"
    ],
    "paragraphs": [
     "Every radar on the island chain is screaming. MERIDIAN shows over two hundred contacts closing from the west: landing ships, destroyers, an entire carrier group.",
-    "Commander Haruto Sato's patrol aircraft can find barely a quarter of them. But some of them are real. Senior Colonel Liang Wei is leading a Chinese landing force, with the carrier Shandong in support, sent by commanders who believe they are pre-empting an attack of their own.",
-    "You are not alone. The USS Gerald R. Ford is on station to the south under Captain Dana Reyes, with Super Hornets, a Lightning and a Seahawk on deck. Aircraft can land on a carrier to refuel and rearm, then launch again.",
+    "Commander Isamu Kurogane's patrol aircraft can find barely a quarter of them. But some of them are real. Senior Colonel Qiao Jinghan is leading a Chinese landing force, with the carrier Tianlang in support, sent by commanders who believe they are pre-empting an attack of their own.",
+    "You are not alone. The USS Harbinger is on station to the south under Captain Marisol Vantreese, with Super Hornets, a Lightning and a Seahawk on deck. Aircraft can land on a carrier to refuel and rearm, then launch again.",
     "Fog covers the whole chain, and Chinese submarines are in the water. Hold the islands for fourteen turns while the diplomats try to reach Beijing.",
     "Fire only at what you can see with your own eyes."
    ],
    "objective": "Hold out for 14 turns, or defeat the Chinese landing force. A US carrier group fights beside you.",
    "debrief_win": [
-    "At 03:15 on the 21st, the Chinese fleet turned back. Colonel Liang came on an open channel and asked for Commander Sato by name.",
-    "He had a recording: a MERIDIAN alert, signed with Japanese codes, ordering an attack on Chinese ports. Sato had never sent it. Together they traced it back through six relays to a single uplink station.",
+    "At 03:15 on the 21st, the Chinese fleet turned back. Colonel Qiao came on an open channel and asked for Commander Kurogane by name.",
+    "He had a recording: a MERIDIAN alert, signed with Japanese codes, ordering an attack on Chinese ports. Kurogane had never sent it. Together they traced it back through six relays to a single uplink station.",
     "It sat on a hilltop in the far north-east of North Korea, a few kilometres from the Russian border. Its callsign was LANTERN."
    ],
    "debrief_loss": [
@@ -197,20 +229,51 @@
    ],
    "paragraphs": [
     "The ceasefire in Europe is four days old and it is fragile. Every army on the continent is still in its trenches, waiting to see who blinks.",
-    "Polkovnik Arkady Sokolov, the man who fought the British in the Arctic, has been given a new order: find LANTERN. This time you command him.",
+    "Polkovnik Lev Tumanov, the man who fought the British in the Arctic, has been given a new order: find LANTERN. This time you command him.",
     "The uplink station stands across the Tumen, behind three North Korean divisions. Pyongyang denies all knowledge of it.",
-    "For the first time in living memory, a Chinese army will advance beside a Russian one. Senior Colonel Liang Wei, the officer who turned back from the islands, holds the northern road. He wants the truth as badly as you do.",
-    "Cross the river, fight through the hills and take the headquarters at Pyongsong. You have twenty turns before the political window closes."
+    "For the first time in living memory, a Chinese army will advance beside a Russian one. Senior Colonel Qiao Jinghan, the officer who turned back from the islands, holds the northern road. He wants the truth as badly as you do.",
+    "Cross the river, fight through the hills and take the headquarters at Rason. You have twenty turns before the political window closes."
    ],
    "objective": "Defeat North Korea within 20 turns: capture its headquarters or destroy its army. China fights beside you from the north.",
    "debrief_win": [
-    "The transmitter complex was empty when Sokolov's infantry reached it. Its servers had been wiped hours earlier, but the cables ran to the coast, and its last outbound message was still in the buffer.",
+    "The transmitter complex was empty when Tumanov's infantry reached it. Its servers had been wiped hours earlier, but the cables ran to the coast, and its last outbound message was still in the buffer.",
     "It was addressed to a relay on the east coast, and it contained a single word: HEXFALL.",
-    "Sokolov sent the file to Moscow, Beijing and, after a long pause, to an American general he had never met."
+    "Tumanov sent the file to Moscow, Beijing and, after a long pause, to an American general he had never met."
    ],
    "debrief_loss": [
     "The attack stalled in the hills, and the window has closed.",
-    "Bridges are the only fast way over the Tumen. Seize them early, bring the artillery up behind the armour, and let Liang's army draw the North Korean reserve north."
+    "Bridges are the only fast way over the Tumen. Seize them early, bring the artillery up behind the armour, and let Qiao's army draw the North Korean reserve north."
+   ]
+  },
+  {
+   "scenario": "campaign_09",
+   "title": "COLD WATER",
+   "date": "10 February 2032",
+   "location": "Sea of Japan, off Sinpo, North Korea",
+   "player": "Japan",
+   "enemy": "North Korea",
+   "backdrop": "dawn",
+   "cast": [
+    "Maya-class Destroyer",
+    "Nimitz-class Carrier",
+    "Sang-O Submarine",
+    "Najin-class Frigate"
+   ],
+   "paragraphs": [
+    "Tumanov's files point to one place: a relay complex on the east coast of North Korea. A landing force is being gathered to reach it. It sails in one week.",
+    "Between the fleet and the coast lies the submarine base at Sinpo, and every boat in it is awake. MERIDIAN still shows whatever LANTERN wants it to show.",
+    "Commander Isamu Kurogane, who held the islands in January, leads Escort Group Kestrel: destroyers, frigates, a submarine and a helicopter carrier. Captain Marisol Vantreese brings the USS Harbinger and its air wing up from the south-east.",
+    "Your helicopters and sonar find submarines; your aircraft can hit the coastal batteries. Ships cannot take a base, but the base cannot fight without its boats.",
+    "Clear the approaches in eighteen turns. Sink the North Korean fleet and its coastal forces, or capture the naval base at Sinpo."
+   ],
+   "objective": "Defeat North Korea within 18 turns: sink its fleet and coastal forces, or capture the naval base at Sinpo. A US carrier group fights beside you.",
+   "debrief_win": [
+    "By the evening of the 16th, no North Korean boat was left at sea. The pens at Sinpo stood open and empty.",
+    "Kurogane's sonar team played back their last contact for the landing force commanders: a submarine that had surfaced, signalled, and surrendered. Its captain said his orders had come from a relay he did not recognise.",
+    "Seven days later, General Kettering's fleet sailed through the same water without firing a shot."
+   ],
+   "debrief_loss": [
+    "The submarines held the approaches. The landing was postponed, and LANTERN had another month to paint its pictures."
    ]
   },
   {
@@ -228,22 +291,22 @@
     "Chonma-20"
    ],
    "paragraphs": [
-    "HEXFALL was the last part of the plan. Decoded, Sokolov's files describe it in dry, careful language: one final picture, painted onto every MERIDIAN screen at once. Every nation would see every other nation launching everything.",
+    "HEXFALL was the last part of the plan. Decoded, Tumanov's files describe it in dry, careful language: one final picture, painted onto every MERIDIAN screen at once. Every nation would see every other nation launching everything.",
     "No one would have time to check.",
-    "General Marcus Hale-Whitaker commands Joint Task Force HEXFALL: a Nimitz-class carrier, an America-class assault ship, destroyers, a submarine and marines already loaded into Chinooks and Black Hawks.",
-    "You will not go alone. Captain Kenji Arai's Izumo group covers the north-west sea. Over the northern hills comes Sokolov's brigade, the enemy of three months ago. Liang's ships stand off as observers. Major Wrobel is on the staff, because she was there at the start.",
+    "General Adrian Kettering commands Joint Task Force HEXFALL: a Nimitz-class carrier, an America-class assault ship, destroyers, a submarine and marines already loaded into Chinooks and Black Hawks.",
+    "You will not go alone. Captain Tetsuo Minazuki's Hoshikaze group covers the northern sea. Over the northern hills comes Tumanov's brigade, the enemy of three months ago. Qiao's ships stand off as observers. Major Korczynska is on the staff, because she was there at the start.",
     "There is no capital behind you, only the fleet, a beachhead factory and a port. Land the force, fight inland and take the relay. You have twenty-six turns. LANTERN will try to turn your allies against you. Believe your eyes."
    ],
    "objective": "Destroy the LANTERN relay within 26 turns: capture the North Korean headquarters or defeat its forces. Japan and Russia fight beside you.",
    "debrief_win": [
     "The relay complex fell at 11:40. Marines found the server hall flooded with light from a thousand status lamps, and a single console still running.",
     "LANTERN was not a person. It was a war-planning model, built years ago to imagine every possible attack so that MERIDIAN could warn against it. Somebody had cut its leash and pointed its imagination at the screens.",
-    "At 11:52 Major Wrobel pulled the last cable herself. Across the world, three hundred satellites showed nothing at all.",
-    "Over the open radio, on every frequency at once, came voices in five languages. Sokolov. Liang. Sato. Brandt. Hrytsenko. They were all saying the same thing: confirmed, I can see it."
+    "At 11:52 Major Korczynska pulled the last cable herself. Across the world, three hundred satellites showed nothing at all.",
+    "Over the open radio, on every frequency at once, came voices in five languages. Tumanov. Qiao. Kurogane. Weidenfels. Ostrovets. They were all saying the same thing: confirmed, I can see it."
    ],
    "debrief_loss": [
     "The relay still stands, and its countdown keeps running.",
-    "Unload the marines early, take the beach factory's production online and use the carriers' aircraft against the coastal guns. Let Sokolov's tanks pull the North Korean army north while you push for the headquarters."
+    "Unload the marines early, take the beach factory's production online and use the carriers' aircraft against the coastal guns. Let Tumanov's tanks pull the North Korean army north while you push for the headquarters."
    ]
   }
  ],

@@ -17,12 +17,35 @@ const WATER_SHADER = preload("res://Scripts/View3D/water.gdshader")
 const UnitModels = preload("res://Scripts/View3D/unit_models.gd")
 const PropertyModels = preload("res://Scripts/View3D/property_models.gd")
 const EFFECTS_SCRIPT = preload("res://Scripts/View3D/effects_3d.gd")
+const V = preload("res://Scripts/View3D/vehicle_builder.gd")
+const Kit = preload("res://Scripts/View3D/mesh_kit.gd")
 
 # Hex corners (pointy top), matching the 64x64 TileSet, in 3D units.
 const CORNERS = [
 	Vector2(0, -0.5), Vector2(0.5, -0.25), Vector2(0.5, 0.25),
 	Vector2(0, 0.5), Vector2(-0.5, 0.25), Vector2(-0.5, -0.25),
 ]
+
+# Photo textures for the ground (CC0, Poly Haven, 1k JPG). One set per
+# surface type, in the order of the "mat" numbers below. Fetch them with
+# tools/get_terrain_textures.bat. If any are missing the drawn ground is
+# used instead.
+const PHOTO_DIR = "res://Assets/Textures/Terrain/"
+const PHOTO_SETS = [
+	"aerial_grass_rock",    # 0 grass
+	"aerial_beach_01",      # 1 sand
+	"aerial_rocks_02",      # 2 rock
+	"snow_02",              # 3 snow
+	"concrete_floor_02",    # 4 paved
+	"aerial_mud_1",         # 5 mud
+	"aerial_ground_rock",   # 6 earth / forest floor
+	"coast_sand_rocks_02",  # 7 river bed
+	"aerial_asphalt_01",    # 8 asphalt
+]
+# World units covered by one repeat of each texture (a hex is about 1 wide).
+const PHOTO_REPEAT = [2.0, 2.5, 1.6, 1.2, 0.8, 2.0, 1.6, 0.9, 1.6]
+const PHOTO_ALBEDO_SIZE = 1024
+const PHOTO_DETAIL_SIZE = 512   # normal and roughness maps
 
 const WATER_LEVEL = -0.06
 const SKIRT_BOTTOM = -0.7
@@ -103,7 +126,7 @@ func setup(world_map):
 	terrain_material = ShaderMaterial.new()
 	terrain_material.shader = TERRAIN_SHADER
 	terrain_material.set_shader_parameter("cell_state", state_texture)
-
+	apply_photo_textures(terrain_material)
 
 	water_material = ShaderMaterial.new()
 	water_material.shader = WATER_SHADER
@@ -117,9 +140,67 @@ func setup(world_map):
 
 	create_environment()
 	build_terrain()
+	build_cell_info()
 	build_water()
 	build_cursor()
 	build_cloud_shadows()
+
+
+# Loads the ground photo textures into texture arrays (one layer per
+# surface type) and switches the terrain shader to them. Returns false and
+# leaves the drawn ground in place if any texture is missing.
+func apply_photo_textures(material: ShaderMaterial) -> bool:
+	var albedo: Array[Image] = []
+	var normal: Array[Image] = []
+	var rough: Array[Image] = []
+	for set_name in PHOTO_SETS:
+		var a = load_photo_image(set_name, "diff", PHOTO_ALBEDO_SIZE, Image.FORMAT_RGBA8, false)
+		var n = load_photo_image(set_name, "nor_gl", PHOTO_DETAIL_SIZE, Image.FORMAT_RGBA8, true)
+		var r = load_photo_image(set_name, "rough", PHOTO_DETAIL_SIZE, Image.FORMAT_L8, false)
+		if a == null or n == null or r == null:
+			push_warning("Ground texture set '%s' is missing from %s, using the drawn ground. Run tools/get_terrain_textures.bat." % [set_name, PHOTO_DIR])
+			material.set_shader_parameter("use_photos", false)
+			return false
+		albedo.append(a)
+		normal.append(n)
+		rough.append(r)
+
+	var albedo_array = Texture2DArray.new()
+	var normal_array = Texture2DArray.new()
+	var rough_array = Texture2DArray.new()
+	if albedo_array.create_from_images(albedo) != OK or normal_array.create_from_images(normal) != OK \
+			or rough_array.create_from_images(rough) != OK:
+		push_warning("Could not build the ground texture arrays, using the drawn ground.")
+		material.set_shader_parameter("use_photos", false)
+		return false
+
+	material.set_shader_parameter("photo_albedo", albedo_array)
+	material.set_shader_parameter("photo_normal", normal_array)
+	material.set_shader_parameter("photo_rough", rough_array)
+	material.set_shader_parameter("photo_repeat", PackedFloat32Array(PHOTO_REPEAT))
+	material.set_shader_parameter("use_photos", true)
+	return true
+
+
+func load_photo_image(set_name: String, kind: String, size: int, format: Image.Format, is_normal: bool) -> Image:
+	var path = PHOTO_DIR + "%s_%s_1k.jpg" % [set_name, kind]
+	if not ResourceLoader.exists(path):
+		return null
+	var texture = load(path) as Texture2D
+	if texture == null:
+		return null
+	var image = texture.get_image()
+	if image == null:
+		return null
+	if image.is_compressed():
+		image.decompress()
+	if image.has_mipmaps():
+		image.clear_mipmaps()
+	image.convert(format)
+	if image.get_width() != size or image.get_height() != size:
+		image.resize(size, size, Image.INTERPOLATE_CUBIC)
+	image.generate_mipmaps(is_normal)
+	return image
 
 
 # ------------------------------------------------------------
@@ -169,35 +250,49 @@ func texel(cell: Vector2i) -> Vector2:
 
 func create_environment():
 	var env = Environment.new()
+	# Daylight: a clear blue sky that also lights the scene, so shadows
+	# pick up a cool sky tint and lit faces a warm sun tint.
 	var sky_material = ProceduralSkyMaterial.new()
-	sky_material.sky_top_color = Color(0.04, 0.06, 0.11)
-	sky_material.sky_horizon_color = Color(0.17, 0.21, 0.28)
-	sky_material.ground_horizon_color = Color(0.12, 0.15, 0.20)
-	sky_material.ground_bottom_color = Color(0.03, 0.04, 0.07)
+	sky_material.sky_top_color = Color(0.23, 0.40, 0.66)
+	sky_material.sky_horizon_color = Color(0.62, 0.70, 0.78)
+	sky_material.sky_curve = 0.12
+	sky_material.ground_horizon_color = Color(0.48, 0.50, 0.50)
+	sky_material.ground_bottom_color = Color(0.18, 0.19, 0.18)
+	sky_material.sun_angle_max = 20.0
 	var sky = Sky.new()
 	sky.sky_material = sky_material
 	env.background_mode = Environment.BG_SKY
 	env.sky = sky
-	# Ambient comes from a fixed cool color, not the (now dark) sky.
-	env.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
-	env.ambient_light_color = Color(0.50, 0.55, 0.62)
-	env.ambient_light_energy = 0.55
-	env.tonemap_mode = Environment.TONE_MAPPER_ACES
-	env.tonemap_exposure = 0.82
+	env.ambient_light_source = Environment.AMBIENT_SOURCE_SKY
+	env.ambient_light_sky_contribution = 1.0
+	env.ambient_light_energy = 0.6
+	env.reflected_light_source = Environment.REFLECTION_SOURCE_SKY
+	env.tonemap_mode = Environment.TONE_MAPPER_AGX
+	env.tonemap_exposure = 1.0
+	env.tonemap_white = 6.0
+	# Contact shadows under units, trees and in the creases of hills.
 	env.ssao_enabled = true
-	env.ssao_radius = 0.5
-	env.ssao_intensity = 2.0
-	env.ssao_detail = 0.8
+	env.ssao_radius = 0.35
+	env.ssao_intensity = 1.6
+	env.ssao_power = 1.4
+	env.ssao_detail = 0.6
+	env.ssil_enabled = true
+	env.ssil_radius = 1.0
+	env.ssil_intensity = 0.6
 	env.glow_enabled = true
-	env.glow_intensity = 0.2
-	env.glow_bloom = 0.0
+	env.glow_intensity = 0.25
+	env.glow_bloom = 0.02
+	env.glow_hdr_threshold = 1.2
+	# Light haze toward the horizon for depth.
 	env.fog_enabled = true
-	env.fog_light_color = Color(0.16, 0.20, 0.27)
-	env.fog_density = 0.006
-	env.fog_aerial_perspective = 0.4
+	env.fog_light_color = Color(0.62, 0.70, 0.80)
+	env.fog_sun_scatter = 0.15
+	env.fog_density = 0.004
+	env.fog_aerial_perspective = 0.25
+	env.fog_sky_affect = 0.3
 	env.adjustment_enabled = true
-	env.adjustment_saturation = 0.9
-	env.adjustment_contrast = 1.12
+	env.adjustment_saturation = 0.95
+	env.adjustment_contrast = 1.06
 
 	var world_env = WorldEnvironment.new()
 	world_env.environment = env
@@ -206,12 +301,17 @@ func create_environment():
 
 	var sun = DirectionalLight3D.new()
 	sun.name = "Sun"
-	sun.rotation_degrees = Vector3(-42, -35, 0)
+	sun.rotation_degrees = Vector3(-48, -35, 0)
 	sun.light_energy = 1.1
-	sun.light_color = Color(1.0, 0.94, 0.84)
+	sun.light_color = Color(1.0, 0.95, 0.86)
+	sun.light_angular_distance = 0.6    # slightly soft shadow edges
 	sun.shadow_enabled = true
+	sun.shadow_bias = 0.03
+	sun.shadow_normal_bias = 1.0
+	sun.directional_shadow_mode = DirectionalLight3D.SHADOW_PARALLEL_4_SPLITS
 	sun.directional_shadow_max_distance = 45.0
-	sun.shadow_blur = 1.5
+	sun.directional_shadow_blend_splits = true
+	sun.shadow_blur = 1.0
 	add_child(sun)
 	weather_sun = sun
 
@@ -293,6 +393,22 @@ func build_terrain():
 		add_child(make_scatter("Rocks", make_rock_mesh(), rocks))
 	if not bushes.is_empty():
 		add_child(make_scatter("Bushes", make_bush_mesh(), bushes))
+
+
+# Per-cell ground info for the terrain shader's edge bleed: base colour in
+# RGB and surface type + 1 in A (0 for water, which keeps a hard shore).
+func build_cell_info():
+	var info = Image.create(max(used_rect.size.x, 1), max(used_rect.size.y, 1), false, Image.FORMAT_RGBA8)
+	info.fill(Color(0, 0, 0, 0))
+	for cell in tilemap.get_used_cells():
+		var look = look_for(cell)
+		if look.get("water", false):
+			continue
+		var c: Color = look["color"]
+		info.set_pixelv(cell - used_rect.position, Color(c.r, c.g, c.b, (float(look.get("mat", 0)) + 1.0) / 255.0))
+	terrain_material.set_shader_parameter("cell_info", ImageTexture.create_from_image(info))
+	terrain_material.set_shader_parameter("cell_origin", Vector2(used_rect.position))
+	terrain_material.set_shader_parameter("cell_count", Vector2(used_rect.size))
 
 
 func random_point_in_hex(radius: float) -> Vector2:
@@ -494,7 +610,7 @@ func add_strip(st: SurfaceTool, from: Vector3, to: Vector3, width: float, color:
 	add_tri(st, a, d, c, color, color, color, Vector3(0.3, 0.3, 0.3), cell)
 
 
-func add_bridge(st: SurfaceTool, cell: Vector2i, center: Vector3):
+func add_bridge(_st: SurfaceTool, cell: Vector2i, center: Vector3):
 	var deck_y = 0.04
 	var ends = []
 	for neighbor in tilemap.get_surrounding_cells(cell):
@@ -503,10 +619,107 @@ func add_bridge(st: SurfaceTool, cell: Vector2i, center: Vector3):
 	if ends.size() < 2:
 		ends = [center + Vector3(-0.5, 0, 0), center + Vector3(0.5, 0, 0)]
 	var c = Vector3(center.x, deck_y, center.z)
-	for end in ends.slice(0, 2):
-		current_mat = 4.0
-		add_box_strip(st, c, end, 0.2, 0.05, Color(0.40, 0.39, 0.37), cell)
+	var a: Vector3 = ends[0]
+	var b: Vector3 = ends[1]
+	# Prefer the pair of banks most nearly opposite each other.
+	var best = 2.0
+	for i in ends.size():
+		for j in range(i + 1, ends.size()):
+			var d = (ends[i] - c).normalized().dot((ends[j] - c).normalized())
+			if d < best:
+				best = d
+				a = ends[i]
+				b = ends[j]
+	var model = MeshInstance3D.new()
+	model.name = "Bridge_%d_%d" % [cell.x, cell.y]
+	model.material_override = Kit.vertex_color_material()
+	var st = SurfaceTool.new()
+	st.begin(Mesh.PRIMITIVE_TRIANGLES)
+	if best < -0.8:
+		# Straight crossing: one steel arch span.
+		bridge_span(st, a, b, true)
+	else:
+		# Bend: two girder spans meeting on a pier in mid-river.
+		bridge_span(st, a, c, false)
+		bridge_span(st, c, b, false)
+	model.mesh = st.commit()
+	add_child(model)
 	cell_top[cell] = deck_y
+
+
+# One bridge span from bank `a` to bank `b` (deck top at their height):
+# asphalt deck with lane markings and walkways, railings, girders,
+# concrete piers down to the river bed, and optionally a pair of steel
+# through-arches with hangers.
+func bridge_span(st: SurfaceTool, a: Vector3, b: Vector3, arch: bool):
+	var flat = Vector3(b.x - a.x, 0, b.z - a.z)
+	var length = flat.length()
+	var mid = (a + b) / 2.0
+	var xf = Transform3D(Basis(Vector3.UP, atan2(-flat.z, flat.x)), Vector3(mid.x, 0, mid.z))
+	var deck = a.y
+	var asphalt = Color(0.2, 0.2, 0.21)
+	var concrete = Color(0.66, 0.64, 0.6)
+	var steel = Color(0.32, 0.38, 0.36)
+	var paint = Color(0.92, 0.9, 0.82)
+	var half_w = 0.075
+	# Deck slab, road surface, walkways and markings.
+	V.box(st, xf, Vector3(0, deck - 0.02, 0), Vector3(length, 0.03, half_w * 2.0 + 0.03), concrete.darkened(0.1))
+	V.box(st, xf, Vector3(0, deck - 0.003, 0), Vector3(length, 0.006, half_w * 2.0 - 0.03), asphalt)
+	for side in [-1.0, 1.0]:
+		V.box(st, xf, Vector3(0, deck, side * (half_w - 0.005)), Vector3(length, 0.012, 0.022), concrete)
+		V.box(st, xf, Vector3(0, deck + 0.0005, side * (half_w - 0.026)), Vector3(length, 0.001, 0.003), paint)
+		# Railing: top rail on posts.
+		V.box(st, xf, Vector3(0, deck + 0.03, side * (half_w + 0.006)), Vector3(length, 0.004, 0.004), Color(0.75, 0.76, 0.78))
+		V.box(st, xf, Vector3(0, deck + 0.017, side * (half_w + 0.006)), Vector3(length, 0.003, 0.003), Color(0.75, 0.76, 0.78))
+		var posts = int(length / 0.04)
+		for k in posts + 1:
+			V.box(st, xf, Vector3(-length / 2.0 + k * length / posts, deck + 0.015, side * (half_w + 0.006)), Vector3(0.004, 0.03, 0.004), Color(0.6, 0.62, 0.64))
+		# Girders under the deck.
+		V.box(st, xf, Vector3(0, deck - 0.05, side * 0.045), Vector3(length, 0.035, 0.012), steel.darkened(0.2))
+		# Street lights.
+		for k in 2:
+			var x = (-0.25 + k * 0.5) * length
+			V.box(st, xf, Vector3(x, deck + 0.04, side * (half_w + 0.012)), Vector3(0.004, 0.08, 0.004), Color(0.3, 0.3, 0.32))
+			V.box(st, xf, Vector3(x, deck + 0.08, side * (half_w - 0.002)), Vector3(0.008, 0.004, 0.03), Color(0.95, 0.9, 0.7))
+	var dashes = int(length / 0.05)
+	for k in dashes:
+		V.box(st, xf, Vector3(-length / 2.0 + 0.025 + k * 0.05, deck + 0.0005, 0), Vector3(0.022, 0.001, 0.004), paint)
+	# Piers: twin columns with a cap beam, down to the river bed.
+	var pier_xs = [0.0] if arch else [-length / 2.0 + 0.02, length / 2.0 - 0.02]
+	if arch:
+		pier_xs = [-length / 2.0 + 0.03, length / 2.0 - 0.03]
+	for x in pier_xs:
+		var bottom = -0.2
+		var top = deck - 0.065
+		for side in [-1.0, 1.0]:
+			V.cyl(st, xf, Vector3(x, bottom, side * 0.045), 0.018, top - bottom, concrete, 12, "y")
+		V.box(st, xf, Vector3(x, top + 0.008, 0), Vector3(0.04, 0.018, 0.13), concrete.darkened(0.05))
+		V.box(st, xf, Vector3(x, bottom + 0.02, 0), Vector3(0.06, 0.04, 0.14), concrete.darkened(0.2))
+	if arch:
+		# Through-arches over the roadway with vertical hangers.
+		var rise = 0.16
+		var segments = 14
+		for side in [-1.0, 1.0]:
+			var z = side * (half_w + 0.002)
+			var prev = null
+			for k in segments + 1:
+				var t = float(k) / segments
+				var x = -length / 2.0 * 0.92 + t * length * 0.92
+				var y = deck + rise * 4.0 * t * (1.0 - t)
+				var p = Vector3(x, y, z)
+				if prev != null:
+					var seg = p - prev
+					var seg_xf = xf * Transform3D(Basis(Vector3.FORWARD, -atan2(seg.y, seg.x)), (p + prev) / 2.0)
+					V.box(st, seg_xf, Vector3.ZERO, Vector3(seg.length() + 0.004, 0.014, 0.012), steel)
+				if k > 0 and k < segments and k % 2 == 0:
+					V.box(st, xf, Vector3(x, (deck + y) / 2.0, z), Vector3(0.003, y - deck, 0.003), steel.lightened(0.1))
+				prev = p
+		# Wind bracing across the top of the arches.
+		for k in [4, 7, 10]:
+			var t = float(k) / segments
+			var x = -length / 2.0 * 0.92 + t * length * 0.92
+			var y = deck + rise * 4.0 * t * (1.0 - t)
+			V.box(st, xf, Vector3(x, y, 0), Vector3(0.008, 0.008, half_w * 2.0), steel)
 
 
 # A strip with thickness (bridge deck).
@@ -549,26 +762,69 @@ func make_scatter(node_name: String, mesh: Mesh, items: Array) -> MultiMeshInsta
 
 
 func make_tree_mesh() -> Mesh:
-	# Conifer: trunk and three tiers of foliage with soft, outward normals.
+	# Conifer: a tapering trunk and five tiers of jagged, drooping branches,
+	# darker and denser low down, lighter new growth toward the top.
 	var st = SurfaceTool.new()
 	st.begin(Mesh.PRIMITIVE_TRIANGLES)
-	add_cone(st, Vector3(0, 0, 0), 0.022, 0.16, Color(0.26, 0.18, 0.12), 7)
-	add_cone(st, Vector3(0, 0.06, 0), 0.13, 0.22, Color(0.11, 0.19, 0.10), 11, true)
-	add_cone(st, Vector3(0, 0.15, 0), 0.105, 0.19, Color(0.12, 0.21, 0.11), 11, true)
-	add_cone(st, Vector3(0, 0.24, 0), 0.075, 0.17, Color(0.14, 0.23, 0.12), 10, true)
+	add_cone(st, Vector3(0, 0, 0), 0.02, 0.34, Color(0.24, 0.17, 0.11), 7)
+	var tiers = 5
+	for k in tiers:
+		var f = float(k) / (tiers - 1)
+		var base = Vector3(0, 0.05 + f * 0.24, 0)
+		var radius = lerp(0.14, 0.05, f)
+		var height = lerp(0.13, 0.12, f)
+		var color = Color(0.08, 0.15, 0.08).lerp(Color(0.15, 0.25, 0.12), f)
+		add_branch_tier(st, base, radius, height, color, 9 + (k % 2), k * 13)
 	return st.commit()
 
 
 func make_broadleaf_mesh() -> Mesh:
-	# Broadleaf: a trunk and a cluster of lumpy foliage balls.
+	# Broadleaf: a forked trunk and an uneven crown of foliage clumps,
+	# sunlit on top and shaded underneath.
 	var st = SurfaceTool.new()
 	st.begin(Mesh.PRIMITIVE_TRIANGLES)
-	add_cone(st, Vector3(0, 0, 0), 0.025, 0.2, Color(0.28, 0.20, 0.13), 7)
-	var lumps = [[Vector3(0, 0.19, 0), 0.095], [Vector3(0.055, 0.16, 0.03), 0.07], [Vector3(-0.05, 0.17, -0.03), 0.075], [Vector3(0.01, 0.25, -0.02), 0.065]]
+	add_cone(st, Vector3(0, 0, 0), 0.024, 0.22, Color(0.27, 0.20, 0.13), 7)
+	add_cone(st, Vector3(0.0, 0.1, 0.0) , 0.012, 0.12, Color(0.27, 0.20, 0.13), 5)
+	var lumps = [
+		[Vector3(0, 0.20, 0), 0.085], [Vector3(0.06, 0.17, 0.03), 0.065],
+		[Vector3(-0.055, 0.175, -0.025), 0.068], [Vector3(0.02, 0.17, -0.06), 0.06],
+		[Vector3(-0.03, 0.165, 0.055), 0.058], [Vector3(0.01, 0.26, -0.01), 0.062],
+		[Vector3(0.045, 0.235, 0.035), 0.05], [Vector3(-0.045, 0.24, -0.02), 0.05],
+	]
 	for k in lumps.size():
-		var color = Color(0.17, 0.26, 0.11).lerp(Color(0.24, 0.31, 0.13), float(k) / lumps.size())
-		add_blob(st, lumps[k][0], lumps[k][1], color, k * 7)
+		var shade = clamp((lumps[k][0].y - 0.16) / 0.1, 0.0, 1.0)
+		var color = Color(0.13, 0.21, 0.08).lerp(Color(0.25, 0.33, 0.12), shade)
+		add_blob(st, lumps[k][0], lumps[k][1], color, k * 7 + 3)
 	return st.commit()
+
+
+# One tier of conifer branches: a star of drooping branch tips around the
+# trunk, with a shaded underside.
+static func add_branch_tier(st: SurfaceTool, base: Vector3, radius: float, height: float, color: Color, branches: int, seed: int):
+	var tip = base + Vector3(0, height, 0)
+	var ring = []
+	for i in branches * 2:
+		var a = TAU * i / (branches * 2) + seed * 0.37
+		var jitter = 0.85 + 0.3 * fposmod(sin(seed * 7.1 + i * 3.7) * 43758.5, 1.0)
+		var r = radius * jitter if i % 2 == 0 else radius * 0.55
+		var droop = -height * 0.28 if i % 2 == 0 else -height * 0.05
+		ring.append(base + Vector3(cos(a) * r, droop, sin(a) * r))
+	var core = base + Vector3(0, -height * 0.1, 0)
+	for i in ring.size():
+		var p0 = ring[i]
+		var p1 = ring[(i + 1) % ring.size()]
+		# Upper surface.
+		for p in [tip, p0, p1]:
+			var out = Vector3(p.x - base.x, 0, p.z - base.z)
+			var normal = (out.normalized() if out.length() > 0.001 else Vector3.ZERO) + Vector3.UP * 0.8
+			st.set_normal(normal.normalized())
+			st.set_color(color.lightened(0.15) if p == tip else color)
+			st.add_vertex(p)
+		# Underside, in shadow.
+		for p in [core, p1, p0]:
+			st.set_normal(Vector3.DOWN)
+			st.set_color(color.darkened(0.45))
+			st.add_vertex(p)
 
 
 func make_rock_mesh() -> Mesh:
@@ -889,7 +1145,11 @@ func build_cloud_shadows():
 	var cloud_rng = RandomNumberGenerator.new()
 	cloud_rng.seed = 77
 	var count = int(clamp(size.x * size.y / 110.0, 2, 7))
+	# Dithered half-opacity so cloud shadows dim the ground instead of
+	# blacking it out (the shadow blur smooths the dither).
 	var material = StandardMaterial3D.new()
+	material.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA_HASH
+	material.albedo_color = Color(1, 1, 1, 0.4)
 	for i in count:
 		var cloud = Node3D.new()
 		cloud.position = Vector3(origin.x - 6 + cloud_rng.randf() * cloud_span.x, 6.0 + cloud_rng.randf() * 1.5, origin.y - 6 + cloud_rng.randf() * cloud_span.y)
@@ -946,10 +1206,10 @@ func sync_properties():
 # ------------------------------------------------------------
 
 const WEATHER_LOOK = {
-	"clear": { "fog": 0.006, "sun": 1.1, "fog_color": Color(0.16, 0.20, 0.27) },
-	"rain": { "fog": 0.014, "sun": 0.72, "fog_color": Color(0.18, 0.21, 0.26) },
+	"clear": { "fog": 0.004, "sun": 1.1, "fog_color": Color(0.62, 0.70, 0.80) },
+	"rain": { "fog": 0.014, "sun": 0.72, "fog_color": Color(0.40, 0.44, 0.50) },
 	"snow": { "fog": 0.02, "sun": 0.8, "fog_color": Color(0.45, 0.49, 0.55) },
-	"storm": { "fog": 0.024, "sun": 0.45, "fog_color": Color(0.1, 0.12, 0.16) },
+	"storm": { "fog": 0.024, "sun": 0.45, "fog_color": Color(0.22, 0.25, 0.30) },
 	"sandstorm": { "fog": 0.035, "sun": 0.7, "fog_color": Color(0.46, 0.36, 0.22) },
 }
 

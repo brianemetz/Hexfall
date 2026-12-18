@@ -8,10 +8,32 @@ shader_type spatial;
 // 6 earth, 7 river bed, 8 asphalt.
 
 uniform sampler2D cell_state : filter_nearest;
-uniform float grid_strength = 0.75;
+uniform float grid_strength = 0.55;
 uniform vec3 territory_colors[8];
 uniform float territory_strength = 1.0;
 uniform float tile_variation = 0.10;   // per-hex tone change, so tiles read as tiles
+
+// Photo textures (CC0, Poly Haven), one array layer per surface type.
+// board_3d.gd turns use_photos on only when every texture loaded; until
+// then the drawn (procedural) ground below is used.
+uniform bool use_photos = false;
+uniform sampler2DArray photo_albedo : source_color, filter_linear_mipmap_anisotropic, repeat_enable;
+uniform sampler2DArray photo_normal : filter_linear_mipmap_anisotropic, repeat_enable;
+uniform sampler2DArray photo_rough : filter_linear_mipmap, repeat_enable;
+uniform float photo_repeat[9];         // world units per texture repeat, per surface type
+uniform float photo_tint = 0.5;        // how much the map's terrain colour tints the photo
+uniform float photo_normal_strength = 1.0;
+
+// Edge bleed: near a hex edge the ground blends into the neighbour's
+// ground with an irregular, noisy border, so terrain types transition
+// instead of meeting at a hard line. cell_info holds each cell's surface
+// base colour (RGB, sRGB) and surface type + 1 in A (0 = water or no
+// blending), written by board_3d.gd.
+uniform sampler2D cell_info : filter_nearest;
+uniform vec2 cell_origin;            // first cell (column, row) of the map
+uniform vec2 cell_count;
+uniform float bleed_start = 0.55;    // hex radius (0 centre, 1 edge) where blending begins
+uniform float bleed_ragged = 0.8;    // how wavy the border is
 
 varying vec2 cell_uv;
 varying float rim;
@@ -74,6 +96,70 @@ float detail(vec2 p, float m) {
 	return noise(p * 90.0);  // asphalt grain
 }
 
+// ---------- Photo textures ----------
+// Triplanar projection: flat ground uses a top-down projection, slopes
+// and the hex side walls blend in side projections so nothing stretches.
+// Each layer is sampled twice at unrelated scales to hide repetition.
+
+vec3 tri_weights(vec3 n) {
+	vec3 w = pow(abs(n), vec3(4.0));
+	return w / (w.x + w.y + w.z);
+}
+
+vec2 second_uv(vec2 uv) {
+	// Rotated, scaled copy of the projection for the anti-tiling sample.
+	return mat2(vec2(0.8, 0.6), vec2(-0.6, 0.8)) * uv * 0.43 + vec2(0.37, 0.71);
+}
+
+// Godot needs each sampler argument to keep the same hints, so the
+// albedo and roughness lookups share this macro instead of a function.
+#define TRI_SAMPLE(TEX, layer, p, w, mix2) ( \
+	(w.y > 0.01 ? w.y * mix(texture(TEX, vec3(p.xz, layer)), texture(TEX, vec3(second_uv(p.xz), layer)), mix2) : vec4(0.0)) + \
+	(w.x > 0.01 ? w.x * texture(TEX, vec3(p.zy, layer)) : vec4(0.0)) + \
+	(w.z > 0.01 ? w.z * texture(TEX, vec3(p.xy, layer)) : vec4(0.0)))
+
+vec4 tri_albedo(float layer, vec3 p, vec3 w, float mix2) {
+	return TRI_SAMPLE(photo_albedo, layer, p, w, mix2);
+}
+
+float tri_rough(float layer, vec3 p, vec3 w, float mix2) {
+	return TRI_SAMPLE(photo_rough, layer, p, w, mix2).r;
+}
+
+// World-space normal from the photo normal maps (whiteout blend).
+vec3 tri_normal(float layer, vec3 p, vec3 n, vec3 w, float mix2, float strength) {
+	vec3 ty = mix(texture(photo_normal, vec3(p.xz, layer)).rgb, texture(photo_normal, vec3(second_uv(p.xz), layer)).rgb, mix2) * 2.0 - 1.0;
+	vec3 tx = texture(photo_normal, vec3(p.zy, layer)).rgb * 2.0 - 1.0;
+	vec3 tz = texture(photo_normal, vec3(p.xy, layer)).rgb * 2.0 - 1.0;
+	ty.xy *= strength; tx.xy *= strength; tz.xy *= strength;
+	// Texture v runs down the image while OpenGL-style green points up it.
+	ty.y = -ty.y; tx.y = -tx.y; tz.y = -tz.y;
+	tx = vec3(tx.xy + n.zy, abs(tx.z) * n.x);
+	ty = vec3(ty.xy + n.xz, abs(ty.z) * n.y);
+	tz = vec3(tz.xy + n.xy, abs(tz.z) * n.z);
+	return normalize(tx.zyx * w.x + ty.xzy * w.y + tz.xyz * w.z);
+}
+
+// Offset hex grid: odd rows shifted right, cells 1 wide, rows 0.75 apart.
+vec2 hex_center(vec2 cell) {
+	float shift = abs(mod(cell.y, 2.0)) > 0.5 ? 0.5 : 0.0;
+	return vec2(cell.x + 0.5 + shift, cell.y * 0.75 + 0.5);
+}
+
+vec2 hex_cell_at(vec2 p) {
+	float best = 1e9;
+	vec2 cell = vec2(0.0);
+	float row0 = floor((p.y - 0.5) / 0.75 + 0.5);
+	for (int k = -1; k <= 1; k++) {
+		float row = row0 + float(k);
+		float shift = abs(mod(row, 2.0)) > 0.5 ? 0.5 : 0.0;
+		float col = floor(p.x - 0.5 - shift + 0.5);
+		float d = distance(p, vec2(col + 0.5 + shift, row * 0.75 + 0.5));
+		if (d < best) { best = d; cell = vec2(col, row); }
+	}
+	return cell;
+}
+
 void fragment() {
 	vec4 st = texelFetch(cell_state, ivec2(cell_uv), 0);
 	// Vertex colours are written as sRGB; light math needs linear.
@@ -83,10 +169,95 @@ void fragment() {
 
 	// Large-scale variation so neighbouring hexes do not repeat.
 	float macro = fbm(p * 0.35);
+	float rough = 0.93;
+
+	if (use_photos) {
+		vec3 wn = normalize(world_normal);
+		vec3 w = tri_weights(wn);
+		float mix2 = 0.25 + 0.3 * fbm(p * 0.6 + 21.0);
+		vec3 tp = world_pos / photo_repeat[int(m)];
+
+		// The terrain colour from the map (per-hex tint, browner crests,
+		// rock toward peaks) tints the photo relative to its own average.
+		vec3 photo = tri_albedo(m, tp, w, mix2).rgb;
+		vec3 mean = textureLod(photo_albedo, vec3(0.5, 0.5, m), 12.0).rgb;
+		vec3 tint = clamp(c / max(mean, vec3(0.02)), vec3(0.35), vec3(2.5));
+		vec3 col = photo * mix(vec3(1.0), tint, photo_tint);
+		float r = tri_rough(m, tp, w, mix2);
+		vec3 nrm = tri_normal(m, tp, wn, w, mix2, photo_normal_strength);
+
+		// Edge bleed into the nearest neighbouring hex.
+		vec2 own_rel = floor(cell_uv);
+		vec4 own_info = texelFetch(cell_info, ivec2(own_rel), 0);
+		float edge_t = smoothstep(bleed_start, 1.0, rim);
+		float own_m = floor(own_info.a * 255.0 + 0.5) - 1.0;
+		if (edge_t > 0.0 && own_m >= 0.0 && abs(own_m - m) < 0.5) {
+			vec2 own_cell = own_rel + cell_origin;
+			vec2 local = p - hex_center(own_cell);
+			// Pointy-top neighbours: E/W at distance 1, the other four diagonal.
+			vec2 dirs[6] = vec2[6](vec2(1.0, 0.0), vec2(-1.0, 0.0), vec2(0.5, 0.75), vec2(-0.5, 0.75), vec2(0.5, -0.75), vec2(-0.5, -0.75));
+			vec2 best_dir = dirs[0];
+			float best_dot = -1e9;
+			for (int i = 0; i < 6; i++) {
+				float d = dot(local, normalize(dirs[i]));
+				if (d > best_dot) { best_dot = d; best_dir = dirs[i]; }
+			}
+			vec2 nb_cell = hex_cell_at(hex_center(own_cell) + best_dir);
+			vec2 nb_rel = nb_cell - cell_origin;
+			if (nb_rel.x >= 0.0 && nb_rel.y >= 0.0 && nb_rel.x < cell_count.x && nb_rel.y < cell_count.y) {
+				vec4 nb_info = texelFetch(cell_info, ivec2(nb_rel), 0);
+				float nm = floor(nb_info.a * 255.0 + 0.5) - 1.0;
+				if (nm >= 0.0 && (nm != m || distance(nb_info.rgb, own_info.rgb) > 0.01)) {
+					// Same weight from both sides at the edge (0.5), pushed
+					// one way or the other by noise for a ragged border.
+					float side = (own_cell.y * 4096.0 + own_cell.x) > (nb_cell.y * 4096.0 + nb_cell.x) ? 1.0 : -1.0;
+					float ragged = (fbm(p * 7.0) - 0.5) * 2.0;
+					float wb = clamp(edge_t * (0.5 + side * ragged * bleed_ragged * 0.5), 0.0, 1.0);
+					if (wb > 0.002) {
+						vec3 np = world_pos / photo_repeat[int(nm)];
+						vec3 nphoto = tri_albedo(nm, np, w, mix2).rgb;
+						vec3 nmean = textureLod(photo_albedo, vec3(0.5, 0.5, nm), 12.0).rgb;
+						vec3 nbase = pow(nb_info.rgb, vec3(2.2));
+						vec3 ntint = clamp(nbase / max(nmean, vec3(0.02)), vec3(0.35), vec3(2.5));
+						col = mix(col, nphoto * mix(vec3(1.0), ntint, photo_tint), wb);
+						r = mix(r, tri_rough(nm, np, w, mix2), wb);
+						nrm = normalize(mix(nrm, tri_normal(nm, np, wn, w, mix2, photo_normal_strength), wb));
+					}
+				}
+			}
+		}
+
+		// Snow caps and snow-covered slopes come from the vertex colour.
+		float snow_layer = 3.0;
+		float snowy = smoothstep(0.62, 0.78, dot(COLOR.rgb, vec3(0.333))) * step(m, 2.5) * step(1.5, m);
+		if (snowy > 0.0) {
+			vec3 sp = world_pos / photo_repeat[3];
+			col = mix(col, tri_albedo(snow_layer, sp, w, mix2).rgb, snowy);
+			r = mix(r, tri_rough(snow_layer, sp, w, mix2), snowy);
+		}
+		// Bare rock on steep snowfields.
+		if (m > 2.5 && m < 3.5) {
+			float steep = smoothstep(0.82, 0.6, wn.y);
+			if (steep > 0.0) {
+				vec3 rp = world_pos / photo_repeat[2];
+				col = mix(col, tri_albedo(2.0, rp, w, mix2).rgb * 0.7, steep * 0.75);
+			}
+		}
+		// Puddles in mud.
+		if (m > 4.5 && m < 5.5) {
+			float puddle = smoothstep(0.62, 0.7, fbm(p * 2.2 + 5.0));
+			col = mix(col, col * 0.45, puddle);
+			r = mix(r, 0.12, puddle);
+		}
+
+		c = col * (0.9 + 0.2 * macro);
+		rough = r;
+		NORMAL = normalize((VIEW_MATRIX * vec4(nrm, 0.0)).xyz);
+		NORMAL_MAP = vec3(0.5, 0.5, 1.0);
+	} else {
 	c *= 0.84 + 0.32 * macro;
 
 	float d = detail(p, m);
-	float rough = 0.93;
 	if (m < 0.5) {
 		// Grass: darker clumps, sun-bleached and dry patches.
 		c *= 0.78 + 0.42 * d;
@@ -134,13 +305,14 @@ void fragment() {
 	float strength = (m < 0.5) ? 0.5 : ((m < 1.5) ? 0.9 : ((m < 2.5) ? 1.6 : ((m < 4.5) ? 0.5 : 0.7)));
 	NORMAL_MAP = normalize(vec3(-dx * strength * 10.0, -dz * strength * 10.0, 1.0)) * 0.5 + 0.5;
 	NORMAL_MAP_DEPTH = 1.0;
+	}
 
 	// Tiles: each hex gets its own slight tone, a lit bevel just inside
 	// the edge and a dark groove on the edge, so the grid reads clearly
 	// from any zoom without hiding the ground.
 	c *= 1.0 - tile_variation * 0.5 + tile_variation * hash(floor(cell_uv * 4096.0));
 	float bevel = smoothstep(0.80, 0.90, rim) * (1.0 - smoothstep(0.90, 0.93, rim));
-	c *= 1.0 + 0.10 * bevel * grid_strength;
+	c *= 1.0 + 0.05 * bevel * grid_strength;
 	float line = smoothstep(0.915, 0.975, rim);
 	c = mix(c, c * 0.35, line * grid_strength);
 
@@ -151,7 +323,7 @@ void fragment() {
 		vec3 tc = territory_colors[owner];
 		float band = smoothstep(0.84, 0.9, rim) * (1.0 - smoothstep(0.9, 0.915, rim));
 		c = mix(c, tc * 0.8, 0.07 * territory_strength);
-		c = mix(c, tc, band * 0.55 * territory_strength);
+		c = mix(c, tc, band * 0.4 * territory_strength);
 	}
 
 	float pulse = 0.5 + 0.5 * sin(TIME * 3.0);

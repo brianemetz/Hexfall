@@ -4,38 +4,38 @@
  "campaign_only": true,
  "starting_funds": 1200,
  "map": [
-  "g..hMMM^^^MhhhhM^^hffffffffWfWffhMhhgg..ggfggg",
-  "...hMMM^^^MhhhhMMMhhffffffffW.ffhhhhgg..ggfffg",
-  "..gfghMM^MhhhhMMMhhhfffffffff.Cfffg..g..ggffff",
-  ".gffffhLLhhhhMMMMMhCffffggggff====f......gfffg",
-  "ggfffCffLLhhMMMMMMhh.fgg.g.gffffgg=C=.....gggg",
-  "ffff=ffWWLLhhhhMhhhhfffg.....hhhgf=g===.....g.",
-  "gfWf=fWWfffWhhhhhffffhfhhhhhhhhhhh=fg..=......",
-  "ffff=fWfffffg.ggfffhhhhhMMMMhhhMM=Mhgg.=K.....",
-  "fffff=fffffffAgfffhhhhMM^^MMMMMM.=Mhhh.g=.....",
-  "fffgg=ffffff=ggfffhhChM^^^MMMMM.A.hhhhgg=....w",
-  "ffg...Cggffg=ggfffffhhMMMMMM..Mh=hhhhggg=....w",
-  "gg...=gg.gg=gfgffffffhhhMMMhC=hh=......g=.....",
-  "......=g...=gfggffffffhhM^Mhhf===..g....g=....",
-  "......=g..=.gfgfgffWfffhMMMhhf..=...gg...C....",
-  "...C..====F.ggfffffffffWhhhgfgg..F======..g...",
-  "..=..=..hhggggfffffffWWLWWfffggg..=.hhh=.gggg.",
-  "..=..=hhMMhff.ffff.gLL..LLWgfggg..=hhhMh=hhhhh",
-  "..=.=.hMMMhffgffg..LLW.WWL.C======.hhhMh=hhhhh",
-  "gg.=.=whMhfffffg..wwLW.gWLL=gg....=.WLhhw=whhh",
-  "gggK====hgfffff..wwww...fg=ffg.ww.=.LLLwwFwhhh",
-  "ggg..www=gfffff...www..gff=fhh..w..C.LLwwwhhhh",
-  "ffg..www==F===fg......gff=gffh.....=W.LW...hhh",
-  "ffg...ww=gffff=ff......gC=gghg......=wWw......",
-  "fffg..w=.gfffW=ffg......gggghggg....=www......",
-  "Wff....=.gfffLfCgg.g...Lggggfffffg...=www.w...",
-  "Whfg..=..ffWLL=ff.....WLWgWffWfffff..=wwwww...",
-  "h.=====..ffffLL=f.....LLLLLffWfffff..w=wwww..h",
-  ".Ff..g=.gfffWLf=gg...WLLLWggfffffff..wFw.w....",
-  "W.fgggg=gfffWLLf=.....WLLLL.gggfffg...........",
-  "WWfffffAffffff.F.......WLWLW..hhh........gg.gg",
-  "WWffffffffffggfg...ww......W...hh........ggfff",
-  "fffWffggfffg....hhhwwwwwwwwwwww..w.......ggfff"
+  "g..ggggggggggggggggffffffffWfWffgggggg..ggfggg",
+  "...gggggggggggggggggffffffffWWWLLggggg..ggfffg",
+  "..gfggggggggggggggggfffffffffWLLLCg..g..ggffff",
+  ".gffffggggggggggggggffffCgggfLLWggf......gfffg",
+  "ggfffffffgggggggggggWfgg.g.gff.Wgggg......gggg",
+  "fffffffffffgggggggggfffg.....Cgggffg........g.",
+  "gfWfffWWffffF=====Fffgfggggggggggggfg.........",
+  "ffffffWfffffg.ggff==gggggggggggggggggg........",
+  "fffffffffffff.gfffgg=ggggggggggggggggg.g......",
+  "fffgggffffffgggfffgg=ggCgggggggggggggggg.....w",
+  "ffg...gggffggggfffffg=g=gggggggggggggggg.....w",
+  "gg....gg.ggggfgffffff==ggggggggg.......g......",
+  ".......g.======CffWfff=ggggggf.....g....g.....",
+  ".......g=...gfgfWLL.f=fggggggf......gg........",
+  "......===...ggfffLfCff=Wggggfgg..C........g...",
+  ".....=L.ggggggffLW=ffW=LWWfffggg=...ggg..gggg.",
+  ".....=gLgggff.ffff=gLL.=LLWgfggg=..ggggggggggg",
+  ".....=LLgggffgffg=.LLW=C.LWfgC==...ggggggggggg",
+  "gg....FLggfffffg.=wwLW=g.LLfgg=......LgWwwwggg",
+  "ggg..=wwggfffff..Cwww=..fggffg=ww...LLLwwwwggg",
+  "ggg..=wwLgfffff..=www=.gffgfgg.=w=C.WLLCwwgggg",
+  "ffg.=www..gffffg=====.gffggffg======.WL=...gAg",
+  "fA===.ww.gfffffff=.....gfggggF=.....=wWW=====.",
+  "fffg=.ww.gffffff=g.....Wgggggggg....=====.....",
+  "Wff.=....gffffff=g.g...Lggggfffffg..=wwww=w...",
+  "Wgfg====AffffffKf.....WLWggffWfffff=.wwww=w...",
+  "gWf.=.LLLfffffff=.....LLLggffWfffff=.wwww=C..g",
+  "WWf==gLLgfffffff=g...WLLW.ggfffffff=.www=w....",
+  "WW==g=gggfffffffg=....WLW...gggFffg.=====.....",
+  ".=fff=fffLffffff=......W......g====K.....gg.gg",
+  ".FffffFfffffggfg=..ww..........gg........ggfff",
+  "fffWff==========gggwwwwwwwwwwww..w.......ggfff"
  ],
  "slots": [
   {
@@ -66,120 +66,125 @@
  "properties": [
   {
    "cell": [
-    3,
-    19
+    15,
+    25
    ],
-   "slot": 0
+   "slot": 0,
+   "name": "E\u0142k"
   },
   {
    "cell": [
-    10,
-    21
-   ],
-   "slot": 0
-  },
-  {
-   "cell": [
-    10,
-    14
+    6,
+    18
    ],
    "slot": 0
   },
   {
    "cell": [
     6,
-    10
+    30
    ],
    "slot": 0
   },
   {
    "cell": [
-    3,
+    17,
+    19
+   ],
+   "slot": 0,
+   "name": "Olecko"
+  },
+  {
+   "cell": [
+    15,
+    12
+   ],
+   "slot": 0,
+   "name": "Goldap"
+  },
+  {
+   "cell": [
+    19,
     14
    ],
    "slot": 0
   },
   {
    "cell": [
-    5,
-    4
+    1,
+    22
    ],
    "slot": 0
   },
   {
    "cell": [
-    13,
-    8
-   ],
-   "slot": 0
-  },
-  {
-   "cell": [
-    7,
-    29
+    8,
+    25
    ],
    "slot": 1
   },
   {
    "cell": [
     1,
-    27
+    30
    ],
    "slot": 1
   },
   {
    "cell": [
-    40,
-    7
-   ],
-   "slot": 2
-  },
-  {
-   "cell": [
-    33,
-    14
-   ],
-   "slot": 2
-  },
-  {
-   "cell": [
-    41,
-    19
-   ],
-   "slot": 2
-  },
-  {
-   "cell": [
     35,
-    4
+    29
+   ],
+   "slot": 2,
+   "name": "Hrodna"
+  },
+  {
+   "cell": [
+    31,
+    28
    ],
    "slot": 2
   },
   {
    "cell": [
-    41,
-    13
+    29,
+    22
    ],
    "slot": 2
   },
   {
    "cell": [
-    35,
+    39,
+    20
+   ],
+   "slot": 2,
+   "name": "Druskininkai"
+  },
+  {
+   "cell": [
+    42,
+    26
+   ],
+   "slot": 2
+  },
+  {
+   "cell": [
+    34,
     20
    ],
    "slot": 2
   },
   {
    "cell": [
-    32,
-    9
+    44,
+    21
    ],
    "slot": 2
   },
   {
    "cell": [
-    38,
-    27
+    12,
+    6
    ],
    "slot": 3
   }
@@ -188,8 +193,8 @@
   {
    "role": "armor",
    "cell": [
-    12,
-    16
+    19,
+    19
    ],
    "slot": 0,
    "unit": "K2PL"
@@ -197,8 +202,8 @@
   {
    "role": "armor",
    "cell": [
-    13,
-    16
+    20,
+    19
    ],
    "slot": 0,
    "unit": "PT-91 Twardy"
@@ -206,8 +211,8 @@
   {
    "role": "ifv",
    "cell": [
-    11,
-    16
+    18,
+    19
    ],
    "slot": 0,
    "unit": "Borsuk IFV"
@@ -215,8 +220,8 @@
   {
    "role": "ifv",
    "cell": [
-    11,
-    15
+    19,
+    18
    ],
    "slot": 0,
    "unit": "Rosomak APC"
@@ -224,8 +229,8 @@
   {
    "role": "infantry",
    "cell": [
-    12,
-    15
+    19,
+    20
    ],
    "slot": 0,
    "unit": "Polish Rifle Squad"
@@ -233,8 +238,8 @@
   {
    "role": "infantry",
    "cell": [
-    11,
-    17
+    20,
+    20
    ],
    "slot": 0,
    "unit": "Polish Rifle Squad"
@@ -242,8 +247,8 @@
   {
    "role": "infantry",
    "cell": [
-    12,
-    17
+    21,
+    19
    ],
    "slot": 0,
    "unit": "Polish Rifle Squad"
@@ -251,17 +256,17 @@
   {
    "role": "infantry",
    "cell": [
-    14,
-    16
+    21,
+    18
    ],
    "slot": 0,
-   "unit": "GROM Operators"
+   "unit": "Polish Rifle Squad"
   },
   {
    "role": "artillery",
    "cell": [
-    13,
-    15
+    21,
+    20
    ],
    "slot": 0,
    "unit": "AHS Krab"
@@ -269,8 +274,8 @@
   {
    "role": "air_defense",
    "cell": [
-    13,
-    17
+    18,
+    18
    ],
    "slot": 0,
    "unit": "Poprad SHORAD"
@@ -278,8 +283,8 @@
   {
    "role": "ifv",
    "cell": [
-    10,
-    16
+    18,
+    20
    ],
    "slot": 0,
    "unit": "Jelcz 662 Supply"
@@ -287,8 +292,8 @@
   {
    "role": "rotary",
    "cell": [
-    10,
-    15
+    17,
+    19
    ],
    "slot": 0,
    "unit": "Mi-24W Hind"
@@ -296,8 +301,8 @@
   {
    "role": "rotary",
    "cell": [
-    7,
-    29
+    8,
+    25
    ],
    "slot": 1,
    "unit": "OH-58D Kiowa Warrior"
@@ -305,26 +310,26 @@
   {
    "role": "armor",
    "cell": [
-    31,
-    12
-   ],
-   "slot": 2,
-   "unit": "T-72B3"
-  },
-  {
-   "role": "armor",
-   "cell": [
-    32,
-    12
-   ],
-   "slot": 2,
-   "unit": "T-72B3"
-  },
-  {
-   "role": "armor",
-   "cell": [
     30,
-    12
+    20
+   ],
+   "slot": 2,
+   "unit": "T-72B3"
+  },
+  {
+   "role": "armor",
+   "cell": [
+    31,
+    20
+   ],
+   "slot": 2,
+   "unit": "T-72B3"
+  },
+  {
+   "role": "armor",
+   "cell": [
+    29,
+    20
    ],
    "slot": 2,
    "unit": "T-72BM"
@@ -332,17 +337,8 @@
   {
    "role": "ifv",
    "cell": [
-    30,
-    11
-   ],
-   "slot": 2,
-   "unit": "BTR-82A"
-  },
-  {
-   "role": "ifv",
-   "cell": [
-    31,
-    11
+    29,
+    19
    ],
    "slot": 2,
    "unit": "BTR-82A"
@@ -351,7 +347,16 @@
    "role": "ifv",
    "cell": [
     30,
-    13
+    19
+   ],
+   "slot": 2,
+   "unit": "BTR-82A"
+  },
+  {
+   "role": "ifv",
+   "cell": [
+    29,
+    21
    ],
    "slot": 2,
    "unit": "Cayman Armored Car"
@@ -359,17 +364,8 @@
   {
    "role": "infantry",
    "cell": [
-    31,
-    13
-   ],
-   "slot": 2,
-   "unit": "Belarusian Rifle Squad"
-  },
-  {
-   "role": "infantry",
-   "cell": [
-    33,
-    12
+    30,
+    21
    ],
    "slot": 2,
    "unit": "Belarusian Rifle Squad"
@@ -378,16 +374,25 @@
    "role": "infantry",
    "cell": [
     32,
-    11
+    20
    ],
    "slot": 2,
-   "unit": "38th Air Assault Brigade"
+   "unit": "Belarusian Rifle Squad"
+  },
+  {
+   "role": "infantry",
+   "cell": [
+    31,
+    19
+   ],
+   "slot": 2,
+   "unit": "Belarusian Rifle Squad"
   },
   {
    "role": "artillery",
    "cell": [
-    32,
-    13
+    31,
+    21
    ],
    "slot": 2,
    "unit": "Polonez MLRS"
@@ -395,8 +400,8 @@
   {
    "role": "artillery",
    "cell": [
-    29,
-    12
+    28,
+    20
    ],
    "slot": 2,
    "unit": "2S5 Giatsint"
@@ -404,8 +409,8 @@
   {
    "role": "air_defense",
    "cell": [
-    29,
-    11
+    28,
+    19
    ],
    "slot": 2,
    "unit": "Tor-M2"
@@ -413,8 +418,8 @@
   {
    "role": "ifv",
    "cell": [
-    29,
-    13
+    28,
+    21
    ],
    "slot": 2,
    "unit": "MAZ-6317 Supply"
@@ -422,8 +427,8 @@
   {
    "role": "rotary",
    "cell": [
-    30,
-    10
+    29,
+    18
    ],
    "slot": 2,
    "unit": "Mi-35M"
@@ -431,8 +436,8 @@
   {
    "role": "ifv",
    "cell": [
-    39,
-    27
+    13,
+    6
    ],
    "slot": 3,
    "unit": "BRDM-2"
@@ -441,31 +446,31 @@
  "events": [
   {
    "turn": 1,
-   "speaker": "Maj. Anna Wrobel",
-   "role": "15th Mechanised Brigade",
+   "speaker": "Maj. Halina Korczynska",
+   "role": "Lakeland Mechanised Brigade",
    "nation_slot": 0,
-   "text": "All callsigns, this is Wrobel. MERIDIAN shows three battalions on the lake roads. Make every crossing cost them. The Americans are four hours out."
+   "text": "All callsigns, this is Korczynska. MERIDIAN shows three battalions on the lake roads. Make every crossing cost them. The Americans are four hours out."
   },
   {
    "turn": 2,
-   "speaker": "Lt. Marek Zielinski",
+   "speaker": "Lt. Tomasz Brzask",
    "role": "Recon platoon",
    "nation_slot": 0,
    "text": "Major, my patrol counts eleven tanks on the north road. MERIDIAN says forty. Either they are very good at hiding, or the satellite is lying."
   },
   {
    "turn": 4,
-   "speaker": "Capt. James Okafor",
-   "role": "1st Armored Division",
+   "speaker": "Capt. Elias Thorncroft",
+   "role": "Ironwood Armored Division",
    "nation_slot": 1,
-   "text": "Polish brigade, Okafor here. Lead company is crossing the airfield now. Point us at something.",
+   "text": "Polish brigade, Thorncroft here. Lead company is crossing the airfield now. Point us at something.",
    "force_slot": 1,
    "units": [
     {
      "role": "armor",
      "cell": [
-      8,
-      29
+      9,
+      25
      ],
      "slot": 1,
      "unit": "M1A2 SEPv3"
@@ -473,8 +478,8 @@
     {
      "role": "armor",
      "cell": [
-      6,
-      29
+      7,
+      25
      ],
      "slot": 1,
      "unit": "M1A2 SEPv3"
@@ -482,8 +487,8 @@
     {
      "role": "ifv",
      "cell": [
-      7,
-      28
+      8,
+      24
      ],
      "slot": 1,
      "unit": "M2 Bradley"
@@ -491,8 +496,8 @@
     {
      "role": "infantry",
      "cell": [
-      8,
-      28
+      9,
+      24
      ],
      "slot": 1,
      "unit": "US Army Rifle Squad"
@@ -500,8 +505,8 @@
     {
      "role": "rotary",
      "cell": [
-      7,
-      30
+      9,
+      26
      ],
      "slot": 1,
      "unit": "AH-64 Apache"
@@ -511,16 +516,16 @@
   {
    "turn": 5,
    "speaker": "Signals intercept",
-   "role": "Russian Western Military District",
+   "role": "Russian Western Command",
    "nation_slot": 3,
-   "text": "...MERIDIAN confirms Polish armour massing for a counterstroke. Committing the 4th Guards. Repeat, committing the 4th Guards...",
+   "text": "...MERIDIAN confirms Polish armour massing for a counterstroke. Committing the Black Rook Division. Repeat, committing the Black Rook Division...",
    "force_slot": 3,
    "units": [
     {
      "role": "armor",
      "cell": [
-      37,
-      27
+      11,
+      6
      ],
      "slot": 3,
      "unit": "T-90M Proryv"
@@ -528,8 +533,8 @@
     {
      "role": "armor",
      "cell": [
-      38,
-      26
+      11,
+      5
      ],
      "slot": 3,
      "unit": "T-72B3M"
@@ -537,8 +542,8 @@
     {
      "role": "ifv",
      "cell": [
-      39,
-      26
+      12,
+      5
      ],
      "slot": 3,
      "unit": "BMP-3"
@@ -546,8 +551,8 @@
     {
      "role": "ifv",
      "cell": [
-      38,
-      28
+      11,
+      7
      ],
      "slot": 3,
      "unit": "BMP-3"
@@ -555,8 +560,8 @@
     {
      "role": "infantry",
      "cell": [
-      39,
-      28
+      12,
+      7
      ],
      "slot": 3,
      "unit": "Motor Rifle Squad"
@@ -564,8 +569,8 @@
     {
      "role": "artillery",
      "cell": [
-      40,
-      27
+      14,
+      6
      ],
      "slot": 3,
      "unit": "2S19 Msta"
@@ -573,8 +578,8 @@
     {
      "role": "rotary",
      "cell": [
-      38,
-      27
+      12,
+      6
      ],
      "slot": 3,
      "unit": "Ka-52 Alligator"
@@ -583,28 +588,59 @@
   },
   {
    "turn": 6,
-   "speaker": "Lt. Marek Zielinski",
+   "speaker": "Lt. Tomasz Brzask",
    "role": "Recon platoon",
    "nation_slot": 0,
    "text": "There is no Polish counterstroke. We do not have the tanks for one. Somebody is feeding Moscow the same ghosts they are feeding us."
   },
   {
    "turn": 9,
-   "speaker": "Maj. Anna Wrobel",
-   "role": "15th Mechanised Brigade",
+   "speaker": "Maj. Halina Korczynska",
+   "role": "Lakeland Mechanised Brigade",
    "nation_slot": 0,
    "text": "Three more turns. Keep the headquarters and keep the Americans fed. Nobody falls back past the lakes."
   },
   {
    "turn": 12,
-   "speaker": "Capt. James Okafor",
-   "role": "1st Armored Division",
+   "speaker": "Capt. Elias Thorncroft",
+   "role": "Ironwood Armored Division",
    "nation_slot": 1,
    "text": "The rest of the division is on the road behind us. You held the door open, Major. We will take it from here."
   }
  ],
  "objective": "Hold out for 12 turns, or destroy the Belarusian and Russian forces.",
  "unit_cap": 50,
+ "place_names": [
+  {
+   "cell": [
+    23,
+    17
+   ],
+   "name": "Suwalki"
+  },
+  {
+   "cell": [
+    29,
+    17
+   ],
+   "name": "Sejny"
+  },
+  {
+   "cell": [
+    29,
+    5
+   ],
+   "name": "Marijampole"
+  },
+  {
+   "cell": [
+    24,
+    3
+   ],
+   "name": "Vilkaviskis"
+  }
+ ],
+ "real_area": "21.20E..24.55E, 53.59N..54.75N, 220 x 133 km",
  "turn_limit": 12,
  "on_turn_limit": "slot0_wins"
 }

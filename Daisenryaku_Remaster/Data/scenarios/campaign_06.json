@@ -1,45 +1,45 @@
 {
  "name": "Crossing the Tumen",
- "description": "Polkovnik Sokolov crosses the Tumen to find where the lies are coming from.",
+ "description": "Polkovnik Tumanov crosses the Tumen to find where the lies are coming from.",
  "campaign_only": true,
  "starting_funds": 1700,
  "map": [
-  "hhhhfffffhhMMSSSSSM..hh.....fffg..ggfffhhhhhhhfhff",
-  "hhhgffWfffhhMSSSSS=Chh..ggg.ffg......gfhhhhhhhhffh",
-  "hhhffffffffhhrS.====hfgfffgggfg.......ghhhhffffffg",
-  "hhhffffffffhhr.F.MM=gffffffffggggffg..hh...gffffgg",
-  "hhhffffffffhhrM..Mhh=fffffffffggggWW.Lh.....ffffff",
-  "hh...gfgggg.hrrMMhh=..ggfgggfffgfWLLLLW.....gfffgf",
-  "......ffg....hrhhh.=....gggffffffg.L.WW.w...gggg..",
-  "...w.gff....hhrhhh========gfffffff.....ww...gggg..",
-  ".hAhh.......hhrrhhh=.g.gffCfffggfff...www..====C..",
-  ".=hh..gg....hhhrhh=....gfffffggggffg..wwwwA.....gg",
-  ".=ww.......hhhMrhh=....gffffg...F.....wwww=......g",
-  "=..w.......hh==BC===..gffffffg.....w.w.ww=wwwww..g",
-  ".=.........h.=Mrhh.w=.gfffffff..wwwwww...=wwwwww.g",
-  ".=....ww====C.Mrhhhw=.gfffffffg.wwwwww..=wwwwwww.g",
-  "w.=.=====.hh..MrMMhww=gfffffffg.wwwCw...=wwwwww..g",
-  "..==..hh.hhhMMSSSMhhw=.gfffffffg...=====.wwwwww..g",
-  "...KhhhhhhhMMSSSSMMhw=.gfffffffffgg=gg..=wwwww...g",
-  "f.=.hhhhhhhhMSSSSMMhC..gfffffffAff=fffgg=..www..gg",
-  "ffg=ghhhhhhhMMMSSSMh...gfggfffff=f=fffffg====K..ff",
-  "ff=fffhffffhMMMMSSMh..ggfgggffff==ffffffF.=....gff",
-  "fff=ffffffg.hhMMSrMh..ggggggfffff=ffWfffg.=....ggf",
-  "ffg=gffffg...hhMMrrh...ggg.fffgg=gfLLffgg=.......f",
-  "ffg=ffffg....hMMMMrh..ggffggfgg.=..WLWggg=......gg",
-  "ggg===ffg....hMMMhr....gfffgfg..C.WLL.===.......gg",
-  "..==gf==F.ww.hhhhrr.....fffffg..w=wWL.=.......g..g",
-  ".=gggfgg..wwhhhhhrC.....fffff..ww=wwLC..ww....g..g",
-  ".=gggggg.wwwhhhhhr......gfffg..www====..www.......",
-  ".=gggggg....hhhhhrh.....gfff....ww=ww...ww...g....",
-  ".gC.gfffg..hhMMMhr....ffffff.......=w...w...gff..g",
-  "..===fffg..hhMMMrrhh..ffffff===========.w..gfffggf",
-  "...gh=fg.ghhMMMrrhhh.fffffffFg.........=w..gffffff",
-  "..hhh=FgghhMMSSSMhhhfCffffffffgffgg..ww==.gffffffh",
-  "w.hhffhhhhMMSSSSMMMhffffffffffffffg..wwww=ffffffhh",
-  "h.gggghhhMMMSSSSSSMhfffffffffffffgg..wwww=fffffffh",
-  "gfhg.g.hhMMMSSSSSMMhgfffffffffffgggg.wwww.Cfffffgh",
-  "fffgfg.hhhhMSSSSrMhggfffffffffg..hhfg.www...fffg.g"
+  "hhgghhfhfhrrrggghgghhhh.hh..fhfhh.ghhhhhghhhgghgff",
+  "hhhhhhhhCBBrrrgrrrghhg..ggg.ffhhhh.hhhhggghhghgffg",
+  "ghhhhhhhfrr=grrrgrhghfgfffgggfgh....hhgggghffhfffg",
+  "ggghhhhfhrh====hrhhghhffffffhhghhffF..hhhhhhhhhfgh",
+  "ggghhhhffrhhggg=hrrrrFffffffhhhgggg=hhgh.h.hhhhfff",
+  "ggh.hhfgrhh.ghh===hhB.ggfgggfffgfg=hh..hhh..hhffgf",
+  "..hhhhhhrrhhhhhhhh===r..gggffffffhh=.hh.hhhCghgg..",
+  "..hhhhhfr.hhhhhghg.=r...ggghhhhhhMh=hhhwhhh=ghhg..",
+  ".gghghh.r.hhhhhhhgg=rg.gfffhhhhhhhhh=.wwwhhh===...",
+  "hhhhhhCrh...hhhhgg=.r..gfffffhgghffg=.wwwh==hh=.gg",
+  "hhhhhh.rrhhh====A==.r..gffffg.hh....=.wwF==.h..=.s",
+  "hhhhh..rhh.=hhhhh=..r.hffffffg======.w.=wwwwhwh=ss",
+  "hhhhhh.r.hhChhMhhh=w.rgfhhhff==.wwwC====.wwwwwhKss",
+  "hhhhh.hrhhhhhMMhhg=wrrhh====Cfg.wwwsww=..wwwwhhwss",
+  "hhhhhhhrrhMhhhhhhhh=w.rf=hhhffg.sssss..=.wwwwww.ss",
+  "hhhhhhrrhMMhhhhhgg=gw.B=fhfffffgsssssssA.wwswhhsss",
+  "hhhhhMhrhhhMhhhhhgg===Crrffffffffgsssg.sssssswhsss",
+  "MhMMMMrrhhhhhhhhhh=gh=.grrrrffffffssssgsssssss.sss",
+  "MMMMhhrrhhhhhhhhgg=h.h=gfrrhrfffffffsssssssssshsss",
+  "MMMhhArhhhhhhhhh=Chhhh=ghrrrhhfffffhhsssssssssss~~",
+  "MMMMhhrhhhhFgh===hhhhh=gggghrfffffffhfssssssssss~~",
+  "MMMMhhrhhhh===ghhhhg..Cggghhrfggggfffsssssss~~~~~~",
+  "MMhhhhrhhhh=hhhhhhhh..h=fhggfrg....ghssssss~~~~~~~",
+  "Mhhhhrrhhh=hhhhhghhhhh=hhffgfr..w...ssssss~~~~~~~~",
+  "MMrrrrrC===hhhhhhhhChh=hhhhhhrr.wwwssssssss~~~~~~~",
+  "Mrrhhfggh=hhhhhhhhhhhM=hhhhhf.rrwwwsssssss~~~~~~~~",
+  "rrrhhhhhh=hhhhhChhhhhMM=hhhhh..rrwwssssssss~~~~~~~",
+  "rrhhhhMhh=hhhhhhghhhhh=hhhhhh..rwws~~~~~ss~~~~~~~~",
+  "hMMhhhMhhh=hhhhhhhhhhh===Khf....r.s~~~~~~~~~~~~~~~",
+  "hMhhhMMhhh=MhhhhhhhhF=hffhssg..rrs~~~~~~~~~~~~~~~~",
+  "MMhhhMMhhhF=hhhhhhhhh=hfhsssss.hrs~~~~~~~~~~~~~~~~",
+  "MMMhMMhhMhh=====hhhh=hhhs~~sssgss~~~~~~~~~~~~~~~~~",
+  "MMMMMMhhhMhhhMhh=ghh=fffss~~ssss~~~~~~~~~~~~~~~~~~",
+  "MMMMMhhhMhhhMhhhC===hshs~~~~s~~~~~~~~~~~~~~~~~~~~~",
+  "MMMhhhhhMMhMhhhhgggghsss~~~~~~~~~~~~~~~~~~~~~~~~~~",
+  "MMhhhhhMMMMhhhhhggggsss~~~~~~~~~~~~~~~~~~~~~~~~~~~"
  ],
  "slots": [
   {
@@ -64,113 +64,119 @@
  "properties": [
   {
    "cell": [
-    3,
-    16
+    47,
+    12
    ],
    "slot": 0
   },
   {
    "cell": [
-    6,
-    31
+    35,
+    3
    ],
    "slot": 0
+  },
+  {
+   "cell": [
+    40,
+    10
+   ],
+   "slot": 0
+  },
+  {
+   "cell": [
+    35,
+    12
+   ],
+   "slot": 0,
+   "name": "Kraskino"
+  },
+  {
+   "cell": [
+    43,
+    6
+   ],
+   "slot": 0
+  },
+  {
+   "cell": [
+    39,
+    15
+   ],
+   "slot": 0
+  },
+  {
+   "cell": [
+    21,
+    4
+   ],
+   "slot": 1
   },
   {
    "cell": [
     8,
-    24
-   ],
-   "slot": 0
-  },
-  {
-   "cell": [
-    12,
-    13
-   ],
-   "slot": 0
-  },
-  {
-   "cell": [
-    2,
-    28
-   ],
-   "slot": 0
-  },
-  {
-   "cell": [
-    2,
-    8
-   ],
-   "slot": 0
-  },
-  {
-   "cell": [
-    15,
-    3
-   ],
-   "slot": 1
-  },
-  {
-   "cell": [
-    19,
     1
    ],
-   "slot": 1
+   "slot": 1,
+   "name": "Tumen"
   },
   {
    "cell": [
-    45,
-    18
+    25,
+    28
+   ],
+   "slot": 2,
+   "name": "Rason"
+  },
+  {
+   "cell": [
+    11,
+    20
    ],
    "slot": 2
   },
   {
    "cell": [
-    28,
+    10,
     30
    ],
    "slot": 2
   },
   {
    "cell": [
-    40,
+    7,
+    24
+   ],
+   "slot": 2,
+   "name": "Hoeryong"
+  },
+  {
+   "cell": [
+    22,
+    16
+   ],
+   "slot": 2,
+   "name": "Undok"
+  },
+  {
+   "cell": [
+    17,
     19
    ],
-   "slot": 2
+   "slot": 2,
+   "name": "Kyonghung"
   },
   {
    "cell": [
-    42,
-    34
+    16,
+    33
    ],
    "slot": 2
   },
   {
    "cell": [
-    47,
-    8
-   ],
-   "slot": 2
-  },
-  {
-   "cell": [
-    32,
-    23
-   ],
-   "slot": 2
-  },
-  {
-   "cell": [
-    35,
-    14
-   ],
-   "slot": 2
-  },
-  {
-   "cell": [
-    42,
-    9
+    16,
+    10
    ],
    "slot": 2
   }
@@ -179,8 +185,8 @@
   {
    "role": "armor",
    "cell": [
-    10,
-    18
+    32,
+    12
    ],
    "slot": 0,
    "unit": "T-90M Proryv"
@@ -188,8 +194,8 @@
   {
    "role": "armor",
    "cell": [
-    11,
-    18
+    33,
+    12
    ],
    "slot": 0,
    "unit": "T-72B3M"
@@ -197,8 +203,8 @@
   {
    "role": "armor",
    "cell": [
-    9,
-    18
+    31,
+    12
    ],
    "slot": 0,
    "unit": "T-72B3M"
@@ -206,8 +212,8 @@
   {
    "role": "ifv",
    "cell": [
-    9,
-    17
+    31,
+    11
    ],
    "slot": 0,
    "unit": "BMP-3"
@@ -215,8 +221,8 @@
   {
    "role": "ifv",
    "cell": [
-    10,
-    17
+    32,
+    11
    ],
    "slot": 0,
    "unit": "BTR-90"
@@ -224,8 +230,8 @@
   {
    "role": "infantry",
    "cell": [
-    9,
-    19
+    31,
+    13
    ],
    "slot": 0,
    "unit": "Motor Rifle Squad"
@@ -233,8 +239,8 @@
   {
    "role": "infantry",
    "cell": [
-    10,
-    19
+    32,
+    13
    ],
    "slot": 0,
    "unit": "Motor Rifle Squad"
@@ -242,8 +248,8 @@
   {
    "role": "infantry",
    "cell": [
-    12,
-    18
+    34,
+    12
    ],
    "slot": 0,
    "unit": "VDV Paratroopers"
@@ -251,8 +257,8 @@
   {
    "role": "artillery",
    "cell": [
-    11,
-    17
+    33,
+    11
    ],
    "slot": 0,
    "unit": "2S19 Msta"
@@ -260,8 +266,8 @@
   {
    "role": "artillery",
    "cell": [
-    11,
-    19
+    33,
+    13
    ],
    "slot": 0,
    "unit": "Tornado-S"
@@ -269,8 +275,8 @@
   {
    "role": "air_defense",
    "cell": [
-    8,
-    18
+    30,
+    12
    ],
    "slot": 0,
    "unit": "2K22 Tunguska"
@@ -278,8 +284,8 @@
   {
    "role": "ifv",
    "cell": [
-    8,
-    17
+    30,
+    11
    ],
    "slot": 0,
    "unit": "KamAZ-5350 Supply"
@@ -287,8 +293,8 @@
   {
    "role": "rotary",
    "cell": [
-    8,
-    19
+    30,
+    13
    ],
    "slot": 0,
    "unit": "Ka-52 Alligator"
@@ -296,8 +302,8 @@
   {
    "role": "rotary",
    "cell": [
-    9,
-    16
+    31,
+    10
    ],
    "slot": 0,
    "unit": "Mi-8AMTSh Terminator"
@@ -305,8 +311,8 @@
   {
    "role": "fixed_wing",
    "cell": [
-    10,
-    16
+    32,
+    10
    ],
    "slot": 0,
    "unit": "Su-34 Fullback"
@@ -314,8 +320,8 @@
   {
    "role": "armor",
    "cell": [
-    23,
-    5
+    19,
+    3
    ],
    "slot": 1,
    "unit": "ZTZ-99A"
@@ -323,8 +329,8 @@
   {
    "role": "armor",
    "cell": [
-    24,
-    5
+    20,
+    3
    ],
    "slot": 1,
    "unit": "Type 96B"
@@ -332,7 +338,7 @@
   {
    "role": "ifv",
    "cell": [
-    22,
+    19,
     5
    ],
    "slot": 1,
@@ -341,7 +347,7 @@
   {
    "role": "infantry",
    "cell": [
-    23,
+    22,
     4
    ],
    "slot": 1,
@@ -350,8 +356,8 @@
   {
    "role": "infantry",
    "cell": [
-    24,
-    4
+    21,
+    3
    ],
    "slot": 1,
    "unit": "PLA Infantry Squad"
@@ -359,8 +365,8 @@
   {
    "role": "artillery",
    "cell": [
-    23,
-    6
+    21,
+    5
    ],
    "slot": 1,
    "unit": "PLZ-05"
@@ -368,8 +374,8 @@
   {
    "role": "air_defense",
    "cell": [
-    24,
-    6
+    18,
+    3
    ],
    "slot": 1,
    "unit": "PGZ-09"
@@ -377,8 +383,8 @@
   {
    "role": "rotary",
    "cell": [
-    25,
-    5
+    20,
+    4
    ],
    "slot": 1,
    "unit": "Z-10"
@@ -386,8 +392,8 @@
   {
    "role": "armor",
    "cell": [
-    29,
-    21
+    17,
+    18
    ],
    "slot": 2,
    "unit": "Chonma-20"
@@ -395,8 +401,8 @@
   {
    "role": "armor",
    "cell": [
-    30,
-    21
+    18,
+    18
    ],
    "slot": 2,
    "unit": "Pokpung-ho"
@@ -404,8 +410,8 @@
   {
    "role": "armor",
    "cell": [
-    28,
-    21
+    16,
+    18
    ],
    "slot": 2,
    "unit": "Pokpung-ho"
@@ -413,8 +419,8 @@
   {
    "role": "armor",
    "cell": [
-    29,
-    20
+    16,
+    17
    ],
    "slot": 2,
    "unit": "Chonma-ho"
@@ -422,8 +428,8 @@
   {
    "role": "ifv",
    "cell": [
-    30,
-    20
+    17,
+    17
    ],
    "slot": 2,
    "unit": "VTT-323"
@@ -431,8 +437,8 @@
   {
    "role": "ifv",
    "cell": [
-    29,
-    22
+    16,
+    19
    ],
    "slot": 2,
    "unit": "M-2010 APC"
@@ -440,8 +446,8 @@
   {
    "role": "infantry",
    "cell": [
-    30,
-    22
+    19,
+    18
    ],
    "slot": 2,
    "unit": "KPA Rifle Squad"
@@ -449,8 +455,8 @@
   {
    "role": "infantry",
    "cell": [
-    31,
-    21
+    18,
+    17
    ],
    "slot": 2,
    "unit": "KPA Rifle Squad"
@@ -458,8 +464,8 @@
   {
    "role": "infantry",
    "cell": [
-    31,
-    20
+    18,
+    19
    ],
    "slot": 2,
    "unit": "KPA Rifle Squad"
@@ -467,8 +473,8 @@
   {
    "role": "infantry",
    "cell": [
-    31,
-    22
+    15,
+    18
    ],
    "slot": 2,
    "unit": "KPA Storm Corps"
@@ -476,8 +482,8 @@
   {
    "role": "infantry",
    "cell": [
-    27,
-    21
+    15,
+    17
    ],
    "slot": 2,
    "unit": "KPA Storm Corps"
@@ -485,8 +491,8 @@
   {
    "role": "artillery",
    "cell": [
-    28,
-    20
+    15,
+    19
    ],
    "slot": 2,
    "unit": "Koksan M1989"
@@ -494,8 +500,8 @@
   {
    "role": "artillery",
    "cell": [
-    28,
-    22
+    16,
+    16
    ],
    "slot": 2,
    "unit": "KN-25 MLRS"
@@ -503,8 +509,8 @@
   {
    "role": "air_defense",
    "cell": [
-    28,
-    19
+    17,
+    16
    ],
    "slot": 2,
    "unit": "Pongae-5 SAM"
@@ -512,8 +518,8 @@
   {
    "role": "air_defense",
    "cell": [
-    29,
-    19
+    18,
+    16
    ],
    "slot": 2,
    "unit": "M1992 SPAAG"
@@ -521,8 +527,8 @@
   {
    "role": "ifv",
    "cell": [
-    30,
-    19
+    16,
+    20
    ],
    "slot": 2,
    "unit": "Sungri-58 Supply"
@@ -530,8 +536,8 @@
   {
    "role": "rotary",
    "cell": [
-    28,
-    23
+    17,
+    19
    ],
    "slot": 2,
    "unit": "Mi-24D Hind"
@@ -539,8 +545,8 @@
   {
    "role": "fixed_wing",
    "cell": [
-    29,
-    23
+    17,
+    20
    ],
    "slot": 2,
    "unit": "MiG-29 Fulcrum"
@@ -549,15 +555,15 @@
  "events": [
   {
    "turn": 1,
-   "speaker": "Polkovnik Arkady Sokolov",
-   "role": "155th Guards Brigade",
+   "speaker": "Polkovnik Lev Tumanov",
+   "role": "Polar Guards Brigade",
    "nation_slot": 0,
    "text": "Moscow calls this a punitive expedition. I call it a search. The Chinese found the same relay codes we did, and they all lead across this river."
   },
   {
    "turn": 2,
-   "speaker": "Senior Col. Liang Wei",
-   "role": "PLA Northern Theatre",
+   "speaker": "Senior Col. Qiao Jinghan",
+   "role": "Chinese northern army",
    "nation_slot": 1,
    "text": "Polkovnik. Last month we were told you were massing to cross into Manchuria. Now we cross together. The mountains are yours; the northern road is ours."
   },
@@ -570,23 +576,23 @@
   },
   {
    "turn": 5,
-   "speaker": "Polkovnik Arkady Sokolov",
-   "role": "155th Guards Brigade",
+   "speaker": "Polkovnik Lev Tumanov",
+   "role": "Polar Guards Brigade",
    "nation_slot": 0,
    "text": "There is no alert. It wants us to panic. We do not panic. Keep moving."
   },
   {
    "turn": 9,
    "speaker": "Signals intercept",
-   "role": "KPA General Staff",
+   "role": "North Korean General Staff",
    "nation_slot": 2,
    "text": "Reserve corps released to the river.",
    "units": [
     {
      "role": "armor",
      "cell": [
-      47,
-      10
+      5,
+      30
      ],
      "slot": 0,
      "unit": "Chonma-20"
@@ -594,8 +600,8 @@
     {
      "role": "armor",
      "cell": [
-      48,
-      10
+      6,
+      30
      ],
      "slot": 0,
      "unit": "Pokpung-ho"
@@ -603,8 +609,8 @@
     {
      "role": "infantry",
      "cell": [
-      46,
-      10
+      4,
+      30
      ],
      "slot": 0,
      "unit": "KPA Storm Corps"
@@ -612,8 +618,8 @@
     {
      "role": "infantry",
      "cell": [
-      46,
-      9
+      4,
+      29
      ],
      "slot": 0,
      "unit": "KPA Rifle Squad"
@@ -621,8 +627,8 @@
     {
      "role": "artillery",
      "cell": [
-      47,
-      9
+      5,
+      29
      ],
      "slot": 0,
      "unit": "Koksan M1989"
@@ -630,8 +636,8 @@
     {
      "role": "rotary",
      "cell": [
-      46,
-      11
+      4,
+      31
      ],
      "slot": 0,
      "unit": "Mi-24D Hind"
@@ -640,21 +646,23 @@
   },
   {
    "turn": 13,
-   "speaker": "Senior Col. Liang Wei",
-   "role": "PLA Northern Theatre",
+   "speaker": "Senior Col. Qiao Jinghan",
+   "role": "Chinese northern army",
    "nation_slot": 1,
-   "text": "Our engineers found the relay site. It is not here. The signal is passed through Pyongsong to somewhere on the coast."
+   "text": "Our engineers found the relay site. It is not here. The signal is passed through Rason to somewhere on the coast."
   },
   {
    "turn": 17,
-   "speaker": "Polkovnik Arkady Sokolov",
-   "role": "155th Guards Brigade",
+   "speaker": "Polkovnik Lev Tumanov",
+   "role": "Polar Guards Brigade",
    "nation_slot": 0,
    "text": "Three days. Then the Americans and the Japanese go in from the sea and we will not be the only ones who know. Take the headquarters."
   }
  ],
- "objective": "Defeat North Korea within 20 turns: take Pyongsong headquarters or destroy its army.",
+ "objective": "Defeat North Korea within 20 turns: take Rason headquarters or destroy its army.",
  "unit_cap": 50,
+ "place_names": [],
+ "real_area": "129.50E..131.31E, 42.18N..43.00N, 150 x 93 km",
  "turn_limit": 20,
  "on_turn_limit": "slot0_loses"
 }

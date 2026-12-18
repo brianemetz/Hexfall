@@ -67,8 +67,9 @@ const TERRAIN_COSTS = {
 
 	"Peaks": IMPASSABLE,
 	"SnowyPeaks": IMPASSABLE,
+	"Shallows": 3,          # wading ashore: slow, but possible
+
 	"Lake": IMPASSABLE,
-	"Shallows": IMPASSABLE,
 	"River": IMPASSABLE,
 	"DeepSea": IMPASSABLE,
 }
@@ -79,7 +80,7 @@ const FOOT_COSTS = {
 	"Airport": 1, "Port": 1, "Bridge": 1,
 	"Desert": 1, "Wasteland": 1, "Forest": 1, "Grove": 1,
 	"Hill": 2, "Snowfield": 2, "Wetland": 2, "SnowyGrove": 2,
-	"Mountain": 3, "SnowyHill": 3, "River": 3,
+	"Mountain": 3, "SnowyHill": 3, "River": 3, "Shallows": 2,
 	"Peaks": 4,
 }
 
@@ -88,7 +89,7 @@ const WHEELED_COSTS = {
 	"Airport": 1, "Port": 1, "Bridge": 1,
 	"Desert": 2, "Grove": 2,
 	"Wasteland": 3, "Forest": 3, "Hill": 3, "Snowfield": 3,
-	"SnowyGrove": 4,
+	"SnowyGrove": 4, "Shallows": 4,
 }
 
 const NAVAL_COSTS = {
@@ -106,7 +107,7 @@ const MOVE_COSTS = {
 # Aircraft and ships get no terrain defense.
 const DEFENSE_BONUS = {
 	"Plain": 0, "Road": 0, "Bridge": 0, "Desert": 0, "Snowfield": 0,
-	"Wetland": 0, "River": 0, "Wasteland": 5,
+	"Wetland": 0, "River": 0, "Wasteland": 5, "Shallows": -10,
 	"Grove": 10, "SnowyGrove": 10, "Airport": 15,
 	"Forest": 20, "Hill": 20, "SnowyHill": 20, "Port": 20,
 	"Factory": 25, "City": 30,

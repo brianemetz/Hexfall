@@ -70,6 +70,7 @@ func _ready():
 
 	left.add_child(UIStyle.label(GAME_TITLE, 46, UIStyle.ACCENT))
 	left.add_child(UIStyle.label(SUBTITLE, 15, UIStyle.TEXT_DIM))
+	left.add_child(UIStyle.label("Version " + str(ProjectSettings.get_setting("application/config/version", "")), 12, UIStyle.TEXT_DIM))
 	var spacer = Control.new()
 	spacer.custom_minimum_size.y = 30
 	left.add_child(spacer)

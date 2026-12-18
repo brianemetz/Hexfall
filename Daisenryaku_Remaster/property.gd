@@ -31,6 +31,7 @@ var hex_position = Vector2i.ZERO
 # Capture in progress: who is capturing and how many turns are left.
 var capturing_nation = ""
 var capture_left = 0
+var place_name = ""        # real town name on real-geography maps (shown under the marker)
 
 
 func setup(type_name: String, cell: Vector2i, tilemap, owner_nation: String):
@@ -98,6 +99,11 @@ func _draw():
 	var flag_pos = Vector2(-18, -18)
 	draw_circle(flag_pos, 7, Nations.get_color(nation))
 	draw_arc(flag_pos, 7, 0, TAU, 16, Color.BLACK, 1.5)
+
+	if place_name != "":
+		var label_font = ThemeDB.fallback_font
+		draw_string_outline(label_font, Vector2(-70, 40), place_name, HORIZONTAL_ALIGNMENT_CENTER, 140, 12, 4, Color(0, 0, 0, 0.85))
+		draw_string(label_font, Vector2(-70, 40), place_name, HORIZONTAL_ALIGNMENT_CENTER, 140, 12, Color(1, 1, 1, 0.92))
 
 	if capturing_nation != "":
 		var font = ThemeDB.fallback_font

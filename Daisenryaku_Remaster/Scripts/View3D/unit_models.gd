@@ -123,7 +123,8 @@ static func update_view(view: Node3D, unit, board):
 
 	if not view.get_meta("initialized"):
 		view.position = Vector3(pos.x, target_ground, pos.z)
-		view.set_meta("facing", initial_facing(unit, board))
+		view.set_meta("facing", float(unit.get_meta("facing")) if unit.has_meta("facing") else initial_facing(unit, board))
+		view.set_meta("facing_serial", int(unit.get_meta("facing_serial", 0)))
 		view.set_meta("initialized", true)
 	else:
 		view.position.x = pos.x
@@ -141,6 +142,10 @@ static func update_view(view: Node3D, unit, board):
 			board.effects.dust(view.position + back, Color(0.55, 0.49, 0.38, 0.45) if role != "infantry" else Color(0.55, 0.49, 0.38, 0.2))
 	if moved.length() > 0.5:
 		view.set_meta("facing", atan2(-moved.x, -moved.y))
+	elif unit.has_meta("facing") and int(unit.get_meta("facing_serial", 0)) != int(view.get_meta("facing_serial", 0)):
+		# A facing order (FACE command, or the end of a move).
+		view.set_meta("facing", float(unit.get_meta("facing")))
+		view.set_meta("facing_serial", int(unit.get_meta("facing_serial", 0)))
 	view.set_meta("last_pos", unit.position)
 
 	var model_holder = view.get_node("Model")
@@ -230,7 +235,7 @@ static func update_view(view: Node3D, unit, board):
 # Team colors: the vehicle's paint is blended toward its side's color so
 # friend and foe read at a glance (camouflage still shows through a bit).
 # Uses the material's detail layer, so it costs nothing extra to draw.
-const TEAM_TINT = 0.6
+const TEAM_TINT = 0.32   # team colour over the camouflage (0 = none, 1 = solid)
 static var _tint_textures = {}
 
 static func tint_texture(color: Color) -> Texture2D:

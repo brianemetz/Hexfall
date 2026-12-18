@@ -1,0 +1,342 @@
+{
+ "name": "English Channel",
+ "description": "Real geography, about 4 km a hex: Kent and the Pas-de-Calais, thirty kilometres of water apart. Ports, ships and aircraft decide who crosses.",
+ "starting_funds": 2200,
+ "map": [
+  "rrrrggggssssssssssssssssssss~~~~~~~~~~~~~sssssssssssss",
+  "fffrrrrgAgggssssssssssssssss~~~~~~~~~sssssssssssssssss",
+  "gg...grg=ggssgsssssssssssssss~~~~~~~~~ssssssssssssssss",
+  ".....ggg=sssgggsssssssssssss~~~~~~~~~sssssssssssssssss",
+  "....g=====gggsggsssfffffgsss~~~~~~~s~sssssssssssssssss",
+  "....Fgggg=ggggww..fffffCssss~~~~~~~~~ssssssssssssssssw",
+  "...gggggg.=.www..gfffff=ssss~~~~~~~~~~ssssssssssssssww",
+  "..ggggggC==.www===K====ssss~~~~~~~sssssssssssssssswwww",
+  "....gffgfgg=...=.fffff=gsss~~~~~~ssssssssssssssssww.w.",
+  "...gffffffg=..=gffffff=gss~~~~~ssssssssssssssss.......",
+  "...gfffffffgF===fffffffPss~~~~~sssssssssssssssfg...gg.",
+  "...gffffffffffg=fffffffss~~~~~ssssssssssssssffffffffff",
+  "...ggfffffffffff=fffffss~~~~~~~sssssssssssssfWfffWfWff",
+  "....ffWfffffffff=fssss~~~~~~~~ssssssssssssfffWWWWWWWWg",
+  "....gffffffffffffPssss~~~~~~~~ssssssssffffffffWWWWWWWg",
+  "....ggggfffffggggss~~ss~~~~~~~sssgggggggfffCfffWfWWffg",
+  "...gg....fffgg...ss~~~ss~~~~~ss..gggff..gfffggggWWWffg",
+  "g.ggg....gfgggg.s~~~~ss~~~~~s.C..gg.gg...gffgggggffWfg",
+  "fffg.......ggssss~~~~~ss~~~ss..=..g.......ggffgffffWff",
+  "fffg.......sssss~~~~~~s~~~s....=...w......ggffffffffff",
+  "fhfg.....sssssss~~~~~~s~~~s.w...=...w.....ggffffffffff",
+  "fffh..ssssssss~~~~~~~s~~~ss.....=....=======FffffffWWW",
+  "sfgg..ssssss~~~~~~s~ss~~~ss....=======....=fgggggffWff",
+  "ssss.ssssss~~~~~ss~~ss~~ssg===F....ggKgggg=fffggggffff",
+  "~sssssssss~~~~~~sss~~~~~~ss=g...ggggfffffff=fffffffffg",
+  "~~~sssss~~~~~~~~~~~~~~~~ssPfg..g.gfgfffffff=fWWffffffg",
+  "~~~~~~~~~~~~~~~~~~~~~~~~sss=gg.gggffffffffff=WWWfffCfg",
+  "~~~~~~~~~~~~~~~~~~s~~s~sssg=ggggggfffffffff==WWfffffff",
+  "~~~~~~~~~~~~~~~~s~~~~ss~sss=gfg.ggfffffffffCf=WWWfffff",
+  "~~~~~~~~~~~~~~~s~~~~ss~ssss=gfffgfffWffffffff=WWWfffff",
+  "~~~~~~~~~~~~~~~~~~~~ss~ssss=.gfffffffffffffWWW=.ffffff",
+  "~~~~~~~~~~~~~~~~~~~sssssss=...ffgggggffffffWW.A.fWffff",
+  "~~~~~~~~~~~~~~~~sss~~ssssss=..fggggggffffffWWW..Wfffff",
+  "~~~~~~~~~~~~~~~~~~~~~sssss=...gggggggggffffWWWfffffffW",
+  "~~~~~~~~~~~~~~~~~~~s~~sssssP..ggggggggffffffffffffffff",
+  "~~~~~~~~~~~~~~~~~ss~ssssss.....gggggg..ggfffggfggffWff",
+  "~~~~~~~~~~~~~~~~~ss~~~ssss......ggggg......gggggggfffg",
+  "~~~~~~~~~~~~~~~sss~~~sssss....wggggg.........g..ggfffg"
+ ],
+ "slots": [
+  {
+   "default_nation": "UK",
+   "default_controller": "human",
+   "team": 0,
+   "funds": 2200
+  },
+  {
+   "default_nation": "France",
+   "default_controller": "ai",
+   "team": 1,
+   "funds": 2200
+  }
+ ],
+ "properties": [
+  {
+   "cell": [
+    18,
+    7
+   ],
+   "slot": 0,
+   "name": "Canterbury"
+  },
+  {
+   "cell": [
+    12,
+    10
+   ],
+   "slot": 0
+  },
+  {
+   "cell": [
+    4,
+    5
+   ],
+   "slot": 0
+  },
+  {
+   "cell": [
+    8,
+    1
+   ],
+   "slot": 0
+  },
+  {
+   "cell": [
+    23,
+    10
+   ],
+   "slot": 0
+  },
+  {
+   "cell": [
+    17,
+    14
+   ],
+   "slot": 0
+  },
+  {
+   "cell": [
+    37,
+    23
+   ],
+   "slot": 1,
+   "name": "Saint-Omer"
+  },
+  {
+   "cell": [
+    44,
+    21
+   ],
+   "slot": 1
+  },
+  {
+   "cell": [
+    30,
+    23
+   ],
+   "slot": 1
+  },
+  {
+   "cell": [
+    46,
+    31
+   ],
+   "slot": 1
+  },
+  {
+   "cell": [
+    27,
+    34
+   ],
+   "slot": 1
+  },
+  {
+   "cell": [
+    26,
+    25
+   ],
+   "slot": 1
+  }
+ ],
+ "units": [
+  {
+   "role": "infantry",
+   "cell": [
+    16,
+    9
+   ],
+   "slot": 0
+  },
+  {
+   "role": "infantry",
+   "cell": [
+    17,
+    9
+   ],
+   "slot": 0
+  },
+  {
+   "role": "armor",
+   "cell": [
+    15,
+    9
+   ],
+   "slot": 0
+  },
+  {
+   "role": "ifv",
+   "cell": [
+    16,
+    8
+   ],
+   "slot": 0
+  },
+  {
+   "role": "artillery",
+   "cell": [
+    17,
+    8
+   ],
+   "slot": 0
+  },
+  {
+   "role": "air_defense",
+   "cell": [
+    16,
+    10
+   ],
+   "slot": 0
+  },
+  {
+   "role": "rotary",
+   "cell": [
+    17,
+    10
+   ],
+   "slot": 0
+  },
+  {
+   "role": "naval",
+   "cell": [
+    24,
+    13
+   ],
+   "slot": 0
+  },
+  {
+   "role": "naval",
+   "cell": [
+    25,
+    13
+   ],
+   "slot": 0
+  },
+  {
+   "role": "naval",
+   "cell": [
+    23,
+    13
+   ],
+   "slot": 0
+  },
+  {
+   "role": "infantry",
+   "cell": [
+    37,
+    24
+   ],
+   "slot": 1
+  },
+  {
+   "role": "infantry",
+   "cell": [
+    38,
+    24
+   ],
+   "slot": 1
+  },
+  {
+   "role": "armor",
+   "cell": [
+    36,
+    24
+   ],
+   "slot": 1
+  },
+  {
+   "role": "ifv",
+   "cell": [
+    36,
+    23
+   ],
+   "slot": 1
+  },
+  {
+   "role": "artillery",
+   "cell": [
+    36,
+    25
+   ],
+   "slot": 1
+  },
+  {
+   "role": "air_defense",
+   "cell": [
+    37,
+    25
+   ],
+   "slot": 1
+  },
+  {
+   "role": "rotary",
+   "cell": [
+    37,
+    23
+   ],
+   "slot": 1
+  },
+  {
+   "role": "naval",
+   "cell": [
+    26,
+    22
+   ],
+   "slot": 1
+  },
+  {
+   "role": "naval",
+   "cell": [
+    25,
+    22
+   ],
+   "slot": 1
+  },
+  {
+   "role": "naval",
+   "cell": [
+    25,
+    21
+   ],
+   "slot": 1
+  }
+ ],
+ "objective": "Capture the enemy capital or destroy all enemy units.",
+ "unit_cap": 50,
+ "place_names": [
+  {
+   "cell": [
+    30,
+    17
+   ],
+   "name": "Calais"
+  },
+  {
+   "cell": [
+    23,
+    5
+   ],
+   "name": "Ramsgate"
+  },
+  {
+   "cell": [
+    8,
+    7
+   ],
+   "name": "Maidstone"
+  },
+  {
+   "cell": [
+    51,
+    26
+   ],
+   "name": "Lille"
+  }
+ ],
+ "real_area": "0.00E..3.20E, 50.29N..51.50N, 226 x 138 km"
+}

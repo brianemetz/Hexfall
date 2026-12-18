@@ -22,6 +22,8 @@ func _init(world_map):
 
 func play_turn(nation):
 	distance_cache.clear()
+	landmass.clear()
+	landmass_goals.clear()
 	# Artillery fires first, before friendly units move into its way.
 	var units = world.get_units().filter(func(u): return u.nation == nation)
 	units.sort_custom(func(a, b): return (not a.move_and_fire) and b.move_and_fire)
@@ -93,6 +95,18 @@ func act(unit):
 	# Supply trucks and tankers stay with the army instead of fighting.
 	if unit.supply_kind != "":
 		await act_supplier(unit)
+		return
+
+	# Landing ships ferry stranded ground units across the water.
+	if world.is_sealift(unit):
+		await act_sealift(unit)
+		return
+
+	# Ground units with nothing to take on their own island board a
+	# landing ship next to them.
+	if unit.category == "ground" and world.can_board_now(unit) and is_stranded(unit) \
+			and world.transports_near(unit).any(func(t): return world.is_sealift(t)):
+		world.board_transport(unit)
 		return
 
 	# Transport helicopters ferry infantry to far-away objectives.
@@ -199,6 +213,8 @@ func act(unit):
 
 func should_dig_in(unit) -> bool:
 	if unit.category != "ground" or unit.attacked_this_turn or unit.action_points <= 0 or unit.supply_kind != "":
+		return false
+	if world.is_water_cell(unit.hex_position):
 		return false
 	if world.can_capture_now(unit) or (world.properties.has(unit.hex_position) and world.properties[unit.hex_position].capturing_nation == unit.nation):
 		return false
@@ -871,9 +887,20 @@ func pick_ship(nation, mine) -> String:
 	# can still afford a few escorts afterwards.
 	var deck_jets_buildable = UnitCatalog.get_buildable(nation, "air").any(func(t): return UnitCatalog.get_data(t).get("carrier_ops", false))
 	var carrier_ok = carriers < 1 + flyers / 8 and (flyers >= 2 or deck_jets_buildable)
+	# A landing ship when ground units are stuck on an island with nothing
+	# left to take (one at a time).
+	var lifts = mine.filter(func(u): return world.is_sealift(u)).size()
+	var stuck = mine.filter(func(u): return u.category == "ground" and is_stranded(u)).size()
+	if lifts == 0 and stuck >= 2:
+		var ships = options.filter(func(t): return str(UnitCatalog.get_data(t).get("naval_class", "")) == "landing")
+		if not ships.is_empty():
+			ships.sort_custom(func(a, b): return UnitCatalog.get_data(a).get("transport", 0) > UnitCatalog.get_data(b).get("transport", 0))
+			return ships[0]
 	var by_class = {}
 	for t in options:
 		var cls = str(UnitCatalog.get_data(t).get("naval_class", "destroyer"))
+		if cls == "landing":
+			continue
 		if cls == "carrier" and (not carrier_ok or world.funds[nation] < UnitCatalog.get_cost(t) + 200):
 			continue
 		if not by_class.has(cls):
@@ -933,3 +960,117 @@ func pick_role(category, my_infantry, enemy_air) -> String:
 		if roll <= 0:
 			return role
 	return weights.keys()[0]
+
+
+# ------------------------------------------------------------
+# LANDING SHIPS
+# ------------------------------------------------------------
+# Land is split into landmasses: hexes a soldier can walk (or wade)
+# between. A ground unit is stranded when its landmass holds nothing it
+# could capture. Landing ships pick stranded units up and set them down
+# on the shore nearest an objective.
+var landmass = {}         # cell -> landmass id (rebuilt every turn)
+var landmass_goals = {}   # nation -> {landmass id: true} with something to take
+
+func landmass_of(cell) -> int:
+	if landmass.is_empty():
+		var next_id = 0
+		for start in world.tilemap.get_used_cells():
+			if landmass.has(start) or world.get_terrain_cost(start, "foot") >= TerrainDatabase.IMPASSABLE:
+				continue
+			var queue = [start]
+			landmass[start] = next_id
+			while not queue.is_empty():
+				var c = queue.pop_back()
+				for n in world.get_neighbors(c):
+					if not landmass.has(n) and world.tilemap.get_cell_source_id(n) != -1 \
+							and world.get_terrain_cost(n, "foot") < TerrainDatabase.IMPASSABLE:
+						landmass[n] = next_id
+						queue.append(n)
+			next_id += 1
+	return int(landmass.get(cell, -1))
+
+
+func is_stranded(unit) -> bool:
+	if unit.category != "ground":
+		return false
+	if not landmass_goals.has(unit.nation):
+		var goals = {}
+		for prop in world.properties.values():
+			if not world.are_allies(prop.nation, unit.nation):
+				goals[landmass_of(prop.hex_position)] = true
+		landmass_goals[unit.nation] = goals
+	return not landmass_goals[unit.nation].has(landmass_of(unit.hex_position))
+
+
+func act_sealift(unit):
+	if not unit.cargo.is_empty():
+		var goal = nearest_capture_target(unit)
+		if not world.can_unload_now(unit) and world.can_move(unit) and goal != null:
+			# Sail to the shallows (or a port) nearest the objective.
+			unit.reachable_cells = world.get_reachable_hexes(unit)
+			var best = unit.hex_position
+			var best_score = INF
+			for cell in unit.reachable_cells.keys():
+				if (world.get_unit_at(cell) and cell != unit.hex_position) or not world.get_terrain_name(cell) in world.LANDING_TERRAIN:
+					continue
+				var shore = world.get_neighbors(cell).any(func(n): return world.get_terrain_cost(n, "foot") < TerrainDatabase.IMPASSABLE and not world.is_water_cell(n))
+				if not shore:
+					continue
+				var score = float(world.hex_distance(cell, goal))
+				for enemy in world.get_units():
+					if world.is_enemy(enemy.nation, unit.nation) and world.hex_distance(cell, enemy.hex_position) <= 1:
+						score += 4.0
+				if score < best_score:
+					best_score = score
+					best = cell
+			if best == unit.hex_position:
+				# No landing spot in reach this turn: head for the goal.
+				var g = goal
+				for cell in unit.reachable_cells.keys():
+					if world.get_unit_at(cell) == null and world.hex_distance(cell, g) < world.hex_distance(best, g):
+						best = cell
+			if best != unit.hex_position:
+				await move(unit, best)
+			if not alive(unit):
+				return
+		while not unit.cargo.is_empty() and world.can_unload_now(unit):
+			var cells = world.unload_cells(unit)
+			if goal != null:
+				cells.sort_custom(func(a, b): return world.hex_distance(a, goal) < world.hex_distance(b, goal))
+			world.unload_to(unit, cells[0])
+			await wait(STEP_DELAY)
+		if alive(unit):
+			unit.finish_turn()
+		return
+	# Empty: wait in the shallows next to the nearest stranded unit.
+	var target = null
+	var best_d = INF
+	for other in world.get_units():
+		if other.nation == unit.nation and is_stranded(other):
+			var d = world.hex_distance(other.hex_position, unit.hex_position)
+			if d < best_d:
+				best_d = d
+				target = other
+	if target == null or not world.can_move(unit):
+		unit.finish_turn()
+		return
+	if best_d == 1 and world.at_landing_spot(unit):
+		unit.finish_turn()
+		return
+	unit.reachable_cells = world.get_reachable_hexes(unit)
+	var best = unit.hex_position
+	var best_score = INF
+	for cell in unit.reachable_cells.keys():
+		if world.get_unit_at(cell) and cell != unit.hex_position:
+			continue
+		var score = float(world.hex_distance(cell, target.hex_position)) * 2.0
+		if not world.get_terrain_name(cell) in world.LANDING_TERRAIN:
+			score += 1.5
+		if score < best_score:
+			best_score = score
+			best = cell
+	if best != unit.hex_position:
+		await move(unit, best)
+	if alive(unit):
+		unit.finish_turn()

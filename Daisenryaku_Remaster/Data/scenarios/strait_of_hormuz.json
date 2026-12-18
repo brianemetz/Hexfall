@@ -1,0 +1,316 @@
+{
+ "name": "Strait of Hormuz",
+ "description": "Real geography, about 4 km a hex: Iran's coast and islands face the Musandam peninsula across the busiest strait on Earth. A war of ships, missiles and aircraft.",
+ "starting_funds": 2200,
+ "map": [
+  "hhhhhhhhhhhhhhgggMhMMMMMMhhgghhhhggggggg.wwdddddwhhhhd",
+  "MMMhMhddhhhhhggg..MMMMMMMhgggggggggggg..wddddddddhhhdd",
+  "hhM.=====dwhhggggChhMMMMhhgggggggggggwwwwdddddddddhhhd",
+  "hh.Ahhhh=d====hgggg....gggggggggggggwwdddwdddwwdddddhh",
+  "hhh=hhhh.F=hhh=======w.gggghhhg==K====dddwwwwwwdggdddh",
+  "MM=MMhhh.hhhhdhh..ww=..wdhh====gsssss==P.ww..w.wdggggh",
+  "^^=M^^MMhhhhddd.hhhh.=...h==wssssssssssssss....wwggggh",
+  "M=M^^^MMMMMMhMww.hhhM=====wwsssssssssssssssss..ggggggh",
+  "Mh=hhMMhhhhhMM.CwwMM.h=....ssssssssss.ssssssssCgggggCw",
+  "..=..hhhC.hhMM..MMh.P=ww.sssssssssssssss~~sss.gggggggw",
+  "hhhF..hhh..h.hhhhdMdsdssssssssswssssssss~~~~ssswwggggg",
+  "hhh...h.......hhddsssssssss..===Cs~s~s~~~~~~ssssdggggg",
+  "hMhh.............ds~sw.sss...=ddss~s~~~~~~~~~sssgdg.gg",
+  "hhhh.............sssss......=dss~sss~~~~~~~~~sssgdg.gg",
+  "MMhMhh....h.gg...wssssw.....C.s~~sdds~~~~~~~~~sssggggg",
+  "hhMMhhhhhhhhgg..wsssssw......s~~~sss~~~~~~~~~~sssCgggg",
+  "hhhMhMhhhMMsggP.wsssss.......s~~~~~~~~~~~~~~~~~sssgggg",
+  "gggggghhgsssssssssddww...ggss~~~~~~~~~~~~~~~~~~sssgggg",
+  "gggggghhgsss~ssssswhwwhss..s~~~~~~~~~~~~~~~~~~~~ssgggh",
+  "ggdddwssssssss..hwdssssssss~~~~~~~~~~~~~~~~~~~~~ssgggh",
+  "ggdddwsssss..g...wsss~~sgs~~~~~~~~~~~~~~~~~~~~~~~ssddd",
+  "ggddsssssss.....ssss~~~ss~~~~~~~~~~~~~~~~~~~~~~~~sshhh",
+  "ddddsssssss...ssssss~~~~~~~~~~~~~~~~~~~~~~~~~~~~~ssPhd",
+  "ddsssssssssssssssss~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~ssdhd",
+  "Msssssssssssssssss~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~sswwh",
+  "sssssssssssssssss~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~sw.ww",
+  "ssssssssssssssss~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~sswww",
+  "~~~~ssssssssss~~~~~~~~~~~~~~~~~~~~~~s~~~~~~~~~~~~ssddd",
+  "~~~~~~~sss~~~~~~~~~~~~~~~~~~~~~~~~sssss~~~~~~~~~~sssdd",
+  "~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~sPh.hs~~~~~~~~~~ssddd",
+  "~~~~~~~~~~sss~~~~~~~~~~~~~~~~~~~~sshsss~~~~~~~~~~~ssdd",
+  "~~~~~~ss~~sds~~~~~~~~~~~~~~~~~sssMhhss~~~~~~~~~~~~ssdd",
+  "~~~~~~~ss~~ss~~~~~~~~~~~~~~~~~shssss.As~~~~~~~~~~~~ssd",
+  "~~~~~~~~~~~s~~~~~~~~~~~~~~~~~sMhKhshss~~~~~~~~~~~~~ssd",
+  "~~~~~~~~~~~~~~~~~~~~~~~~~~~~~s.hh.ssMs~~~~~~~~~~~~~~ss",
+  "~~~~~~~~~~~~~~~~~~~~~~~~~~~~shMMMMhss~~~~~~~~~~~~~~ssw",
+  "~~~~~~~~~~~~~~~~~~~~~~~~~~~~sMMMhMMh.s~~~~~~~~~~~~~~s.",
+  "~~~~~~~~~~~~~~~~~~~~~~~~~~~sM..hMh.Ps~~~~~~~~~~~~~~ss.",
+  "~~~~~~~~~~~~~~~~~~~~~~~~~~~s..F.^MM.s~~~~~~~~~~~~~~~s.",
+  "~~~~~~~~~~~~~~~~~~~~~~~~~~~sMh.^^MMs~~~~~~~~~~~~~~~~ss"
+ ],
+ "slots": [
+  {
+   "default_nation": "USA",
+   "default_controller": "human",
+   "team": 0,
+   "funds": 2200
+  },
+  {
+   "default_nation": "Iran",
+   "default_controller": "ai",
+   "team": 1,
+   "funds": 2200
+  }
+ ],
+ "properties": [
+  {
+   "cell": [
+    32,
+    33
+   ],
+   "slot": 0,
+   "name": "Khasab"
+  },
+  {
+   "cell": [
+    30,
+    38
+   ],
+   "slot": 0
+  },
+  {
+   "cell": [
+    37,
+    32
+   ],
+   "slot": 0
+  },
+  {
+   "cell": [
+    35,
+    37
+   ],
+   "slot": 0
+  },
+  {
+   "cell": [
+    34,
+    29
+   ],
+   "slot": 0
+  },
+  {
+   "cell": [
+    33,
+    4
+   ],
+   "slot": 1,
+   "name": "Bandar-e-Abbas"
+  },
+  {
+   "cell": [
+    3,
+    10
+   ],
+   "slot": 1
+  },
+  {
+   "cell": [
+    9,
+    4
+   ],
+   "slot": 1
+  },
+  {
+   "cell": [
+    3,
+    3
+   ],
+   "slot": 1
+  },
+  {
+   "cell": [
+    39,
+    5
+   ],
+   "slot": 1
+  },
+  {
+   "cell": [
+    20,
+    9
+   ],
+   "slot": 1
+  }
+ ],
+ "units": [
+  {
+   "role": "infantry",
+   "cell": [
+    31,
+    32
+   ],
+   "slot": 0
+  },
+  {
+   "role": "infantry",
+   "cell": [
+    33,
+    31
+   ],
+   "slot": 0
+  },
+  {
+   "role": "armor",
+   "cell": [
+    30,
+    33
+   ],
+   "slot": 0
+  },
+  {
+   "role": "ifv",
+   "cell": [
+    31,
+    33
+   ],
+   "slot": 0
+  },
+  {
+   "role": "artillery",
+   "cell": [
+    34,
+    31
+   ],
+   "slot": 0
+  },
+  {
+   "role": "air_defense",
+   "cell": [
+    33,
+    33
+   ],
+   "slot": 0
+  },
+  {
+   "role": "rotary",
+   "cell": [
+    32,
+    33
+   ],
+   "slot": 0
+  },
+  {
+   "role": "naval",
+   "cell": [
+    24,
+    29
+   ],
+   "slot": 0
+  },
+  {
+   "role": "naval",
+   "cell": [
+    25,
+    29
+   ],
+   "slot": 0
+  },
+  {
+   "role": "naval",
+   "cell": [
+    23,
+    29
+   ],
+   "slot": 0
+  },
+  {
+   "role": "infantry",
+   "cell": [
+    31,
+    5
+   ],
+   "slot": 1
+  },
+  {
+   "role": "infantry",
+   "cell": [
+    32,
+    4
+   ],
+   "slot": 1
+  },
+  {
+   "role": "armor",
+   "cell": [
+    34,
+    4
+   ],
+   "slot": 1
+  },
+  {
+   "role": "ifv",
+   "cell": [
+    35,
+    4
+   ],
+   "slot": 1
+  },
+  {
+   "role": "artillery",
+   "cell": [
+    30,
+    5
+   ],
+   "slot": 1
+  },
+  {
+   "role": "air_defense",
+   "cell": [
+    31,
+    4
+   ],
+   "slot": 1
+  },
+  {
+   "role": "rotary",
+   "cell": [
+    33,
+    4
+   ],
+   "slot": 1
+  },
+  {
+   "role": "naval",
+   "cell": [
+    33,
+    12
+   ],
+   "slot": 1
+  },
+  {
+   "role": "naval",
+   "cell": [
+    34,
+    12
+   ],
+   "slot": 1
+  },
+  {
+   "role": "naval",
+   "cell": [
+    32,
+    12
+   ],
+   "slot": 1
+  }
+ ],
+ "objective": "Capture the enemy capital or destroy all enemy units.",
+ "unit_cap": 50,
+ "place_names": [
+  {
+   "cell": [
+    32,
+    11
+   ],
+   "name": "Qeshm"
+  }
+ ],
+ "real_area": "54.80E..57.22E, 25.98N..27.35N, 243 x 155 km"
+}

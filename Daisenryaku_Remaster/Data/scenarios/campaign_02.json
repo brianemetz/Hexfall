@@ -1,43 +1,43 @@
 {
  "name": "Iron Gate",
- "description": "Force the river line and take the Russian headquarters, with the Bundeswehr on your flank.",
+ "description": "Force the river line and take the Russian headquarters, with a German brigade on your flank.",
  "campaign_only": true,
  "starting_funds": 1600,
  "map": [
-  "..fffg.....gfff.ggfffhhhMMrrggggfg...gfg.hhh....hhh.",
-  "..gffg.....fhffgggffffhhMMMrrggfggg..gfg...gg...hhhh",
-  "hA=gggggggffffffffggfg.MMMMhrAggfgg...gg.ggf=C.hMhhh",
-  "hh=..gffffffWffffC....hhMMMrrggggg.....g.ff=gghhhMhh",
-  "hh=..ffffffffffffg=....hh.Mr....g........gf=ffhhhMMh",
-  "Mh=ggfFffffffffff====..hFhhr....g..ww.....=fffhhhhMM",
-  "hhh=gg=ffffffffhh=hh.=.hhh.r....g...wwwww.=gffhhhMMM",
-  "hhh=g=fffffffffh=hhhh=ww...r.=====C=ww.ww=.gfffhhMMM",
-  "Mhh.==gggggfffff=hhhhw=w..rr.=.gg..w=w...=.gffhhhMMM",
-  "hhh.g=ggggfffff=hhLhLh=..grrC.ggg...=====..ggghhhhMM",
-  "hh..g.=g.gfffffg=hhLLh=..ffrgfffggg.....=.....ghhhMM",
-  "h....g=..ggffffg=WLLLh=.fffrfffffffg...g=.......hhhh",
-  "......=.g.gfffff=LLWW.=gfffrfhfffffg....======Khhhhh",
-  "......=g.ggffffCg..ww.=CffWrrfhffff...=C......hh.hhh",
-  "...K...=.gfffff=f..ww..gfffrrfggff=====gg.......gggf",
-  "...======.ggff=ffg.....ggffrfg..==gggg=.ggggggh...gf",
-  "...gg....F...==fgggggfgfgffrgg..F.gggg.=.ffffhh...gf",
-  ".........====g=gggfffffffffrg...=..ggff=gfffghh...gg",
-  ".............Cg=ggfWfffffffrfg...=.gfff=fhhg..h...gg",
-  "..........w.gg.=.gffffWWWWWrfg..w=.gfff=fhhh.......g",
-  "............ggg.=gff=C.WWffrfg..w=.gffffA====......g",
-  "g....g........gg=gf=ffWWfffrgg...=.gffgghhMh===...gg",
-  "......F.........=gf=fffffg.r......=ffffffhhhfgg=gggf",
-  "...w..=.....g...===fffffghrr..gggg=fffffffhfffg=gggf",
-  ".......=...gggg...=g..gghrrh.ggfggf=fffffffffggg=ggg",
-  "w......=....ffg..=......hrhhh..ffff=fWffffffgfff=fgf",
-  "w.......=...ffg..=ww..g.rrhhh..fffff=WLfWffffffff=gf",
-  "w.......===.g===C......rrMhwh..gffff=LWWffffg.gffCff",
-  "......ggg..C==..w......rMMMh..gffffff=LLLWff..gggfff",
-  "gg...gfffg..ww.........rM^^Mh.gffffff=LLfffg...ggfff",
-  "fggghhhhhhg.wwwww.....hr.^^Mh.ggffffff=Fffffgggg.ggf",
-  "hhhhhhhhhhh.wwwww.....hCrMMMhgggggffffffffffffgggggg",
-  "hhhhhhhhhhh.www......hhrrMMh...g...ffffffffffgfffggf",
-  "Mhhhhhhhhhh.www......hMrr^Mh.g.g...gfffffffgg.gggggf"
+  "..fffg.....gfff.ggfffgggggggggggfg...gfg.ggg....ggg.",
+  "..gffg.....fgffgggffffgggggggggfggg..gfg...gg...gggg",
+  "g..gggggggffffffffggfg.gggggggggfgg...gg.ggfg..ggggg",
+  "gg...gffffffWfffff....gggggg=ggggg.....g.fffggggKggg",
+  "gg...ffffffffff=fg.....ggggg==========...=ffffgg=ggg",
+  "gg.gg=fffffffffCfg.....ggggg=...g..wwF===..fffg=gggg",
+  "ggggg=fffffffff==.gg.w.ggg==C...g...wwwww=.gffg==ggg",
+  "ggg.g=fffffffff==gggg=F===..=...g...ww.w==.gfff=gggg",
+  "ggg..=gggggffff=g=ggg=ww....=..gg..www...==gffg==ggg",
+  "ggg.g=ggggfffff=g=gg=g...gg.=.ggg.......=.=gggg=gggg",
+  "gg..g=.g.gfffffg=g=g=g...ffg=fffggg......=.=..gg=ggg",
+  "rr...=...ggffff=..=Crr..ffff=ffffffg...C========Aggg",
+  "..rrrBrrg.gfffff=..rrrrgfffA=gfffffg.....=..=.gg=ggg",
+  ".....=.rrrgffff=grrww.rgff.f=fgCfff....g=...=.g=.ggg",
+  ".....=...rffffff=rrww..rrfff=fggffg....gg=...=..=ggf",
+  ".....=...rggfffrBr.....grrff=g....gggg..=gggg=g=..gf",
+  "...gg=....rrrgCrBggggfgfgfrr=g....gggg...FfffgC.=.gf",
+  ".....=.....rrBrg=gffffffffrrB......ggffg=frfggg=..gg",
+  ".....=....=====g=gLWffffffff=r.....gfffffBrr..g.=.gg",
+  ".....=...=w.gg=.=gLfff.C.WWf=rr.w..gfrrrBrgrr..=...g",
+  ".....=...F..gg=..=ffffW.=fff=gr.w..gffrfr=ggrrr.Brrr",
+  "g....=..=....=gg=gffffWW=fCg=grr...gfrgg=ggg.rrB..rr",
+  ".....=..=.....A..=fffffff=..=..rr.gffrrff=ggfggg=ggr",
+  "...w.=..=...g.=.=.gfffff=g..=.grrgffrrff=fgfffg=gggf",
+  "..C=======.gggg=.=.g..gg=ggg=ggfgrfrrrfff=fffggg=ggg",
+  "w....=...=..ffg=.=.....=gggg=..ffrrrfCff=fffgff=ffgf",
+  "w....=....C.ffg.==ww..g=gggg=.=C======ffW=ffffff=fgf",
+  "w....=......g...K=============.gffffffff=fffg.g=ffff",
+  ".....=ggg.......w=....Fggggg==gffffffffff=ff..gg=fff",
+  "gg...gfffg..ww...=.....ggggg==gfffffffff=ffg...ggfff",
+  "fgggggggggg.wwwww.....gggggg=.Fgffffffffffffgggh.ggf",
+  "ggggggggggg.wwwww.....ggggggggggggffffffffffffgggggg",
+  "ggggggggggg.www......ggggggg...g...ffffffffffgfffggf",
+  "ggggggggggg.www......ggggggg.g.g...gfffffffgg.gggggf"
  ],
  "slots": [
   {
@@ -62,113 +62,119 @@
  "properties": [
   {
    "cell": [
-    3,
-    14
+    16,
+    27
+   ],
+   "slot": 0,
+   "name": "Birstonas"
+  },
+  {
+   "cell": [
+    30,
+    30
    ],
    "slot": 0
   },
   {
    "cell": [
-    6,
-    5
+    22,
+    28
+   ],
+   "slot": 0
+  },
+  {
+   "cell": [
+    37,
+    25
+   ],
+   "slot": 0,
+   "name": "Vilnius"
+  },
+  {
+   "cell": [
+    31,
+    26
+   ],
+   "slot": 0,
+   "name": "Trakai"
+  },
+  {
+   "cell": [
+    14,
+    22
    ],
    "slot": 0
   },
   {
    "cell": [
     9,
-    16
+    20
    ],
-   "slot": 0
+   "slot": 1
+  },
+  {
+   "cell": [
+    2,
+    24
+   ],
+   "slot": 1
+  },
+  {
+   "cell": [
+    10,
+    26
+   ],
+   "slot": 1
+  },
+  {
+   "cell": [
+    48,
+    3
+   ],
+   "slot": 2
+  },
+  {
+   "cell": [
+    22,
+    7
+   ],
+   "slot": 2
+  },
+  {
+   "cell": [
+    37,
+    5
+   ],
+   "slot": 2
+  },
+  {
+   "cell": [
+    19,
+    11
+   ],
+   "slot": 2,
+   "name": "Jonava"
+  },
+  {
+   "cell": [
+    28,
+    6
+   ],
+   "slot": 2,
+   "name": "Ukmerge"
   },
   {
    "cell": [
     15,
-    13
+    5
    ],
-   "slot": 0
+   "slot": 2,
+   "name": "Kedainiai"
   },
   {
    "cell": [
-    13,
-    18
-   ],
-   "slot": 0
-  },
-  {
-   "cell": [
-    1,
-    2
-   ],
-   "slot": 0
-  },
-  {
-   "cell": [
-    6,
-    22
-   ],
-   "slot": 1
-  },
-  {
-   "cell": [
-    11,
-    28
-   ],
-   "slot": 1
-  },
-  {
-   "cell": [
-    16,
-    27
-   ],
-   "slot": 1
-  },
-  {
-   "cell": [
-    46,
-    12
-   ],
-   "slot": 2
-  },
-  {
-   "cell": [
-    39,
-    30
-   ],
-   "slot": 2
-  },
-  {
-   "cell": [
-    32,
-    16
-   ],
-   "slot": 2
-  },
-  {
-   "cell": [
-    49,
-    27
-   ],
-   "slot": 2
-  },
-  {
-   "cell": [
-    45,
-    2
-   ],
-   "slot": 2
-  },
-  {
-   "cell": [
-    39,
-    13
-   ],
-   "slot": 2
-  },
-  {
-   "cell": [
-    40,
-    20
+    48,
+    11
    ],
    "slot": 2
   }
@@ -177,8 +183,8 @@
   {
    "role": "armor",
    "cell": [
-    15,
-    11
+    26,
+    24
    ],
    "slot": 0,
    "unit": "M1A2 SEPv3"
@@ -186,8 +192,8 @@
   {
    "role": "armor",
    "cell": [
-    16,
-    11
+    27,
+    24
    ],
    "slot": 0,
    "unit": "M1A2 Abrams"
@@ -195,8 +201,8 @@
   {
    "role": "ifv",
    "cell": [
-    14,
-    11
+    25,
+    24
    ],
    "slot": 0,
    "unit": "M2 Bradley"
@@ -204,8 +210,8 @@
   {
    "role": "ifv",
    "cell": [
-    15,
-    10
+    25,
+    23
    ],
    "slot": 0,
    "unit": "M2 Bradley"
@@ -213,8 +219,8 @@
   {
    "role": "ifv",
    "cell": [
-    16,
-    10
+    26,
+    23
    ],
    "slot": 0,
    "unit": "Stryker ICV"
@@ -222,8 +228,8 @@
   {
    "role": "infantry",
    "cell": [
-    15,
-    12
+    25,
+    25
    ],
    "slot": 0,
    "unit": "US Army Rifle Squad"
@@ -231,8 +237,8 @@
   {
    "role": "infantry",
    "cell": [
-    16,
-    12
+    26,
+    25
    ],
    "slot": 0,
    "unit": "US Army Rifle Squad"
@@ -240,8 +246,8 @@
   {
    "role": "infantry",
    "cell": [
-    17,
-    11
+    28,
+    24
    ],
    "slot": 0,
    "unit": "Army Rangers"
@@ -249,8 +255,8 @@
   {
    "role": "artillery",
    "cell": [
-    17,
-    10
+    27,
+    23
    ],
    "slot": 0,
    "unit": "M109 Paladin"
@@ -258,8 +264,8 @@
   {
    "role": "artillery",
    "cell": [
-    13,
-    11
+    27,
+    25
    ],
    "slot": 0,
    "unit": "M142 HIMARS"
@@ -267,8 +273,8 @@
   {
    "role": "air_defense",
    "cell": [
-    14,
-    10
+    24,
+    24
    ],
    "slot": 0,
    "unit": "M1097 Avenger"
@@ -276,8 +282,8 @@
   {
    "role": "ifv",
    "cell": [
-    14,
-    12
+    24,
+    23
    ],
    "slot": 0,
    "unit": "M977 HEMTT"
@@ -285,8 +291,8 @@
   {
    "role": "rotary",
    "cell": [
-    14,
-    9
+    24,
+    25
    ],
    "slot": 0,
    "unit": "AH-64 Apache"
@@ -294,8 +300,8 @@
   {
    "role": "rotary",
    "cell": [
-    15,
-    9
+    25,
+    22
    ],
    "slot": 0,
    "unit": "UH-60M Black Hawk"
@@ -303,8 +309,8 @@
   {
    "role": "armor",
    "cell": [
-    16,
-    26
+    9,
+    24
    ],
    "slot": 1,
    "unit": "Leopard 2A7"
@@ -312,8 +318,8 @@
   {
    "role": "armor",
    "cell": [
-    17,
-    26
+    10,
+    24
    ],
    "slot": 1,
    "unit": "Leopard 2A7"
@@ -321,8 +327,8 @@
   {
    "role": "ifv",
    "cell": [
-    15,
-    26
+    8,
+    24
    ],
    "slot": 1,
    "unit": "Puma IFV"
@@ -330,8 +336,8 @@
   {
    "role": "ifv",
    "cell": [
-    15,
-    25
+    8,
+    23
    ],
    "slot": 1,
    "unit": "Boxer APC"
@@ -339,8 +345,8 @@
   {
    "role": "infantry",
    "cell": [
-    16,
-    25
+    9,
+    23
    ],
    "slot": 1,
    "unit": "Panzergrenadier Squad"
@@ -348,8 +354,8 @@
   {
    "role": "infantry",
    "cell": [
-    15,
-    27
+    8,
+    25
    ],
    "slot": 1,
    "unit": "Panzergrenadier Squad"
@@ -357,8 +363,8 @@
   {
    "role": "artillery",
    "cell": [
-    18,
-    26
+    9,
+    25
    ],
    "slot": 1,
    "unit": "PzH 2000"
@@ -366,8 +372,8 @@
   {
    "role": "air_defense",
    "cell": [
-    17,
-    25
+    11,
+    24
    ],
    "slot": 1,
    "unit": "Gepard"
@@ -375,8 +381,8 @@
   {
    "role": "rotary",
    "cell": [
-    16,
-    27
+    10,
+    23
    ],
    "slot": 1,
    "unit": "Tiger UHT"
@@ -384,8 +390,8 @@
   {
    "role": "armor",
    "cell": [
-    33,
-    16
+    28,
+    10
    ],
    "slot": 2,
    "unit": "T-90M Proryv"
@@ -393,8 +399,8 @@
   {
    "role": "armor",
    "cell": [
-    31,
-    16
+    29,
+    10
    ],
    "slot": 2,
    "unit": "T-80"
@@ -402,8 +408,8 @@
   {
    "role": "armor",
    "cell": [
-    31,
-    15
+    27,
+    10
    ],
    "slot": 2,
    "unit": "T-72B3M"
@@ -411,8 +417,8 @@
   {
    "role": "armor",
    "cell": [
-    32,
-    15
+    27,
+    9
    ],
    "slot": 2,
    "unit": "T-72B3M"
@@ -420,8 +426,8 @@
   {
    "role": "ifv",
    "cell": [
-    31,
-    17
+    28,
+    9
    ],
    "slot": 2,
    "unit": "BMP-3"
@@ -429,8 +435,8 @@
   {
    "role": "ifv",
    "cell": [
-    32,
-    17
+    27,
+    11
    ],
    "slot": 2,
    "unit": "BMP-3"
@@ -438,8 +444,8 @@
   {
    "role": "ifv",
    "cell": [
-    34,
-    16
+    28,
+    11
    ],
    "slot": 2,
    "unit": "BTR-90"
@@ -447,26 +453,26 @@
   {
    "role": "infantry",
    "cell": [
-    33,
-    15
-   ],
-   "slot": 2,
-   "unit": "Motor Rifle Squad"
-  },
-  {
-   "role": "infantry",
-   "cell": [
-    33,
-    17
-   ],
-   "slot": 2,
-   "unit": "Motor Rifle Squad"
-  },
-  {
-   "role": "infantry",
-   "cell": [
     30,
-    16
+    10
+   ],
+   "slot": 2,
+   "unit": "Motor Rifle Squad"
+  },
+  {
+   "role": "infantry",
+   "cell": [
+    29,
+    9
+   ],
+   "slot": 2,
+   "unit": "Motor Rifle Squad"
+  },
+  {
+   "role": "infantry",
+   "cell": [
+    29,
+    11
    ],
    "slot": 2,
    "unit": "Motor Rifle Squad"
@@ -474,8 +480,8 @@
   {
    "role": "artillery",
    "cell": [
-    30,
-    15
+    26,
+    10
    ],
    "slot": 2,
    "unit": "2S19 Msta"
@@ -483,8 +489,8 @@
   {
    "role": "artillery",
    "cell": [
-    30,
-    17
+    26,
+    9
    ],
    "slot": 2,
    "unit": "BM-30 Smerch"
@@ -492,8 +498,8 @@
   {
    "role": "air_defense",
    "cell": [
-    31,
-    14
+    26,
+    11
    ],
    "slot": 2,
    "unit": "2K22 Tunguska"
@@ -501,8 +507,8 @@
   {
    "role": "air_defense",
    "cell": [
-    32,
-    14
+    27,
+    8
    ],
    "slot": 2,
    "unit": "S-400 Triumf"
@@ -510,8 +516,8 @@
   {
    "role": "ifv",
    "cell": [
-    33,
-    14
+    28,
+    8
    ],
    "slot": 2,
    "unit": "KamAZ-5350 Supply"
@@ -519,8 +525,8 @@
   {
    "role": "rotary",
    "cell": [
-    32,
-    16
+    29,
+    8
    ],
    "slot": 2,
    "unit": "Mi-28"
@@ -528,8 +534,8 @@
   {
    "role": "fixed_wing",
    "cell": [
-    31,
-    18
+    27,
+    12
    ],
    "slot": 2,
    "unit": "Su-25SM"
@@ -538,21 +544,21 @@
  "events": [
   {
    "turn": 1,
-   "speaker": "Col. Ruth Halvorsen",
-   "role": "2nd Brigade Combat Team",
+   "speaker": "Col. Maren Ashgrove",
+   "role": "Halberd Brigade",
    "nation_slot": 0,
    "text": "The bridges are the whole war today. Take them intact if you can, build your own if you cannot. Their headquarters sits behind the river; it is the only thing that matters."
   },
   {
    "turn": 2,
-   "speaker": "Oberstleutnant Felix Brandt",
-   "role": "Panzerbrigade 21",
+   "speaker": "Oberstleutnant Konrad Weidenfels",
+   "role": "Panzerbrigade Falkenstein",
    "nation_slot": 1,
-   "text": "Brandt here. We will hold the south crossings and push when you push. Do not leave us alone on that bank, Colonel."
+   "text": "Weidenfels here. We will hold the south crossings and push when you push. Do not leave us alone on that bank, Colonel."
   },
   {
    "turn": 4,
-   "speaker": "Lt. Marek Zielinski",
+   "speaker": "Lt. Tomasz Brzask",
    "role": "Polish liaison",
    "nation_slot": 0,
    "text": "Colonel, the Russians are reacting to an attack we never made. Their reserve just swung north to meet a phantom armoured corps."
@@ -560,7 +566,7 @@
   {
    "turn": 6,
    "speaker": "Signals intercept",
-   "role": "Russian 1st Guards Tank Army",
+   "role": "Russian Iron Steppe Tank Army",
    "nation_slot": 2,
    "text": "...reserve released. Armata company to the river. LANTERN reports the bridges will fall at noon...",
    "units": [
@@ -604,19 +610,50 @@
   },
   {
    "turn": 7,
-   "speaker": "Col. Ruth Halvorsen",
-   "role": "2nd Brigade Combat Team",
+   "speaker": "Col. Maren Ashgrove",
+   "role": "Halberd Brigade",
    "nation_slot": 0,
    "text": "LANTERN. That is the second time we have heard that word. Find me a prisoner who knows what it means."
   },
   {
    "turn": 10,
-   "speaker": "Oberstleutnant Felix Brandt",
-   "role": "Panzerbrigade 21",
+   "speaker": "Oberstleutnant Konrad Weidenfels",
+   "role": "Panzerbrigade Falkenstein",
    "nation_slot": 1,
    "text": "We are across in the south. If you want their headquarters, now is the hour."
   }
  ],
  "objective": "Capture the Russian headquarters, or destroy the Russian force.",
- "unit_cap": 50
+ "unit_cap": 50,
+ "place_names": [
+  {
+   "cell": [
+    14,
+    16
+   ],
+   "name": "Kaunas"
+  },
+  {
+   "cell": [
+    26,
+    21
+   ],
+   "name": "Elektrenai"
+  },
+  {
+   "cell": [
+    23,
+    19
+   ],
+   "name": "Kaisiadorys"
+  },
+  {
+   "cell": [
+    31,
+    13
+   ],
+   "name": "Sirvintos"
+  }
+ ],
+ "real_area": "23.00E..26.22E, 54.42N..55.45N, 208 x 117 km"
 }

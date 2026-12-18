@@ -4,42 +4,46 @@
  "campaign_only": true,
  "starting_funds": 1500,
  "map": [
-  "fffg.....ww.............www...gggg.ww.wwwhh.hhhhhMMh",
-  "fffg......w.............wwww..=======.www.h.hhhhhh.h",
-  "ffff...===========............Agfg.g.=..hhh.WLghh=Fh",
-  "fffghh=.h..ww..=g=............gfffffgC=.whh.LWgg=hhw",
-  "gfgh=K=.hhhhhhh=hhF...........gffffg...=wwwwLW===hhh",
-  "ggg=hhhhhMhhhh=hhh========F...ggggg....=======wwwwhw",
-  "...=hhMMhhhhhh=hhhh.g...hw...gffhhh..www.=.wwwwwwwww",
-  "...=.hMMhhhh.=hhhhhhLhhhhhhhhhhhhMhh.wwww=.wwwwwwwww",
-  ".gg.=.hMhhh..=.hMMhLLLMhMMhhhhhM..Mh..w.w.=wwwwwwwww",
-  "...g=.hhhhh..=.hMMMMLhhhhMhMhhh.C.Mh......=.wwwwwwww",
-  "...gg=hhhhh.hh=hhhMMMhhhhhhhhhhhhhhhh......=wwwww...",
-  "...==C=hhhhhhh=======FhfhhCfg.gg..hh..gg...=wwww..g.",
-  "...=gfh=hhhhMM.Chhhhhh=Wfffffgfgggg..gffg..w=....ggg",
-  "..=.gfh=hhhhMM.hhfhhh=WWffffffffgg...fff==========Cg",
-  "..=.hhhh=ghhMMMhhffff=ffffffffgffhCh.gff=hFh.=.=hhhg",
-  ".=..hhff===hhMMhgfff=ffffffffgggh=hhhgf=hhhhw=Phhhhg",
-  ".C.hhhfffffAhhhhgggf=fgggggggg..h=hhggfPssshsws.hhhs",
-  "...hhhffff=fhhhhffg=gg..C...g...=hhhgg=ghssssssssss~",
-  "ww.hhgffff=fhhhffg.=............=hhhhhh=ss~~~~~~~~~~",
-  "www.hgfff=fffffffh=...g....g...=..hhMhh=sss~~~~~~~~~",
-  "ww...fffff=fffffhh=............=...hhhhh==Cs~~~~~~~s",
-  "hh.ggfffff=fWfffg======.......=....ghhhh.=.s~~~~~~sh",
-  "h..gfffffgg=WWff.=gggg.Chh..w.C=...ggghhh=.s~~~~~~~s",
-  "fggfgff=====fW==PPfhh..hhMhhwww====gggfg=.s~~~~~~~sf",
-  "gfffgP==ffffP==ffsfgghhhhhMhhw.....==Kfff=ss~~~~~~~s",
-  "ffffssssfffssssssssssssssMMshh.......==f=..s~~~~~~~~",
-  "fssss~~~ssss~~~~~~~~~~~~~ssssssss.s.s.s==..s~~~~~~~~",
-  "s~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~sssssssssss~~~~~~~~~",
-  "~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~",
-  "~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~",
-  "~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~",
-  "~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~",
-  "~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~",
-  "~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~",
-  "~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~",
-  "~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~"
+  "fffg.....ww.....===.....www...gggg.rrLwwwgg.gggggggg",
+  "fffg......w....=.sP.....wwww...rrrr...www.g.gggggggg",
+  "ffff.A=.w......=..s=......=F.rrrfr.g....ggg.gfgggggg",
+  "fffg=g=========.ggs===...=rrr.gffffCg...wgg..ggggggw",
+  "gfgg=...gPgggsCssgss..=..=r...gffffg....wwww.....ggg",
+  "ggg=gggsssssssssssssss===.w...ggggg........ww.wwwwgw",
+  "...=ggsssssssssggFssssss=C...gffCgg..www...wwwwwwwww",
+  "...=Kssssssssssss====gs=gggggggggggg.wwww..wwwwwwwww",
+  "rgg=..ssssssssssssssg===gggggggggggg..w.w..wwwwwwwww",
+  "..=g.ssssssssssssssgFgg=gggggggggggg........wwwwwwww",
+  "L.=ggssssssssssssggggggg=gggggggggggg.......wwwww...",
+  "L=.gssssssssssssssssgggfCggfg.ggC.ggC.hg....wwww..g.",
+  ".LC.sssssssssssssssssgWWfffffgfgggg..=LLL..w.L...ggs",
+  ".L=sssssssssssssssssssWWffffCfsssg..s=LLLLLL.LL.LLss",
+  ".PBsssssssssssssssssssssfssssssssssgss=fLgLLLL..gggs",
+  ".sssssssssssssssssssssssssssfgsssssss=fgLggLLL.gLgss",
+  ".sssssssssssssssssssssssssssssssssssss=fgggLgwLLLLgs",
+  "ssssssssssssssssssssssssssssssssssssss=gggg..LLgLLgs",
+  "ssssssssssssssss~~~~~~~~~~sssssssssss=Pggg.....gLgLg",
+  "ssssssssssssss~~~~~~~~~~~~~sssssss===gggg.......LLLs",
+  "ssssssssssss~~~~~~~~~~~~~~~~ssssssPgggggggg.....ggLL",
+  "ssssssss~~~~~~~~~~~~~~~~~~~ssss===.gggggggg==C...ggL",
+  "sssssss~~~~~~~~~~~~~~~~~~~~ss.==..=ggg======gfg..ggg",
+  "sssss~~~~~~~~~~~~~~~~~~~~~ssP=w...=g=Ffg.gggfffg.gff",
+  "sssss~~~~~~~~~~~~~~~~~~~~ssggw=....==ffffgggfggfffgg",
+  "ssss~~~~~~~~~~~~~~~~~~~~sggggg==..=.fffffgfffggffffg",
+  "sss~~~~~~~~~~~~~~~~~~~~~sgggg...=.=gfffffffffggfffff",
+  "~~~~~~~~~~~~~~~~~~~~~~~sggggg...==..ggffgggffffffffg",
+  "~~~~~~~~~~~~~~~~~~~~~~~~ssgsss..w=......gggfffffffff",
+  "~~~~~~~~~~~~~~~~~~~~~~~~~ss~~ss..=.......ggffgffWffW",
+  "~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~s..C=.w...Fggggffffff",
+  "~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~ssss======..gggffffff",
+  "~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~ssssC..w=..gghhfhff",
+  "~~~~~~~~~~~ss~~~~~~~~~~~~~~~~~~~~~~s.w...=.hhhhffhhh",
+  "~~~~~~~~~~~s~~~~~~~~~~~~~~~~~~~~~~~~s.....=hhhhhhhhh",
+  "~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~sw...hK====hhhhh",
+  "~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~s.....hhhMM=MMMh",
+  "~~~~~~~~~~~~~~~~s~~~~~~~~~~~~~~~~~~s.....hhhhMM=hhhs",
+  "~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~s....hhhhMMMhAsss",
+  "~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~s.hhhhhhhMMsss~~~"
  ],
  "slots": [
   {
@@ -64,134 +68,142 @@
  "properties": [
   {
    "cell": [
-    5,
+    4,
+    7
+   ],
+   "slot": 0,
+   "name": "Odessa"
+  },
+  {
+   "cell": [
+    27,
+    2
+   ],
+   "slot": 0
+  },
+  {
+   "cell": [
+    20,
+    9
+   ],
+   "slot": 0
+  },
+  {
+   "cell": [
+    14,
     4
+   ],
+   "slot": 0,
+   "name": "Ochakiv"
+  },
+  {
+   "cell": [
+    2,
+    12
+   ],
+   "slot": 0,
+   "name": "Bilhorod-Dnistrovskyi"
+  },
+  {
+   "cell": [
+    25,
+    6
+   ],
+   "slot": 0,
+   "name": "Hola Prystan"
+  },
+  {
+   "cell": [
+    5,
+    2
    ],
    "slot": 0
   },
   {
    "cell": [
     18,
+    1
+   ],
+   "slot": 0
+  },
+  {
+   "cell": [
+    9,
     4
    ],
    "slot": 0
   },
   {
    "cell": [
-    21,
-    11
-   ],
-   "slot": 0
-  },
-  {
-   "cell": [
     1,
-    16
-   ],
-   "slot": 0
-  },
-  {
-   "cell": [
-    15,
-    12
-   ],
-   "slot": 0
-  },
-  {
-   "cell": [
-    5,
-    11
-   ],
-   "slot": 0
-  },
-  {
-   "cell": [
-    11,
-    16
-   ],
-   "slot": 0
-  },
-  {
-   "cell": [
-    16,
-    23
-   ],
-   "slot": 0
-  },
-  {
-   "cell": [
-    17,
-    23
-   ],
-   "slot": 0
-  },
-  {
-   "cell": [
-    5,
-    24
+    14
    ],
    "slot": 1
   },
   {
    "cell": [
+    42,
+    35
+   ],
+   "slot": 2,
+   "name": "Simferopol"
+  },
+  {
+   "cell": [
     37,
-    24
+    23
    ],
    "slot": 2
   },
   {
    "cell": [
-    42,
-    14
+    41,
+    30
    ],
    "slot": 2
   },
   {
    "cell": [
-    50,
-    2
+    34,
+    30
+   ],
+   "slot": 2,
+   "name": "Yevpatoriya"
+  },
+  {
+   "cell": [
+    45,
+    21
+   ],
+   "slot": 2,
+   "name": "Dzhankoy"
+  },
+  {
+   "cell": [
+    37,
+    32
+   ],
+   "slot": 2,
+   "name": "Saky"
+  },
+  {
+   "cell": [
+    48,
+    38
    ],
    "slot": 2
   },
   {
    "cell": [
-    42,
+    34,
     20
    ],
    "slot": 2
   },
   {
    "cell": [
-    37,
-    3
-   ],
-   "slot": 2
-  },
-  {
-   "cell": [
-    50,
-    13
-   ],
-   "slot": 2
-  },
-  {
-   "cell": [
-    30,
-    2
-   ],
-   "slot": 2
-  },
-  {
-   "cell": [
-    46,
-    15
-   ],
-   "slot": 2
-  },
-  {
-   "cell": [
-    39,
-    16
+    38,
+    18
    ],
    "slot": 2
   }
@@ -201,7 +213,7 @@
    "role": "armor",
    "cell": [
     15,
-    19
+    6
    ],
    "slot": 0,
    "unit": "T-84 Oplot"
@@ -210,7 +222,7 @@
    "role": "armor",
    "cell": [
     16,
-    19
+    6
    ],
    "slot": 0,
    "unit": "T-64BV"
@@ -218,8 +230,8 @@
   {
    "role": "ifv",
    "cell": [
-    14,
-    19
+    17,
+    7
    ],
    "slot": 0,
    "unit": "BMP-2"
@@ -227,8 +239,8 @@
   {
    "role": "ifv",
    "cell": [
-    15,
-    18
+    17,
+    10
    ],
    "slot": 0,
    "unit": "BTR-4 Bucephalus"
@@ -236,8 +248,8 @@
   {
    "role": "infantry",
    "cell": [
-    16,
-    18
+    18,
+    7
    ],
    "slot": 0,
    "unit": "ZSU Mechanized Squad"
@@ -245,8 +257,8 @@
   {
    "role": "infantry",
    "cell": [
-    15,
-    20
+    18,
+    10
    ],
    "slot": 0,
    "unit": "ZSU Mechanized Squad"
@@ -254,17 +266,17 @@
   {
    "role": "infantry",
    "cell": [
-    16,
-    20
+    17,
+    4
    ],
    "slot": 0,
-   "unit": "SSO Special Ops Team"
+   "unit": "ZSU Mechanized Squad"
   },
   {
    "role": "artillery",
    "cell": [
-    17,
-    19
+    20,
+    8
    ],
    "slot": 0,
    "unit": "HIMARS (ZSU)"
@@ -272,8 +284,8 @@
   {
    "role": "artillery",
    "cell": [
-    17,
-    18
+    19,
+    7
    ],
    "slot": 0,
    "unit": "2S22 Bohdana"
@@ -281,8 +293,8 @@
   {
    "role": "air_defense",
    "cell": [
-    17,
-    20
+    19,
+    9
    ],
    "slot": 0,
    "unit": "Buk-M1"
@@ -290,8 +302,8 @@
   {
    "role": "ifv",
    "cell": [
-    13,
-    19
+    19,
+    10
    ],
    "slot": 0,
    "unit": "KrAZ-6322 Supply"
@@ -299,8 +311,8 @@
   {
    "role": "rotary",
    "cell": [
-    14,
-    18
+    17,
+    6
    ],
    "slot": 0,
    "unit": "Mi-24P"
@@ -308,17 +320,8 @@
   {
    "role": "naval",
    "cell": [
-    15,
-    30
-   ],
-   "slot": 0,
-   "unit": "Magura V5 Sea Drone"
-  },
-  {
-   "role": "naval",
-   "cell": [
-    16,
-    30
+    13,
+    18
    ],
    "slot": 0,
    "unit": "Magura V5 Sea Drone"
@@ -327,7 +330,7 @@
    "role": "naval",
    "cell": [
     14,
-    30
+    18
    ],
    "slot": 0,
    "unit": "Magura V5 Sea Drone"
@@ -335,8 +338,17 @@
   {
    "role": "naval",
    "cell": [
-    14,
-    29
+    12,
+    18
+   ],
+   "slot": 0,
+   "unit": "Magura V5 Sea Drone"
+  },
+  {
+   "role": "naval",
+   "cell": [
+    12,
+    17
    ],
    "slot": 0,
    "unit": "Island-class Patrol Boat"
@@ -344,8 +356,8 @@
   {
    "role": "naval",
    "cell": [
-    15,
-    29
+    13,
+    17
    ],
    "slot": 0,
    "unit": "Gyurza-M Gunboat"
@@ -353,8 +365,8 @@
   {
    "role": "naval",
    "cell": [
-    5,
-    31
+    8,
+    27
    ],
    "slot": 1,
    "unit": "Type 45 Destroyer"
@@ -362,8 +374,8 @@
   {
    "role": "naval",
    "cell": [
-    6,
-    31
+    9,
+    27
    ],
    "slot": 1,
    "unit": "Type 23 Frigate"
@@ -371,8 +383,8 @@
   {
    "role": "naval",
    "cell": [
-    4,
-    31
+    7,
+    27
    ],
    "slot": 1,
    "unit": "Astute-class Submarine"
@@ -380,8 +392,8 @@
   {
    "role": "rotary",
    "cell": [
-    1,
-    25
+    0,
+    16
    ],
    "slot": 1,
    "unit": "Merlin HM2"
@@ -389,8 +401,8 @@
   {
    "role": "rotary",
    "cell": [
-    2,
-    25
+    0,
+    15
    ],
    "slot": 1,
    "unit": "Wildcat HMA2"
@@ -398,8 +410,8 @@
   {
    "role": "armor",
    "cell": [
-    36,
-    14
+    40,
+    23
    ],
    "slot": 2,
    "unit": "T-72B3M"
@@ -407,8 +419,8 @@
   {
    "role": "armor",
    "cell": [
-    37,
-    14
+    41,
+    23
    ],
    "slot": 2,
    "unit": "T-90M Proryv"
@@ -416,8 +428,8 @@
   {
    "role": "ifv",
    "cell": [
-    35,
-    14
+    39,
+    23
    ],
    "slot": 2,
    "unit": "BMP-3"
@@ -425,8 +437,8 @@
   {
    "role": "ifv",
    "cell": [
-    35,
-    13
+    40,
+    22
    ],
    "slot": 2,
    "unit": "BTR-90"
@@ -434,8 +446,8 @@
   {
    "role": "infantry",
    "cell": [
-    36,
-    13
+    41,
+    22
    ],
    "slot": 2,
    "unit": "Motor Rifle Squad"
@@ -443,8 +455,8 @@
   {
    "role": "infantry",
    "cell": [
-    35,
-    15
+    40,
+    24
    ],
    "slot": 2,
    "unit": "Motor Rifle Squad"
@@ -452,8 +464,8 @@
   {
    "role": "artillery",
    "cell": [
-    36,
-    15
+    41,
+    24
    ],
    "slot": 2,
    "unit": "2S19 Msta"
@@ -461,8 +473,8 @@
   {
    "role": "artillery",
    "cell": [
-    38,
-    14
+    42,
+    23
    ],
    "slot": 2,
    "unit": "Tornado-S"
@@ -470,8 +482,8 @@
   {
    "role": "air_defense",
    "cell": [
-    37,
-    13
+    42,
+    22
    ],
    "slot": 2,
    "unit": "S-400 Triumf"
@@ -479,8 +491,8 @@
   {
    "role": "rotary",
    "cell": [
-    37,
-    15
+    42,
+    24
    ],
    "slot": 2,
    "unit": "Ka-52 Alligator"
@@ -488,8 +500,8 @@
   {
    "role": "fixed_wing",
    "cell": [
-    34,
-    14
+    38,
+    23
    ],
    "slot": 2,
    "unit": "Su-34 Fullback"
@@ -498,7 +510,7 @@
    "role": "naval",
    "cell": [
     31,
-    30
+    33
    ],
    "slot": 2,
    "unit": "Admiral Gorshkov Frigate"
@@ -507,7 +519,7 @@
    "role": "naval",
    "cell": [
     32,
-    30
+    33
    ],
    "slot": 2,
    "unit": "Buyan-M Corvette"
@@ -516,7 +528,7 @@
    "role": "naval",
    "cell": [
     30,
-    30
+    33
    ],
    "slot": 2,
    "unit": "Kilo-class Submarine"
@@ -524,8 +536,8 @@
   {
    "role": "naval",
    "cell": [
-    30,
-    29
+    31,
+    32
    ],
    "slot": 2,
    "unit": "Udaloy-class Destroyer"
@@ -533,8 +545,8 @@
   {
    "role": "rotary",
    "cell": [
-    34,
-    13
+    39,
+    22
    ],
    "slot": 2,
    "unit": "Ka-27PL Helix"
@@ -543,29 +555,29 @@
  "events": [
   {
    "turn": 1,
-   "speaker": "Kapitan Oksana Hrytsenko",
-   "role": "Unmanned Systems Forces",
+   "speaker": "Kapitan Larysa Ostrovets",
+   "role": "Ukrainian drone flotilla",
    "nation_slot": 0,
    "text": "The fleet thinks the sea is theirs. My boats cost less than one of their anchors. Line them up, pick a hull, and do not miss."
   },
   {
    "turn": 1,
-   "speaker": "Cdr. Imogen Hale",
-   "role": "HMS Dauntless",
+   "speaker": "Cdr. Philippa Strand",
+   "role": "HMS Grey Heron",
    "nation_slot": 1,
-   "text": "Royal Navy group on station to the south-west. Astute is already under. If you find their submarine, we will finish it."
+   "text": "British naval group on station to the south-west. Astute is already under. If you find their submarine, we will finish it."
   },
   {
    "turn": 3,
-   "speaker": "Kapitan Oksana Hrytsenko",
-   "role": "Unmanned Systems Forces",
+   "speaker": "Kapitan Larysa Ostrovets",
+   "role": "Ukrainian drone flotilla",
    "nation_slot": 0,
    "text": "Their Kilo is somewhere off the cape. Surface ships cannot see it. Get a sonar helicopter or a frigate close and it will show itself."
   },
   {
    "turn": 6,
    "speaker": "Signals intercept",
-   "role": "Black Sea Fleet",
+   "role": "Russian Black Sea squadron",
    "nation_slot": 2,
    "text": "...LANTERN warns of a British carrier. Deploying second division to intercept...",
    "units": [
@@ -573,7 +585,7 @@
      "role": "naval",
      "cell": [
       46,
-      33
+      39
      ],
      "slot": 0,
      "unit": "Slava-class Cruiser"
@@ -582,7 +594,7 @@
      "role": "naval",
      "cell": [
       47,
-      33
+      39
      ],
      "slot": 0,
      "unit": "Buyan-M Corvette"
@@ -590,8 +602,8 @@
     {
      "role": "naval",
      "cell": [
-      45,
-      33
+      48,
+      39
      ],
      "slot": 0,
      "unit": "Kilo-class Submarine"
@@ -600,15 +612,15 @@
   },
   {
    "turn": 7,
-   "speaker": "Cdr. Imogen Hale",
-   "role": "HMS Dauntless",
+   "speaker": "Cdr. Philippa Strand",
+   "role": "HMS Grey Heron",
    "nation_slot": 1,
    "text": "There is no British carrier in the Black Sea. Whoever LANTERN is, they want the Russians chasing shadows and us under their guns."
   },
   {
    "turn": 12,
-   "speaker": "Kapitan Oksana Hrytsenko",
-   "role": "Unmanned Systems Forces",
+   "speaker": "Kapitan Larysa Ostrovets",
+   "role": "Ukrainian drone flotilla",
    "nation_slot": 0,
    "text": "New boats are out of the workshop. Spend them well.",
    "funds": [
@@ -622,7 +634,7 @@
      "role": "naval",
      "cell": [
       15,
-      28
+      31
      ],
      "slot": 0,
      "unit": "Magura V5 Sea Drone"
@@ -631,7 +643,7 @@
      "role": "naval",
      "cell": [
       16,
-      28
+      31
      ],
      "slot": 0,
      "unit": "Magura V5 Sea Drone"
@@ -640,14 +652,24 @@
   },
   {
    "turn": 18,
-   "speaker": "Cdr. Imogen Hale",
-   "role": "HMS Dauntless",
+   "speaker": "Cdr. Philippa Strand",
+   "role": "HMS Grey Heron",
    "nation_slot": 1,
    "text": "Six turns left on the clock before the fleet gets reinforcements through the strait. Finish it."
   }
  ],
  "objective": "Defeat Russia within 24 turns: take its headquarters or destroy its fleet and army.",
  "unit_cap": 50,
+ "place_names": [
+  {
+   "cell": [
+    28,
+    13
+   ],
+   "name": "Skadovsk"
+  }
+ ],
+ "real_area": "30.30E..34.95E, 44.72N..46.85N, 364 x 242 km",
  "turn_limit": 24,
  "on_turn_limit": "slot0_loses"
 }

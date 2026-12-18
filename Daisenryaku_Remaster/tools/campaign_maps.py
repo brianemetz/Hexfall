@@ -109,6 +109,115 @@ class CampaignMap(MapGen):
         return None
 
 
+class RealMap(CampaignMap):
+    """A campaign map drawn from real geography (see real_geo.py).
+    The noise from MapGen only adds forest, groves and wetland."""
+
+    def real_terrain(self, geo):
+        import real_geo
+        proj = real_geo.Projection(geo["lon"], geo["lat"], geo["km"], (self.W, self.H))
+        self.proj = proj
+        snow = self.s["theme"] == "snow"
+        hill_m, mtn_m, peak_m = geo.get("hill", 280), geo.get("mountain", 750), geo.get("peak", 1700)
+        relief_h, relief_m = geo.get("hill_relief", 160), geo.get("mountain_relief", 450)
+        cells = real_geo.sample(proj)
+        for (x, y), c in cells.items():
+            if c["land"] < 0.43:
+                self.grid[y][x] = "s" if c["mean"] > -25 else "~"
+                continue
+            if c["lake"] >= 0.5:
+                self.grid[y][x] = "L"
+                continue
+            relief = c["high"] - c["low"]
+            ch = self.grid[y][x]
+            if ch in "~sLrB":
+                ch = "."
+            if c["high"] > peak_m:
+                ch = "S" if snow else "^"
+            elif c["mean"] > mtn_m or relief > relief_m:
+                ch = "S" if snow and c["mean"] > mtn_m * 1.3 else "M"
+            elif c["mean"] > hill_m or relief > relief_h:
+                ch = "H" if snow else "h"
+            elif ch in "MS^hH":
+                ch = "G" if snow else "g"
+            self.grid[y][x] = ch
+        for path in real_geo.river_cells(proj, geo.get("river_rank", 7), geo.get("rivers")):
+            for (x, y) in path:
+                if self.grid[y][x] not in "~sL^S":
+                    self.grid[y][x] = "r"
+        self.real_places = [p for p in real_geo.places(proj, geo.get("min_pop", 0), 60)]
+        # Extra towns named in the mission (Natural Earth only lists the
+        # bigger ones): (name, lon, lat), in order of importance.
+        for i, (name, lon, lat) in enumerate(geo.get("towns", [])):
+            c = proj.cell(lon, lat)
+            if 1 <= c[0] < self.W - 1 and 1 <= c[1] < self.H - 1 and name not in [p[0] for p in self.real_places]:
+                self.real_places.append((name, c, 40000 - i))
+        self.real_places.sort(key=lambda p: -p[2])
+        self.used_places = set()
+        return proj.summary()
+
+    def real_spot(self, r, avoid, want=4):
+        """Biggest real town inside region r that is on land and not
+        too close to another property. Returns (cell, name) or None."""
+        x0, x1, y0, y1 = self.box(r)
+        for name, (x, y), pop in getattr(self, "real_places", []):
+            if name in self.used_places or not (x0 <= x <= x1 and y0 <= y <= y1):
+                continue
+            cell = self.nearest_land((x, y))
+            if cell is None or any(dist(cell, a) < want for a in avoid):
+                continue
+            self.used_places.add(name)
+            return cell, name
+        return None
+
+    def straight_road(self, a, b):
+        """A road on the straight hex line from a to b (no detours), so
+        it crosses rivers where it meets them: those hexes become
+        bridges. Stops short of sea, lakes and peaks."""
+        from skirmish_maps import to_cube
+        ca, cb = to_cube(*a), to_cube(*b)
+        n = max(1, dist(a, b))
+        for i in range(n + 1):
+            t = i / n
+            fx, fy, fz = (ca[0] + (cb[0] - ca[0]) * t + 1e-6, ca[1] + (cb[1] - ca[1]) * t + 1e-6,
+                          ca[2] + (cb[2] - ca[2]) * t - 2e-6)
+            rx, ry, rz = round(fx), round(fy), round(fz)
+            dx, dy, dz = abs(rx - fx), abs(ry - fy), abs(rz - fz)
+            if dx > dy and dx > dz:
+                rx = -ry - rz
+            elif dy > dz:
+                ry = -rx - rz
+            else:
+                rz = -rx - ry
+            # cube -> odd-r offset
+            row = ry
+            col = rx + (row - (row & 1)) // 2
+            if not self.inside(col, row):
+                continue
+            ch = self.get(col, row)
+            if ch in "~sL^S":
+                continue
+            if ch == "r":
+                self.set(col, row, "B")
+            elif ch not in PROPS and ch != "B":
+                self.set(col, row, "=")
+
+    def nearest_land(self, cell):
+        seen = {cell}
+        q = deque([cell])
+        while q:
+            c = q.popleft()
+            ch = self.get(*c)
+            if ch not in NO_GROUND and ch not in PROPS and ch not in "rB" and 1 <= c[0] < self.W - 1 and 1 <= c[1] < self.H - 1:
+                return c
+            if dist(c, cell) > 2:
+                continue
+            for n in neighbors(*c):
+                if self.inside(*n) and n not in seen:
+                    seen.add(n); q.append(n)
+        return None
+
+
 def role_of(item):
     name = item["unit"] if isinstance(item, dict) else item
     if name in UNITS:
@@ -164,18 +273,23 @@ def place_force(gen, anchor, roster, slot, taken, sea_anchor=None):
 
 
 def build_mission(m):
-    gen = CampaignMap(dict(size=m["size"], players=2, seed=m["seed"], theme=m["theme"], scale=m.get("scale", 0.12)))
+    real = "geo" in m
+    gen = (RealMap if real else CampaignMap)(dict(size=m["size"], players=2, seed=m["seed"], theme=m["theme"], scale=m.get("scale", 0.12)))
     gen.terrain()
+    if real:
+        m["_area"] = gen.real_terrain(m["geo"])
     if m.get("sea"):
         gen.sea_edges(m["sea"])
     for r in m.get("sea_boxes", []):
         gen.sea_box(r)
     for r in m.get("land_boxes", []):
         gen.land_box(r)
-    gen.lakes(m.get("lakes", 0), m.get("lake_size", (3, 7)))
-    for rx in m.get("rivers", []):
-        gen.river(gen.fx(rx), m.get("wiggle", 0.35))
+    gen.lakes(m.get("lakes", 0) if not real else m.get("real_lakes", 0), m.get("lake_size", (3, 7)))
+    if not real:
+        for rx in m.get("rivers", []):
+            gen.river(gen.fx(rx), m.get("wiggle", 0.35))
     gen.shore()
+    names = {}
 
     problems = []
     props = []
@@ -184,14 +298,20 @@ def build_mission(m):
     for s in m["sides"]:
         own = []
         if s.get("capital", True):
-            cap = gen.find_in(s.get("capital_region", s["region"]), 5, spots)
+            hit = gen.real_spot(s.get("capital_region", s["region"]), spots, 5) if real else None
+            if hit:
+                names[hit[0]] = hit[1]
+            cap = hit[0] if hit else gen.find_in(s.get("capital_region", s["region"]), 5, spots)
             if not cap:
                 problems.append("%s: no capital spot" % s["nation"])
                 continue
             gen.place(*cap, "K"); own.append(cap); spots.append(cap)
         for ch, n in s.get("props", {}).items():
             for _ in range(n):
-                p = gen.find_in(s["region"], 5, spots, coastal=(ch == "P"))
+                hit = gen.real_spot(s["region"], spots, 4) if real and ch == "C" else None
+                if hit:
+                    names[hit[0]] = hit[1]
+                p = hit[0] if hit else gen.find_in(s["region"], 5, spots, coastal=(ch == "P"))
                 if p:
                     gen.place(*p, ch); own.append(p); spots.append(p)
                 else:
@@ -216,7 +336,10 @@ def build_mission(m):
     for r, counts in m.get("neutral", []):
         for ch, n in counts.items():
             for _ in range(n):
-                p = gen.find_in(r, 5, spots, coastal=(ch == "P"))
+                hit = gen.real_spot(r, spots, 4) if real and ch == "C" else None
+                if hit:
+                    names[hit[0]] = hit[1]
+                p = hit[0] if hit else gen.find_in(r, 5, spots, coastal=(ch == "P"))
                 if p:
                     gen.place(*p, ch); neutral.append(p); spots.append(p)
     # Roads: each side's first property to its nearest neutral towns.
@@ -225,7 +348,11 @@ def build_mission(m):
             first = s["_own"][0]
             gen.roads([first] + sorted(neutral, key=lambda p: dist(p, first))[:2])
     for a, b in m.get("road_links", []):
-        gen.roads([(gen.fx(a[0]), gen.fy(a[1])), (gen.fx(b[0]), gen.fy(b[1]))])
+        pa, pb = (gen.fx(a[0]), gen.fy(a[1])), (gen.fx(b[0]), gen.fy(b[1]))
+        if real:
+            gen.straight_road(pa, pb)
+        else:
+            gen.roads([pa, pb])
 
     # Units, side by side.
     taken = set()
@@ -259,6 +386,10 @@ def build_mission(m):
 
     rows = gen.rows()
     problems += check(gen, rows, units, m)
+    for p in props:
+        if tuple(p["cell"]) in names:
+            p["name"] = names[tuple(p["cell"])]
+    named = [{"cell": [c[0], c[1]], "name": n} for c, n in names.items() if c in neutral]
     data = {
         "name": m["name"],
         "description": m["description"],
@@ -273,6 +404,11 @@ def build_mission(m):
         "objective": m["objective"],
         "unit_cap": m.get("unit_cap", 50),
     }
+    if real:
+        data["place_names"] = named
+        data["real_area"] = m["_area"]
+    if m.get("climate"):
+        data["climate"] = m["climate"]
     if m.get("turn_limit"):
         data["turn_limit"] = m["turn_limit"]
         data["on_turn_limit"] = m["on_turn_limit"]
@@ -340,14 +476,14 @@ mission(
         dict(slot=0, nation="Poland", team=0, funds=1200, region=(0.02, 0.32, 0.1, 0.9), capital_region=(0.03, 0.14, 0.35, 0.65),
              props={"F": 2, "C": 3, "A": 1},
              roster=["K2PL", "PT-91 Twardy", "Borsuk IFV", "Rosomak APC", "Polish Rifle Squad", "Polish Rifle Squad",
-                     "Polish Rifle Squad", "GROM Operators", "AHS Krab", "Poprad SHORAD", "Jelcz 662 Supply", "Mi-24W Hind"],
+                     "Polish Rifle Squad", "Polish Rifle Squad", "AHS Krab", "Poprad SHORAD", "Jelcz 662 Supply", "Mi-24W Hind"],
              anchor=(0.26, 0.5)),
         dict(slot=1, nation="USA", team=0, funds=600, capital=False, region=(0.02, 0.16, 0.82, 0.98), props={"A": 1, "F": 1},
              roster=["OH-58D Kiowa Warrior"]),
         dict(slot=2, nation="Belarus", team=1, funds=1700, region=(0.68, 0.98, 0.05, 0.7), capital_region=(0.86, 0.97, 0.2, 0.5),
              props={"F": 2, "C": 3, "A": 1},
              roster=["T-72B3", "T-72B3", "T-72BM", "BTR-82A", "BTR-82A", "Cayman Armored Car", "Belarusian Rifle Squad",
-                     "Belarusian Rifle Squad", "38th Air Assault Brigade", "Polonez MLRS", "2S5 Giatsint", "Tor-M2",
+                     "Belarusian Rifle Squad", "Belarusian Rifle Squad", "Polonez MLRS", "2S5 Giatsint", "Tor-M2",
                      "MAZ-6317 Supply", "Mi-35M"],
              anchor=(0.7, 0.4)),
         dict(slot=3, nation="Russia", team=1, funds=300, capital=False, region=(0.8, 0.98, 0.78, 0.97), props={"F": 1},
@@ -355,21 +491,21 @@ mission(
     ],
     neutral=[((0.33, 0.67, 0.05, 0.95), {"C": 7, "F": 1})],
     events=[
-        radio(1, "Maj. Anna Wrobel", "15th Mechanised Brigade", 0,
-              "All callsigns, this is Wrobel. MERIDIAN shows three battalions on the lake roads. Make every crossing cost them. The Americans are four hours out."),
-        radio(2, "Lt. Marek Zielinski", "Recon platoon", 0,
+        radio(1, "Maj. Halina Korczynska", "Lakeland Mechanised Brigade", 0,
+              "All callsigns, this is Korczynska. MERIDIAN shows three battalions on the lake roads. Make every crossing cost them. The Americans are four hours out."),
+        radio(2, "Lt. Tomasz Brzask", "Recon platoon", 0,
               "Major, my patrol counts eleven tanks on the north road. MERIDIAN says forty. Either they are very good at hiding, or the satellite is lying."),
-        radio(4, "Capt. James Okafor", "1st Armored Division", 1,
-              "Polish brigade, Okafor here. Lead company is crossing the airfield now. Point us at something.",
+        radio(4, "Capt. Elias Thorncroft", "Ironwood Armored Division", 1,
+              "Polish brigade, Thorncroft here. Lead company is crossing the airfield now. Point us at something.",
               force=["M1A2 SEPv3", "M1A2 SEPv3", "M2 Bradley", "US Army Rifle Squad", "AH-64 Apache"], force_slot=1),
-        radio(5, "Signals intercept", "Russian Western Military District", 3,
-              "...MERIDIAN confirms Polish armour massing for a counterstroke. Committing the 4th Guards. Repeat, committing the 4th Guards...",
+        radio(5, "Signals intercept", "Russian Western Command", 3,
+              "...MERIDIAN confirms Polish armour massing for a counterstroke. Committing the Black Rook Division. Repeat, committing the Black Rook Division...",
               force=["T-90M Proryv", "T-72B3M", "BMP-3", "BMP-3", "Motor Rifle Squad", "2S19 Msta", "Ka-52 Alligator"], force_slot=3),
-        radio(6, "Lt. Marek Zielinski", "Recon platoon", 0,
+        radio(6, "Lt. Tomasz Brzask", "Recon platoon", 0,
               "There is no Polish counterstroke. We do not have the tanks for one. Somebody is feeding Moscow the same ghosts they are feeding us."),
-        radio(9, "Maj. Anna Wrobel", "15th Mechanised Brigade", 0,
+        radio(9, "Maj. Halina Korczynska", "Lakeland Mechanised Brigade", 0,
               "Three more turns. Keep the headquarters and keep the Americans fed. Nobody falls back past the lakes."),
-        radio(12, "Capt. James Okafor", "1st Armored Division", 1,
+        radio(12, "Capt. Elias Thorncroft", "Ironwood Armored Division", 1,
               "The rest of the division is on the road behind us. You held the door open, Major. We will take it from here."),
     ],
 )
@@ -380,7 +516,7 @@ mission(
 # ------------------------------------------------------------------
 mission(
     id="campaign_02", name="Iron Gate", size=(52, 34), seed=2203, theme="temperate", lakes=3, rivers=[0.5], wiggle=0.4,
-    description="Force the river line and take the Russian headquarters, with the Bundeswehr on your flank.",
+    description="Force the river line and take the Russian headquarters, with a German brigade on your flank.",
     objective="Capture the Russian headquarters, or destroy the Russian force.",
     sides=[
         dict(slot=0, nation="USA", team=0, funds=1600, region=(0.02, 0.3, 0.05, 0.6), capital_region=(0.03, 0.14, 0.2, 0.45),
@@ -402,24 +538,24 @@ mission(
     ],
     neutral=[((0.32, 0.68, 0.05, 0.95), {"C": 6, "F": 1, "A": 1})],
     events=[
-        radio(1, "Col. Ruth Halvorsen", "2nd Brigade Combat Team", 0,
+        radio(1, "Col. Maren Ashgrove", "Halberd Brigade", 0,
               "The bridges are the whole war today. Take them intact if you can, build your own if you cannot. Their headquarters sits behind the river; it is the only thing that matters."),
-        radio(2, "Oberstleutnant Felix Brandt", "Panzerbrigade 21", 1,
-              "Brandt here. We will hold the south crossings and push when you push. Do not leave us alone on that bank, Colonel."),
-        radio(4, "Lt. Marek Zielinski", "Polish liaison", 0,
+        radio(2, "Oberstleutnant Konrad Weidenfels", "Panzerbrigade Falkenstein", 1,
+              "Weidenfels here. We will hold the south crossings and push when you push. Do not leave us alone on that bank, Colonel."),
+        radio(4, "Lt. Tomasz Brzask", "Polish liaison", 0,
               "Colonel, the Russians are reacting to an attack we never made. Their reserve just swung north to meet a phantom armoured corps."),
-        radio(6, "Signals intercept", "Russian 1st Guards Tank Army", 2,
+        radio(6, "Signals intercept", "Russian Iron Steppe Tank Army", 2,
               "...reserve released. Armata company to the river. LANTERN reports the bridges will fall at noon...",
               force=["T-14 Armata", "T-90M Proryv", "BMP-3", "Ka-52 Alligator"], at=(0.95, 0.2)),
-        radio(7, "Col. Ruth Halvorsen", "2nd Brigade Combat Team", 0,
+        radio(7, "Col. Maren Ashgrove", "Halberd Brigade", 0,
               "LANTERN. That is the second time we have heard that word. Find me a prisoner who knows what it means."),
-        radio(10, "Oberstleutnant Felix Brandt", "Panzerbrigade 21", 1,
+        radio(10, "Oberstleutnant Konrad Weidenfels", "Panzerbrigade Falkenstein", 1,
               "We are across in the south. If you want their headquarters, now is the hour."),
     ],
 )
 
 # ------------------------------------------------------------------
-# 3. BLACK WATER - Ukraine's drone boats and a Royal Navy group break
+# 3. BLACK WATER - Ukraine's drone boats and a British naval group break
 #    the Black Sea fleet's hold on the coast.
 # ------------------------------------------------------------------
 mission(
@@ -432,7 +568,7 @@ mission(
         dict(slot=0, nation="Ukraine", team=0, funds=1500, region=(0.02, 0.45, 0.05, 0.66), capital_region=(0.05, 0.25, 0.1, 0.35),
              props={"F": 2, "C": 3, "A": 1, "P": 2},
              roster=["T-84 Oplot", "T-64BV", "BMP-2", "BTR-4 Bucephalus", "ZSU Mechanized Squad", "ZSU Mechanized Squad",
-                     "SSO Special Ops Team", "HIMARS (ZSU)", "2S22 Bohdana", "Buk-M1", "KrAZ-6322 Supply", "Mi-24P",
+                     "ZSU Mechanized Squad", "HIMARS (ZSU)", "2S22 Bohdana", "Buk-M1", "KrAZ-6322 Supply", "Mi-24P",
                      "Magura V5 Sea Drone", "Magura V5 Sea Drone", "Magura V5 Sea Drone", "Island-class Patrol Boat",
                      "Gyurza-M Gunboat"],
              anchor=(0.3, 0.55), sea_anchor=(0.3, 0.85)),
@@ -448,41 +584,41 @@ mission(
     ],
     neutral=[((0.3, 0.7, 0.1, 0.62), {"C": 6, "F": 1}), ((0.2, 0.62, 0.45, 0.7), {"P": 1})],
     events=[
-        radio(1, "Kapitan Oksana Hrytsenko", "Unmanned Systems Forces", 0,
+        radio(1, "Kapitan Larysa Ostrovets", "Ukrainian drone flotilla", 0,
               "The fleet thinks the sea is theirs. My boats cost less than one of their anchors. Line them up, pick a hull, and do not miss."),
-        radio(1, "Cdr. Imogen Hale", "HMS Dauntless", 1,
-              "Royal Navy group on station to the south-west. Astute is already under. If you find their submarine, we will finish it."),
-        radio(3, "Kapitan Oksana Hrytsenko", "Unmanned Systems Forces", 0,
+        radio(1, "Cdr. Philippa Strand", "HMS Grey Heron", 1,
+              "British naval group on station to the south-west. Astute is already under. If you find their submarine, we will finish it."),
+        radio(3, "Kapitan Larysa Ostrovets", "Ukrainian drone flotilla", 0,
               "Their Kilo is somewhere off the cape. Surface ships cannot see it. Get a sonar helicopter or a frigate close and it will show itself."),
-        radio(6, "Signals intercept", "Black Sea Fleet", 2,
+        radio(6, "Signals intercept", "Russian Black Sea squadron", 2,
               "...LANTERN warns of a British carrier. Deploying second division to intercept...",
               force=["Slava-class Cruiser", "Buyan-M Corvette", "Kilo-class Submarine"], sea_at=(0.9, 0.95)),
-        radio(7, "Cdr. Imogen Hale", "HMS Dauntless", 1,
+        radio(7, "Cdr. Philippa Strand", "HMS Grey Heron", 1,
               "There is no British carrier in the Black Sea. Whoever LANTERN is, they want the Russians chasing shadows and us under their guns."),
-        radio(12, "Kapitan Oksana Hrytsenko", "Unmanned Systems Forces", 0,
+        radio(12, "Kapitan Larysa Ostrovets", "Ukrainian drone flotilla", 0,
               "New boats are out of the workshop. Spend them well.",
               force=["Magura V5 Sea Drone", "Magura V5 Sea Drone"], sea_at=(0.3, 0.8), funds=[[0, 400]]),
-        radio(18, "Cdr. Imogen Hale", "HMS Dauntless", 1,
+        radio(18, "Cdr. Philippa Strand", "HMS Grey Heron", 1,
               "Six turns left on the clock before the fleet gets reinforcements through the strait. Finish it."),
     ],
 )
 
 # ------------------------------------------------------------------
 # 4. WHITE SILENCE - the British and French hold a frozen valley in
-#    the fog; Sokolov's paratroopers drop behind the line on turn 4.
+#    the fog; Tumanov's paratroopers drop behind the line on turn 4.
 # ------------------------------------------------------------------
 mission(
     id="campaign_04", name="White Silence", size=(48, 34), seed=4409, theme="snow", lakes=4, rivers=[0.42],
-    description="In the fog of the high north, break Polkovnik Sokolov's brigade before it breaks you.",
-    objective="Capture the Russian headquarters, or destroy Sokolov's brigade.",
+    description="In the fog of the high north, break Polkovnik Tumanov's brigade before it breaks you.",
+    objective="Capture the Russian headquarters, or destroy Tumanov's brigade.",
     sides=[
         dict(slot=0, nation="UK", team=0, funds=1500, region=(0.02, 0.32, 0.05, 0.62), capital_region=(0.03, 0.14, 0.2, 0.45),
              props={"F": 2, "C": 2, "A": 1},
              roster=["Challenger 3", "Challenger 2", "Warrior IFV", "Ajax", "British Infantry Section", "British Infantry Section",
-                     "SAS Patrol", "AS90", "M270A2 MLRS", "Sky Sabre", "MAN SV Supply", "Apache AH1", "Merlin HC4"],
+                     "British Infantry Section", "AS90", "M270A2 MLRS", "Sky Sabre", "MAN SV Supply", "Apache AH1", "Merlin HC4"],
              anchor=(0.28, 0.35)),
         dict(slot=1, nation="France", team=0, funds=900, capital=False, region=(0.04, 0.34, 0.7, 0.97), props={"F": 1, "C": 1},
-             roster=["Leclerc XLR", "VBCI", "Chasseurs Squad", "Chasseurs Squad", "Legion Etrangere Section", "CAESAR", "Tigre HAD"],
+             roster=["Leclerc XLR", "VBCI", "Chasseurs Squad", "Chasseurs Squad", "Chasseurs Squad", "CAESAR", "Tigre HAD"],
              anchor=(0.3, 0.8)),
         dict(slot=2, nation="Russia", team=1, funds=1900, region=(0.6, 0.98, 0.05, 0.95), capital_region=(0.86, 0.97, 0.35, 0.65),
              props={"F": 2, "C": 3, "A": 1},
@@ -492,19 +628,19 @@ mission(
     ],
     neutral=[((0.33, 0.66, 0.05, 0.95), {"C": 6, "F": 1, "A": 1})],
     events=[
-        radio(1, "Lt. Col. Rhys Pennant", "Royal Marines", 0,
-              "Visibility under a kilometre and falling. You will not see Sokolov's tanks until they are on top of you, so put scouts out front and keep the guns fed."),
-        radio(2, "Commandant Elise Marchetti", "27e Brigade d'Infanterie de Montagne", 1,
+        radio(1, "Lt. Col. Owain Carrow", "Arctic Commando Group", 0,
+              "Visibility under a kilometre and falling. You will not see Tumanov's tanks until they are on top of you, so put scouts out front and keep the guns fed."),
+        radio(2, "Commandant Solene Darbois", "Brigade des Cimes", 1,
               "Chasseurs are in the southern valley. Mountains are our home ground. We will hold the left."),
-        radio(4, "Signals intercept", "Polkovnik Arkady Sokolov", 2,
-              "...Sokolov to all units. The drop is away. Their headquarters is lightly held; MERIDIAN shows nothing but trucks...",
+        radio(4, "Signals intercept", "Polkovnik Lev Tumanov", 2,
+              "...Tumanov to all units. The drop is away. Their headquarters is lightly held; MERIDIAN shows nothing but trucks...",
               force=[{"unit": "Mi-8AMTSh Terminator", "cargo": ["VDV Paratroopers", "VDV Paratroopers"]}, "VDV Paratroopers", "VDV Paratroopers"],
               at=(0.2, 0.15)),
-        radio(4, "Lt. Col. Rhys Pennant", "Royal Marines", 0,
+        radio(4, "Lt. Col. Owain Carrow", "Arctic Commando Group", 0,
               "Paratroopers behind us, north of the headquarters. Turn something round, now."),
-        radio(8, "Commandant Elise Marchetti", "27e Brigade d'Infanterie de Montagne", 1,
-              "We took a Russian signaller. He says Sokolov stopped trusting his own satellite pictures a week ago. He has been fighting with his eyes, like us."),
-        radio(12, "Lt. Col. Rhys Pennant", "Royal Marines", 0,
+        radio(8, "Commandant Solene Darbois", "Brigade des Cimes", 1,
+              "We took a Russian signaller. He says Tumanov stopped trusting his own satellite pictures a week ago. He has been fighting with his eyes, like us."),
+        radio(12, "Lt. Col. Owain Carrow", "Arctic Commando Group", 0,
               "Their supply line runs through the valley towns. Cut it and the tanks will stop where they stand."),
     ],
 )
@@ -534,42 +670,42 @@ mission(
              props={"F": 2, "C": 2, "A": 1, "P": 2},
              roster=["ZTZ-99A", "Type 15 Light Tank", "ZBD-04A", "PLA Marines", "PLA Marines", "PLA Infantry Squad",
                      "PHL-16", "HQ-9", "Z-10", {"unit": "Z-8G", "cargo": ["PLA Marines", "PLA Marines"]}, "J-16",
-                     {"unit": "Shandong", "cargo": ["J-15 Flying Shark", "J-15 Flying Shark", "Z-18F"]},
+                     "J-15 Flying Shark", "J-15 Flying Shark", {"unit": "Type 072A Landing Ship", "cargo": ["Type 15 Light Tank", "PLA Marines"]},
                      "Type 055 Cruiser", "Type 052D Destroyer", "Type 054A Frigate", "Type 039A Yuan Submarine", "Type 093 Shang Submarine"],
              anchor=(0.8, 0.5), sea_anchor=(0.66, 0.5)),
     ],
     neutral=[((0.32, 0.72, 0.08, 0.92), {"C": 7, "A": 1, "P": 3})],
     events=[
-        radio(1, "Cdr. Haruto Sato", "JMSDF Escort Flotilla 2", 0,
+        radio(1, "Cdr. Isamu Kurogane", "Escort Group Kestrel", 0,
               "Fog over the whole chain. Every contact could be a ghost. Trust sonar and your own pilots, not the screen."),
-        radio(1, "Capt. Dana Reyes", "USS Gerald R. Ford", 1,
-              "Ford is on station to the south. I have Hornets and a Lightning on deck and a Seahawk for their submarines. Tell me where you need them."),
-        radio(3, "Senior Col. Liang Wei", "PLA Navy, East Sea Fleet", 2,
-              "This is the PLA Navy. Japanese forces have fired on our survey ships. We are entering the islands to protect our citizens.",
+        radio(1, "Capt. Marisol Vantreese", "USS Harbinger", 1,
+              "Harbinger is on station to the south. I have Hornets and a Lightning on deck and a Seahawk for their submarines. Tell me where you need them."),
+        radio(3, "Senior Col. Qiao Jinghan", "Chinese navy, Eastern Task Group", 2,
+              "This is the Chinese navy. Japanese forces have fired on our survey ships. We are entering the islands to protect our citizens.",
               ),
-        radio(4, "Cdr. Haruto Sato", "JMSDF Escort Flotilla 2", 0,
+        radio(4, "Cdr. Isamu Kurogane", "Escort Group Kestrel", 0,
               "There were no survey ships. Our destroyers were in port. Someone showed Beijing an attack that never happened."),
-        radio(8, "Senior Col. Liang Wei", "PLA Navy, East Sea Fleet", 2,
+        radio(8, "Senior Col. Qiao Jinghan", "Chinese navy, Eastern Task Group", 2,
               "Second landing group, go.",
               force=[{"unit": "Z-8G", "cargo": ["PLA Marines", "PLA Marines"]}, "Type 15 Light Tank", "PLA Marines",
                      "Type 056A Corvette", "Type 054A Frigate"], at=(0.85, 0.2), sea_at=(0.7, 0.15)),
-        radio(9, "Capt. Dana Reyes", "USS Gerald R. Ford", 1,
+        radio(9, "Capt. Marisol Vantreese", "USS Harbinger", 1,
               "We pulled a fragment off a downed J-16's datalink. MERIDIAN traffic, re-signed by a relay that is not one of ours or theirs. It calls itself LANTERN."),
-        radio(12, "Senior Col. Liang Wei", "PLA Navy, East Sea Fleet", 2,
+        radio(12, "Senior Col. Qiao Jinghan", "Chinese navy, Eastern Task Group", 2,
               "Japanese commander. My radar shows your fleet in two places at once. Is yours lying too?"),
-        radio(14, "Cdr. Haruto Sato", "JMSDF Escort Flotilla 2", 0,
-              "Liang is pulling back. He asked for a direct line. For the first time in this war, somebody wants to talk."),
+        radio(14, "Cdr. Isamu Kurogane", "Escort Group Kestrel", 0,
+              "Qiao is pulling back. He asked for a direct line. For the first time in this war, somebody wants to talk."),
     ],
 )
 
 # ------------------------------------------------------------------
-# 6. CROSSING THE TUMEN - Sokolov, now the player, crosses into North
+# 6. CROSSING THE TUMEN - Tumanov, now the player, crosses into North
 #    Korea to reach the LANTERN relay, with a Chinese army to the north.
 # ------------------------------------------------------------------
 mission(
     id="campaign_06", name="Crossing the Tumen", size=(50, 36), seed=6607, theme="mountains", lakes=2, rivers=[0.26], wiggle=0.3,
-    description="Polkovnik Sokolov crosses the Tumen to find where the lies are coming from.",
-    objective="Defeat North Korea within 20 turns: take Pyongsong headquarters or destroy its army.",
+    description="Polkovnik Tumanov crosses the Tumen to find where the lies are coming from.",
+    objective="Defeat North Korea within 20 turns: take Rason headquarters or destroy its army.",
     turn_limit=20, on_turn_limit="slot0_loses",
     sides=[
         dict(slot=0, nation="Russia", team=0, funds=1700, region=(0.02, 0.24, 0.1, 0.9), capital_region=(0.03, 0.12, 0.35, 0.65),
@@ -590,21 +726,21 @@ mission(
     ],
     neutral=[((0.28, 0.75, 0.2, 0.95), {"C": 6, "F": 1, "A": 1})],
     events=[
-        radio(1, "Polkovnik Arkady Sokolov", "155th Guards Brigade", 0,
+        radio(1, "Polkovnik Lev Tumanov", "Polar Guards Brigade", 0,
               "Moscow calls this a punitive expedition. I call it a search. The Chinese found the same relay codes we did, and they all lead across this river."),
-        radio(2, "Senior Col. Liang Wei", "PLA Northern Theatre", 1,
+        radio(2, "Senior Col. Qiao Jinghan", "Chinese northern army", 1,
               "Polkovnik. Last month we were told you were massing to cross into Manchuria. Now we cross together. The mountains are yours; the northern road is ours."),
         radio(5, "Signals intercept", "LANTERN", 2,
               "...ALL MERIDIAN NODES: RUSSIAN AND CHINESE FORCES HAVE BEGUN A NUCLEAR ALERT. RECOMMEND IMMEDIATE...",
               ),
-        radio(5, "Polkovnik Arkady Sokolov", "155th Guards Brigade", 0,
+        radio(5, "Polkovnik Lev Tumanov", "Polar Guards Brigade", 0,
               "There is no alert. It wants us to panic. We do not panic. Keep moving."),
-        radio(9, "Signals intercept", "KPA General Staff", 2,
+        radio(9, "Signals intercept", "North Korean General Staff", 2,
               "Reserve corps released to the river.",
               force=["Chonma-20", "Pokpung-ho", "KPA Storm Corps", "KPA Rifle Squad", "Koksan M1989", "Mi-24D Hind"], at=(0.95, 0.3)),
-        radio(13, "Senior Col. Liang Wei", "PLA Northern Theatre", 1,
-              "Our engineers found the relay site. It is not here. The signal is passed through Pyongsong to somewhere on the coast."),
-        radio(17, "Polkovnik Arkady Sokolov", "155th Guards Brigade", 0,
+        radio(13, "Senior Col. Qiao Jinghan", "Chinese northern army", 1,
+              "Our engineers found the relay site. It is not here. The signal is passed through Rason to somewhere on the coast."),
+        radio(17, "Polkovnik Lev Tumanov", "Polar Guards Brigade", 0,
               "Three days. Then the Americans and the Japanese go in from the sea and we will not be the only ones who know. Take the headquarters."),
     ],
 )
@@ -625,6 +761,7 @@ mission(
              roster=[{"unit": "Nimitz-class Carrier", "cargo": ["F/A-18E Super Hornet", "F/A-18E Super Hornet", "F-35C Lightning II", "MH-60R Seahawk"]},
                      {"unit": "America-class Assault Ship", "cargo": ["AH-1Z Viper"]},
                      "Arleigh Burke Flight III", "Arleigh Burke", "Ticonderoga Cruiser", "Virginia-class Submarine",
+                     {"unit": "San Antonio-class LPD", "cargo": ["M1A2 SEPv3", "US Army Rifle Squad"]},
                      {"unit": "CH-47F Chinook", "cargo": ["US Army Rifle Squad", "Army Rangers"]},
                      {"unit": "UH-60M Black Hawk", "cargo": ["US Army Rifle Squad"]},
                      "M1A2 SEPv3", "Stryker ICV", "US Army Rifle Squad", "M142 HIMARS", "M977 HEMTT", "M1097 Avenger"],
@@ -646,29 +783,305 @@ mission(
     ],
     neutral=[((0.28, 0.75, 0.15, 0.95), {"C": 6, "A": 1}), ((0.25, 0.5, 0.7, 0.98), {"P": 1})],
     events=[
-        radio(1, "Gen. Marcus Hale-Whitaker", "Joint Task Force HEXFALL", 0,
+        radio(1, "Gen. Adrian Kettering", "Joint Task Force HEXFALL", 0,
               "Every radar on Earth has been lied to for four months. Today we turn them all off and go and look. Marines ashore, carriers in support, and nobody fires on a flag they cannot see with their own eyes."),
-        radio(1, "Capt. Kenji Arai", "JS Izumo", 1,
-              "Izumo group in position to the north-west. Our submarine will hunt theirs. We follow your lead, General."),
-        radio(2, "Polkovnik Arkady Sokolov", "155th Guards Brigade", 2,
-              "Sokolov here, coming over the northern hills. Strange war. Tell your pilots my tanks are the ones pointed at the enemy."),
-        radio(3, "Maj. Anna Wrobel", "NATO liaison", 0,
+        radio(1, "Capt. Tetsuo Minazuki", "JS Hoshikaze", 1,
+              "Hoshikaze group in position to the north-east. Our submarine will hunt theirs. We follow your lead, General."),
+        radio(2, "Polkovnik Lev Tumanov", "Polar Guards Brigade", 2,
+              "Tumanov here, coming over the northern hills. Strange war. Tell your pilots my tanks are the ones pointed at the enemy."),
+        radio(3, "Maj. Halina Korczynska", "Alliance liaison", 0,
               "The relay is under the headquarters at the far end of the coast. Take the headquarters and LANTERN goes dark."),
         radio(6, "Signals intercept", "LANTERN", 3,
               "...ALL NODES: AMERICAN FORCES HAVE TURNED ON THEIR RUSSIAN ALLIES. RUSSIAN UNITS, ENGAGE...",
               ),
-        radio(6, "Polkovnik Arkady Sokolov", "155th Guards Brigade", 2,
+        radio(6, "Polkovnik Lev Tumanov", "Polar Guards Brigade", 2,
               "My screens say you are shooting at me. My eyes say you are not. I believe my eyes."),
-        radio(10, "Signals intercept", "KPA Coastal Command", 3,
+        radio(10, "Signals intercept", "North Korean Coastal Command", 3,
               "Coastal reserve to the beaches. Submarines, sortie.",
               force=["Pokpung-ho", "KPA Storm Corps", "KPA Rifle Squad", "Koksan M1989", "Sang-O Submarine", "Nampo-class Corvette"],
               at=(0.9, 0.3), sea_at=(0.3, 0.92)),
-        radio(14, "Senior Col. Liang Wei", "PLA Navy (observer)", 1,
-              "This is Liang. My ships are standing off, as agreed. Good hunting. I want to see the face of the thing that nearly started our war."),
-        radio(20, "Gen. Marcus Hale-Whitaker", "Joint Task Force HEXFALL", 0,
+        radio(14, "Senior Col. Qiao Jinghan", "Chinese navy (observer)", 1,
+              "This is Qiao. My ships are standing off, as agreed. Good hunting. I want to see the face of the thing that nearly started our war."),
+        radio(20, "Gen. Adrian Kettering", "Joint Task Force HEXFALL", 0,
               "Six turns. Everything we have goes at the headquarters now."),
     ],
 )
+
+
+# ------------------------------------------------------------------
+# REAL GEOGRAPHY
+# Every chapter is drawn on its real location (see real_geo.py). The
+# regions below replace the made-up layouts above: x and y are
+# fractions of the map, west to east and north to south.
+# ------------------------------------------------------------------
+
+def side(m, slot, **kw):
+    for sd in m["sides"]:
+        if sd["slot"] == slot:
+            sd.update(kw)
+            return
+    raise KeyError(slot)
+
+
+def patch(mid, sides=None, drop=(), **kw):
+    m = next(x for x in MISSIONS if x["id"] == mid)
+    for k in drop:
+        m.pop(k, None)
+    m.update(kw)
+    for slot, upd in (sides or {}).items():
+        side(m, slot, **upd)
+    return m
+
+
+# 1. STATIC - the Suwalki Gap: Poland around Elk, Belarus around
+#    Hrodna in the south-east, Russia in Kaliningrad to the north-west.
+patch("campaign_01", drop=("rivers",), size=(46, 32), real_lakes=6,
+      geo=dict(lon=21.2, lat=54.75, km=4.8, river_rank=9,
+               towns=[("Suwalki", 22.93, 54.10), ("Augustow", 22.98, 53.84), ("Olecko", 22.50, 54.03),
+                      ("Sejny", 23.35, 54.11), ("Goldap", 22.31, 54.31), ("Marijampole", 23.35, 54.56),
+                      ("Alytus", 24.05, 54.40), ("Druskininkai", 23.97, 54.02), ("Lazdijai", 23.52, 54.23),
+                      ("Vilkaviskis", 23.03, 54.65), ("Gusev", 22.20, 54.59), ("Sokolka", 23.50, 53.40)]),
+      sides={0: dict(region=(0.02, 0.45, 0.35, 0.98), capital_region=(0.2, 0.4, 0.65, 0.9), anchor=(0.42, 0.6)),
+             1: dict(region=(0.02, 0.18, 0.8, 0.98)),
+             2: dict(region=(0.62, 0.98, 0.6, 0.98), capital_region=(0.7, 0.85, 0.82, 0.97), anchor=(0.66, 0.66)),
+             3: dict(region=(0.02, 0.35, 0.02, 0.22))},
+      neutral=[((0.4, 0.75, 0.05, 0.6), {"C": 7, "F": 1})])
+
+# 2. IRON GATE - the Neris between Kaunas and Vilnius: the Americans
+#    on the south bank, the Germans to the west, Russia north of the river.
+patch("campaign_02", drop=("rivers",), size=(52, 34), lakes=3,
+      geo=dict(lon=23.0, lat=55.45, km=4.0, river_rank=10,
+               towns=[("Jonava", 24.28, 55.08), ("Ukmerge", 24.76, 55.25), ("Kedainiai", 23.97, 55.29),
+                      ("Prienai", 23.95, 54.64), ("Elektrenai", 24.66, 54.79), ("Kaisiadorys", 24.45, 54.86),
+                      ("Trakai", 24.93, 54.64), ("Birstonas", 24.03, 54.61), ("Sirvintos", 24.95, 55.05),
+                      ("Raseiniai", 23.12, 55.38), ("Garliava", 23.87, 54.82), ("Kazlu Ruda", 23.49, 54.75)]),
+      sides={0: dict(region=(0.25, 0.75, 0.68, 0.98), capital_region=(0.3, 0.6, 0.82, 0.97), anchor=(0.5, 0.72)),
+             1: dict(region=(0.02, 0.25, 0.55, 0.97), anchor=(0.18, 0.72)),
+             2: dict(region=(0.3, 0.98, 0.02, 0.35), capital_region=(0.7, 0.95, 0.05, 0.25), anchor=(0.55, 0.3))},
+      neutral=[((0.05, 0.95, 0.3, 0.7), {"C": 6, "F": 1, "A": 1})],
+      # Roads north-south across the Neris, so it has bridges to fight over.
+      road_links=[((0.1, 0.85), (0.1, 0.15)), ((0.33, 0.88), (0.3, 0.12)), ((0.55, 0.9), (0.55, 0.1)),
+                  ((0.78, 0.88), (0.8, 0.12)), ((0.95, 0.85), (0.93, 0.15))])
+
+# 3. BLACK WATER - Odesa to Crimea.
+patch("campaign_03", drop=("sea", "sea_boxes", "land_boxes"), size=(52, 40), lakes=0,
+      geo=dict(lon=30.3, lat=46.85, km=7.0, river_rank=8,
+               towns=[("Ochakiv", 31.54, 46.61), ("Skadovsk", 32.91, 46.12), ("Chornomorske", 32.69, 45.50),
+                      ("Saky", 33.60, 45.13), ("Bilhorod-Dnistrovskyi", 30.35, 46.19), ("Mykolaiv", 31.99, 46.97),
+                      ("Hola Prystan", 32.52, 46.53), ("Armiansk", 33.69, 46.10), ("Krasnoperekopsk", 33.80, 45.95),
+                      ("Pivdenne", 30.82, 46.62)]),
+      sides={0: dict(region=(0.02, 0.55, 0.02, 0.32), capital_region=(0.04, 0.2, 0.08, 0.3), anchor=(0.3, 0.2),
+                     sea_anchor=(0.25, 0.45)),
+             1: dict(region=(0.02, 0.1, 0.3, 0.6), anchor=(0.05, 0.45), sea_anchor=(0.15, 0.7)),
+             2: dict(region=(0.6, 0.98, 0.45, 0.98), capital_region=(0.72, 0.92, 0.78, 0.95), anchor=(0.78, 0.6),
+                     sea_anchor=(0.6, 0.85))},
+      neutral=[((0.3, 0.7, 0.05, 0.4), {"C": 6, "F": 1}), ((0.3, 0.65, 0.3, 0.6), {"P": 1})])
+
+# 4. WHITE SILENCE - eastern Finnmark: the Varangerfjord in the north,
+#    Russia beyond Kirkenes in the south-east.
+patch("campaign_04", drop=("rivers",), size=(50, 34), lakes=4,
+      geo=dict(lon=27.2, lat=70.35, km=3.4, river_rank=10, hill=180, mountain=420, peak=900,
+               towns=[("Kirkenes", 30.05, 69.73), ("Vadso", 29.75, 70.07), ("Tana bru", 28.18, 70.20),
+                      ("Varangerbotn", 28.55, 70.17), ("Bugoynes", 29.65, 69.97), ("Nikel", 30.22, 69.41),
+                      ("Pechenga", 31.17, 69.55), ("Neiden", 29.40, 69.70), ("Nesseby", 28.87, 70.15),
+                      ("Karasjok", 25.50, 69.47), ("Sevettijarvi", 28.63, 69.52)]),
+      sides={0: dict(region=(0.02, 0.35, 0.05, 0.6), capital_region=(0.03, 0.18, 0.2, 0.45), anchor=(0.25, 0.45)),
+             1: dict(region=(0.04, 0.4, 0.7, 0.97), anchor=(0.3, 0.82)),
+             2: dict(region=(0.62, 0.98, 0.55, 0.98), capital_region=(0.8, 0.97, 0.72, 0.95), anchor=(0.66, 0.72))},
+      neutral=[((0.33, 0.7, 0.35, 0.95), {"C": 6, "F": 1, "A": 1})])
+
+# 5. GHOSTS IN THE WIRE - Okinawa: Japan holds the south around Naha,
+#    the Chinese have landed in the north.
+patch("campaign_05", drop=("land_boxes",), size=(48, 44),
+      geo=dict(lon=127.15, lat=26.95, km=2.6, river_rank=10,
+               towns=[("Nago", 127.98, 26.59), ("Okinawa City", 127.80, 26.33), ("Uruma", 127.86, 26.38),
+                      ("Urasoe", 127.73, 26.25), ("Itoman", 127.67, 26.12), ("Motobu", 127.87, 26.66),
+                      ("Kunigami", 128.18, 26.75), ("Onna", 127.85, 26.50), ("Kin", 127.92, 26.45),
+                      ("Ginowan", 127.78, 26.28), ("Kumejima", 126.80, 26.34), ("Zamami", 127.31, 26.23)]),
+      sides={0: dict(region=(0.3, 0.6, 0.55, 0.98), capital_region=(0.35, 0.52, 0.75, 0.95), anchor=(0.47, 0.72),
+                     sea_anchor=(0.62, 0.75)),
+             1: dict(region=(0.3, 0.5, 0.86, 0.98), anchor=(0.42, 0.93), sea_anchor=(0.55, 0.97)),
+             2: dict(region=(0.55, 0.95, 0.1, 0.42), capital_region=(0.72, 0.92, 0.12, 0.3), anchor=(0.7, 0.32),
+                     sea_anchor=(0.86, 0.08))},
+      neutral=[((0.45, 0.78, 0.3, 0.62), {"C": 5, "A": 1, "P": 2}), ((0.02, 0.3, 0.55, 0.9), {"P": 1})])
+
+# 6. CROSSING THE TUMEN - the Tumen river where Russia, China and
+#    North Korea meet; the relay headquarters is at Rason.
+patch("campaign_06", drop=("rivers",), size=(50, 36), theme="mountains", lakes=2,
+      geo=dict(lon=129.5, lat=43.0, km=3.0, river_rank=10, hill=300, mountain=700, peak=1500,
+               towns=[("Hunchun", 130.36, 42.87), ("Hoeryong", 129.75, 42.44), ("Undok", 130.30, 42.62),
+                      ("Kyonghung", 130.15, 42.55), ("Onsong", 129.99, 42.95), ("Hasan", 130.64, 42.43),
+                      ("Kraskino", 130.80, 42.71), ("Sonbong", 130.40, 42.35), ("Kyongwon", 130.23, 42.82),
+                      ("Yanji", 129.50, 42.89), ("Tumen", 129.84, 42.97)]),
+      sides={0: dict(region=(0.6, 0.98, 0.05, 0.42), capital_region=(0.8, 0.97, 0.1, 0.35), anchor=(0.66, 0.35)),
+             1: dict(region=(0.15, 0.55, 0.02, 0.2), anchor=(0.4, 0.12)),
+             2: dict(region=(0.02, 0.58, 0.3, 0.98), capital_region=(0.38, 0.6, 0.65, 0.9), anchor=(0.35, 0.5))},
+      neutral=[((0.1, 0.6, 0.25, 0.95), {"C": 6, "F": 1, "A": 1})])
+
+# 7. HEXFALL - the east coast around Hamhung and Wonsan; the fleet
+#    comes in from the Sea of Japan in the east.
+patch("campaign_07", drop=("sea", "rivers"), size=(52, 36),
+      geo=dict(lon=126.3, lat=40.0, km=3.8, river_rank=10, hill=300, mountain=800, peak=1600,
+               towns=[("Hungnam", 127.62, 39.83), ("Kowon", 127.25, 39.43), ("Yonghung", 127.25, 39.55),
+                      ("Chongpyong", 127.45, 39.75), ("Tongchon", 127.98, 38.95), ("Kosan", 127.43, 38.98),
+                      ("Hoeyang", 127.62, 38.70), ("Yangdok", 126.83, 39.22), ("Sinhung", 127.53, 40.18),
+                      ("Hamju", 127.42, 39.90)]),
+      sides={0: dict(region=(0.4, 0.52, 0.35, 0.62), anchor=(0.45, 0.48), sea_anchor=(0.7, 0.5)),
+             1: dict(region=(0.42, 0.6, 0.04, 0.25), anchor=(0.48, 0.15), sea_anchor=(0.75, 0.12)),
+             2: dict(region=(0.05, 0.4, 0.02, 0.14), anchor=(0.25, 0.08)),
+             3: dict(region=(0.02, 0.45, 0.2, 0.98), capital_region=(0.03, 0.2, 0.45, 0.75),
+                     extra=[((0.3, 0.58, 0.68, 0.98), {"P": 2})], anchor=(0.3, 0.55), sea_anchor=(0.62, 0.85))},
+      neutral=[((0.15, 0.45, 0.15, 0.95), {"C": 6, "A": 1}), ((0.35, 0.6, 0.62, 0.98), {"P": 1})])
+for ev in next(x for x in MISSIONS if x["id"] == "campaign_07")["events"]:
+    if ev.get("force") and "at" in ev:
+        ev["at"], ev["sea_at"] = (0.1, 0.3), (0.65, 0.92)
+for ev in next(x for x in MISSIONS if x["id"] == "campaign_06")["events"]:
+    if ev.get("force") and "at" in ev:
+        ev["at"] = (0.1, 0.85)
+
+
+# ------------------------------------------------------------------
+# 8. AMBER COAST (new, between Iron Gate and Black Water) - a naval
+#    battle in the Gulf of Gdansk: the Polish flotilla and a German
+#    group against the Russian Baltic squadron out of Baltiysk.
+# ------------------------------------------------------------------
+mission(
+    id="campaign_08", name="Amber Coast", size=(54, 36), seed=8803, theme="temperate", amphibious=True,
+    geo=dict(lon=17.6, lat=55.3, km=3.9, river_rank=9,
+             towns=[("Baltiysk", 19.91, 54.65), ("Hel", 18.80, 54.61), ("Wladyslawowo", 18.40, 54.79),
+                    ("Puck", 18.41, 54.72), ("Leba", 17.56, 54.76), ("Elblag", 19.40, 54.16),
+                    ("Zelenogradsk", 20.48, 54.96), ("Svetlogorsk", 20.15, 54.94), ("Krynica Morska", 19.45, 54.38),
+                    ("Lebork", 17.75, 54.54), ("Wejherowo", 18.24, 54.61), ("Yantarny", 19.94, 54.87)]),
+    description="Sink the Russian Baltic squadron before it shells the Polish ports, or take Kaliningrad.",
+    objective="Defeat Russia within 20 turns: sink its squadron and army, or capture Kaliningrad. A German naval group fights beside you.",
+    turn_limit=20, on_turn_limit="slot0_loses",
+    sides=[
+        dict(slot=0, nation="Poland", team=0, funds=1400, region=(0.08, 0.5, 0.5, 0.98), capital_region=(0.22, 0.4, 0.75, 0.95),
+             props={"F": 1, "C": 3, "A": 1, "P": 2},
+             roster=["Miecznik Frigate", "Miecznik Frigate", "Mi-14PL Haze (Poland)", "AW101 Merlin (Poland)", "F-16C Jastrzab",
+                     "Homar-A", "K2PL", "Rosomak APC", "Polish Rifle Squad", "Polish Rifle Squad", "Poprad SHORAD", "Jelcz 662 Supply"],
+             anchor=(0.3, 0.72), sea_anchor=(0.35, 0.5)),
+        dict(slot=1, nation="Germany", team=0, funds=800, capital=False, region=(0.02, 0.16, 0.5, 0.8), props={"P": 1},
+             roster=["F125 Frigate", "Sachsen-class Frigate", "K130 Braunschweig", "Type 212A Submarine", "NH90 Sea Lion"],
+             anchor=(0.06, 0.62), sea_anchor=(0.12, 0.35)),
+        dict(slot=2, nation="Russia", team=1, funds=1800, region=(0.66, 0.98, 0.32, 0.98), capital_region=(0.82, 0.97, 0.45, 0.7),
+             props={"F": 1, "C": 2, "A": 1, "P": 2},
+             roster=["Sovremenny", "Udaloy-class Destroyer", "Buyan-M Corvette", "Buyan-M Corvette", "Kilo-class Submarine",
+                     "Kilo-class Submarine", "Ka-27PL Helix", "Su-24M Fencer", "S-400 Triumf", "Tornado-S",
+                     "T-72B3M", "BMP-3", "Motor Rifle Squad", "Motor Rifle Squad"],
+             anchor=(0.8, 0.62), sea_anchor=(0.62, 0.3)),
+    ],
+    neutral=[((0.35, 0.75, 0.6, 0.98), {"C": 3, "P": 1})],
+    events=[
+        radio(1, "Komandor Wiktor Sadowiec", "Polish Baltic flotilla", 0,
+              "MERIDIAN says our landing ships are halfway to Kaliningrad. We do not have landing ships. The Russians believe it, and their squadron is coming for Gdynia. Meet it at sea."),
+        radio(2, "Fregattenkapitan Annika Lohrmann", "German Baltic group", 1,
+              "Lohrmann here, coming in from the west with a frigate group and a submarine. Keep their ships busy and my boat will find them."),
+        radio(3, "Kapitan Gleb Orlovsky", "Russian Baltic squadron", 2,
+              "All ships: the Polish landing force is in the gulf. Engage everything that moves."),
+        radio(5, "Lt. Tomasz Brzask", "Polish liaison", 0,
+              "Komandor, I have their picture and ours side by side. Both show fleets that are not there. Whoever paints these screens wants us to sink each other."),
+        radio(6, "Signals intercept", "Russian Baltic squadron", 2,
+              "...second division sortie from Baltiysk. Cruiser and submarine, best speed...",
+              force=["Slava-class Cruiser", "Kilo-class Submarine"], sea_at=(0.75, 0.15)),
+        radio(10, "Fregattenkapitan Annika Lohrmann", "German Baltic group", 1,
+              "Torpedo away. That is one less hull in the gulf. Keep pushing, Komandor."),
+        radio(15, "Komandor Wiktor Sadowiec", "Polish Baltic flotilla", 0,
+              "Five turns left before they bring the bombers up. Finish it."),
+    ],
+)
+
+# ------------------------------------------------------------------
+# 9. COLD WATER (new, between Crossing the Tumen and Hexfall) - clear
+#    the North Korean submarines and fast boats out of the approaches
+#    to the relay coast before the landing.
+# ------------------------------------------------------------------
+mission(
+    id="campaign_09", name="Cold Water", size=(54, 38), seed=9907, theme="temperate", amphibious=True,
+    geo=dict(lon=127.5, lat=40.35, km=4.2, river_rank=10, hill=300, mountain=800, peak=1600,
+             towns=[("Sinpo", 128.18, 40.03), ("Pukchong", 128.33, 40.20), ("Riwon", 128.65, 40.33),
+                    ("Hongwon", 127.95, 40.03), ("Toejo", 127.70, 39.92), ("Hungnam", 127.62, 39.83)]),
+    description="Sweep the North Korean navy from the relay coast so the landing fleet can get through.",
+    objective="Defeat North Korea within 18 turns: sink its fleet and coastal forces, or capture the naval base at Sinpo. A US carrier group fights beside you.",
+    turn_limit=18, on_turn_limit="slot0_loses",
+    sides=[
+        dict(slot=0, nation="Japan", team=0, funds=600, capital=False, region=(0.9, 0.98, 0.9, 0.98),
+             roster=[{"unit": "Izumo-class Carrier", "cargo": ["F-35B (JMSDF)", "SH-60K"]},
+                     "Maya-class Destroyer", "Kongo-class Destroyer", "Akizuki-class Destroyer", "Mogami-class Frigate",
+                     "Mogami-class Frigate", "Taigei-class Submarine"],
+             anchor=(0.7, 0.4), sea_anchor=(0.75, 0.45)),
+        dict(slot=1, nation="USA", team=0, funds=400, capital=False, region=(0.9, 0.98, 0.9, 0.98),
+             roster=[{"unit": "Nimitz-class Carrier", "cargo": ["F/A-18E Super Hornet", "F/A-18E Super Hornet", "MH-60R Seahawk"]},
+                     "Ticonderoga Cruiser", "Arleigh Burke Flight III", "Virginia-class Submarine"],
+             anchor=(0.8, 0.8), sea_anchor=(0.82, 0.82)),
+        dict(slot=2, nation="North Korea", team=1, funds=1600, region=(0.02, 0.42, 0.02, 0.34), capital_region=(0.15, 0.35, 0.15, 0.32),
+             props={"C": 2, "A": 1, "P": 2},
+             roster=["Najin-class Frigate", "Najin-class Frigate", "Choe Hyon-class Destroyer", "Nampo-class Corvette",
+                     "Nampo-class Corvette", "Nampo-class Corvette", "Sang-O Submarine", "Sang-O Submarine", "Sang-O Submarine",
+                     "Romeo-class Submarine", "Romeo-class Submarine", "MiG-29 Fulcrum", "Su-25K", "KN-25 MLRS", "Pongae-5 SAM",
+                     "KPA Rifle Squad", "KPA Rifle Squad"],
+             anchor=(0.2, 0.18), sea_anchor=(0.3, 0.35)),
+    ],
+    neutral=[((0.02, 0.45, 0.02, 0.4), {"C": 2, "P": 1})],
+    events=[
+        radio(1, "Cdr. Isamu Kurogane", "Escort Group Kestrel", 0,
+              "The landing fleet sails in a week. Until then this sea belongs to their submarines. We are going to change that. Helicopters up, sonar on, and nobody trusts a contact until it has been seen twice."),
+        radio(1, "Capt. Marisol Vantreese", "USS Harbinger", 1,
+              "Harbinger on station to the south-east with Hornets on deck. Point them at the coast batteries and we will keep the sky clear."),
+        radio(3, "Signals intercept", "North Korean Coastal Command", 2,
+              "All boats, sortie. The enemy fleet is landing at Hamhung. Repeat, the enemy is landing now."),
+        radio(4, "Cdr. Isamu Kurogane", "Escort Group Kestrel", 0,
+              "Nobody is landing anywhere. LANTERN is showing them our landing a week early, so they come out to fight. Good. Let them come."),
+        radio(7, "Signals intercept", "North Korean Coastal Command", 2,
+              "Reserve submarines, out of the pens. Fast boats to the north.",
+              force=["Sang-O Submarine", "Romeo-class Submarine", "Nampo-class Corvette"], sea_at=(0.35, 0.3)),
+        radio(12, "Capt. Marisol Vantreese", "USS Harbinger", 1,
+              "Their pens at Sinpo are nearly empty. Six more turns and the approaches are ours."),
+    ],
+)
+
+# ------------------------------------------------------------------
+# REAL-PLACE SKIRMISH MAPS (not part of the campaign)
+# ------------------------------------------------------------------
+SKIRMISH = []
+_ROSTER = ["infantry", "infantry", "armor", "ifv", "artillery", "air_defense", "rotary", "naval", "naval", "naval"]
+
+SKIRMISH.append(dict(
+    id="strait_of_hormuz", name="Strait of Hormuz", size=(54, 40), seed=1201, theme="desert", amphibious=True,
+    geo=dict(lon=54.8, lat=27.35, km=4.5, river_rank=10, hill=250, mountain=700, peak=1600,
+             towns=[("Qeshm", 56.27, 26.95), ("Khasab", 56.25, 26.18), ("Bandar Lengeh", 54.88, 26.56),
+                    ("Minab", 57.08, 27.15), ("Bukha", 56.15, 26.14), ("Hormuz", 56.46, 27.06), ("Kish", 53.98, 26.53),
+                    ("Dibba", 56.27, 25.62), ("Kumzar", 56.35, 26.33), ("Larak", 56.36, 26.86)]),
+    description="Real geography, about 4 km a hex: Iran's coast and islands face the Musandam peninsula across the busiest strait on Earth. A war of ships, missiles and aircraft.",
+    objective="Capture the enemy capital or destroy all enemy units.",
+    sides=[
+        dict(slot=0, nation="USA", team=0, funds=2200, region=(0.5, 0.7, 0.68, 0.98), capital_region=(0.54, 0.66, 0.82, 0.97),
+             props={"F": 1, "A": 1, "P": 2}, roster=_ROSTER, anchor=(0.58, 0.8), sea_anchor=(0.45, 0.75)),
+        dict(slot=1, nation="Iran", team=1, funds=2200, region=(0.02, 0.98, 0.02, 0.3), capital_region=(0.55, 0.72, 0.02, 0.15),
+             props={"F": 2, "A": 1, "P": 2}, roster=_ROSTER, anchor=(0.62, 0.15), sea_anchor=(0.62, 0.3)),
+    ],
+    neutral=[((0.15, 0.6, 0.2, 0.5), {"C": 3, "P": 1}), ((0.8, 0.98, 0.2, 0.95), {"C": 3, "P": 1}), ((0.0, 0.5, 0.0, 0.3), {"C": 2})],
+    events=[],
+))
+
+SKIRMISH.append(dict(
+    id="english_channel", name="English Channel", size=(54, 38), seed=1303, theme="temperate", amphibious=True,
+    geo=dict(lon=0.0, lat=51.5, km=4.2, river_rank=9,
+             towns=[("Folkestone", 1.18, 51.08), ("Canterbury", 1.08, 51.28), ("Ashford", 0.87, 51.15),
+                    ("Hastings", 0.57, 50.86), ("Boulogne", 1.61, 50.73), ("Dunkirk", 2.38, 51.03),
+                    ("Saint-Omer", 2.25, 50.75), ("Montreuil", 1.76, 50.46), ("Ramsgate", 1.42, 51.33),
+                    ("Maidstone", 0.52, 51.27), ("Eastbourne", 0.28, 50.77), ("Abbeville", 1.83, 50.11)]),
+    description="Real geography, about 4 km a hex: Kent and the Pas-de-Calais, thirty kilometres of water apart. Ports, ships and aircraft decide who crosses.",
+    objective="Capture the enemy capital or destroy all enemy units.",
+    sides=[
+        dict(slot=0, nation="UK", team=0, funds=2200, region=(0.02, 0.5, 0.02, 0.45), capital_region=(0.1, 0.4, 0.05, 0.3),
+             props={"F": 2, "A": 1, "P": 2}, roster=_ROSTER, anchor=(0.3, 0.25), sea_anchor=(0.45, 0.35)),
+        dict(slot=1, nation="France", team=1, funds=2200, region=(0.5, 0.98, 0.45, 0.98), capital_region=(0.65, 0.95, 0.6, 0.95),
+             props={"F": 2, "A": 1, "P": 2}, roster=_ROSTER, anchor=(0.7, 0.65), sea_anchor=(0.5, 0.6)),
+    ],
+    neutral=[((0.02, 0.6, 0.02, 0.5), {"C": 3}), ((0.5, 0.98, 0.4, 0.98), {"C": 3})],
+    events=[],
+))
 
 
 def main():
@@ -685,7 +1098,15 @@ def main():
               "events", len(data["events"]), problems)
         with open(os.path.join(OUT, m["id"] + ".json"), "w") as f:
             json.dump(data, f, indent=1)
-    print(len(MISSIONS), "missions written,", total, "problems")
+    for m in SKIRMISH:
+        data, problems = build_mission(m)
+        total += len(problems)
+        data.pop("campaign_only", None)
+        data.pop("events", None)
+        print(m["id"], m["size"], "props", len(data["properties"]), "units", len(data["units"]), problems)
+        with open(os.path.join(OUT, m["id"] + ".json"), "w") as f:
+            json.dump(data, f, indent=1)
+    print(len(MISSIONS), "missions and", len(SKIRMISH), "real-place skirmish maps written,", total, "problems")
     sys.exit(1 if total else 0)
 
 
