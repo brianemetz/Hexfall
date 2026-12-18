@@ -974,6 +974,7 @@ func can_serve(provider, unit) -> bool:
 
 func run_supply(nation):
 	var served = 0
+	var cut_off = 0
 	var repaired = false
 	for unit in get_units():
 		if unit.nation != nation:
@@ -983,7 +984,10 @@ func run_supply(nation):
 		if prop and prop.nation == nation and can_resupply(prop, unit):
 			factor = property_supply_factor(prop)
 		elif territory_of(unit.hex_position) == nation and (unit.category == "ground" or (unit.is_helicopter and unit.is_landed())):
-			factor = TERRITORY_SUPPLY
+			if is_encircled(unit):
+				cut_off += 1
+			else:
+				factor = TERRITORY_SUPPLY
 		if factor > 0.0:
 			var hurt = unit.hp < unit.max_hp
 			if give_supply(unit, factor, true, true):
@@ -1002,6 +1006,8 @@ func run_supply(nation):
 		play_sound("supply")
 	if repaired and can_hear_cells([]):
 		play_sound("repair")
+	if cut_off > 0 and not (fog.enabled and is_ai(nation)):
+		hud.log_message(str(cut_off) + " unit(s) encircled and cut off from supply", hud.nation_color(nation))
 
 
 # ------------------------------------------------------------
@@ -1785,14 +1791,19 @@ func roll_damage(attacker, defender, weapon := 0, attacker_hp := -1) -> Dictiona
 	return { "damage": damage, "hits": hits, "shots": shots, "chance": p }
 
 
-# Adjacency and spotting bonuses, on top of the base damage:
-#   Flanking  +10% per other friendly unit next to the target (max +30%)
-#   Support   -5% per friendly unit next to the defender (max -15%)
-#   Spotted   +20% for artillery when a friendly scout is within 3 hexes
-#             of the target
+# Position bonuses, on top of the base damage:
+#   Flanking   +10% per other friendly unit next to the target (max +30%)
+#   Pincer     +20% when a direct-fire attacker hits the target from one
+#              side and a friendly unit stands on the opposite side
+#   Encircled  +25% when the target has no way out (see is_encircled)
+#   Support    -5% per friendly unit next to the defender (max -15%)
+#   Spotted    +20% for artillery when a friendly scout is within 3 hexes
+#              of the target
 # Aircraft neither flank nor give support, and cannot be flanked.
 const FLANK_BONUS = 0.10
 const FLANK_MAX = 3
+const PINCER_BONUS = 0.20
+const ENCIRCLED_BONUS = 0.25
 const SUPPORT_BONUS = 0.05
 const SUPPORT_MAX = 3
 const SPOTTER_BONUS = 0.20
@@ -1802,32 +1813,129 @@ func combat_modifiers(attacker, defender) -> Dictionary:
 	var flank = 0
 	var support = 0
 	var spotted = false
+	var pincer = false
 	var target_cell = defender.hex_position
 	var indirect = not attacker.move_and_fire
+	var air_fight = defender.category == "air"
+	# Hexes on the far side of the target, seen from the attacker.
+	var far_side = []
+	if not air_fight and not indirect and attacker.category != "air":
+		# The neighbour(s) pointing most directly away from the attacker.
+		var dc = offset_to_cube(target_cell)
+		var away = dc - offset_to_cube(attacker.hex_position)
+		var best = -999999
+		for n in get_neighbors(target_cell):
+			var step = offset_to_cube(n) - dc
+			var score = step.x * away.x + step.y * away.y + step.z * away.z
+			if score > best:
+				best = score
+				far_side = [n]
+			elif score == best:
+				far_side.append(n)
+	var hostile = {}
 	for unit in get_units():
+		if unit.hp > 0 and unit.category != "air" and not are_allies(unit.nation, defender.nation):
+			hostile[unit.hex_position] = true
 		if unit == attacker or unit == defender or unit.hp <= 0:
 			continue
 		if are_allies(unit.nation, attacker.nation):
 			if indirect and unit.is_scout and hex_distance(unit.hex_position, target_cell) <= SPOTTER_RANGE:
 				spotted = true
-			if unit.category != "air" and defender.category != "air" and hex_distance(unit.hex_position, target_cell) == 1:
+			if unit.category != "air" and not air_fight and hex_distance(unit.hex_position, target_cell) == 1:
 				flank += 1
-		elif are_allies(unit.nation, defender.nation) and defender.category != "air":
+				if unit.hex_position in far_side:
+					pincer = true
+		elif are_allies(unit.nation, defender.nation) and not air_fight:
 			if unit.category != "air" and hex_distance(unit.hex_position, target_cell) == 1:
 				support += 1
 	flank = min(flank, FLANK_MAX)
 	support = min(support, SUPPORT_MAX)
+	var encircled = is_encircled(defender, hostile)
 	var mult = (1.0 + flank * FLANK_BONUS) * (1.0 - support * SUPPORT_BONUS)
+	if pincer:
+		mult *= 1.0 + PINCER_BONUS
+	if encircled:
+		mult *= 1.0 + ENCIRCLED_BONUS
 	if spotted:
 		mult *= 1.0 + SPOTTER_BONUS
 	var notes = []
 	if flank > 0:
 		notes.append("flank +" + str(flank * 10) + "%")
+	if pincer:
+		notes.append("pincer +20%")
+	if encircled:
+		notes.append("encircled +25%")
 	if support > 0:
 		notes.append("support -" + str(support * 5) + "%")
 	if spotted:
 		notes.append("spotted +20%")
-	return { "mult": mult, "flank": flank, "support": support, "spotted": spotted, "notes": notes }
+	return { "mult": mult, "flank": flank, "pincer": pincer, "encircled": encircled,
+		"support": support, "spotted": spotted, "notes": notes }
+
+
+# ------------------------------------------------------------
+# ENCIRCLEMENT
+# ------------------------------------------------------------
+# A ground unit is encircled when it cannot get out: starting from its
+# hex, it can only reach a small pocket (fewer than POCKET_SIZE hexes)
+# that holds no property of its own side. A hex is closed when it is
+# off the map, impassable for the unit, held by an enemy, or covered by
+# two or more enemies standing next to it. Three enemies spaced around
+# a unit in the open are enough to close the ring.
+# Encircled units take +25% damage and get no supply from territory.
+const POCKET_SIZE = 7
+
+func hostile_cells(nation) -> Dictionary:
+	var cells = {}
+	for unit in get_units():
+		if unit.hp > 0 and unit.category != "air" and not are_allies(unit.nation, nation):
+			cells[unit.hex_position] = true
+	return cells
+
+
+func is_encircled(unit, hostile = null) -> bool:
+	if unit.category != "ground" or unit.is_flying():
+		return false
+	if hostile == null:
+		hostile = hostile_cells(unit.nation)
+	if hostile.is_empty():
+		return false
+	# Quick exit: a ring needs enemies close by.
+	var near = 0
+	for cell in hostile:
+		if hex_distance(cell, unit.hex_position) <= 2:
+			near += 1
+	if near < 2:
+		return false
+	var pocket = { unit.hex_position: true }
+	var queue = [unit.hex_position]
+	while not queue.is_empty():
+		var cell = queue.pop_back()
+		var prop = properties.get(cell)
+		if prop and prop.nation != "" and are_allies(prop.nation, unit.nation):
+			return false
+		for n in get_neighbors(cell):
+			if pocket.has(n) or not hex_open_for(unit, n, hostile):
+				continue
+			pocket[n] = true
+			if pocket.size() >= POCKET_SIZE:
+				return false
+			queue.append(n)
+	return true
+
+
+func hex_open_for(unit, cell, hostile: Dictionary) -> bool:
+	if tilemap.get_cell_source_id(cell) == -1 or hostile.has(cell):
+		return false
+	if get_terrain_cost(cell, unit.move_type) >= TerrainDatabase.IMPASSABLE:
+		return false
+	var watchers = 0
+	for n in get_neighbors(cell):
+		if hostile.has(n):
+			watchers += 1
+			if watchers >= 2:
+				return false
+	return true
 
 
 # Enemy units caught in an area weapon's blast around the target

@@ -204,6 +204,12 @@ func show_unit(unit):
 		status += "   AP " + str(unit.action_points) + "/" + str(unit.max_action_points)
 	if unit.get("fortified"):
 		status += "   DUG IN"
+	var world_map = get_parent()
+	while world_map and not world_map.has_method("is_encircled"):
+		world_map = world_map.get_parent()
+	if world_map and unit.get("category") == "ground" and world_map.is_encircled(unit):
+		status += "   ENCIRCLED"
+		status_color = Color(1.0, 0.4, 0.3)
 	unit_status.text = status
 	unit_status.add_theme_color_override("font_color", status_color)
 
