@@ -16,6 +16,7 @@ const AI_SCRIPT = preload("res://Scripts/Game/ai_player.gd")
 const PAUSE_MENU_SCRIPT = preload("res://Scripts/UI/pause_menu.gd")
 const SOUND_SCRIPT = preload("res://Scripts/Game/sound_manager.gd")
 const BOARD_SCRIPT = preload("res://Scripts/View3D/board_3d.gd")
+const TUTORIAL_SCRIPT = preload("res://Scripts/Game/tutorial.gd")
 const COMBAT_SCENE_SCRIPT = preload("res://Scripts/View3D/combat_scene.gd")
 const CAMERA_3D_SCRIPT = preload("res://Scripts/View3D/camera_rig_3d.gd")
 const PROPERTY_SCENE = preload("res://property.tscn")
@@ -121,7 +122,18 @@ func _ready():
 	show_weather()
 	if weather != "clear":
 		announce_weather()
+	start_tutorial()
 	start_turn()
+
+
+# Training scenarios carry a list of lessons ("tutorial").
+func start_tutorial():
+	if not scenario.has("tutorial") or is_ai(nations[0]):
+		return
+	var coach = TUTORIAL_SCRIPT.new()
+	coach.name = "Tutorial"
+	coach.setup(self, scenario["tutorial"])
+	hud.add_child(coach)
 
 
 # After loading a save: no income or upkeep, just pick up where it was.
@@ -227,6 +239,10 @@ func setup_units():
 			push_warning(nation + " has no unit for role " + entry["role"])
 			continue
 		var unit = spawn_unit(type_name, ScenarioLoader.cell_from(entry["cell"]))
+		# Aircraft can start landed ("altitude": 0) or at another layer.
+		if entry.has("altitude") and unit.is_flying():
+			unit.altitude = clampi(int(entry["altitude"]), 0, unit.max_altitude)
+			update_over_water(unit)
 		load_scenario_cargo(unit, entry.get("cargo", []))
 
 
@@ -355,10 +371,11 @@ func start_turn():
 	else:
 		play_sound("turn")
 		focus_camera_on_side(current_side)
-		# Hot-seat with fog: hide the screen until the next player is ready.
+		# Hot-seat: hide the screen until the next player is ready.
 		var humans = nations.filter(func(n): return not is_ai(n) and not n in eliminated)
-		if fog.enabled and humans.size() > 1:
-			hud.show_handoff(Nations.get_display_name(current_side), hud.nation_color(current_side))
+		if humans.size() > 1:
+			hud.show_handoff(Nations.get_display_name(current_side), hud.nation_color(current_side), away_reports.get(current_side, []))
+		away_reports[current_side] = []
 
 
 func run_ai_turn():
@@ -852,6 +869,8 @@ func do_capture(unit):
 		compute_territory()
 		if previous_owner in nations and is_enemy(previous_owner, unit.nation) and not is_ai(previous_owner):
 			play_sound("alert")
+		if previous_owner in nations:
+			note_for(previous_owner, Nations.get_display_name(unit.nation) + " captured your " + prop.property_type.to_lower())
 	if captured and can_hear_cells([prop.hex_position]):
 		play_sound("capture")
 		hud.log_message(unit.nation + " captured a " + prop.property_type + " at " + str(prop.hex_position), hud.nation_color(unit.nation))
@@ -1466,38 +1485,24 @@ func get_reachable_hexes(unit):
 	# Aircraft burn more fuel per hex the higher they fly.
 	var movement_points = min(max(unit.movement - weather_move_penalty(unit), 1), int(floor(unit.fuel / unit.fuel_per_hex())))
 
+	var own_table = occupancy == null
+	if own_table:
+		occupancy = build_occupancy()
 	var best_cost = { start_cell: 0 }
 	var parents = {}
-	var frontier = [start_cell]
+	# Move costs are small whole numbers, so cells wait in one bucket per
+	# cost and are taken cheapest first (much faster than a sorted list).
+	var buckets = []
+	buckets.resize(movement_points + 1)
+	for i in buckets.size():
+		buckets[i] = []
+	buckets[0].append(start_cell)
 
-	while frontier.size() > 0:
-
-		# Take the cheapest cell found so far.
-		var current_index = 0
-		for i in frontier.size():
-			if best_cost[frontier[i]] < best_cost[frontier[current_index]]:
-				current_index = i
-
-		var current_cell = frontier[current_index]
-		frontier.remove_at(current_index)
-
-		for neighbor in get_neighbors(current_cell):
-
-			# Enemy units the player can see block the path; friendly
-			# units can be passed through. Hidden enemies cause an ambush.
-			var occupant = get_unit_at(neighbor)
-			if occupant and not are_allies(occupant.nation, unit.nation) and is_unit_visible_to(occupant, unit.nation):
-				continue
-
-			var new_cost = best_cost[current_cell] + get_terrain_cost(neighbor, unit.move_type)
-
-			if new_cost > movement_points:
-				continue
-
-			if not best_cost.has(neighbor) or new_cost < best_cost[neighbor]:
-				best_cost[neighbor] = new_cost
-				parents[neighbor] = current_cell
-				frontier.append(neighbor)
+	for cost_now in buckets.size():
+		for current_cell in buckets[cost_now]:
+			if best_cost[current_cell] != cost_now:
+				continue   # a cheaper way here was found later
+			expand_reach(unit, current_cell, movement_points, best_cost, parents, buckets)
 
 	# A unit cannot end its move on a hex with a unit it knows about.
 	var reachable = {}
@@ -1507,7 +1512,26 @@ func get_reachable_hexes(unit):
 			reachable[cell] = best_cost[cell]
 
 	unit.reachable_parents = parents
+	if own_table:
+		occupancy = null
 	return reachable
+
+
+# One step of the reach search: try every neighbour of `cell`.
+func expand_reach(unit, cell, movement_points: int, best_cost: Dictionary, parents: Dictionary, buckets: Array):
+	for neighbor in get_neighbors(cell):
+		# Enemy units the player can see block the path; friendly
+		# units can be passed through. Hidden enemies cause an ambush.
+		var occupant = get_unit_at(neighbor)
+		if occupant and not are_allies(occupant.nation, unit.nation) and is_unit_visible_to(occupant, unit.nation):
+			continue
+		var new_cost = best_cost[cell] + get_terrain_cost(neighbor, unit.move_type)
+		if new_cost > movement_points:
+			continue
+		if not best_cost.has(neighbor) or new_cost < best_cost[neighbor]:
+			best_cost[neighbor] = new_cost
+			parents[neighbor] = cell
+			buckets[new_cost].append(neighbor)
 
 
 # Hexes from the unit's position to target (both included).
@@ -1524,8 +1548,17 @@ func get_move_path(unit, target_cell):
 
 # The six hexes touching a cell. Godot's own function is used because
 # this map uses offset rows, where neighbors depend on the row.
+# Terrain never changes during a battle, so neighbours and move costs
+# are remembered after the first lookup (path searches ask a lot).
+var neighbor_cache = {}
+var move_cost_cache = {}
+
 func get_neighbors(cell: Vector2i):
-	return tilemap.get_surrounding_cells(cell)
+	var hit = neighbor_cache.get(cell)
+	if hit == null:
+		hit = tilemap.get_surrounding_cells(cell)
+		neighbor_cache[cell] = hit
+	return hit
 
 
 # ------------------------------------------------------------
@@ -1537,7 +1570,15 @@ func get_terrain_name(cell):
 
 
 func get_terrain_cost(cell, move_type = "tracked"):
-	return TerrainDatabase.get_move_cost(get_terrain_name(cell), move_type)
+	var table = move_cost_cache.get(move_type)
+	if table == null:
+		table = {}
+		move_cost_cache[move_type] = table
+	var hit = table.get(cell)
+	if hit == null:
+		hit = TerrainDatabase.get_move_cost(get_terrain_name(cell), move_type)
+		table[cell] = hit
+	return hit
 
 
 # Number of hex steps between two cells on this offset-row map.
@@ -1560,7 +1601,22 @@ func offset_to_cube(cell: Vector2i) -> Vector3i:
 # COMBAT
 # ------------------------------------------------------------
 
+# While a long calculation runs (path search, the computer weighing its
+# moves) the board does not change, so unit positions are looked up in
+# a cell -> unit table instead of scanning every unit each time.
+var occupancy = null
+
+func build_occupancy() -> Dictionary:
+	var table = {}
+	for unit in get_units():
+		table[unit.hex_position] = unit
+	return table
+
+
 func get_unit_at(cell):
+	if occupancy != null:
+		var hit = occupancy.get(cell)
+		return hit if hit != null and is_instance_valid(hit) and hit.is_in_group("units") else null
 
 	for unit in get_units():
 		if unit.hex_position == cell:
@@ -1654,7 +1710,7 @@ const BASE_HIT = 0.75            # hit chance in the open, at close range
 const RANGE_PENALTY = 0.2        # hit chance lost at a weapon's longest range
 const HIGH_GROUND_BONUS = 0.1    # firing down from hills or mountains
 const SHIP_SALVOS = 4
-const HIGH_GROUND = ["Hill", "SnowyHill", "Mountain", "SnowyPeaks"]
+const HIGH_GROUND = ["Hill", "SnowyHill", "Mountain", "Peaks", "SnowyPeaks"]
 var random_hits = true           # tests turn this off for repeatable results
 var combat_rng = RandomNumberGenerator.new()
 
@@ -1894,6 +1950,8 @@ func attack_unit(attacker, defender, weapon := -1):
 	defender.take_damage(damage)
 	if audible and defender.hp > 0 and damage > 0:
 		play_sound("hit")
+	note_for(defender.nation, attacker.unit_name + " (" + Nations.get_display_name(attacker.nation) + ") hit your " + defender.unit_name
+		+ (" - destroyed" if defender.hp <= 0 else " for " + str(damage) + ", HP " + str(defender.hp)))
 
 	var weapon_text = " (" + attacker.get_weapon_name(weapon) + ")"
 	var mods = combat_modifiers(attacker, defender)
@@ -1976,6 +2034,18 @@ func attack_unit(attacker, defender, weapon := -1):
 
 	if not check_victory():
 		after_action(attacker)
+
+
+# Hot-seat: what happened to a human player's forces while the other
+# players took their turns, shown on the hand-over screen.
+var away_reports = {}
+
+func note_for(nation, text: String):
+	if nation == current_side or is_ai(nation) or not nation in nations:
+		return
+	if not away_reports.has(nation):
+		away_reports[nation] = []
+	away_reports[nation].append(text)
 
 
 func destroy_unit(unit):

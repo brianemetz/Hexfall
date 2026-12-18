@@ -83,6 +83,9 @@ func _ready():
 	var load_game = UIStyle.button("Load Game", false, 260)
 	load_game.pressed.connect(show_load)
 	left.add_child(load_game)
+	var tutorial = UIStyle.button("Tutorial", false, 260)
+	tutorial.pressed.connect(start_tutorial)
+	left.add_child(tutorial)
 	var viewer = UIStyle.button("Unit Viewer", false, 260)
 	viewer.pressed.connect(func(): get_tree().change_scene_to_file(UNIT_VIEWER))
 	left.add_child(viewer)
@@ -331,6 +334,17 @@ func validate():
 		return
 	warning.text = ""
 	start_button.disabled = false
+
+
+# The training map (Data/scenarios/tutorial.json, made by tools/tutorial_map.py).
+func start_tutorial():
+	GameSession.reset_defaults()
+	GameSession.scenario_id = "tutorial"
+	GameSession.players = [{ "nation": "USA", "controller": "human", "doctrine": 0, "team": 0 },
+		{ "nation": "Russia", "controller": "ai", "doctrine": 0, "team": 1 }]
+	GameSession.fog_of_war = false
+	GameSession.view_3d = true
+	get_tree().change_scene_to_file(WORLD_MAP)
 
 
 func start_game():

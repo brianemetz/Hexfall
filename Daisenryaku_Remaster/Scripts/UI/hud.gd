@@ -270,7 +270,7 @@ func show_game_over(winner: String):
 
 
 # Full-screen cover between two human players when fog of war is on.
-func show_handoff(nation_name: String, color: Color):
+func show_handoff(nation_name: String, color: Color, reports: Array = []):
 	var cover = ColorRect.new()
 	cover.color = Color(0.02, 0.03, 0.04, 1.0)
 	cover.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
@@ -290,6 +290,18 @@ func show_handoff(nation_name: String, color: Color):
 	var hint = make_label("Pass the controls, then click to continue", 16, TEXT_DIM)
 	hint.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	column.add_child(hint)
+
+	# What happened since this player's last turn.
+	if not reports.is_empty():
+		var spacer = Control.new()
+		spacer.custom_minimum_size.y = 18
+		column.add_child(spacer)
+		column.add_child(make_label("WHILE YOU WERE AWAY", 14, ACCENT))
+		var shown = reports.slice(max(0, reports.size() - 10))
+		if reports.size() > shown.size():
+			column.add_child(make_label("(" + str(reports.size() - shown.size()) + " earlier reports)", 12, TEXT_DIM))
+		for line in shown:
+			column.add_child(make_label(str(line), 13, TEXT))
 
 	cover.gui_input.connect(func(event):
 		if event is InputEventMouseButton and event.pressed:

@@ -145,7 +145,9 @@ func act(unit):
 
 	# 4. Move somewhere we can attack from (not for artillery).
 	if unit.move_and_fire:
+		world.occupancy = world.build_occupancy()
 		var plan = best_move_and_attack(unit)
+		world.occupancy = null
 		if not plan.is_empty():
 			await move(unit, plan["cell"])
 			if alive(unit) and alive(plan["target"]) and world.can_attack(unit, plan["target"]):
@@ -155,7 +157,9 @@ func act(unit):
 			return
 
 	# 5. Head for an objective.
+	world.occupancy = world.build_occupancy()
 	var goal = choose_goal(unit)
+	world.occupancy = null
 	if goal == null:
 		unit.finish_turn()
 		return
@@ -399,21 +403,40 @@ func best_move_and_attack(unit) -> Dictionary:
 	for enemy in world.get_units():
 		if world.is_hidden_sub(enemy, unit.nation):
 			hidden[enemy] = true
+	# Only enemies that could be in reach after this move are worth checking.
+	var reach = unit.movement + 1
+	for w in unit.get_weapon_count():
+		reach = max(reach, unit.movement + unit.get_weapon_range(w).y)
+	var enemies = world.get_units().filter(func(e):
+		return not world.are_allies(e.nation, unit.nation) and not hidden.has(e) \
+			and world.hex_distance(unit.hex_position, e.hex_position) <= reach)
+	if enemies.is_empty():
+		return best
 	for cell in unit.reachable_cells.keys():
 		if cell == unit.hex_position:
 			continue
 		var original = unit.hex_position
 		unit.hex_position = cell
+		var was_there = null
+		if world.occupancy != null:
+			was_there = world.occupancy.get(cell)
+			world.occupancy.erase(original)
+			world.occupancy[cell] = unit
 		var target = null
 		var score = 0.0
-		for enemy in world.get_units():
-			if world.are_allies(enemy.nation, unit.nation) or hidden.has(enemy) or not world.in_attack_range(unit, enemy):
+		for enemy in enemies:
+			if not world.in_attack_range(unit, enemy):
 				continue
 			var s = attack_score(unit, enemy)
 			if s > score:
 				score = s
 				target = enemy
 		unit.hex_position = original
+		if world.occupancy != null:
+			world.occupancy.erase(cell)
+			if was_there != null:
+				world.occupancy[cell] = was_there
+			world.occupancy[original] = unit
 		if target == null:
 			continue
 		# Prefer good defensive terrain to attack from.

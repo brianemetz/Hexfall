@@ -1,0 +1,206 @@
+{
+  "name": "Training Ground",
+  "description": "Learn to move, fight, capture, fly and build.",
+  "campaign_only": true,
+  "tutorial_only": true,
+  "starting_funds": 1500,
+  "climate": "temperate",
+  "weather": "clear",
+  "map": [
+    "ffff.....hhh..ffff",
+    "fK.A......hh...fff",
+    "..F..........f....",
+    ".........C...ff...",
+    "..C============K..",
+    "........f....hh...",
+    "......ff.......F..",
+    ".......f.........f",
+    ".....f..........A.",
+    "ff..fff.........ff"
+  ],
+  "slots": [
+    {
+      "default_nation": "USA",
+      "default_controller": "human",
+      "team": 0
+    },
+    {
+      "default_nation": "Russia",
+      "default_controller": "ai",
+      "team": 1,
+      "funds": 200
+    }
+  ],
+  "properties": [
+    {
+      "cell": [
+        1,
+        1
+      ],
+      "slot": 0
+    },
+    {
+      "cell": [
+        3,
+        1
+      ],
+      "slot": 0
+    },
+    {
+      "cell": [
+        2,
+        2
+      ],
+      "slot": 0
+    },
+    {
+      "cell": [
+        2,
+        4
+      ],
+      "slot": 0
+    },
+    {
+      "cell": [
+        15,
+        4
+      ],
+      "slot": 1
+    },
+    {
+      "cell": [
+        15,
+        6
+      ],
+      "slot": 1
+    },
+    {
+      "cell": [
+        16,
+        8
+      ],
+      "slot": 1
+    }
+  ],
+  "units": [
+    {
+      "role": "armor",
+      "unit": "M1A2 Abrams",
+      "cell": [
+        5,
+        3
+      ],
+      "slot": 0
+    },
+    {
+      "role": "infantry",
+      "unit": "US Army Rifle Squad",
+      "cell": [
+        6,
+        4
+      ],
+      "slot": 0
+    },
+    {
+      "role": "rotary",
+      "unit": "AH-64 Apache",
+      "cell": [
+        3,
+        1
+      ],
+      "slot": 0,
+      "altitude": 0
+    },
+    {
+      "role": "ifv",
+      "unit": "M977 HEMTT",
+      "cell": [
+        4,
+        2
+      ],
+      "slot": 0
+    },
+    {
+      "role": "ifv",
+      "unit": "BRDM-2",
+      "cell": [
+        9,
+        4
+      ],
+      "slot": 1
+    },
+    {
+      "role": "infantry",
+      "unit": "Motor Rifle Squad",
+      "cell": [
+        14,
+        5
+      ],
+      "slot": 1
+    }
+  ],
+  "unit_cap": 20,
+  "objective": "Follow the lessons, then capture the enemy capital.",
+  "tutorial": [
+    {
+      "title": "Welcome, Commander",
+      "text": "This short exercise teaches the basics. Scroll the map with WASD or by dragging with the middle mouse button, and zoom with the wheel. Press Next when you are ready.",
+      "goal": "next"
+    },
+    {
+      "title": "Select a unit",
+      "text": "Click your M1A2 Abrams tank. The card on the right shows its strength: HP, sub-units (UNITS 8/8), fuel, ammo and rank. A ring of commands opens around it.",
+      "goal": "select"
+    },
+    {
+      "title": "Sub-units",
+      "text": "A tank company has 8 tanks, infantry have 10 squads, aircraft 6. Each sub-unit still alive fires one shot in combat, so a battered unit hits back with fewer shots. Repairs bring them back.",
+      "goal": "next"
+    },
+    {
+      "title": "Move",
+      "text": "Choose MOVE, then click a highlighted hex. Roads are fastest; forests, hills and rivers cost more. Most units have 2 action points (AP): moving uses one.",
+      "goal": "move"
+    },
+    {
+      "title": "Attack",
+      "text": "The enemy BRDM-2 scout is to the east. Move next to it if needed, choose ATTACK and click it. The menu shows the shots and the hit chance. Range, cover, high ground and weather change the odds. Ammo left for each weapon shows under the ring.",
+      "goal": "attack"
+    },
+    {
+      "title": "Dig in",
+      "text": "Select a unit with an action point left and choose DIG IN. Dug-in units are harder to hit until they move again. Forests, hills and cities give cover too.",
+      "goal": "dig_in"
+    },
+    {
+      "title": "Capture",
+      "text": "Infantry take cities, factories, airports and capitals. Move your rifle squad onto the neutral city in the middle of the map and choose CAPTURE. It takes a few turns of standing there.",
+      "goal": "capture"
+    },
+    {
+      "title": "Take off",
+      "text": "Select the AH-64 Apache on your airport and choose TAKE OFF. Aircraft fly at different altitudes: low over the battlefield is where helicopters fight, higher is safer from guns but not from missiles. They burn fuel every turn and must land to refuel.",
+      "goal": "takeoff"
+    },
+    {
+      "title": "End the turn",
+      "text": "Press END TURN (or Enter). The enemy moves, then a new turn starts and you get income from every city you own.",
+      "goal": "end_turn"
+    },
+    {
+      "title": "Supply is automatic",
+      "text": "At the start of every turn, units on your own bases or inside your territory are repaired, refueled and rearmed, and supply trucks such as your HEMTT top up every unit next to them. Keep your forces in reach of supply.",
+      "goal": "next"
+    },
+    {
+      "title": "Build",
+      "text": "Click your factory (or airport) with no unit on it to open the build menu, then buy a unit. Better units cost more; the era filter in Skirmish limits units to a period.",
+      "goal": "build"
+    },
+    {
+      "title": "Win the battle",
+      "text": "In other battles the weather changes from turn to turn and affects movement, vision and accuracy. Units earn ranks by fighting. Capture the enemy capital in the east or destroy their forces to win. Good luck, Commander.",
+      "goal": "next"
+    }
+  ]
+}
