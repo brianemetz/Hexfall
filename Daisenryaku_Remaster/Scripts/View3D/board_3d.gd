@@ -104,6 +104,7 @@ var height_noise := FastNoiseLite.new()
 var ridge_noise := FastNoiseLite.new()
 var current_mat = 0.0          # surface type written into UV.y
 var effects
+var island_mode = false        # battle close-up: water only on water hexes, no sea or clouds
 
 
 func setup(world_map):
@@ -150,7 +151,15 @@ func setup(world_map):
 # Loads the ground photo textures into texture arrays (one layer per
 # surface type) and switches the terrain shader to them. Returns false and
 # leaves the drawn ground in place if any texture is missing.
+static var _photo_arrays = {}   # built once, shared by the map and the battle close-up
+
 func apply_photo_textures(material: ShaderMaterial) -> bool:
+	if not _photo_arrays.is_empty():
+		for key in _photo_arrays:
+			material.set_shader_parameter(key, _photo_arrays[key])
+		material.set_shader_parameter("photo_repeat", PackedFloat32Array(PHOTO_REPEAT))
+		material.set_shader_parameter("use_photos", true)
+		return true
 	var albedo: Array[Image] = []
 	var normal: Array[Image] = []
 	var rough: Array[Image] = []
@@ -178,6 +187,7 @@ func apply_photo_textures(material: ShaderMaterial) -> bool:
 	material.set_shader_parameter("photo_albedo", albedo_array)
 	material.set_shader_parameter("photo_normal", normal_array)
 	material.set_shader_parameter("photo_rough", rough_array)
+	_photo_arrays = { "photo_albedo": albedo_array, "photo_normal": normal_array, "photo_rough": rough_array }
 	material.set_shader_parameter("photo_repeat", PackedFloat32Array(PHOTO_REPEAT))
 	material.set_shader_parameter("use_photos", true)
 	return true
@@ -903,6 +913,9 @@ static func add_cone(st: SurfaceTool, base: Vector3, radius: float, height: floa
 
 
 func build_water():
+	if island_mode:
+		build_island_water()
+		return
 	var plane = PlaneMesh.new()
 	var map_size = Vector2(used_rect.size) * Vector2(1.0, 0.75)
 	plane.size = map_size + Vector2(80, 80)
@@ -927,6 +940,28 @@ func build_water():
 	sea_floor.material_override = floor_material
 	sea_floor.position = water.position + Vector3(0, SKIRT_BOTTOM - WATER_LEVEL, 0)
 	add_child(sea_floor)
+
+
+# Water surface on the water hexes alone (battle close-up diorama).
+func build_island_water():
+	var st = SurfaceTool.new()
+	st.begin(Mesh.PRIMITIVE_TRIANGLES)
+	for cell in tilemap.get_used_cells():
+		if not look_for(cell).get("water", false):
+			continue
+		var c = cell_center_flat(cell)
+		for i in 6:
+			var a = CORNERS[i]
+			var b = CORNERS[(i + 1) % 6]
+			for p in [Vector3(c.x, WATER_LEVEL, c.z), Vector3(c.x + b.x, WATER_LEVEL, c.z + b.y), Vector3(c.x + a.x, WATER_LEVEL, c.z + a.y)]:
+				st.set_normal(Vector3.UP)
+				st.add_vertex(p)
+	var water = MeshInstance3D.new()
+	water.name = "Water"
+	water.mesh = st.commit()
+	water.material_override = water_material
+	water.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	add_child(water)
 
 
 # ------------------------------------------------------------
@@ -1137,6 +1172,8 @@ var cloud_span = Vector2.ZERO
 
 
 func build_cloud_shadows():
+	if island_mode:
+		return
 	clouds = Node3D.new()
 	clouds.name = "CloudShadows"
 	add_child(clouds)

@@ -1,9 +1,11 @@
 extends CanvasLayer
 
-# Battle close-up: a short side-on view of an exchange of fire, shown in a
-# framed panel over the map after each attack. The attacker's formation is
-# on the left, the defender's on the right. Each formation shows one model
-# per 2 HP (up to 5), so losses are visible as models are knocked out.
+# Battle close-up: a short cinematic of an exchange of fire, shown in a
+# framed panel over the map after each attack. It is played on a diorama of
+# the real map around the two units (their hexes and the ring around them),
+# with the attacker's formation on the left and the defender's on the
+# right. Each formation shows one model per sub-unit still alive, so losses
+# are visible as models are knocked out and left burning.
 #
 # Click, Space or Esc skips it. WorldMap creates one of these and calls
 # play(info) with the dictionary from attack_unit(). `finished` is emitted
@@ -12,11 +14,14 @@ extends CanvasLayer
 signal finished
 
 const UnitModels = preload("res://Scripts/View3D/unit_models.gd")
-const EFFECTS_SCRIPT = preload("res://Scripts/View3D/effects_3d.gd")
 const BOARD_SCRIPT = preload("res://Scripts/View3D/board_3d.gd")
+const FX_SCRIPT = preload("res://Scripts/View3D/combat_fx.gd")
+const PropertyModels = preload("res://Scripts/View3D/property_models.gd")
 
-const VIEW_SIZE = Vector2i(760, 300)
+const VIEW_SIZE = Vector2i(880, 340)
 const MAX_MODELS = 5
+const HEX_REACH = 2.3          # hexes shown around each side, in hex widths
+const MODEL_SCALE = 0.62       # unit models relative to their size on the map
 
 var playing = false
 var _skip = false
@@ -24,7 +29,14 @@ var _skip = false
 var frame: PanelContainer
 var viewport: SubViewport
 var stage: Node3D
-var effects
+var effects                    # same as fx (kept for older callers)
+var fx
+var board
+var arena: Node3D              # attacker at -X, defender at +X
+var camera: Camera3D
+var left_cell = Vector2i.ZERO
+var right_cell = Vector2i.ZERO
+var half_gap = 0.5
 var left_plate: Dictionary
 var right_plate: Dictionary
 var weapon_label: Label
@@ -150,8 +162,26 @@ func set_plate_hp(plate: Dictionary, hp: float, max_hp: int, role_text := ""):
 
 
 # ------------------------------------------------------------
-# Stage (3D diorama)
+# Stage: a diorama of the real map around the fight
 # ------------------------------------------------------------
+#
+# The two hexes in the fight and the hexes around them are copied from the
+# map into a small tilemap and built by Board3D itself, so the ground,
+# trees, rivers, bridges, towns and battle scars look exactly like the map.
+# The view is turned so the attacker is on the left and the defender on the
+# right. When the two are not next to each other (artillery, missiles) the
+# attacker's surroundings are moved up next to the defender's.
+
+class MiniWorld:
+	var tilemap: TileMapLayer
+	var properties = {}
+	var fog = null
+	var names = {}
+	var battle_marks = {}
+	var camera = null
+	func get_terrain_name(cell):
+		return names.get(cell, "Plain")
+
 
 func build_stage(info: Dictionary):
 	if stage != null:
@@ -159,109 +189,211 @@ func build_stage(info: Dictionary):
 	stage = Node3D.new()
 	viewport.add_child(stage)
 
-	var env = Environment.new()
-	var sky_material = ProceduralSkyMaterial.new()
-	sky_material.sky_top_color = Color(0.30, 0.44, 0.64)
-	sky_material.sky_horizon_color = Color(0.72, 0.74, 0.76)
-	sky_material.ground_horizon_color = Color(0.45, 0.46, 0.46)
-	var sky = Sky.new()
-	sky.sky_material = sky_material
-	env.background_mode = Environment.BG_SKY
-	env.sky = sky
-	env.ambient_light_source = Environment.AMBIENT_SOURCE_SKY
-	env.ambient_light_energy = 0.6
-	env.tonemap_mode = Environment.TONE_MAPPER_ACES
-	env.glow_enabled = true
-	env.glow_intensity = 0.4
-	env.fog_enabled = true
-	env.fog_light_color = Color(0.66, 0.70, 0.74)
-	env.fog_density = 0.02
-	env.adjustment_enabled = true
-	env.adjustment_saturation = 1.1
-	var world_env = WorldEnvironment.new()
-	world_env.environment = env
-	stage.add_child(world_env)
+	var area = gather_area(info)
+	var mini = MiniWorld.new()
+	mini.tilemap = area["tilemap"]
+	mini.names = area["names"]
+	mini.battle_marks = area["marks"]
+	for cell in area["props"]:
+		mini.properties[cell] = true      # keeps bushes off town hexes
+	stage.add_child(area["tilemap"])
 
-	var sun = DirectionalLight3D.new()
-	sun.rotation_degrees = Vector3(-40, -30, 0)
-	sun.light_energy = 1.15
-	sun.light_color = Color(1.0, 0.95, 0.86)
-	sun.shadow_enabled = true
-	sun.directional_shadow_max_distance = 20.0
-	stage.add_child(sun)
+	board = BOARD_SCRIPT.new()
+	board.island_mode = true
+	stage.add_child(board)
+	board.set_process(false)       # nothing to mirror: the diorama is static
+	board.setup(mini)
+	if board.cursor != null:
+		board.cursor.visible = false
 
-	# Ground: the attacker's terrain on the left, the defender's on the right.
-	stage.add_child(make_ground(info.get("attacker_terrain", "Plain"), -6.0, 0.0))
-	stage.add_child(make_ground(info.get("defender_terrain", "Plain"), 0.0, 6.0))
+	left_cell = area["left"]
+	right_cell = area["right"]
+	var a3 = board.cell_center_flat(left_cell)
+	var d3 = board.cell_center_flat(right_cell)
+	var dir = d3 - a3
+	half_gap = dir.length() / 2.0
+	dir = dir.normalized()
+	arena = Node3D.new()
+	arena.name = "Arena"
+	arena.position = (a3 + d3) / 2.0
+	arena.basis = Basis(Vector3.UP, atan2(-dir.z, dir.x))
+	stage.add_child(arena)
+	style_environment(info)
 
-	effects = EFFECTS_SCRIPT.new()
-	stage.add_child(effects)
+	# Towns, factories, ports and airfields on the shown hexes.
+	for cell in area["props"]:
+		var prop = area["props"][cell]
+		var view = PropertyModels.create_view(prop, board)
+		board.add_child(view)
+		view.position = board.cell_center(cell)
+		if cell == left_cell or cell == right_cell:
+			# Pulled back and smaller so the units stand in front of it.
+			view.scale = Vector3.ONE * 0.72
+			view.position += arena.basis * Vector3(0, 0, -0.2)
+		PropertyModels.update_view(view, prop, board)
 
-	var camera = Camera3D.new()
-	camera.fov = 38.0
-	camera.position = Vector3(0, 1.55, 4.6)
-	stage.add_child(camera)
-	camera.look_at(Vector3(0, 0.3, -0.1))
+	fx = FX_SCRIPT.new()
+	fx.name = "CombatFX"
+	arena.add_child(fx)
+	effects = fx
+
+	camera = Camera3D.new()
+	camera.fov = 34.0
+	camera.near = 0.02
+	var attributes = CameraAttributesPractical.new()
+	attributes.dof_blur_far_enabled = true
+	attributes.dof_blur_far_distance = 3.2
+	attributes.dof_blur_far_transition = 3.0
+	attributes.dof_blur_amount = 0.06
+	camera.attributes = attributes
+	arena.add_child(camera)
 	camera.current = true
+	set_cam(Vector3(0, 1.7, 2.9), Vector3(0, 0.05, -0.1))
+	clear_camera_paths()
 
 
-func make_ground(terrain: String, x_from: float, x_to: float) -> Node3D:
-	var look = BOARD_SCRIPT.TERRAIN_LOOK.get(terrain, BOARD_SCRIPT.TERRAIN_LOOK["Plain"])
-	var color: Color = look["color"]
-	if look.get("water", false) and not look.get("bridge", false):
-		color = Color(0.12, 0.24, 0.34)
-	var ground = MeshInstance3D.new()
-	var plane = PlaneMesh.new()
-	plane.size = Vector2(x_to - x_from + 30.0, 40.0)
-	plane.subdivide_width = 12
-	plane.subdivide_depth = 12
-	ground.mesh = plane
-	ground.position = Vector3((x_from + x_to) / 2.0 + (-15.0 if x_from < 0 else 15.0), 0 if x_from < 0 else 0.002, -14.0)
-	var m = StandardMaterial3D.new()
-	m.albedo_color = color
-	m.roughness = 0.25 if look.get("water", false) else 0.95
-	if look.get("water", false):
-		m.metallic = 0.2
-	ground.material_override = m
+# Picks the map cells to show. Returns the tilemap, terrain names,
+# properties and battle marks keyed by the diorama's own cells, plus the
+# attacker's (left) and defender's (right) cells.
+func gather_area(info: Dictionary) -> Dictionary:
+	var world = get_parent()
+	var real_map: TileMapLayer = world.get("tilemap") if world != null else null
+	var attacker = info.get("attacker")
+	var defender = info.get("defender")
+	if real_map == null or not is_instance_valid(attacker) or not is_instance_valid(defender):
+		return made_up_area(info)
+	var real_a: Vector2i = attacker.hex_position
+	var real_d: Vector2i = defender.hex_position
 
-	# A few low rocks or trees for depth, by terrain type.
+	# Where the attacker stands in the diorama: its own hex when it is next
+	# to the defender, otherwise the defender's neighbour facing it.
+	var near_a = real_a
+	var pos_a = real_map.map_to_local(real_a)
+	if not real_map.get_surrounding_cells(real_d).has(real_a):
+		var best = INF
+		for n in real_map.get_surrounding_cells(real_d):
+			var d = real_map.map_to_local(n).distance_to(pos_a)
+			if d < best:
+				best = d
+				near_a = n
+	var shift = pos_a - real_map.map_to_local(near_a)
+	var pos_near = real_map.map_to_local(near_a)
+	var pos_d = real_map.map_to_local(real_d)
+	var hex_px = float(real_map.tile_set.tile_size.x)
+
+	var tilemap = TileMapLayer.new()
+	tilemap.tile_set = real_map.tile_set
+	tilemap.visible = false
+	var names = {}
+	var props = {}
+	var marks = {}
+	var real_props = world.get("properties")
+	var real_marks = world.get("battle_marks")
+	var reach = int(ceil(HEX_REACH)) + 1
+	var lo = Vector2i(min(near_a.x, real_d.x) - reach, min(near_a.y, real_d.y) - reach)
+	var hi = Vector2i(max(near_a.x, real_d.x) + reach, max(near_a.y, real_d.y) + reach)
+	for x in range(lo.x, hi.x + 1):
+		for y in range(lo.y, hi.y + 1):
+			var cell = Vector2i(x, y)
+			var p = real_map.map_to_local(cell)
+			var to_d = p.distance_to(pos_d) / hex_px
+			var to_a = p.distance_to(pos_near) / hex_px
+			if min(to_d, to_a) > HEX_REACH:
+				continue
+			var real = cell if to_d <= to_a else real_map.local_to_map(p + shift)
+			var source = real_map.get_cell_source_id(real)
+			if source < 0:
+				continue
+			tilemap.set_cell(cell, source, real_map.get_cell_atlas_coords(real), real_map.get_cell_alternative_tile(real))
+			names[cell] = world.get_terrain_name(real)
+			if typeof(real_props) == TYPE_DICTIONARY and real_props.has(real):
+				props[cell] = real_props[real]
+			if typeof(real_marks) == TYPE_DICTIONARY and real_marks.has(real) and cell != near_a and cell != real_d:
+				marks[cell] = real_marks[real]
+	return { "tilemap": tilemap, "names": names, "props": props, "marks": marks, "left": near_a, "right": real_d }
+
+
+# No map to copy (tests, or a unit already gone): the two terrains from the
+# combat info, with fields and woods around them.
+func made_up_area(info: Dictionary) -> Dictionary:
+	var tile_set = TileSet.new()
+	tile_set.tile_shape = TileSet.TILE_SHAPE_HEXAGON
+	tile_set.tile_layout = TileSet.TILE_LAYOUT_STACKED
+	tile_set.tile_offset_axis = TileSet.TILE_OFFSET_AXIS_HORIZONTAL
+	tile_set.tile_size = Vector2i(64, 64)
+	var source = TileSetAtlasSource.new()
+	var image = Image.create(64, 64, false, Image.FORMAT_RGBA8)
+	source.texture = ImageTexture.create_from_image(image)
+	source.texture_region_size = Vector2i(64, 64)
+	source.create_tile(Vector2i.ZERO)
+	tile_set.add_source(source, 0)
+	var tilemap = TileMapLayer.new()
+	tilemap.tile_set = tile_set
+	tilemap.visible = false
+	var left = Vector2i(3, 4)
+	var right = Vector2i(4, 4)
+	var a_terrain = info.get("attacker_terrain", "Plain")
+	var d_terrain = info.get("defender_terrain", "Plain")
+	var surroundings = info.get("surroundings", [])
 	var rng = RandomNumberGenerator.new()
-	rng.seed = hash(terrain) + int(x_from)
-	var dressing = Node3D.new()
-	ground.add_child(dressing)
-	var count = 0
-	if terrain in ["Forest", "Jungle", "Woods"]:
-		count = 14
-	elif terrain in ["Mountain", "Peaks", "Hills", "Rough", "Wasteland"]:
-		count = 8
-	elif not look.get("water", false):
-		count = 4
-	for i in count:
-		var piece = MeshInstance3D.new()
-		var tree = terrain in ["Forest", "Jungle", "Woods"] or (count == 4 and i % 2 == 0)
-		if tree:
-			var cone = CylinderMesh.new()
-			cone.top_radius = 0.0
-			cone.bottom_radius = rng.randf_range(0.12, 0.2)
-			cone.height = rng.randf_range(0.4, 0.7)
-			cone.radial_segments = 7
-			piece.mesh = cone
-			piece.position.y = cone.height / 2.0
-		else:
-			var rock = SphereMesh.new()
-			rock.radius = rng.randf_range(0.1, 0.25)
-			rock.height = rock.radius * 1.2
-			rock.radial_segments = 6
-			rock.rings = 3
-			piece.mesh = rock
-		var pm = StandardMaterial3D.new()
-		pm.albedo_color = Color(0.16, 0.3, 0.14) if tree else color.darkened(0.25)
-		pm.roughness = 1.0
-		piece.material_override = pm
-		var x = rng.randf_range(x_from + 0.3, x_to - 0.3) - ground.position.x
-		piece.position += Vector3(x, 0, rng.randf_range(-3.8, -1.6) + 14.0)
-		dressing.add_child(piece)
-	return ground
+	rng.seed = hash(a_terrain + d_terrain)
+	var names = {}
+	var pos_a = tilemap.map_to_local(left)
+	var pos_d = tilemap.map_to_local(right)
+	for x in 9:
+		for y in 9:
+			var cell = Vector2i(x, y)
+			var p = tilemap.map_to_local(cell)
+			var to_a = p.distance_to(pos_a) / 64.0
+			var to_d = p.distance_to(pos_d) / 64.0
+			if min(to_a, to_d) > HEX_REACH:
+				continue
+			tilemap.set_cell(cell, 0, Vector2i.ZERO)
+			if cell == left:
+				names[cell] = a_terrain
+			elif cell == right:
+				names[cell] = d_terrain
+			elif not surroundings.is_empty():
+				names[cell] = surroundings[rng.randi() % surroundings.size()]
+			else:
+				var r = rng.randf()
+				names[cell] = "Forest" if r < 0.2 else ("Grove" if r < 0.35 else ("Hill" if r < 0.45 else "Plain"))
+	return { "tilemap": tilemap, "names": names, "props": {}, "marks": {}, "left": left, "right": right }
+
+
+# Stronger glow for flashes and fire; the map's current weather.
+func style_environment(info: Dictionary):
+	var env: Environment = board.weather_env
+	if env != null:
+		env.glow_intensity = 0.45
+		env.glow_bloom = 0.06
+		env.glow_hdr_threshold = 1.0
+		env.fog_density = 0.03
+		env.fog_aerial_perspective = 0.5
+	var weather = str(info.get("weather", ""))
+	var world = get_parent()
+	if weather == "" and world != null and world.get("board") != null:
+		weather = str(world.board.get("weather_kind"))
+	if weather != "" and weather != "clear" and weather != "<null>" and board.has_method("set_weather"):
+		board.set_weather(weather)
+		if env != null:
+			env.fog_density = max(env.fog_density * 3.0, 0.03)
+		if board.weather_fx != null:
+			board.weather_fx.top_level = true
+			board.weather_fx.global_position = arena.global_position + Vector3(0, 1.6, 0)
+
+
+# Ground height under a point given in arena space.
+func ground_at(local_point: Vector3) -> float:
+	var p = arena.transform * Vector3(local_point.x, 0, local_point.z)
+	var cell = board.cell_from_3d(p)
+	if not board.cell_height.has(cell):
+		return 0.0
+	var look = board.look_for(cell)
+	if look.get("water", false):
+		return 0.0 if look.get("bridge", false) else BOARD_SCRIPT.WATER_LEVEL
+	var c = board.cell_center_flat(cell)
+	return board.surface_height(cell, look, Vector2(p.x - c.x, p.z - c.z))
 
 
 # One model per sub-unit still alive (ships: up to MAX_MODELS by HP).
@@ -272,10 +404,11 @@ func model_count(hp: int, max_hp: int, subs := 0) -> int:
 	return clampi(int(ceil(float(hp) / float(max_hp) * top - 0.001)), 1, top)
 
 
-# Formation spots: the classic five, then further ranks behind them.
+# Spots inside a hex: x is toward the enemy, y across. All within 0.38 of
+# the centre so models stay on their own hex.
 func formation_slots(count: int) -> Array:
-	var slots = [Vector2(1.0, 0.35), Vector2(1.75, -0.45), Vector2(1.7, 0.95), Vector2(2.5, 0.25), Vector2(2.55, -1.0)]
-	var extra = [Vector2(3.3, 0.9), Vector2(3.35, -0.35), Vector2(1.05, -1.25), Vector2(4.1, 0.25), Vector2(2.45, 1.6)]
+	var slots = [Vector2(0.15, 0.08), Vector2(-0.03, -0.22), Vector2(-0.05, 0.3), Vector2(-0.24, 0.03), Vector2(0.14, -0.34)]
+	var extra = [Vector2(-0.24, 0.3), Vector2(-0.24, -0.27), Vector2(0.24, 0.3), Vector2(0.33, -0.08), Vector2(-0.37, -0.08)]
 	for v in extra:
 		if slots.size() >= count:
 			break
@@ -283,33 +416,171 @@ func formation_slots(count: int) -> Array:
 	return slots
 
 
-# Spreads `count` models of a unit over its half of the stage.
+# Puts `count` models of a unit on its hex, facing the other side.
 func place_formation(unit_name: String, nation: String, role: String, count: int, left_side: bool) -> Array:
 	var models = []
-	var sign = -1.0 if left_side else 1.0
+	var toward = 1.0 if left_side else -1.0
+	var center_x = -half_gap if left_side else half_gap
 	var slots = formation_slots(count)
 	var air = UnitModels.HOVER.get(role, 0.0)
 	var spec = { "unit_name": unit_name, "nation": nation }
+	var size = MODEL_SCALE * (1.0 if count <= 5 else 0.82) * (1.15 if role == "infantry" else 1.0)
+	if role == "naval":
+		size *= 0.8
 	for i in count:
 		var model = UnitModels.make_model(spec, role)
 		var slot = slots[i]
 		var holder = Node3D.new()
-		holder.position = Vector3(slot.x * sign, (0.5 + air * 0.35 + 0.07 * i) if air > 0 else 0.0, slot.y)
-		# Models face -Z; turn them to face the other side.
-		holder.rotation.y = -PI / 2.0 if left_side else PI / 2.0
-		model.scale *= (1.8 if role != "infantry" else 1.7) * (1.0 if count <= 5 else 0.85)
+		var pos = Vector3(center_x + slot.x * toward, 0, slot.y)
+		pos.y = ground_at(pos)
+		if air > 0:
+			pos.y += 0.3 + air * 0.35 + 0.03 * i
+		holder.position = pos
+		holder.rotation.y = (-PI / 2.0 if left_side else PI / 2.0) + randf_range(-0.12, 0.12)
+		model.scale *= size
 		holder.add_child(model)
-		stage.add_child(holder)
+		arena.add_child(holder)
+		holder.set_meta("air", air > 0)
+		holder.set_meta("size", size)
 		models.append(holder)
+	clear_scatter_around(models)
 	return models
 
 
+# Hides scatter between the camera spots and the fight, so no shot starts
+# inside a tree.
+func clear_camera_paths():
+	var spots = []
+	for shot in [wide_shot(), behind_shot(true), behind_shot(false), target_shot(true), target_shot(false)]:
+		for k in 5:
+			var p = shot[0].lerp(shot[1], k * 0.12)
+			spots.append(arena.transform * Vector3(p.x, 0, p.z))
+	for child in board.get_children():
+		if not child is MultiMeshInstance3D:
+			continue
+		var mm: MultiMesh = child.multimesh
+		for i in mm.instance_count:
+			var xf = mm.get_instance_transform(i)
+			for s in spots:
+				if Vector2(xf.origin.x - s.x, xf.origin.z - s.z).length() < 0.26:
+					mm.set_instance_transform(i, Transform3D(Basis().scaled(Vector3.ONE * 0.0001), xf.origin))
+					break
+
+
+# Hides trees, rocks and bushes that would poke through the models.
+func clear_scatter_around(models: Array):
+	var spots = []
+	for holder in models:
+		if not holder.get_meta("air", false):
+			spots.append(arena.transform * holder.position)
+	if spots.is_empty():
+		return
+	for child in board.get_children():
+		if not child is MultiMeshInstance3D:
+			continue
+		var mm: MultiMesh = child.multimesh
+		for i in mm.instance_count:
+			var xf = mm.get_instance_transform(i)
+			for s in spots:
+				if Vector2(xf.origin.x - s.x, xf.origin.z - s.z).length() < 0.18:
+					mm.set_instance_transform(i, Transform3D(Basis().scaled(Vector3.ONE * 0.0001), xf.origin))
+					break
+
+
+# The muzzle of a model: the tip of its gun when it has one.
 func gun_point(holder: Node3D, left_side: bool) -> Vector3:
-	return holder.position + Vector3(0.45 if left_side else -0.45, 0.25, 0)
+	var size = float(holder.get_meta("size", MODEL_SCALE))
+	var gun = find_named(holder, "Gun")
+	if gun != null:
+		var tip = gun_tip(gun)
+		if tip != null:
+			return arena.to_local(tip)
+	return holder.position + Vector3((0.32 if left_side else -0.32) * size, 0.12 * size, 0)
+
+
+func gun_tip(gun: Node3D):
+	var best = null
+	for child in gun.get_children():
+		if child is MeshInstance3D and child.mesh != null:
+			var aabb: AABB = child.mesh.get_aabb()
+			# Models point down -Z; the muzzle is the far end.
+			var local = child.transform * Vector3(aabb.get_center().x, aabb.get_center().y, aabb.position.z)
+			if best == null or local.z < best.z:
+				best = local
+	return gun.global_transform * best if best != null else null
+
+
+static func find_named(node: Node, wanted: String) -> Node3D:
+	for child in node.get_children():
+		if child.name == wanted and child is Node3D:
+			return child
+		var hit = find_named(child, wanted)
+		if hit != null:
+			return hit
+	return null
 
 
 func hit_point(holder: Node3D) -> Vector3:
-	return holder.position + Vector3(0, 0.2, 0)
+	var size = float(holder.get_meta("size", MODEL_SCALE))
+	return holder.position + Vector3(0, 0.07 * size / MODEL_SCALE, 0)
+
+
+# ------------------------------------------------------------
+# Camera
+# ------------------------------------------------------------
+
+var cam_pos = Vector3.ZERO
+var cam_look = Vector3.ZERO
+var cam_tween: Tween
+
+
+func set_cam(pos: Vector3, look: Vector3):
+	if cam_tween != null:
+		cam_tween.kill()
+	cam_pos = pos
+	cam_look = look
+	apply_cam()
+
+
+func move_cam(pos: Vector3, look: Vector3, time: float):
+	if cam_tween != null:
+		cam_tween.kill()
+	var from_pos = cam_pos
+	var from_look = cam_look
+	cam_tween = create_tween()
+	cam_tween.tween_method(func(t):
+		cam_pos = from_pos.lerp(pos, t)
+		cam_look = from_look.lerp(look, t), 0.0, 1.0, time).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+
+
+func apply_cam():
+	if camera == null or not is_instance_valid(camera):
+		return
+	var jolt = Vector3.ZERO
+	if fx != null and fx.shake > 0.0:
+		jolt = Vector3(randf_range(-1, 1), randf_range(-1, 1), randf_range(-1, 1)) * fx.shake
+	camera.position = cam_pos + jolt
+	camera.look_at(arena.to_global(cam_look + jolt * 0.5), Vector3.UP)
+
+
+func _process(_delta):
+	if playing:
+		apply_cam()
+
+
+# Shots, in arena space (attacker at -X, defender at +X, camera on +Z).
+func wide_shot() -> Array:
+	return [Vector3(0, 0.78, 1.55), Vector3(0, 0.02, -0.05)]
+
+
+func behind_shot(left_side: bool) -> Array:
+	var s = -1.0 if left_side else 1.0
+	return [Vector3(s * (half_gap + 0.55), 0.36, 0.6), Vector3(-s * half_gap * 0.8, 0.04, -0.08)]
+
+
+func target_shot(left_side_target: bool) -> Array:
+	var s = -1.0 if left_side_target else 1.0
+	return [Vector3(s * (half_gap - 0.35), 0.36, 0.95), Vector3(s * half_gap, 0.05, -0.02)]
 
 
 # ------------------------------------------------------------
@@ -343,25 +614,35 @@ func play(info: Dictionary) -> void:
 	var defenders = place_formation(d_name, info.get("defender_nation", ""), d_role, model_count(d_before, d_max, d_subs), false)
 
 	show_frame()
-	await pause(0.45)
+	var wide = wide_shot()
+	move_cam(wide[0], wide[1], 0.9)
+	await pause(0.75)
 
-	# Attacker fires.
+	# Attacker fires: from behind its guns, then onto the target.
+	var shot = behind_shot(true)
+	move_cam(shot[0], shot[1], 0.45)
+	await pause(0.4)
 	await volley(attackers, defenders, true, a_role, info.get("weapon_name", ""))
 	if int(info.get("area", 0)) > 0:
 		await area_blast(defenders, info.get("splash", []).size())
 	await count_down(right_plate, d_before, d_after, d_max, int(info.get("damage", 0)), false)
 	knock_out(defenders, model_count(d_after, d_max, d_subs))
+	await pause(0.3)
 
 	# Counterattack.
 	if int(info.get("counter", 0)) > 0 and d_after > 0:
-		await pause(0.35)
 		weapon_label.text = str(info.get("reply_name", "")) + "  (return fire)"
+		shot = behind_shot(false)
+		move_cam(shot[0], shot[1], 0.5)
+		await pause(0.45)
 		var alive = defenders.slice(0, model_count(d_after, d_max, d_subs))
 		await volley(alive, attackers, false, d_role, info.get("reply_name", ""))
 		await count_down(left_plate, a_before, a_after, a_max, int(info.get("counter", 0)), true)
 		knock_out(attackers, model_count(a_after, a_max, a_subs))
+		await pause(0.3)
 
-	await pause(0.8)
+	move_cam(wide[0] + Vector3(0, 0.1, 0.25), wide[1], 1.0)
+	await pause(1.0)
 	await hide_frame()
 	playing = false
 	finished.emit()
@@ -374,34 +655,117 @@ func pause(seconds: float) -> void:
 		left -= get_process_delta_time()
 
 
+# How a weapon looks when fired: kind of round, size of flash and blast,
+# rounds per model, arc and time of flight.
+static func weapon_style(role: String, weapon_name: String) -> Dictionary:
+	var lower = weapon_name.to_lower()
+	var has = func(words: Array) -> bool:
+		for w in words:
+			if lower.contains(w):
+				return true
+		return false
+	if has.call(["torpedo", "depth charge", "asw"]):
+		return { "kind": "torpedo", "flash": 0.0, "blast": 1.6, "rounds": 1, "arc": 0.0, "flight": 0.9 }
+	if has.call(["bomb", "gbu", "jdam", "kab-", "spice", "load"]):
+		return { "kind": "bomb", "flash": 0.0, "blast": 1.8, "rounds": 3, "arc": 0.0, "flight": 0.7 }
+	if has.call(["rocket", "pods", "crv7", "mlrs", "grad", "salvo"]) and not has.call(["missile"]):
+		return { "kind": "rockets", "flash": 0.6, "blast": 0.9, "rounds": 4, "arc": 0.25 if role in ["artillery"] else 0.06, "flight": 0.5 }
+	if BOARD_SCRIPT.is_missile_name(weapon_name) or has.call(["aam", "ssm", "agm", "ballistic", "land attack"]):
+		var lob = 0.8 if role in ["artillery", "naval"] and has.call(["ballistic", "cruise", "land attack", "atacms"]) else 0.05
+		return { "kind": "missile", "flash": 0.6, "blast": 1.3, "rounds": 1, "arc": lob, "flight": 0.65 }
+	if has.call(["rifle", "mg", "machine", "7.62", "5.56", "12.7", "14.5", "hmg", "small arms"]):
+		return { "kind": "small", "flash": 0.28, "blast": 0.25, "rounds": 6, "arc": 0.0, "flight": 0.14 }
+	if has.call(["autocannon", "aa gun", "chain", "gatling", "vulcan", "cannon", "gmg", "20mm", "23mm", "25mm", "30mm", "35mm", "40mm"]):
+		return { "kind": "auto", "flash": 0.5, "blast": 0.55, "rounds": 4, "arc": 0.0, "flight": 0.16 }
+	if role == "artillery" or has.call(["howitzer", "mortar", "he", "cluster", "shell"]):
+		return { "kind": "shell", "flash": 1.6, "blast": 1.6, "rounds": 1, "arc": 0.9, "flight": 0.85 }
+	if has.call(["naval gun", "gun"]) and role == "naval":
+		return { "kind": "cannon", "flash": 1.3, "blast": 1.4, "rounds": 2, "arc": 0.08, "flight": 0.3 }
+	match role:
+		"infantry":
+			return { "kind": "small", "flash": 0.28, "blast": 0.25, "rounds": 6, "arc": 0.0, "flight": 0.14 }
+		"ifv", "air_defense", "rotary":
+			return { "kind": "auto", "flash": 0.5, "blast": 0.55, "rounds": 4, "arc": 0.0, "flight": 0.16 }
+		"fixed_wing", "bomber", "naval":
+			return { "kind": "missile", "flash": 0.6, "blast": 1.3, "rounds": 1, "arc": 0.05, "flight": 0.6 }
+	return { "kind": "cannon", "flash": 1.0, "blast": 1.0, "rounds": 1, "arc": 0.0, "flight": 0.18 }
+
+
 func volley(shooters: Array, targets: Array, left_side: bool, role: String, weapon_name: String) -> void:
 	if shooters.is_empty() or targets.is_empty() or _skip:
 		return
-	var lower = weapon_name.to_lower()
-	var missile = BOARD_SCRIPT.is_missile_name(weapon_name)
-	var arc = 1.4 if role in ["artillery"] else (0.5 if role in ["mlrs"] or lower.contains("rocket") else (0.15 if missile else 0.0))
-	var flight = 0.7 if arc > 1.0 else (0.45 if missile else 0.22)
+	var style = weapon_style(role, weapon_name)
+	var kind = style["kind"]
+	var to_target = target_shot(not left_side)
 	for i in shooters.size():
 		if _skip:
 			return
 		var shooter = shooters[i]
-		var target = targets[i % targets.size()]
 		var from = gun_point(shooter, left_side)
-		var to = hit_point(target) + Vector3(randf_range(-0.1, 0.1), randf_range(-0.05, 0.1), randf_range(-0.15, 0.15))
-		recoil(shooter, left_side)
-		var boom = func(): effects.explosion(to, missile)
-		if missile:
-			effects.missile(from, to, arc, flight, boom)
-		else:
-			effects.projectile(from, to, arc, flight, boom)
+		var dir = Vector3(1.0 if left_side else -1.0, 0.0, 0.0)
+		if kind == "cannon" or kind == "shell":
+			recoil(shooter, left_side, style["flash"])
 		if i < 2:
 			SoundHook.fire(self, role)
-		await pause(0.12)
-	await pause(flight + 0.1)
+		for r in style["rounds"]:
+			if _skip:
+				return
+			var target = targets[(i + r) % targets.size()]
+			var to = hit_point(target) + Vector3(randf_range(-0.05, 0.05), randf_range(-0.02, 0.04), randf_range(-0.06, 0.06))
+			fire_round(kind, style, from, to, dir, target)
+			await pause(0.05 if kind in ["small", "auto"] else 0.12)
+		# Cut to the target once the first rounds are on their way.
+		if i == 0:
+			move_cam(to_target[0], to_target[1], 0.35 if style["flight"] < 0.5 else 0.6)
+		await pause(0.08)
+	await pause(style["flight"] + 0.45)
 
 
-# Area weapons: the salvo saturates the whole target area, not just the
-# vehicles, so a carpet of blasts walks across the defender's side.
+func fire_round(kind: String, style: Dictionary, from: Vector3, to: Vector3, dir: Vector3, target: Node3D):
+	var ground = ground_color_at(to)
+	var wet = is_water_at(to)
+	var blast = float(style["blast"])
+	var hit = func(): fx.impact(to if target.get_meta("air", false) else Vector3(to.x, max(to.y - 0.04, ground_at(to)), to.z), blast, ground, wet)
+	match kind:
+		"small":
+			fx.muzzle_flash(from, dir, style["flash"])
+			fx.tracer(from, to, 0.0, style["flight"], hit, 0.012)
+		"auto":
+			fx.muzzle_flash(from, dir, style["flash"])
+			fx.tracer(from, to, 0.0, style["flight"], hit, 0.018, Color(1.0, 0.62, 0.32))
+		"cannon", "shell":
+			var aim = (to - from).normalized()
+			if kind == "shell":
+				aim = (aim + Vector3(0, 0.8, 0)).normalized()
+			fx.muzzle_flash(from, aim, style["flash"])
+			fx.tracer(from, to, style["arc"], style["flight"], hit, 0.03)
+		"rockets":
+			var spread = Vector3(0, randf_range(-0.02, 0.02), randf_range(-0.03, 0.03))
+			fx.missile(from + spread, to, style["arc"], style["flight"], hit)
+		"missile":
+			fx.missile(from, to, style["arc"], style["flight"], hit)
+		"bomb":
+			var drop = to + Vector3(0, 0.8, 0)
+			fx.tracer(drop, to, 0.0, style["flight"], hit, 0.02, Color(0.6, 0.6, 0.55))
+		"torpedo":
+			var timer = get_tree().create_timer(style["flight"])
+			timer.timeout.connect(hit)
+
+
+func ground_color_at(local_point: Vector3) -> Color:
+	var p = arena.transform * local_point
+	var look = board.look_for(board.cell_from_3d(p))
+	var c: Color = look["color"]
+	return Color(c.r * 0.9 + 0.08, c.g * 0.85 + 0.06, c.b * 0.8 + 0.05)
+
+
+func is_water_at(local_point: Vector3) -> bool:
+	var look = board.look_for(board.cell_from_3d(arena.transform * local_point))
+	return look.get("water", false) and not look.get("bridge", false)
+
+
+# Area weapons: the salvo saturates the whole hex, not just the vehicles,
+# so a carpet of blasts walks across the defender's side.
 func area_blast(targets: Array, caught: int) -> void:
 	if targets.is_empty() or _skip:
 		return
@@ -410,21 +774,32 @@ func area_blast(targets: Array, caught: int) -> void:
 		center += t.position
 	center /= targets.size()
 	weapon_label.text += "  -  AREA STRIKE" + ("  (+" + str(caught) + " nearby hit)" if caught > 0 else "")
-	for k in 10:
+	var wide = wide_shot()
+	move_cam(wide[0] * 1.1, wide[1], 0.4)
+	for k in 12:
 		if _skip:
 			return
-		var p = center + Vector3(randf_range(-0.9, 0.9), 0.05, randf_range(-0.7, 0.7))
-		effects.explosion(p, k % 3 == 0)
+		var p = center + Vector3(randf_range(-0.6, 0.6), 0, randf_range(-0.45, 0.45))
+		p.y = ground_at(p)
+		fx.impact(p, 1.4 if k % 3 == 0 else 0.9, ground_color_at(p), is_water_at(p))
 		await pause(0.07)
-	await pause(0.25)
+	await pause(0.3)
 
 
-func recoil(holder: Node3D, left_side: bool):
-	var start = holder.position
-	var back = start + Vector3(-0.06 if left_side else 0.06, 0, 0)
+func recoil(holder: Node3D, left_side: bool, size := 1.0):
+	var model = holder.get_child(0) if holder.get_child_count() > 0 else holder
+	var start = model.position
+	# Holder faces the enemy, so "back" is +Z in its own space.
+	var back = start + Vector3(0, 0, 0.05 * clamp(size, 0.5, 1.6))
 	var tween = create_tween()
-	tween.tween_property(holder, "position", back, 0.05)
-	tween.tween_property(holder, "position", start, 0.25)
+	tween.tween_property(model, "position", back, 0.04)
+	tween.tween_property(model, "position", start, 0.35).set_trans(Tween.TRANS_SINE)
+	var gun = find_named(holder, "Gun")
+	if gun != null:
+		var g0 = gun.position
+		var gt = create_tween()
+		gt.tween_property(gun, "position", g0 + Vector3(0, 0, 0.06), 0.03)
+		gt.tween_property(gun, "position", g0, 0.3)
 
 
 func count_down(plate: Dictionary, from_hp: int, to_hp: int, max_hp: int, damage: int, left_side: bool) -> void:
@@ -432,9 +807,9 @@ func count_down(plate: Dictionary, from_hp: int, to_hp: int, max_hp: int, damage
 	damage_label.visible = true
 	damage_label.modulate.a = 1.0
 	var x = 150.0 if left_side else VIEW_SIZE.x - 230.0
-	damage_label.position = Vector2(x, 150)
+	damage_label.position = Vector2(x, VIEW_SIZE.y * 0.5)
 	var tween = create_tween()
-	tween.tween_property(damage_label, "position:y", 95.0, 0.7).set_ease(Tween.EASE_OUT)
+	tween.tween_property(damage_label, "position:y", VIEW_SIZE.y * 0.32, 0.7).set_ease(Tween.EASE_OUT)
 	var steps = 18
 	for i in steps + 1:
 		if _skip:
@@ -453,20 +828,26 @@ func knock_out(models: Array, survivors: int):
 		if not is_instance_valid(holder) or holder.has_meta("down"):
 			continue
 		holder.set_meta("down", true)
-		effects.explosion(holder.position + Vector3(0, 0.1, 0), true)
+		var air = holder.get_meta("air", false)
+		fx.impact(holder.position + Vector3(0, 0.03, 0), 1.5, ground_color_at(holder.position), is_water_at(holder.position))
+		var ground_y = ground_at(holder.position)
 		var tween = create_tween()
-		tween.tween_property(holder, "rotation:z", randf_range(-0.5, 0.5), 0.3)
-		tween.parallel().tween_property(holder, "position:y", holder.position.y - (0.6 if holder.position.y > 0.3 else 0.04), 0.5)
-		tween.parallel().tween_property(holder, "scale", Vector3.ONE * 0.85, 0.3)
+		tween.tween_property(holder, "rotation:z", randf_range(-0.35, 0.35), 0.3)
+		tween.parallel().tween_property(holder, "position:y", (ground_y - 0.01) if air else holder.position.y - 0.01, 0.6 if air else 0.3)
 		darken(holder)
+		var turret = find_named(holder, "Turret")
+		if turret != null:
+			var tt = create_tween()
+			tt.tween_property(turret, "rotation:y", turret.rotation.y + randf_range(-0.9, 0.9), 0.4)
+		fx.burn(Vector3(holder.position.x, ground_y + 0.02, holder.position.z), 1.0)
 
 
 func darken(node: Node):
 	for child in node.get_children():
-		if child is GeometryInstance3D:
+		if child is GeometryInstance3D and not child is Light3D:
 			child.transparency = 0.0
 			var m = StandardMaterial3D.new()
-			m.albedo_color = Color(0.08, 0.07, 0.06)
+			m.albedo_color = Color(0.09, 0.08, 0.07)
 			m.roughness = 1.0
 			child.material_override = m
 		darken(child)
@@ -493,6 +874,11 @@ func hide_frame() -> void:
 	if stage != null:
 		stage.queue_free()
 		stage = null
+		board = null
+		arena = null
+		camera = null
+		fx = null
+		effects = null
 
 
 func skip():

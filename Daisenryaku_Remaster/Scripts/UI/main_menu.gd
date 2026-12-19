@@ -87,7 +87,7 @@ func _ready():
 	var tutorial = UIStyle.button("Tutorial", false, 260)
 	tutorial.pressed.connect(start_tutorial)
 	left.add_child(tutorial)
-	var viewer = UIStyle.button("Unit Viewer", false, 260)
+	var viewer = UIStyle.button("Encyclopedia", false, 260)
 	viewer.pressed.connect(func(): get_tree().change_scene_to_file(UNIT_VIEWER))
 	left.add_child(viewer)
 	var editor = UIStyle.button("Map Editor", false, 260)

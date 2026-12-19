@@ -41,7 +41,7 @@ func _ready():
 	box.bg_color = BG
 	box.border_color = BORDER
 	box.set_border_width_all(2)
-	box.set_corner_radius_all(6)
+	box.set_corner_radius_all(0)
 	box.content_margin_left = 16
 	box.content_margin_right = 16
 	box.content_margin_top = 10

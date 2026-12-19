@@ -59,6 +59,7 @@ var data_strip: HBoxContainer
 var title_label: Label
 var subtitle_label: Label
 var count_label: Label
+var search_box: LineEdit
 
 var viewport: SubViewport
 var holder: Node3D           # turntable
@@ -97,7 +98,13 @@ func _ready():
 	var back = UIStyle.button("< Back", false, 110)
 	back.pressed.connect(go_back)
 	top.add_child(back)
-	top.add_child(UIStyle.label("UNIT VIEWER", 26, UIStyle.ACCENT))
+	top.add_child(UIStyle.label("UNIT ENCYCLOPEDIA", 26, UIStyle.ACCENT))
+	search_box = LineEdit.new()
+	search_box.placeholder_text = "Search all units (name, class, role)"
+	search_box.custom_minimum_size.x = 320
+	search_box.clear_button_enabled = true
+	search_box.text_changed.connect(on_search)
+	top.add_child(search_box)
 	count_label = UIStyle.label("", 14, UIStyle.TEXT_DIM)
 	count_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	count_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
@@ -240,29 +247,52 @@ func select_nation(index: int):
 		var b = nation_box.get_child(i).get_child(1) as Button
 		b.button_pressed = i == nation_index
 
+	if search_box and search_box.text != "":
+		search_box.text = ""
+	var doctrine = Nations.get_doctrine_name(nation)
+	fill_list(units_of(nation), Nations.get_display_name(nation).to_upper(), Nations.get_color(nation).lightened(0.2),
+		"Doctrine: " + doctrine if doctrine != "" else "", false)
+	select_unit(0)
+
+
+# Search across every nation's units.
+func on_search(text: String):
+	var q = text.strip_edges().to_lower()
+	if q == "":
+		select_nation(nation_index)
+		return
+	var hits = []
+	for nation in nation_ids:
+		for type_name in units_of(nation):
+			var d = UnitCatalog.get_data(type_name)
+			var hay = (type_name + " " + str(d.get("class", "")) + " " + ROLE_NAMES.get(view_group(type_name), "") + " " + Nations.get_display_name(nation)).to_lower()
+			if q in hay:
+				hits.append(type_name)
+	fill_list(hits, "SEARCH RESULTS", UIStyle.ACCENT, str(hits.size()) + " match" + ("" if hits.size() == 1 else "es"), true)
+	if not hits.is_empty():
+		select_unit(0)
+
+
+func fill_list(names: Array, header_text: String, header_color: Color, sub_text: String, by_nation: bool):
 	for child in unit_box.get_children():
 		unit_box.remove_child(child)
 		child.queue_free()
-	unit_names = units_of(nation)
-
-	var doctrine = Nations.get_doctrine_name(nation)
-	var header = UIStyle.label(Nations.get_display_name(nation).to_upper(), 18, Nations.get_color(nation).lightened(0.2))
-	unit_box.add_child(header)
-	if doctrine != "":
-		var d = UIStyle.label("Doctrine: " + doctrine, 12, UIStyle.TEXT_DIM)
+	unit_names = names
+	unit_box.add_child(UIStyle.label(header_text, 18, header_color))
+	if sub_text != "":
+		var d = UIStyle.label(sub_text, 12, UIStyle.TEXT_DIM)
 		d.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		unit_box.add_child(d)
-
 	var last_role = ""
 	for i in unit_names.size():
 		var type_name = unit_names[i]
-		var role = view_group(type_name)
+		var role = UnitCatalog.get_data(type_name).get("nation", "") if by_nation else view_group(type_name)
 		if role != last_role:
 			last_role = role
 			var spacer = Control.new()
 			spacer.custom_minimum_size.y = 6
 			unit_box.add_child(spacer)
-			unit_box.add_child(UIStyle.label(ROLE_NAMES.get(role, role.to_upper()), 11, UIStyle.ACCENT))
+			unit_box.add_child(UIStyle.label(Nations.get_display_name(role).to_upper() if by_nation else ROLE_NAMES.get(role, role.to_upper()), 11, UIStyle.ACCENT))
 		var b = Button.new()
 		b.text = type_name
 		b.alignment = HORIZONTAL_ALIGNMENT_LEFT
@@ -276,7 +306,6 @@ func select_nation(index: int):
 		var index_copy = i
 		b.pressed.connect(func(): select_unit(index_copy))
 		unit_box.add_child(b)
-	select_unit(0)
 
 
 func select_unit(index: int):
@@ -329,13 +358,13 @@ func show_stats(type_name: String):
 	var has_area = int(data.get("area", 0)) > 0
 	for w in data.get("weapons", []):
 		has_area = has_area or int(w.get("area", 0)) > 0
-	chip(flow, "CAPTURE", bool(data.get("can_capture", false)))
+	chip(flow, "CAPTURE +1" if UnitCatalog.is_mech_capture(data) else "CAPTURE", bool(data.get("can_capture", false)) or UnitCatalog.is_mech_capture(data))
 	chip(flow, "MOVE+FIRE", bool(data.get("move_and_fire", true)))
 	chip(flow, "SCOUT", bool(data.get("scout", false)))
 	chip(flow, "AREA", has_area)
 	chip(flow, "ALTITUDE", data.get("category", "") == "air")
 	if data.has("supply"):
-		chip(flow, "SUPPLY " + ("FUEL+AMMO" if data["supply"] == "ground" else "AIR FUEL"), true)
+		chip(flow, "SUPPLY " + ("AIR FUEL" if data["supply"] == "air" else ("SHIPS" if data["supply"] == "naval" else "FUEL+AMMO")), true)
 	if int(data.get("transport", 0)) > 0:
 		chip(flow, "CARRIES " + str(int(data["transport"])) + " INF", true)
 	if int(data.get("carrier", 0)) > 0:
@@ -361,8 +390,12 @@ func show_stats(type_name: String):
 	add_row("Vision", str(vision + int(data.get("vision_add", 0))) + " hexes")
 	if data.get("can_capture", false):
 		add_row("Special", "Can capture properties")
+	elif UnitCatalog.is_mech_capture(data):
+		add_row("Special", "Can capture properties (1 extra turn)")
 	if data.get("scout", false):
 		add_row("Special", "Scout: friendly artillery +20% vs targets within 3 hexes")
+
+	add_overview(type_name, data)
 
 	var weapon_title = UIStyle.label("WEAPONS", 13, UIStyle.ACCENT)
 	stats_box.add_child(weapon_title)
@@ -373,6 +406,123 @@ func show_stats(type_name: String):
 	}, true, data.get("move_and_fire", true))
 	for extra in data.get("weapons", []):
 		add_weapon(extra, false, data.get("move_and_fire", true))
+
+
+# ------------------------------------------------------------
+# Encyclopedia: overview, matchups, counterparts
+# ------------------------------------------------------------
+
+const ROLE_SHORT = { "infantry": "Infantry", "ifv": "IFVs", "armor": "Tanks", "artillery": "Artillery", "air_defense": "Air defense",
+	"rotary": "Helicopters", "fixed_wing": "Jets", "bomber": "Bombers", "naval": "Warships" }
+const TARGET_NAMES = { "soft": "infantry and soft vehicles", "hard": "armor", "air": "aircraft", "naval": "ships", "sub": "submarines" }
+static var _threat_cache = {}
+
+
+func best_attack(data: Dictionary) -> Dictionary:
+	var best = {}
+	for w in [{"attack": data.get("attack", {})}] + data.get("weapons", []):
+		for k in w.get("attack", {}):
+			best[k] = maxi(int(best.get(k, 0)), int(w["attack"][k]))
+	return best
+
+
+# Average best attack of each role against a target class (cached).
+func role_threats(target: String) -> Array:
+	if _threat_cache.has(target):
+		return _threat_cache[target]
+	var sums = {}
+	var counts = {}
+	var units = UnitCatalog.get_units()
+	for t in units:
+		var role = view_group(t)
+		if role == "support":
+			continue
+		sums[role] = float(sums.get(role, 0.0)) + float(best_attack(units[t]).get(target, 0))
+		counts[role] = int(counts.get(role, 0)) + 1
+	var result = []
+	for role in sums:
+		result.append([role, sums[role] / counts[role]])
+	result.sort_custom(func(a, b): return a[1] > b[1])
+	_threat_cache[target] = result
+	return result
+
+
+func add_overview(type_name: String, data: Dictionary):
+	var role = view_group(type_name)
+	var nation = data.get("nation", "")
+	var attack = best_attack(data)
+	var keys = attack.keys().filter(func(k): return int(attack[k]) > 0)
+	keys.sort_custom(func(a, b): return attack[a] > attack[b])
+
+	stats_box.add_child(UIStyle.label("OVERVIEW", 13, UIStyle.ACCENT))
+	var lines = []
+	var cls = str(data.get("class", ROLE_NAMES.get(role, role))).to_lower()
+	var text = ("An " if cls.substr(0, 1) in ["a", "e", "i", "o", "u"] else "A ") + cls + " fielded by " + Nations.get_display_name(nation)
+	if int(data.get("year", 0)) > 0:
+		text += " from " + str(int(data["year"]))
+	lines.append(text + ".")
+	if not keys.is_empty() and int(attack[keys[0]]) >= 40:
+		var good = [TARGET_NAMES.get(keys[0], keys[0])]
+		if keys.size() > 1 and int(attack[keys[1]]) >= 40:
+			good.append(TARGET_NAMES.get(keys[1], keys[1]))
+		lines.append("Most effective against " + " and ".join(good) + ".")
+	elif keys.is_empty():
+		lines.append("Unarmed: keep it behind the front line.")
+	if int(data.get("min_range", 1)) > 1 or int(data.get("max_range", 1)) > 1:
+		lines.append("Fires from " + str(int(data.get("min_range", 1))) + " to " + str(int(data.get("max_range", 1))) + " hexes away" + (", so it cannot defend itself up close." if int(data.get("min_range", 1)) > 1 else "."))
+	if data.get("can_capture", false):
+		lines.append("Can take cities, factories, ports and airports.")
+	elif UnitCatalog.is_mech_capture(data):
+		lines.append("Can take properties, one turn slower than infantry.")
+	if int(data.get("transport", 0)) > 0:
+		lines.append("Carries up to " + str(int(data["transport"])) + " infantry.")
+	if data.has("supply"):
+		lines.append("Resupplies nearby friendly units.")
+	var body = UIStyle.label(" ".join(lines), 13, UIStyle.TEXT)
+	body.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	body.custom_minimum_size.x = 100
+	stats_box.add_child(body)
+
+	var target = str(data.get("target_class", ""))
+	if bool(data.get("submarine", false)):
+		target = "sub"
+	var threats = role_threats(target).slice(0, 3).filter(func(r): return r[1] >= 20)
+	if not threats.is_empty():
+		add_row("Threatened by", ", ".join(threats.map(func(r): return ROLE_SHORT.get(r[0], r[0]))))
+
+	# Counterparts: same class in other nations.
+	var cls_raw = str(data.get("class", ""))
+	var same = UnitCatalog.get_units().keys().filter(func(t): return t != type_name \
+		and str(UnitCatalog.get_data(t).get("class", "")) == cls_raw and UnitCatalog.get_data(t).get("nation", "") != nation)
+	if same.is_empty():
+		return
+	same.sort_custom(func(a, b): return int(UnitCatalog.get_data(a).get("year", 0)) > int(UnitCatalog.get_data(b).get("year", 0)))
+	stats_box.add_child(UIStyle.label("COUNTERPARTS", 13, UIStyle.ACCENT))
+	var flow = HFlowContainer.new()
+	flow.add_theme_constant_override("h_separation", 4)
+	flow.add_theme_constant_override("v_separation", 4)
+	stats_box.add_child(flow)
+	for t in same.slice(0, 8):
+		var b = Button.new()
+		b.text = t
+		b.tooltip_text = Nations.get_display_name(UnitCatalog.get_data(t).get("nation", ""))
+		b.add_theme_font_size_override("font_size", 12)
+		b.icon = Nations.get_flag(UnitCatalog.get_data(t).get("nation", ""))
+		b.expand_icon = false
+		b.add_theme_constant_override("icon_max_width", 18)
+		b.pressed.connect(func(): jump_to(t))
+		flow.add_child(b)
+
+
+func jump_to(type_name: String):
+	var nation = UnitCatalog.get_data(type_name).get("nation", "")
+	var ni = nation_ids.find(nation)
+	if ni < 0:
+		return
+	select_nation(ni)
+	var ui = unit_names.find(type_name)
+	if ui >= 0:
+		select_unit(ui)
 
 
 func add_row(name: String, value: String):

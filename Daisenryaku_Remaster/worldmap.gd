@@ -835,6 +835,11 @@ func can_change_altitude(unit, direction: int) -> bool:
 		return false
 	if target == 0 and not can_set_down(unit):
 		return false
+	# The layer it moves into must be free (aircraft stack by layer).
+	var target_layer = 0 if target == 0 and not unit.over_water else maxi(target, 1)
+	var other = get_unit_at(unit.hex_position, target_layer)
+	if other != null and other != unit:
+		return false
 	return true
 
 
@@ -939,7 +944,7 @@ func can_capture_now(unit):
 	var prop = properties.get(unit.hex_position)
 	return (
 		prop != null
-		and unit.can_capture
+		and (unit.can_capture or unit.mech_capture)
 		and unit.action_points > 0
 		and not unit.has_captured
 		and not are_allies(prop.nation, unit.nation)
@@ -953,6 +958,10 @@ func do_capture(unit):
 
 	var previous_owner = prop.nation
 	var captured = false
+	if unit.mech_capture and prop.capturing_nation != unit.nation:
+		# Vehicles start a capture one turn behind infantry.
+		prop.capturing_nation = unit.nation
+		prop.capture_left = prop.capture_max + 1
 	for i in max(1, int(Nations.get_modifier(unit.nation, "capture_power", 1))):
 		if prop.advance_capture(unit.nation):
 			captured = true
@@ -1064,6 +1073,8 @@ func can_serve(provider, unit) -> bool:
 			return unit.category == "ground" or (unit.is_helicopter and unit.is_landed())
 		"air":
 			return provider.is_airborne() and unit.is_airborne()
+		"naval":
+			return unit.category == "naval"
 	return false
 
 
@@ -1092,7 +1103,7 @@ func run_supply(nation):
 		if provider.nation != nation or provider.supply_kind == "":
 			continue
 		for unit in get_units():
-			if can_serve(provider, unit) and give_supply(unit, VEHICLE_SUPPLY, false, provider.supply_kind == "ground"):
+			if can_serve(provider, unit) and give_supply(unit, VEHICLE_SUPPLY, false, provider.supply_kind in ["ground", "naval"]):
 				served += 1
 	if served > 0:
 		print(nation, ": ", served, " unit(s) resupplied")
@@ -1171,7 +1182,7 @@ func unload_cells(transport) -> Array:
 		var t = str(transport.cargo[0].get("type", ""))
 		move_type = str(UnitCatalog.get_data(t).get("move_type", "tracked")) if UnitCatalog.has_type(t) else "tracked"
 	for cell in get_neighbors(transport.hex_position):
-		if tilemap.get_cell_source_id(cell) == -1 or get_unit_at(cell) != null:
+		if tilemap.get_cell_source_id(cell) == -1 or get_unit_at(cell, 1 if transport.carrier_capacity > 0 else 0) != null:
 			continue
 		# Carriers launch aircraft into any free hex; troops need ground.
 		if transport.carrier_capacity <= 0 and get_terrain_cost(cell, move_type) >= TerrainDatabase.IMPASSABLE:
@@ -1585,12 +1596,15 @@ func move_unit_to_cell(unit, target_cell):
 
 	var path = get_move_path(unit, target_cell)
 
-	# Fog of war: a hidden enemy on the path stops the move one hex short.
+	# Fog of war: a hidden enemy on the path stops the move one hex short
+	# and springs a surprise attack (after the move below).
 	var stop_index = path.size() - 1
+	var ambusher = null
 	for i in range(1, path.size()):
-		var occupant = get_unit_at(path[i])
+		var occupant = get_unit_at(path[i], layer_of(unit))
 		if occupant and not are_allies(occupant.nation, unit.nation):
 			stop_index = i - 1
+			ambusher = occupant
 			hud.log_message("Ambush! " + unit.unit_name + " ran into a hidden " + occupant.unit_name, Color(1, 0.6, 0.3))
 			reveal_unit(occupant)
 			break
@@ -1620,6 +1634,11 @@ func move_unit_to_cell(unit, target_cell):
 	print(unit.unit_name, " moved to ", final_cell)
 
 	update_fog()
+	if ambusher != null:
+		unit.action_points = 0   # caught off guard: the unit's turn is over
+		spring_ambush(ambusher, unit)
+		if not is_instance_valid(unit) or not unit.is_in_group("units") or unit.hp <= 0:
+			return
 	after_action(unit)
 
 
@@ -1652,10 +1671,12 @@ func get_reachable_hexes(unit):
 				continue   # a cheaper way here was found later
 			expand_reach(unit, current_cell, movement_points, best_cost, parents, buckets)
 
-	# A unit cannot end its move on a hex with a unit it knows about.
+	# A unit cannot end its move on a hex with a unit it knows about in
+	# its own layer (aircraft can stack above others).
 	var reachable = {}
+	var layer = layer_of(unit)
 	for cell in best_cost.keys():
-		var occupant = get_unit_at(cell)
+		var occupant = get_unit_at(cell, layer)
 		if cell == start_cell or occupant == null or (not are_allies(occupant.nation, unit.nation) and not is_unit_visible_to(occupant, unit.nation)):
 			reachable[cell] = best_cost[cell]
 
@@ -1670,7 +1691,8 @@ func expand_reach(unit, cell, movement_points: int, best_cost: Dictionary, paren
 	for neighbor in get_neighbors(cell):
 		# Enemy units the player can see block the path; friendly
 		# units can be passed through. Hidden enemies cause an ambush.
-		var occupant = get_unit_at(neighbor)
+		# Only units in the mover's own layer get in the way.
+		var occupant = get_unit_at(neighbor, layer_of(unit))
 		if occupant and not are_allies(occupant.nation, unit.nation) and is_unit_visible_to(occupant, unit.nation):
 			continue
 		var new_cost = best_cost[cell] + get_terrain_cost(neighbor, unit.move_type)
@@ -1754,23 +1776,82 @@ func offset_to_cube(cell: Vector2i) -> Vector3i:
 # a cell -> unit table instead of scanning every unit each time.
 var occupancy = null
 
+# STACKING: a hex holds one unit per layer. Layer 0 is the surface
+# (ground units, ships, landed aircraft); layers 1-3 are the LOW, MEDIUM
+# and HIGH air layers. Aircraft can stack above each other and above a
+# surface unit. Tables key a cell (Vector2i, any unit, surface first) and
+# a cell plus layer (Vector3i).
+func layer_of(unit) -> int:
+	if unit.is_flying() and unit.is_airborne():
+		return maxi(int(unit.altitude), 1)
+	return 0
+
+
 func build_occupancy() -> Dictionary:
 	var table = {}
 	for unit in get_units():
-		table[unit.hex_position] = unit
+		occupancy_add(table, unit, unit.hex_position)
 	return table
 
 
-func get_unit_at(cell):
+func occupancy_add(table: Dictionary, unit, cell: Vector2i):
+	var layer = layer_of(unit)
+	table[Vector3i(cell.x, cell.y, layer)] = unit
+	var first = table.get(cell)
+	if first == null or not is_instance_valid(first) or first.hex_position != cell or layer < layer_of(first):
+		table[cell] = unit
+
+
+# Pretend `unit` stands on `cell` in the shared table (AI look-ahead).
+# Returns what to hand back to occupancy_restore.
+func occupancy_shift(unit, cell: Vector2i) -> Array:
+	if occupancy == null:
+		return []
+	var original = unit.hex_position
+	var layer = layer_of(unit)
+	var saved = [original, cell, occupancy.get(original), occupancy.get(cell),
+		occupancy.get(Vector3i(original.x, original.y, layer)), occupancy.get(Vector3i(cell.x, cell.y, layer))]
+	occupancy.erase(Vector3i(original.x, original.y, layer))
+	occupancy[Vector3i(cell.x, cell.y, layer)] = unit
+	occupancy[cell] = unit
+	return saved
+
+
+func occupancy_restore(unit, saved: Array):
+	if saved.is_empty():
+		return
+	var layer = layer_of(unit)
+	var keys = [saved[0], saved[1], Vector3i(saved[0].x, saved[0].y, layer), Vector3i(saved[1].x, saved[1].y, layer)]
+	for i in 4:
+		if saved[i + 2] == null:
+			occupancy.erase(keys[i])
+		else:
+			occupancy[keys[i]] = saved[i + 2]
+
+
+# The unit on a hex. layer -1: any unit, the surface one first.
+func get_unit_at(cell, layer := -1):
 	if occupancy != null:
-		var hit = occupancy.get(cell)
+		var hit = occupancy.get(cell if layer < 0 else Vector3i(cell.x, cell.y, layer))
 		return hit if hit != null and is_instance_valid(hit) and hit.is_in_group("units") else null
 
+	var best = null
 	for unit in get_units():
 		if unit.hex_position == cell:
-			return unit
+			var l = layer_of(unit)
+			if layer >= 0:
+				if l == layer:
+					return unit
+			elif best == null or l < layer_of(best):
+				best = unit
+	return best
 
-	return null
+
+# Every unit on a hex, surface first, then up through the air layers.
+func get_units_at(cell) -> Array:
+	var stack = get_units().filter(func(u): return u.hex_position == cell)
+	stack.sort_custom(func(a, b): return layer_of(a) < layer_of(b))
+	return stack
 
 
 func can_attack(attacker, defender):
@@ -2027,8 +2108,13 @@ func combat_modifiers(attacker, defender) -> Dictionary:
 		notes.append(FACING_NOTE[facing] + " +" + str(int(round(FACING_BONUS[facing] * 100))) + "%")
 	if cluttered:
 		notes.append("firing from wreckage -" + str(int(round(WRECK_ATTACK_PENALTY * 100))) + "%")
+	var surprise = ambush_attacker != null and attacker == ambush_attacker
+	if surprise:
+		mult *= 1.0 + SURPRISE_BONUS
+		notes.append("surprise attack +" + str(int(round(SURPRISE_BONUS * 100))) + "%")
 	return { "mult": mult, "flank": flank, "pincer": pincer, "encircled": encircled,
-		"support": support, "spotted": spotted, "facing": facing, "wreckage": cluttered, "notes": notes }
+		"support": support, "spotted": spotted, "facing": facing, "wreckage": cluttered,
+		"surprise": surprise, "notes": notes }
 
 
 # Where a direct-fire attack lands, judged from the defender's facing:
@@ -2360,6 +2446,33 @@ func _on_weapon_chosen(id):
 		attack_unit(attacker, defender, weapon)
 
 
+# SURPRISE ATTACK: a unit that blunders into a hidden enemy stops one hex
+# short, loses the rest of its turn, and the hidden unit opens fire first
+# with a bonus. The ambushed unit is caught off guard and cannot reply.
+const SURPRISE_BONUS = 0.25
+var ambush_attacker = null
+
+
+func spring_ambush(hidden, mover):
+	if not is_instance_valid(hidden) or not is_instance_valid(mover) or hidden.hp <= 0:
+		return
+	if can_hear_cells([hidden.hex_position, mover.hex_position]):
+		hud.show_alert("SURPRISE ATTACK!  " + hidden.unit_name + " ambushes " + mover.unit_name, Color(1.0, 0.4, 0.3))
+	var weapon = best_weapon(hidden, mover)
+	if usable_weapons(hidden, mover).is_empty() or weapon < 0:
+		return
+	face_toward(hidden, mover.hex_position)
+	ambush_attacker = hidden
+	attack_unit(hidden, mover, weapon)
+	ambush_attacker = null
+
+
+func face_toward(unit, cell: Vector2i):
+	var step = tilemap.map_to_local(cell) - tilemap.map_to_local(unit.hex_position)
+	if step.length() > 0.01:
+		set_unit_facing(unit, atan2(-step.x, -step.y))
+
+
 func attack_unit(attacker, defender, weapon := -1):
 
 	if weapon < 0:
@@ -2367,9 +2480,11 @@ func attack_unit(attacker, defender, weapon := -1):
 	if weapon < 0:
 		weapon = 0
 
-	attacker.has_attacked = true
-	attacker.attacked_this_turn = true
-	attacker.spend_action()
+	var ambush = ambush_attacker != null and attacker == ambush_attacker
+	if not ambush:
+		attacker.has_attacked = true
+		attacker.attacked_this_turn = true
+		attacker.spend_action()
 
 	var attacker_hp_before = attacker.hp
 	var defender_hp_before = defender.hp
@@ -2428,7 +2543,7 @@ func attack_unit(attacker, defender, weapon := -1):
 	if attacker.get_weapon_area(weapon) > 0 and audible:
 		play_sound("explosion")
 	var counter_damage = 0
-	var reply = counter_weapon(defender, attacker) if not attacker.expendable else -1
+	var reply = counter_weapon(defender, attacker) if not attacker.expendable and not ambush else -1
 
 	if reply >= 0:
 		var counter_roll = roll_damage(defender, attacker, reply)
@@ -2480,7 +2595,7 @@ func attack_unit(attacker, defender, weapon := -1):
 				killer = ""
 			destroy_unit(unit, killer)
 
-	if not check_victory():
+	if not check_victory() and not ambush:
 		after_action(attacker)
 
 
@@ -2526,12 +2641,22 @@ func start_of_turn_upkeep(nation):
 			continue
 
 		unit.fuel = max(unit.fuel - unit.fuel_per_turn, 0)
-		if unit.fuel <= 0 and unit.is_airborne():
-			hud.log_message(unit.unit_name + " ran out of fuel and crashed", Color(1, 0.6, 0.3))
-			destroy_unit(unit)
 
 	compute_territory()
 	run_supply(nation)
+	# Aircraft and ships still dry after resupply are lost.
+	for unit in get_units():
+		if unit.nation != nation or unit.fuel > 0 or unit.fuel_per_turn <= 0 or unit.is_landed():
+			continue
+		if not (unit.is_airborne() or unit.category == "naval"):
+			continue
+		if unit.category == "naval" and properties.has(unit.hex_position):
+			continue   # docked in port
+		var text = "\"" + unit.unit_name + "\" ran out of fuel and crashed"
+		hud.log_message(text, Color(1, 0.6, 0.3))
+		if can_hear_cells([unit.hex_position]):
+			hud.show_alert(text)
+		destroy_unit(unit)
 	var serviced = service_carrier_aircraft(nation)
 	if serviced > 0 and not (fog.enabled and is_ai(nation)):
 		hud.log_message(str(serviced) + " aircraft serviced aboard carriers", hud.nation_color(nation))
@@ -2670,8 +2795,8 @@ func reset_abandoned_captures(nation):
 	for prop in properties.values():
 		if prop.capturing_nation != nation:
 			continue
-		var occupant = get_unit_at(prop.hex_position)
-		if occupant == null or occupant.nation != nation or not occupant.can_capture:
+		var occupant = get_unit_at(prop.hex_position, 0)
+		if occupant == null or occupant.nation != nation or not (occupant.can_capture or occupant.mech_capture):
 			prop.reset_capture()
 			hud.log_message(prop.property_type + " capture abandoned", hud.TEXT_DIM)
 
@@ -2750,7 +2875,7 @@ func build_unit(type_name, cell):
 		print("Not enough funds")
 		return null
 
-	if get_unit_at(cell) != null:
+	if get_unit_at(cell, 0) != null:
 		print("Factory is occupied")
 		return null
 
@@ -2996,10 +3121,26 @@ func reveal_unit(unit):
 
 # A unit the player can click on (hidden enemies do not count).
 func get_visible_unit_at(cell):
-	var unit = get_unit_at(cell)
-	if unit and not is_unit_visible_to(unit, get_fog_viewer() if get_fog_viewer() != "" else current_side):
+	var viewer = get_fog_viewer() if get_fog_viewer() != "" else current_side
+	var stack = get_units_at(cell).filter(func(u): return is_unit_visible_to(u, viewer))
+	if stack.is_empty():
 		return null
-	return unit
+	if stack.size() == 1:
+		return stack[0]
+	var selected = get_selected_unit()
+	# In a stack: attacking picks a unit the selected one can hit...
+	if selected and mode == "attack":
+		for u in stack:
+			if can_attack(selected, u):
+				return u
+	# ...clicking the selected unit's own hex steps through the stack...
+	if selected and selected in stack:
+		return stack[(stack.find(selected) + 1) % stack.size()]
+	# ...otherwise one of ours that can still act, else the surface unit.
+	for u in stack:
+		if u.nation == current_side and not u.is_done():
+			return u
+	return stack[0]
 
 
 # Weapon sound for this unit's role (falls back to the generic "fire").

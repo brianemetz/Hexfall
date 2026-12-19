@@ -16,6 +16,7 @@ extends Node2D
 @export var defense = 85
 @export var attack_range = 1      # same as max_range, for display
 @export var can_capture = true
+var mech_capture = false   # IFV/APC: captures, but needs one extra turn
 
 var max_hp = 100
 var category = "ground"           # ground / air / naval (where it is built)
@@ -127,6 +128,7 @@ func apply_catalog(type_name: String):
 	max_action_points = int(data.get("actions", 2))
 	action_points = max_action_points
 	can_capture = data["can_capture"]
+	mech_capture = UnitCatalog.is_mech_capture(data)
 	weapon_name = data.get("weapon", "Main gun")
 	extra_weapons = data.get("weapons", [])
 	main_area = int(data.get("area", 0))

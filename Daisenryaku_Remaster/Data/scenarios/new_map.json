@@ -1,0 +1,266 @@
+{
+ "description": "",
+ "made_in_editor": true,
+ "map": [
+  "shhhMMMMhffs~~~~~~~~~~sfs~~~~~~~s....ss~~~~~~~sf.hhgs~~~~~~~~~~~~~~~~~~~~~~~~~~~",
+  "..hMMMMCMfs~~~~~~~~~~~ss~~~~~~~s...hh.s~~~~~~~ssggCs~~~~~~~ss~~~~~~~~~~~~~~~~~~~",
+  "..hMMMMMMgs~~~~~~~~~~~ss~~~~~~~s.hhh.gfs~~~~~~~~ssss~~~~~~~s.ssssss~~~~~~~~~~~~~",
+  "..CMMMMMh.ss~~~~~~~sssss~~~~~~~sfMMMhhfs~~~~~~~~~~~~~~~~~~~s.C.gggs~~~~~~~~~~~~~",
+  "..hhMMMMM...ss~~~~ssfhffs~~~~~~sghMMMhhfsss~~~~~~~~~~~~~~~~s....gCgss~~~~~~~~~~~",
+  "hh.hhMMMMMh..ss~~sgghMMhs~~~~~~ssfMMMCMhffss~~~~~~~~~~~~~~~s.hggggg.s~~~~~~~~sss",
+  ".hhhMMMMMMM..ss~~s.hMMMMPs~~~~~~sfhMMMMM...s~~~~~~~~~~~~~~~sghffsggss~~~~~~~ss..",
+  ".hMMMMMMMMhh.ss~~s..MMMMgs~~~~~~ssfhMMMh...s~~~~~~~~~~~~sssffhsssss~~~~~~~~ss.Ch",
+  ".MMMMCMMMhhhPs~~~~s.MMMMhfs~~~~~~~sfhMhgsssCs~~~~~~~~~~~sfsfffsss~~~~~~~ssssg..h",
+  ".MMMhh.h.gfffs~~~sChMMMhhfs~~~~~ssffhhfssss.s~~~~~~~~~~sfffffsfgs~~~s~~sffffg.hM",
+  ".hMMhhg..sssss~~~s.hMMMMhhfs~~~~sffffsss~~~ssssss~~~~~~sfsssssg.s~~~~~~sggfgfghM",
+  ".hMMMffss~s~~~~~~ss.hMMMMhCs~~sssfsss~~~~~~ss...s~~~~~sss~~sgssss~~~~~~sfg..hhhM",
+  ".hhhhhffs~~~~~~~~~~sfhhhMhffsss..ss~~~~~~~~s.h.gss~~~~~~s~~~ss~~~~~~~~~sfhhghhh.",
+  "ghhffffs~~~~~~~~~~~sssfffffss.....s~~~~~~~s..hh.gs~~~~~~~~~~~~~~~~~~~ssfhMMhhhh.",
+  "fhhfffss~~~~~~~~~~ssssffffss~ss...s~~~~~~~s.hhh..fs~~~sss~~~~~~~~~~~~s.ghhMhhh..",
+  "fhMffs~~~~~~~~~~~sffsssssfs~~sssss~~~~~~~~s.hhM.ffs~ssffs~~~~~~~~~~~sshhhhMhh.gs",
+  "hMMfss~~~~~~~~~~ssgfs~~~~ss~~s..ss~~~ss~~~~s..hhfffssffss~~~~~~sss~ss.hhMFhhMhss",
+  "MMhfs~~~~~ssssss...gs~~~~~~~~s...s~ssgs~~~~sss.ffhffsffs~~~ssss..ss..hhh=MhhM.s~",
+  "Mhfss~~~~~s.C....hhgs~~~~~~~~s.g.sssffs~~~~~~s..fhhffffs~~~s....h.hMMhh.=hhhh.s~",
+  "Mfs~~~~~~~s.....Chfs~~~~~~~ss.hh...Cfgs~~~~~~ss.ghhhffs~~~~s...hMMMMM.==.....s~~",
+  "fss~~~~~~~~s..hhhhfsss~~~~~s.hhMhhhhfgs~~~~~~~~s.fhhfss~~~~s..hMMMMMh.=sssssss~~",
+  "s~~~~~~~~~~ssghMMMffs~~~~~~s..hMMMhhgs~~~~~~~~~s..hhfs~~~~~s.hMhhCMMhh=s~~~~~~~~",
+  "~~~~~~~~~~~~s.MMMhgfss~~~~~~sfhMMMM..s~~~~~~~~~sK==.fs~~~~~~sghhhM=Mhh=ss~~~~~~~",
+  "~~~~~~~~~~ssffMMMM...s~~~~~~sfKMMMMh.s~~~~~~~~~sss=.s~~~~~~~sffhMM=M==..s~~~~~~~",
+  "~~ssssss~~sffhhMMMhh.s~~~~~~sff=MMMh..ss~~~~~~~~~s=.ss~~~~~~sffhMMh==ss.s~~~~~~~",
+  "ss.....sss==KMMhhhh.s~~~~~~~sff=====...s~~~~~~~~~s=..s~~~~~~sffffffPgs.s~~~~~~~~",
+  "ssg.gCh.===hh=Mhg...sss~~~~~sfffgfg.C==ss~~~~~~~~s=.ss~~~~~~sffffff=ssss~~~~~~~~",
+  "ggggfhh=MhhhM=Mhsssss.s~~~~~sffffffhh.=.s~~~~~~~~s=h.s~~~~~sssffff=s~s~~~~~~~~~~",
+  "ffhhhhh=MMMMhh=.s~~~~ss~~~~~sffsssfhhhh=.ss~ssssss.==ss~~~~sff=====s~~~~~~~~~~~~",
+  "fhMMMhh=MMMMMh=s~~~ss~~~~~~~sss~~sfhMMh=s~ss.ggfffgs=.s~~~sffAMMM=fs~~~~~~~~~~~~",
+  "hMMMMMg=MMMMh.C.s~~~~~~~~~~~~~~~~sfhMMh=s~s..ffhfffsg=s~~ssfhMMMh=fs~~~~~~~~~~~~",
+  "hMMMMM=hMMMMh=ss~~~~~~~~~~~~~~~s~sffhf=s~ss..hhhhfff=.sssfgghMMMM=fs~~~~~~~~~~~~",
+  "MMMMMMhAMMMM.=ss~~~~~~~~~~~~~~sssssffg=s~shhMCMhhhhf=gfsffhMMMMMM=hfs~~~~~~~~~~~",
+  "MMMMMhhhMMMM=s~~~~s~~~~~~~~~~~ss..gfff=ssgMMMMMhffhh=gffffhMMChhh=ffs~~sss~~~~~~",
+  "MMhMMhhhMMMh=ss~sss~~~~~~~~~~~~~s.ssff=sffhhhghggfh=FhfffC.hhhh..f=sssssffss~~~~",
+  "MMMMMMMMMMMh=.s~~ss~~~~~~~~~~~~~ss~sss===ffhfsffg==..hhfhh..hhhhhf==fCsfhffs~~~~",
+  "hhMMMMMMMMMMM=ssss~~~~~~~~~~~~~~~~~~~~sCf=ffssssf=....ffff..hMMMMhMM=====Kss~~~~",
+  "..hhMMMMMMMMC==..sss~~~~~~~~~~~~~~~~~~sff=ffsffs=.sssssfffg.hMMMMMMMh=hMMhs~~~~~",
+  "ss.hMMMMMMMhhh.=h...ss~~~~~~~~~~~~~~~~sfff=fffh.=ss~~~~ssfss.hMMMMMhg=hhh.s~~~~~",
+  "~ss.hhMMCMhMMMhFh.hh.s~~~~~~~~~~~~~~~~sssf=ffhMh=s~~~~~~ssss.MMMCMMhC.hhM.s~~~~~",
+  "~~~ss..MMMhMMMMMhhhhh.ss~~~~~~~~~~~~~~~~~sf=MMMM=ss~~~~~~~s.hhMMMMMhhhMMh.ss~~~~",
+  "~~~~ss.hMMhMMhMMhMMhh..s~~~~~~~~~~~~~~~~~sf=MMMh=.s~~~~~~~s.hhhhMMMMMMMMMh.s~~~~",
+  "~~~~~sgghhMMhhMMMMMh..gs~~ss~~~~~~~~~~~~~~sf=MMC.=s~~~~~~~sgffghMhhhMMMMMhCsss~~",
+  "~~~~~s...hMMhCMMhhhh...sssfs~~~~~~~~~~~~~~ss=MMMh=s~~~~~~ss.gfffh.hhMMMMMh.gfs~~",
+  "~~~~~sss.hMMhfhhhhhhg.C.gfffs~~~~~~~~~~~~~~s=MMMM=s~~~~~~s...sfss.ghMMMMMhgffs~~",
+  "~~~~~~~s..hhffffffhh..h.gfhfs~~~~~~~~~~~~~ss=hMM=.s~~~~~~ssssss~sfhMMMMMhhhfgsss",
+  "~~~~~~~ss.fffhhhhffg.....fffs~~~~~~~~~~~~~s==ghh=ss~~~~~~~~~ss~~~sfhMMCggffCgg..",
+  "sssssss.s..ffhMhhffh..hhhgfs~~~~~~~~sss~~s=fffg=.s~~~~~~~~~~~~~~~sChMhffssssfgh.",
+  "..Chhh.sssssshhhhChhMMMMhhffs~~~~~~~s..sss=Cfff=.Cs~~~~~~~~~~~~~~~sfMhgfs~~sfhh.",
+  "hhhMhh.s~~~sgfghhhMMMMMMhhffsss~~~~ss=====ffss=fggs~~~~~~~~~~~~~~~sshhfs~~sffghh",
+  "hMMhMhgs~~~~sssghhMMMMMM.====A=sssss==hhMMhhff=fgss~~sss~~~~~~~~~~~s..fs~~~sffhh",
+  ".MMMMhgs~~~~~~ss....MMMh=hhhhf======ghhMMMhMh=sss~~~s..s~~~~~~~~~~~ssss~~~~sfffh",
+  "hhMMMMfs~~~~~~~~sss..hhh=MMMMMhhhhh.CMMMMMMMM=ss~~~~s..ss~~~~~~~~~~~~~~~~~~~sfff",
+  "hMMMMMfs~~~~~~~~s~s...ghFMMMMMhhMMMhhMMMMMMMM==ssss~ssAfs~~~~~~~~~~~~~~~~~~~ssfs",
+  ".MMMMhggsss~~~~~~~s..sghMMMMMMhfhMMMMhhMMMMM==f====ssf=ffss~~~~~~~~~~~~~~~~~~~ss",
+  ".hMMMMhhfgss~~~~~~sssssgMMhMhhffghhhhhhhhMMChMhfff====fff.ss~~~~~~~~~~~~~~~~~~~~",
+  "s.MMMMMMMh..s~~~~~~~~sgghhhhhhfssg.g...s...hMMMhffffhhfff.P.s~~~~~~~~~~~~~~~~~~~",
+  "s.hMhMMMMMh.s~~~~~~~~ssghC....s~sssssssssssfhMhfffffhMhhg.g.s~~~~~~~~~~~~~~~~~~~",
+  "~sChhhhhMhh.s~~~~~~~~~s....s..ssss~~~~~~~~ssgfffssffhMMhg...s~~~~~~~~~~~~~~~~~~s",
+  "~ss..hh.....s~~~~~~~~~ssssss..ggfs~~~~~~~~~sssss~ssfhhhhgsggss~~~~~~~~~~~~~~~~sf"
+ ],
+ "name": "New Map",
+ "properties": [
+  {
+   "cell": [
+    12,
+    25
+   ],
+   "slot": 0
+  },
+  {
+   "cell": [
+    15,
+    39
+   ],
+   "slot": 0
+  },
+  {
+   "cell": [
+    7,
+    32
+   ],
+   "slot": 0
+  },
+  {
+   "cell": [
+    7,
+    1
+   ],
+   "slot": 0
+  },
+  {
+   "cell": [
+    2,
+    3
+   ],
+   "slot": 0
+  },
+  {
+   "cell": [
+    12,
+    8
+   ],
+   "slot": 0
+  },
+  {
+   "cell": [
+    30,
+    23
+   ],
+   "slot": 1
+  },
+  {
+   "cell": [
+    24,
+    53
+   ],
+   "slot": 1
+  },
+  {
+   "cell": [
+    29,
+    50
+   ],
+   "slot": 1
+  },
+  {
+   "cell": [
+    26,
+    11
+   ],
+   "slot": 1
+  },
+  {
+   "cell": [
+    36,
+    26
+   ],
+   "slot": 1
+  },
+  {
+   "cell": [
+    24,
+    6
+   ],
+   "slot": 1
+  },
+  {
+   "cell": [
+    48,
+    22
+   ],
+   "slot": 2
+  },
+  {
+   "cell": [
+    52,
+    34
+   ],
+   "slot": 2
+  },
+  {
+   "cell": [
+    54,
+    53
+   ],
+   "slot": 2
+  },
+  {
+   "cell": [
+    43,
+    8
+   ],
+   "slot": 2
+  },
+  {
+   "cell": [
+    43,
+    55
+   ],
+   "slot": 2
+  },
+  {
+   "cell": [
+    58,
+    56
+   ],
+   "slot": 2
+  },
+  {
+   "cell": [
+    73,
+    36
+   ],
+   "slot": 3
+  },
+  {
+   "cell": [
+    73,
+    16
+   ],
+   "slot": 3
+  },
+  {
+   "cell": [
+    61,
+    29
+   ],
+   "slot": 3
+  },
+  {
+   "cell": [
+    68,
+    39
+   ],
+   "slot": 3
+  },
+  {
+   "cell": [
+    65,
+    21
+   ],
+   "slot": 3
+  },
+  {
+   "cell": [
+    67,
+    25
+   ],
+   "slot": 3
+  }
+ ],
+ "slots": [
+  {
+   "default_controller": "human",
+   "default_nation": "USA",
+   "funds": 10000,
+   "team": 0
+  },
+  {
+   "default_controller": "ai",
+   "default_nation": "Russia",
+   "funds": 10000,
+   "team": 1
+  },
+  {
+   "default_controller": "ai",
+   "default_nation": "Japan",
+   "funds": 10000,
+   "team": 2
+  },
+  {
+   "default_controller": "ai",
+   "default_nation": "North Korea",
+   "funds": 10000,
+   "team": 3
+  }
+ ],
+ "starting_funds": 10000,
+ "unit_cap": 99,
+ "units": []
+}

@@ -8,14 +8,19 @@ extends Control
 
 signal command_chosen(command_id)
 
-const RADIUS = 64.0
-const BUTTON_SIZE = 52.0
+# Compact layout: two columns of small buttons either side of the unit,
+# so nothing overlaps however many commands there are.
+const BUTTON_W = 70.0
+const BUTTON_H = 22.0
+const GAP = 3.0
+const SIDE_OFFSET = 34.0      # from the unit's center to the inner button edge
+var column_height = 0.0
 
-const BG = Color(0.06, 0.09, 0.12, 0.94)
-const BORDER = Color(0.24, 0.31, 0.38)
-const ACCENT = Color(0.91, 0.72, 0.29)
-const TEXT = Color(0.87, 0.9, 0.93)
-const TEXT_DIM = Color(0.45, 0.5, 0.55)
+const BG = UIStyle.BG
+const BORDER = UIStyle.BORDER
+const ACCENT = UIStyle.ACCENT
+const TEXT = UIStyle.TEXT
+const TEXT_DIM = Color(0.42, 0.46, 0.5)
 
 var target_unit = null
 var buttons = []
@@ -45,7 +50,7 @@ func _ready():
 	box.bg_color = BG
 	box.border_color = BORDER
 	box.set_border_width_all(1)
-	box.set_corner_radius_all(4)
+	box.set_corner_radius_all(0)
 	box.content_margin_left = 8
 	box.content_margin_right = 8
 	box.content_margin_top = 3
@@ -73,28 +78,31 @@ func open_for(unit, commands: Array):
 	if unit.has_method("is_flying") and unit.is_flying():
 		ap_label.text += "  ·  " + unit.get_altitude_name()
 	commands = commands.filter(func(c): return not c.get("hidden", false))
-	show_ammo(unit)
 
 	var count = commands.size()
+	var per_side = int(ceil(count / 2.0))
+	column_height = per_side * BUTTON_H + max(0, per_side - 1) * GAP
 	for i in count:
 		var command = commands[i]
-		# Spread buttons evenly around a circle, starting at the top.
-		var angle = -PI / 2.0 + TAU * i / count
-		var center = Vector2(cos(angle), sin(angle)) * RADIUS
+		# First half on the left, the rest on the right, top to bottom.
+		var left = i < per_side
+		var row = i if left else i - per_side
+		var x = -SIDE_OFFSET - BUTTON_W if left else SIDE_OFFSET
+		var y = -column_height / 2.0 + row * (BUTTON_H + GAP)
 
 		var button = make_button(command)
-		button.position = center - Vector2(BUTTON_SIZE, BUTTON_SIZE) / 2.0
+		button.position = Vector2(x, y)
 		add_child(button)
 		buttons.append(button)
 
-		# Pop-out animation.
-		button.scale = Vector2(0.3, 0.3)
-		button.pivot_offset = Vector2(BUTTON_SIZE, BUTTON_SIZE) / 2.0
+		# Slide-in animation.
+		button.position.x += -8.0 if left else 8.0
 		button.modulate.a = 0.0
 		var tween = create_tween().set_parallel()
-		tween.tween_property(button, "scale", Vector2.ONE, 0.12).set_delay(i * 0.015)
-		tween.tween_property(button, "modulate:a", 1.0, 0.12).set_delay(i * 0.015)
+		tween.tween_property(button, "position:x", x, 0.1).set_delay(row * 0.015)
+		tween.tween_property(button, "modulate:a", 1.0, 0.1).set_delay(row * 0.015)
 
+	show_ammo(unit)
 	follow_unit()
 
 
@@ -114,7 +122,7 @@ func show_ammo(unit):
 	ammo_panel.visible = not lines.is_empty()
 	ammo_label.text = "\n".join(lines)
 	ammo_panel.reset_size()
-	ammo_panel.position = Vector2(-ammo_panel.size.x / 2.0, RADIUS + BUTTON_SIZE / 2.0 + 6.0)
+	ammo_panel.position = Vector2(-ammo_panel.size.x / 2.0, max(column_height / 2.0, 34.0) + 6.0)
 
 
 func close():
@@ -150,20 +158,21 @@ func follow_unit():
 func make_button(command: Dictionary) -> Button:
 	var button = Button.new()
 	button.text = command["label"]
-	button.custom_minimum_size = Vector2(BUTTON_SIZE, BUTTON_SIZE)
-	button.size = Vector2(BUTTON_SIZE, BUTTON_SIZE)
+	button.custom_minimum_size = Vector2(BUTTON_W, BUTTON_H)
+	button.size = Vector2(BUTTON_W, BUTTON_H)
+	button.clip_text = true
 	button.focus_mode = Control.FOCUS_NONE
 	button.disabled = not command["enabled"]
 	button.tooltip_text = command.get("hint", "")
-	button.add_theme_font_size_override("font_size", 10)
+	button.add_theme_font_size_override("font_size", 11)
 	button.add_theme_color_override("font_color", TEXT)
 	button.add_theme_color_override("font_hover_color", Color.BLACK)
 	button.add_theme_color_override("font_pressed_color", Color.BLACK)
 	button.add_theme_color_override("font_disabled_color", TEXT_DIM)
-	button.add_theme_stylebox_override("normal", circle(BG, ACCENT))
+	button.add_theme_stylebox_override("normal", circle(BG, BORDER.lightened(0.2)))
 	button.add_theme_stylebox_override("hover", circle(ACCENT, ACCENT.lightened(0.3)))
 	button.add_theme_stylebox_override("pressed", circle(ACCENT.darkened(0.2), ACCENT))
-	button.add_theme_stylebox_override("disabled", circle(Color(0.05, 0.07, 0.09, 0.8), BORDER))
+	button.add_theme_stylebox_override("disabled", circle(Color(0.05, 0.056, 0.062, 0.8), BORDER))
 	var command_id = command["id"]
 	button.pressed.connect(func(): command_chosen.emit(command_id))
 	return button
@@ -173,7 +182,6 @@ func circle(bg: Color, border: Color) -> StyleBoxFlat:
 	var box = StyleBoxFlat.new()
 	box.bg_color = bg
 	box.border_color = border
-	box.set_border_width_all(2)
-	box.set_corner_radius_all(int(BUTTON_SIZE / 2.0))
-	box.anti_aliasing = true
+	box.set_border_width_all(1)
+	box.set_corner_radius_all(0)
 	return box

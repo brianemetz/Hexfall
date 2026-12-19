@@ -10,12 +10,12 @@ extends Control
 #   center ......... turn-change banner
 
 
-const BG = Color(0.06, 0.09, 0.12, 0.9)
-const BG_LIGHT = Color(0.11, 0.15, 0.2, 0.95)
-const BORDER = Color(0.24, 0.31, 0.38)
-const ACCENT = Color(0.91, 0.72, 0.29)
-const TEXT = Color(0.87, 0.9, 0.93)
-const TEXT_DIM = Color(0.58, 0.64, 0.7)
+const BG = UIStyle.BG
+const BG_LIGHT = UIStyle.BG_LIGHT
+const BORDER = UIStyle.BORDER
+const ACCENT = UIStyle.ACCENT
+const TEXT = UIStyle.TEXT
+const TEXT_DIM = UIStyle.TEXT_DIM
 
 const PANEL_WIDTH = 270
 
@@ -258,7 +258,7 @@ func log_message(text: String, color := TEXT):
 
 func show_banner(text: String, color: Color):
 	banner_label.text = text
-	banner.add_theme_stylebox_override("panel", make_box(Color(0.04, 0.06, 0.08, 0.92), color, 3, 4, 40, 14))
+	banner.add_theme_stylebox_override("panel", make_box(Color(0.04, 0.045, 0.05, 0.92), color, 3, 4, 40, 14))
 	banner.visible = true
 	banner.modulate.a = 0.0
 
@@ -271,7 +271,7 @@ func show_banner(text: String, color: Color):
 
 func show_game_over(winner: String):
 	banner_label.text = Nations.get_display_name(winner).to_upper() + " WINS"
-	banner.add_theme_stylebox_override("panel", make_box(Color(0.04, 0.06, 0.08, 0.95), nation_color(winner), 4, 4, 60, 24))
+	banner.add_theme_stylebox_override("panel", make_box(Color(0.04, 0.045, 0.05, 0.95), nation_color(winner), 4, 4, 60, 24))
 	banner.visible = true
 	banner.modulate.a = 1.0
 	side_value.text = Nations.get_display_name(winner).to_upper() + " WINS"
@@ -422,7 +422,7 @@ func build_side_panel():
 	# Picture of the vehicle (real photo or drawing if one is in
 	# Assets/Portraits, otherwise a generic silhouette).
 	var picture_frame = PanelContainer.new()
-	picture_frame.add_theme_stylebox_override("panel", make_box(Color(0.05, 0.07, 0.09), BORDER, 1, 3, 2, 2))
+	picture_frame.add_theme_stylebox_override("panel", make_box(Color(0.05, 0.056, 0.062), BORDER, 1, 3, 2, 2))
 	unit_body.add_child(picture_frame)
 	unit_picture = TextureRect.new()
 	unit_picture.custom_minimum_size = Vector2(240, 78)
@@ -484,7 +484,7 @@ func build_log():
 	# Grow upward as lines are added.
 	panel.grow_vertical = Control.GROW_DIRECTION_BEGIN
 	panel.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	panel.add_theme_stylebox_override("panel", make_box(Color(0.06, 0.09, 0.12, 0.75), BORDER, 1, 4, 10, 8))
+	panel.add_theme_stylebox_override("panel", make_box(Color(0.06, 0.068, 0.075, 0.75), BORDER, 1, 4, 10, 8))
 	add_child(panel)
 
 	var column = VBoxContainer.new()
@@ -510,6 +510,36 @@ func build_banner():
 	banner_label = make_label("", 34, Color.WHITE)
 	banner_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	banner.add_child(banner_label)
+
+
+# Short on-screen alerts (fuel crashes, ambushes), stacked under the
+# top bar and fading out after a few seconds.
+var alert_box: VBoxContainer
+
+
+func show_alert(text: String, color := Color(1.0, 0.55, 0.3)):
+	if alert_box == null:
+		alert_box = VBoxContainer.new()
+		alert_box.name = "Alerts"
+		alert_box.set_anchors_and_offsets_preset(Control.PRESET_CENTER_TOP)
+		alert_box.grow_horizontal = Control.GROW_DIRECTION_BOTH
+		alert_box.position.y = 120
+		alert_box.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		alert_box.add_theme_constant_override("separation", 4)
+		add_child(alert_box)
+	var panel = PanelContainer.new()
+	panel.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	panel.add_theme_stylebox_override("panel", make_box(Color(0.04, 0.045, 0.05, 0.94), color, 1, 0, 18, 8, [3, 0, 0, 0]))
+	var label = make_label(text, 18, color.lightened(0.25))
+	label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	panel.add_child(label)
+	alert_box.add_child(panel)
+	var tween = panel.create_tween()
+	panel.modulate.a = 0.0
+	tween.tween_property(panel, "modulate:a", 1.0, 0.2)
+	tween.tween_interval(3.5)
+	tween.tween_property(panel, "modulate:a", 0.0, 0.6)
+	tween.tween_callback(panel.queue_free)
 
 
 # ------------------------------------------------------------
@@ -538,7 +568,7 @@ func build_radio():
 	radio.grow_horizontal = Control.GROW_DIRECTION_BOTH
 	radio.mouse_filter = Control.MOUSE_FILTER_STOP
 	radio.visible = false
-	radio.add_theme_stylebox_override("panel", make_box(Color(0.04, 0.06, 0.08, 0.93), ACCENT, 1, 4, 14, 10, [4, 0, 0, 0]))
+	radio.add_theme_stylebox_override("panel", make_box(Color(0.04, 0.045, 0.05, 0.93), ACCENT, 1, 4, 14, 10, [4, 0, 0, 0]))
 	radio.gui_input.connect(func(event):
 		if event is InputEventMouseButton and event.pressed:
 			next_radio())
@@ -663,7 +693,7 @@ func make_box(bg: Color, border: Color, border_width := 1, radius := 0, pad_x :=
 		box.border_width_bottom = borders[3]
 	else:
 		box.set_border_width_all(border_width)
-	box.set_corner_radius_all(radius)
+	box.set_corner_radius_all(mini(radius, UIStyle.RADIUS))
 	box.content_margin_left = pad_x
 	box.content_margin_right = pad_x
 	box.content_margin_top = pad_y

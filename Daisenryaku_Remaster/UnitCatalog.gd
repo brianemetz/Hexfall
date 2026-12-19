@@ -184,5 +184,13 @@ static func get_units_for_role(nation: String, role: String) -> Array:
 	return result
 
 
+# IFVs and APCs can capture too, but it takes them one extra turn.
+const MECH_CAPTURE_CLASSES = ["infantry fighting vehicle", "armored personnel carrier"]
+
+
+static func is_mech_capture(data: Dictionary) -> bool:
+	return not data.get("can_capture", false) and str(data.get("class", "")) in MECH_CAPTURE_CLASSES
+
+
 static func get_role(type_name: String) -> String:
 	return get_data(type_name)["icon"] if has_type(type_name) else ""

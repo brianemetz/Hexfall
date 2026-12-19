@@ -222,7 +222,7 @@ func refresh_chapter_list():
 		else:
 			b.text = "  " + str(i + 1) + ".  [ CLASSIFIED ]"
 			b.disabled = true
-		b.add_theme_stylebox_override("normal", UIStyle.box(Color(0.05, 0.07, 0.09, 0.85), UIStyle.BORDER, 1, 3))
+		b.add_theme_stylebox_override("normal", UIStyle.box(Color(0.05, 0.056, 0.062, 0.85), UIStyle.BORDER, 1, 3))
 		b.add_theme_stylebox_override("hover", UIStyle.box(Color(0.09, 0.12, 0.15, 0.95), UIStyle.ACCENT.darkened(0.3), 1, 3))
 		b.add_theme_stylebox_override("pressed", UIStyle.box(Color(0.12, 0.10, 0.05, 0.95), UIStyle.ACCENT, 2, 3))
 		b.add_theme_stylebox_override("disabled", UIStyle.box(Color(0.03, 0.04, 0.05, 0.7), Color(0.15, 0.17, 0.2), 1, 3))

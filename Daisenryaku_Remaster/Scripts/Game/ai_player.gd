@@ -57,7 +57,7 @@ func clear_production_sites(nation):
 	for prop in world.properties.values():
 		if prop.nation != nation or prop.produces == "":
 			continue
-		var unit = world.get_unit_at(prop.hex_position)
+		var unit = world.get_unit_at(prop.hex_position, 0)
 		if unit == null or unit.nation != nation or not alive(unit) or not world.can_move(unit):
 			continue
 		if world.can_capture_now(unit):
@@ -66,7 +66,7 @@ func clear_production_sites(nation):
 		var best = null
 		var best_d = 999
 		for cell in cells:
-			if world.get_unit_at(cell) != null:
+			if world.get_unit_at(cell, world.layer_of(unit)) != null:
 				continue
 			if world.properties.has(cell) and world.properties[cell].produces != "":
 				continue
@@ -323,13 +323,13 @@ func act_supplier(unit):
 	var best = unit.hex_position
 	var best_score = -INF
 	for cell in unit.reachable_cells.keys():
-		if world.get_unit_at(cell) and cell != unit.hex_position:
+		if world.get_unit_at(cell, world.layer_of(unit)) and cell != unit.hex_position:
 			continue
 		var score = 0.0
 		for other in world.get_units():
 			if other.nation != unit.nation or other == unit:
 				continue
-			var fits = (other.is_flying() if unit.supply_kind == "air" else other.category == "ground")
+			var fits = other.is_flying() if unit.supply_kind == "air" else (other.category == "naval" if unit.supply_kind == "naval" else other.category == "ground")
 			if not fits:
 				continue
 			var d = world.hex_distance(cell, other.hex_position)
@@ -439,12 +439,8 @@ func best_move_and_attack(unit) -> Dictionary:
 		if cell == unit.hex_position:
 			continue
 		var original = unit.hex_position
+		var saved_occupancy = world.occupancy_shift(unit, cell)
 		unit.hex_position = cell
-		var was_there = null
-		if world.occupancy != null:
-			was_there = world.occupancy.get(cell)
-			world.occupancy.erase(original)
-			world.occupancy[cell] = unit
 		var target = null
 		var score = 0.0
 		for enemy in enemies:
@@ -455,11 +451,7 @@ func best_move_and_attack(unit) -> Dictionary:
 				score = s
 				target = enemy
 		unit.hex_position = original
-		if world.occupancy != null:
-			world.occupancy.erase(cell)
-			if was_there != null:
-				world.occupancy[cell] = was_there
-			world.occupancy[original] = unit
+		world.occupancy_restore(unit, saved_occupancy)
 		if target == null:
 			continue
 		# Prefer good defensive terrain to attack from.
@@ -480,7 +472,7 @@ func choose_goal(unit):
 	# Damaged or empty: go home for supplies.
 	if needs_supply(unit):
 		for p in world.properties.values():
-			var occupant = world.get_unit_at(p.hex_position)
+			var occupant = world.get_unit_at(p.hex_position, 0)
 			if p.nation == unit.nation and world.is_supply_site(p, unit) and (occupant == null or occupant == unit):
 				candidates.append([p.hex_position, 0.6])
 		if unit.is_flying() and unit.carrier_ops:
@@ -497,7 +489,7 @@ func choose_goal(unit):
 		for prop in world.properties.values():
 			if world.are_allies(prop.nation, unit.nation):
 				continue
-			var occupant = world.get_unit_at(prop.hex_position)
+			var occupant = world.get_unit_at(prop.hex_position, 0)
 			if occupant and occupant != unit and world.are_allies(occupant.nation, unit.nation) and occupant.can_capture:
 				continue
 			var weight = 1.0
@@ -598,7 +590,7 @@ func best_cell_toward(unit, goal: Vector2i) -> Vector2i:
 	var best = unit.hex_position
 	var best_score = INF
 	for cell in unit.reachable_cells.keys():
-		if world.get_unit_at(cell) and cell != unit.hex_position:
+		if world.get_unit_at(cell, world.layer_of(unit)) and cell != unit.hex_position:
 			continue
 		var distance = float(field.get(cell, 999))
 		var score = distance
@@ -686,7 +678,7 @@ func act_transport(unit):
 	var best = unit.hex_position
 	var best_score = INF
 	for cell in unit.reachable_cells.keys():
-		if world.get_unit_at(cell) and cell != unit.hex_position:
+		if world.get_unit_at(cell, world.layer_of(unit)) and cell != unit.hex_position:
 			continue
 		var score = float(world.hex_distance(cell, goal))
 		if not world.get_terrain_name(cell) in world.HELI_LANDING:
@@ -714,7 +706,7 @@ func nearest_capture_target(unit):
 	for prop in world.properties.values():
 		if world.are_allies(prop.nation, unit.nation):
 			continue
-		var occupant = world.get_unit_at(prop.hex_position)
+		var occupant = world.get_unit_at(prop.hex_position, 0)
 		if occupant and world.are_allies(occupant.nation, unit.nation):
 			continue
 		var d = world.hex_distance(unit.hex_position, prop.hex_position) * (0.6 if prop.property_type == "Capital" else 1.0)
@@ -754,7 +746,7 @@ func act_carrier(unit):
 		var best = unit.hex_position
 		var best_score = INF
 		for cell in unit.reachable_cells.keys():
-			if world.get_unit_at(cell) and cell != unit.hex_position:
+			if world.get_unit_at(cell, world.layer_of(unit)) and cell != unit.hex_position:
 				continue
 			var nearest_enemy = INF
 			for enemy in world.get_units():
@@ -788,7 +780,7 @@ func build_units(nation):
 		func(u): return world.is_enemy(u.nation, nation) and u.category == "air").size()
 
 	var sites = world.properties.values().filter(
-		func(p): return p.nation == nation and p.produces != "" and world.get_unit_at(p.hex_position) == null)
+		func(p): return p.nation == nation and p.produces != "" and world.get_unit_at(p.hex_position, 0) == null)
 	# Ground factories first, they are the backbone.
 	var order = { "ground": 0, "naval": 1, "air": 2 }
 	sites.sort_custom(func(a, b): return order.get(a.produces, 3) < order.get(b.produces, 3))
@@ -892,6 +884,13 @@ func pick_ship(nation, mine) -> String:
 	var flyers = mine.filter(func(u): return u.is_flying() and u.carrier_ops).size()
 	# A carrier is worth it if we have (or can buy) jets for its deck and
 	# can still afford a few escorts afterwards.
+	# One supply ship once the fleet has 4+ ships.
+	var tenders = mine.filter(func(u): return u.supply_kind == "naval").size()
+	var warships = mine.filter(func(u): return u.category == "naval" and u.supply_kind == "").size()
+	if tenders < warships / 5 and warships >= 4 and rng.randf() < 0.5:
+		for t in options:
+			if UnitCatalog.get_data(t).get("supply", "") == "naval":
+				return t
 	var deck_jets_buildable = UnitCatalog.get_buildable(nation, "air").any(func(t): return UnitCatalog.get_data(t).get("carrier_ops", false))
 	var carrier_ok = carriers < 1 + flyers / 8 and (flyers >= 2 or deck_jets_buildable)
 	# A landing ship when ground units are stuck on an island with nothing
@@ -906,7 +905,7 @@ func pick_ship(nation, mine) -> String:
 	var by_class = {}
 	for t in options:
 		var cls = str(UnitCatalog.get_data(t).get("naval_class", "destroyer"))
-		if cls == "landing":
+		if cls == "landing" or cls == "supply":
 			continue
 		if cls == "carrier" and (not carrier_ok or world.funds[nation] < UnitCatalog.get_cost(t) + 200):
 			continue
@@ -1019,7 +1018,7 @@ func act_sealift(unit):
 			var best = unit.hex_position
 			var best_score = INF
 			for cell in unit.reachable_cells.keys():
-				if (world.get_unit_at(cell) and cell != unit.hex_position) or not world.get_terrain_name(cell) in world.LANDING_TERRAIN:
+				if (world.get_unit_at(cell, world.layer_of(unit)) and cell != unit.hex_position) or not world.get_terrain_name(cell) in world.LANDING_TERRAIN:
 					continue
 				var shore = world.get_neighbors(cell).any(func(n): return world.get_terrain_cost(n, "foot") < TerrainDatabase.IMPASSABLE and not world.is_water_cell(n))
 				if not shore:
@@ -1035,7 +1034,7 @@ func act_sealift(unit):
 				# No landing spot in reach this turn: head for the goal.
 				var g = goal
 				for cell in unit.reachable_cells.keys():
-					if world.get_unit_at(cell) == null and world.hex_distance(cell, g) < world.hex_distance(best, g):
+					if world.get_unit_at(cell, world.layer_of(unit)) == null and world.hex_distance(cell, g) < world.hex_distance(best, g):
 						best = cell
 			if best != unit.hex_position:
 				await move(unit, best)
@@ -1069,7 +1068,7 @@ func act_sealift(unit):
 	var best = unit.hex_position
 	var best_score = INF
 	for cell in unit.reachable_cells.keys():
-		if world.get_unit_at(cell) and cell != unit.hex_position:
+		if world.get_unit_at(cell, world.layer_of(unit)) and cell != unit.hex_position:
 			continue
 		var score = float(world.hex_distance(cell, target.hex_position)) * 2.0
 		if not world.get_terrain_name(cell) in world.LANDING_TERRAIN:
