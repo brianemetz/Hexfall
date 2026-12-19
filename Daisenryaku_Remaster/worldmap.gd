@@ -446,6 +446,8 @@ func create_extra_ui():
 	command_menu.name = "CommandMenu"
 	hud.add_child(command_menu)
 	command_menu.command_chosen.connect(_on_command_chosen)
+	# Attack forecast / unit intel by the mouse, and floating damage numbers.
+	hud.setup_battle_info(self)
 
 	fog = FOG_SCRIPT.new()
 	fog.name = "FogOfWar"
@@ -1041,6 +1043,7 @@ func territory_of(cell) -> String:
 # Adds `factor` supply to a unit. Returns true if anything changed.
 func give_supply(unit, factor: float, heal: bool, ammo: bool) -> bool:
 	var changed = false
+	var hp_before = unit.hp
 	if heal and unit.hp < unit.max_hp:
 		unit.hp = min(unit.hp + int(round(get_repair_amount(unit.nation) * factor)), unit.max_hp)
 		changed = true
@@ -1058,6 +1061,9 @@ func give_supply(unit, factor: float, heal: bool, ammo: bool) -> bool:
 				changed = true
 	if changed:
 		unit.queue_redraw()
+		var viewer = get_fog_viewer() if get_fog_viewer() != "" else current_side
+		if hud and is_unit_visible_to(unit, viewer):
+			hud.pop_number(unit.hex_position, ("+" + str(unit.hp - hp_before) + " HP") if unit.hp > hp_before else "RESUPPLIED", Color(0.45, 0.9, 0.5), 15)
 	return changed
 
 
@@ -1440,14 +1446,19 @@ func create_3d_view():
 # Battle close-up after an attack, when a human side is involved (or when
 # only computers are playing and you are watching).
 func _on_combat_for_scene(info):
-	if combat_scene == null or not GameSession.battle_scenes:
-		return
-	var attacker_nation = info.get("attacker_nation", "")
-	var defender_nation = info.get("defender_nation", "")
-	var any_human = nations.any(func(n): return not is_ai(n))
-	if any_human and is_ai(attacker_nation) and is_ai(defender_nation):
+	if not close_up_will_play(info.get("attacker_nation", ""), info.get("defender_nation", "")):
 		return
 	combat_scene.play(info)
+
+
+# True when an attack between these two sides gets the battle close-up.
+# The close-up then plays the gunfire and blasts in step with its pictures,
+# so attack_unit() and destroy_unit() stay quiet.
+func close_up_will_play(attacker_nation, defender_nation) -> bool:
+	if combat_scene == null or not use_3d or not GameSession.battle_scenes:
+		return false
+	var any_human = nations.any(func(n): return not is_ai(n))
+	return not (any_human and is_ai(attacker_nation) and is_ai(defender_nation))
 
 
 # The computer waits for the close-up to finish before its next move.
@@ -1461,6 +1472,22 @@ func play_fire_role(role):
 		sound.play_fire(role)
 	else:
 		play_sound("fire")
+
+
+# Battle close-up sounds: a weapon by kind ("cannon", "missile", ...) and an
+# impact sized by its blast.
+func play_weapon(kind, role):
+	if sound and sound.has_method("play_weapon"):
+		sound.play_weapon(kind, role)
+	else:
+		play_fire_role(role)
+
+
+func play_impact(blast, wet):
+	if sound and sound.has_method("play_impact"):
+		sound.play_impact(blast, wet)
+	else:
+		play_sound("hit")
 
 
 # The hex under the mouse, or null.
@@ -1496,7 +1523,14 @@ func get_terrain_info(cell):
 		"cost": get_terrain_cost(cell, move_type),
 		"defense": TerrainDatabase.get_defense_bonus(terrain) + (WRECK_COVER if has_battle_cover(cell) else 0),
 		"property": properties.get(cell),
+		"move_type": move_type,
+		"costs": {},
+		"high_ground": terrain in HIGH_GROUND,
 	}
+	# Nothing selected: what the hex costs every kind of unit.
+	if selected_unit == null:
+		for kind in ["foot", "wheeled", "tracked", "naval"]:
+			info["costs"][kind] = get_terrain_cost(cell, kind)
 	var m = battle_marks.get(cell)
 	if m != null and has_battle_cover(cell):
 		var parts = []
@@ -2492,6 +2526,8 @@ func attack_unit(attacker, defender, weapon := -1):
 	var damage = roll["damage"]
 	attacker.spend_weapon(weapon)
 	var audible = can_hear_cells([attacker.hex_position, defender.hex_position])
+	if close_up_will_play(attacker.nation, defender.nation):
+		audible = false        # the close-up plays these in step with the picture
 	# A submarine that fires gives its position away for the rest of the turn.
 	if attacker.is_submarine and attacker.submerged:
 		revealed_subs[attacker] = true
@@ -2543,10 +2579,11 @@ func attack_unit(attacker, defender, weapon := -1):
 	if attacker.get_weapon_area(weapon) > 0 and audible:
 		play_sound("explosion")
 	var counter_damage = 0
+	var counter_roll = {}
 	var reply = counter_weapon(defender, attacker) if not attacker.expendable and not ambush else -1
 
 	if reply >= 0:
-		var counter_roll = roll_damage(defender, attacker, reply)
+		counter_roll = roll_damage(defender, attacker, reply)
 		var counter = counter_roll["damage"]
 		counter_damage = counter
 		defender.spend_weapon(reply)
@@ -2574,6 +2611,8 @@ func attack_unit(attacker, defender, weapon := -1):
 		"attacker_subs": attacker.max_strength, "defender_subs": defender.max_strength,
 		"area": attacker.get_weapon_area(weapon), "splash": splash_info,
 		"modifiers": mods["notes"],
+		"hits": roll["hits"], "shots": roll["shots"],
+		"counter_hits": counter_roll.get("hits", 0), "counter_shots": counter_roll.get("shots", 0),
 	}
 	combat_happened.emit(last_combat)
 
@@ -2616,7 +2655,8 @@ func destroy_unit(unit, killer := ""):
 	record_loss(unit, killer)
 	if unit.category in ["ground", "naval"] and not unit.expendable:
 		add_wreck(unit.hex_position, unit)
-	if can_hear_cells([unit.hex_position]):
+	var in_close_up = combat_scene != null and combat_scene.playing
+	if can_hear_cells([unit.hex_position]) and not in_close_up:
 		play_sound("explosion")
 	hud.log_message(unit.unit_name + " destroyed!", Color(1, 0.6, 0.3))
 	if not unit.cargo.is_empty():
@@ -3346,6 +3386,7 @@ func give_xp(unit, amount: int):
 	if after > before:
 		var text = unit.unit_name + " is promoted to " + RANKS[after]["name"] + "!"
 		hud.log_message(text, Color(1, 0.85, 0.3))
+		hud.pop_number(unit.hex_position, RANKS[after]["name"].to_upper() + " " + RANKS[after]["stars"], Color(1, 0.85, 0.3), 16)
 		print(text)
 		if not is_ai(unit.nation):
 			play_sound("capture")

@@ -13,7 +13,17 @@ extends Node
 #   play("click")              any effect by name
 #   play_fire("artillery")     weapon sound for a unit role, falls back to "fire"
 #   play_move("infantry")      movement sound for a unit role, falls back to "move"
+#   play_weapon("missile", "fixed_wing")  battle close-up: sound for the weapon
+#                              kind (small, auto, cannon, shell, rockets,
+#                              missile, bomb, torpedo), falls back to the role
+#   play_impact(blast, wet)    battle close-up: impact sized by blast strength
 #   play_music("menu_music")   looping music with a crossfade; stop_music()
+#
+# Effects, music and ambience go to their own buses (SFX, Music, Ambient),
+# created at run time and sent to Master. The SFX bus has a limiter so
+# stacked explosions do not clip, and loud effects briefly duck the
+# music and ambience. The same effect cannot be stacked more than
+# MAX_SAME times or retriggered faster than MIN_GAP seconds.
 #   start_ambient() / stop_ambient()
 #
 # The battlefield ambience starts on its own when this node enters the tree,
@@ -28,6 +38,12 @@ const AMBIENT_DB = -20.0
 const AMBIENT_FADE = 2.0
 const MUSIC_DB = -12.0
 const MUSIC_FADE = 1.5
+const MAX_SAME = 2
+const MIN_GAP = 0.07
+const DUCK_DB = 7.0
+const DUCK_RELEASE = 1.4
+# Effects loud enough to duck the music and ambience.
+const DUCKERS = ["explosion", "impact_large", "impact_medium", "impact_water", "victory", "defeat"]
 
 # Default loudness per effect, so callers can just say play("name").
 const LEVELS = {
@@ -49,6 +65,10 @@ const LEVELS = {
 	"alert": -9.0,
 	"altitude": -9.0,
 	"defeat": -4.0,
+	"impact_small": -9.0,
+	"impact_medium": -6.0,
+	"impact_large": -4.0,
+	"impact_water": -6.0,
 }
 const DEFAULT_DB = -6.0
 
@@ -65,6 +85,7 @@ const PITCH_VARIATION = {
 	"repair": 0.04,
 }
 const MOVE_PITCH_VARIATION = 0.05
+const IMPACT_PITCH_VARIATION = 0.08
 const FIRE_PITCH_VARIATION = 0.06
 
 static var muted = false
@@ -79,25 +100,57 @@ var autostart_ambient = true
 var music_player: AudioStreamPlayer
 var music_tween: Tween
 var music_name = ""
+var last_played = {}     # sound name -> time it last started (seconds)
+var duck_amount = 0.0    # dB currently taken off music and ambience
 
 
 func _ready():
+	_ensure_buses()
 	for i in VOICES:
 		var player = AudioStreamPlayer.new()
 		player.volume_db = DEFAULT_DB
+		player.bus = "SFX"
+		player.set_meta("sound_name", "")
 		add_child(player)
 		players.append(player)
 	ambient_player = AudioStreamPlayer.new()
 	ambient_player.volume_db = -80.0
+	ambient_player.bus = "Ambient"
 	add_child(ambient_player)
 	music_player = AudioStreamPlayer.new()
 	music_player.volume_db = -80.0
+	music_player.bus = "Music"
 	add_child(music_player)
 	if autostart_ambient:
 		start_ambient()
 
 
-func _process(_delta):
+# Creates the SFX / Music / Ambient buses once per run, all sent to Master.
+static func _ensure_buses():
+	for bus_name in ["SFX", "Music", "Ambient"]:
+		if AudioServer.get_bus_index(bus_name) != -1:
+			continue
+		var idx = AudioServer.bus_count
+		AudioServer.add_bus(idx)
+		AudioServer.set_bus_name(idx, bus_name)
+		AudioServer.set_bus_send(idx, "Master")
+		if bus_name == "SFX":
+			var limiter = AudioEffectHardLimiter.new()
+			limiter.ceiling_db = -1.0
+			limiter.pre_gain_db = 0.0
+			AudioServer.add_bus_effect(idx, limiter)
+
+
+func _process(delta):
+	# Ducking: loud effects push music and ambience down, which then recover.
+	if duck_amount > 0.0:
+		duck_amount = max(0.0, duck_amount - DUCK_DB * delta / DUCK_RELEASE)
+		var music_bus = AudioServer.get_bus_index("Music")
+		var ambient_bus = AudioServer.get_bus_index("Ambient")
+		if music_bus != -1:
+			AudioServer.set_bus_volume_db(music_bus, -duck_amount)
+		if ambient_bus != -1:
+			AudioServer.set_bus_volume_db(ambient_bus, -duck_amount)
 	# Mute is a static flag toggled from outside; keep the ambience in step.
 	for looping in [ambient_player, music_player]:
 		if looping == null or not looping.playing and not looping.stream_paused:
@@ -117,7 +170,8 @@ func play(sound_name: String, volume_db = null, pitch_variation = null):
 	_play_stream(
 		stream,
 		volume_db if volume_db != null else LEVELS.get(sound_name, DEFAULT_DB),
-		pitch_variation if pitch_variation != null else PITCH_VARIATION.get(sound_name, 0.0))
+		pitch_variation if pitch_variation != null else PITCH_VARIATION.get(sound_name, 0.0),
+		sound_name)
 
 
 # Weapon sound for a unit role (the "icon" in units.json: armor, infantry,
@@ -129,11 +183,38 @@ func play_fire(role: String = "", volume_db = null):
 	var stream = null
 	if role != "":
 		stream = _get_stream("fire_" + role)
+	var key = "fire_" + role
 	if stream == null:
 		stream = _get_stream("fire")
+		key = "fire"
 	if stream == null:
 		return
-	_play_stream(stream, volume_db if volume_db != null else DEFAULT_DB, FIRE_PITCH_VARIATION)
+	_play_stream(stream, volume_db if volume_db != null else DEFAULT_DB, FIRE_PITCH_VARIATION, key)
+
+
+# Battle close-up: sound for the kind of weapon being fired (the "kind" from
+# combat_scene.weapon_style). Falls back to the unit role, then "fire".
+func play_weapon(kind: String, role: String = "", volume_db = null):
+	if muted:
+		return
+	var stream = _get_stream("fire_" + kind) if kind != "" else null
+	if stream == null:
+		play_fire(role, volume_db)
+		return
+	_play_stream(stream, volume_db if volume_db != null else DEFAULT_DB, FIRE_PITCH_VARIATION, "fire_" + kind)
+
+
+# Battle close-up: impact sized by blast strength (combat_scene's "blast",
+# about 0.25 for rifles up to 1.8 for bombs). wet = it lands in water.
+func play_impact(blast: float = 1.0, wet := false, volume_db = null):
+	var impact_name = "impact_large"
+	if wet and blast >= 0.5:
+		impact_name = "impact_water"
+	elif blast < 0.4:
+		impact_name = "impact_small"
+	elif blast < 1.2:
+		impact_name = "impact_medium"
+	play(impact_name, volume_db, IMPACT_PITCH_VARIATION)
 
 
 # Movement sound for a unit role, falls back to the generic "move".
@@ -147,7 +228,7 @@ func play_move(role: String = "", volume_db = null):
 		stream = _get_stream("move")
 	if stream == null:
 		return
-	_play_stream(stream, volume_db if volume_db != null else LEVELS["move"], MOVE_PITCH_VARIATION)
+	_play_stream(stream, volume_db if volume_db != null else LEVELS["move"], MOVE_PITCH_VARIATION, "move_" + role)
 
 
 # Starts a looping music track, fading in. Calling it again with the same
@@ -253,7 +334,24 @@ func _load_first(file_name: String):
 	return null
 
 
-func _play_stream(stream, volume_db: float, pitch_variation: float):
+func _play_stream(stream, volume_db: float, pitch_variation: float, sound_name := ""):
+	# Do not let one effect machine-gun or pile up on itself.
+	var now = Time.get_ticks_msec() / 1000.0
+	if sound_name != "":
+		if now - last_played.get(sound_name, -10.0) < MIN_GAP:
+			return
+		var same = 0
+		var oldest = null
+		for p in players:
+			if p.playing and p.get_meta("sound_name", "") == sound_name:
+				same += 1
+				if oldest == null or p.get_playback_position() > oldest.get_playback_position():
+					oldest = p
+		if same >= MAX_SAME and oldest != null:
+			oldest.stop()
+		last_played[sound_name] = now
+	if sound_name in DUCKERS:
+		duck_amount = DUCK_DB
 	# Prefer a free voice; if all are busy, take over the next one in turn.
 	var player = null
 	for i in VOICES:
@@ -266,6 +364,7 @@ func _play_stream(stream, volume_db: float, pitch_variation: float):
 		player = players[next_voice]
 		next_voice = (next_voice + 1) % VOICES
 	player.stream = stream
+	player.set_meta("sound_name", sound_name)
 	player.volume_db = volume_db
 	player.pitch_scale = 1.0 + randf_range(-pitch_variation, pitch_variation)
 	player.play()

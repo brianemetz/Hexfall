@@ -137,8 +137,14 @@ def echo(st, delay, gain, count=2, damp=2500):
     return out
 
 
-def finish(st, peak_db=-1.0, fade=0.02, trim_db=-60):
+def finish(st, peak_db=-1.0, fade=0.02, trim_db=-60, max_dur=None):
     st = filt(st, "hp", 28, 2)  # remove DC / sub-sonic rumble
+    if max_dur is not None and st.shape[1] > int(max_dur * SR):
+        # keep tails short so rapid combat does not smear into mush
+        n = int(max_dur * SR)
+        st = st[:, :n].copy()
+        f = int(n * 0.35)
+        st[:, -f:] *= np.linspace(1, 0, f) ** 2
     st = np.tanh(st / (np.max(np.abs(st)) + 1e-9) * 1.3) / np.tanh(1.3)
     # trim silent tail
     mag = np.max(np.abs(st), axis=0)
@@ -354,7 +360,7 @@ def s_fire_armor():
     x = cannon(1.8, 1.0)
     st = stereo(x, 0.6)
     st = echo(st, 0.23, 0.3, 2, 1800)
-    return finish(reverb(st, 1.8, 0.28, 2500, 0.02), -1)
+    return finish(reverb(st, 1.8, 0.28, 2500, 0.02), -1, max_dur=2.0)
 
 
 def s_explosion():
@@ -381,7 +387,7 @@ def s_explosion():
     st = stereo(x, 0.8)
     pan_deb = autopan(deb * 0.3, np.sin(2 * np.pi * 0.7 * t))
     st = st + pan_deb
-    return finish(reverb(st, 2.4, 0.3, 2000, 0.03), -1)
+    return finish(reverb(st, 2.4, 0.3, 2000, 0.03), -1, max_dur=2.6)
 
 
 def s_capture():
@@ -476,7 +482,7 @@ def s_fire_infantry():
         place(x, gunshot() * rng.uniform(0.75, 1.0), i * 0.095 + rng.uniform(-0.008, 0.008))
     st = stereo(x, 0.5, -0.1)
     st = echo(st, 0.18, 0.28, 2, 2200)
-    return finish(reverb(st, 1.3, 0.3, 3500, 0.015), -2)
+    return finish(reverb(st, 1.3, 0.3, 3500, 0.015), -2, max_dur=1.3)
 
 
 def s_fire_ifv():
@@ -490,7 +496,7 @@ def s_fire_ifv():
         place(x, saturate(shot, 2.2) * rng.uniform(0.85, 1.0), i * 0.17)
     st = stereo(x, 0.5)
     st = echo(st, 0.21, 0.25, 2, 2000)
-    return finish(reverb(st, 1.5, 0.28, 3000, 0.02), -1.5)
+    return finish(reverb(st, 1.5, 0.28, 3000, 0.02), -1.5, max_dur=1.6)
 
 
 def s_fire_artillery():
@@ -500,7 +506,7 @@ def s_fire_artillery():
     x += boom(d, 70, 22, 0.6) * 1.2
     st = stereo(saturate(x, 1.8), 0.7)
     st = echo(st, 0.42, 0.35, 3, 1200)
-    return finish(reverb(st, 2.6, 0.3, 1800, 0.03), -1)
+    return finish(reverb(st, 2.6, 0.3, 1800, 0.03), -1, max_dur=2.4)
 
 
 def s_fire_naval():
@@ -510,7 +516,7 @@ def s_fire_naval():
     x += filt(brown(d), "lp", 90) * adsr(d, 0.1, 0.6, 0.5, 1.6) * 1.0
     st = stereo(saturate(x, 1.8), 0.8)
     st = echo(st, 0.55, 0.4, 3, 900)
-    return finish(reverb(st, 3.0, 0.35, 1500, 0.04), -1)
+    return finish(reverb(st, 3.0, 0.35, 1500, 0.04), -1, max_dur=2.6)
 
 
 def s_fire_air_defense():
@@ -523,7 +529,7 @@ def s_fire_air_defense():
     roar_env *= np.clip((d - t) / 0.6, 0, 1)
     roar = saturate(roar * roar_env, 1.8)
     st = stereo(x, 0.4, -0.4) + autopan(roar, -0.5 + 1.3 * np.clip(t / 1.2, 0, 1))
-    return finish(reverb(st, 1.8, 0.3, 3500, 0.02), -1)
+    return finish(reverb(st, 1.8, 0.3, 3500, 0.02), -1, max_dur=2.2)
 
 
 def s_fire_fixed_wing():
@@ -542,7 +548,7 @@ def s_fire_fixed_wing():
         place(gun, shot, 0.7 + i / 65)
     gun = saturate(gun * 1.4, 2.0)
     st = autopan(jet, np.tanh((t - centre) * 2.5)) + stereo(gun, 0.4, -0.15)
-    return finish(reverb(st, 1.6, 0.25, 3500, 0.02), -1)
+    return finish(reverb(st, 1.6, 0.25, 3500, 0.02), -1, max_dur=2.6)
 
 
 def s_fire_rotary():
@@ -560,7 +566,7 @@ def s_fire_rotary():
         rk += whoosh(1.2, 2000, 500, 1.0, 1.5) * env_exp(1.2, 0.3, 0.01)
         place(x, saturate(rk, 1.8), at)
     st = stereo(x, 0.6)
-    return finish(reverb(st, 1.4, 0.25, 3500, 0.02), -1)
+    return finish(reverb(st, 1.4, 0.25, 3500, 0.02), -1, max_dur=2.2)
 
 
 # ----- ambient loop -----
@@ -839,6 +845,164 @@ SOUNDS.update({
     "alert": s_alert,
     "altitude": s_altitude,
     "menu_music": s_menu_music,
+})
+
+
+# ----- weapon-kind sounds for the battle close-up -----
+
+def s_fire_small():
+    d = 1.1
+    x = np.zeros(int(d * SR))
+    for i in range(3):
+        place(x, gunshot() * rng.uniform(0.75, 1.0), i * 0.085 + rng.uniform(-0.006, 0.006))
+    st = echo(stereo(x, 0.5), 0.16, 0.22, 1, 2200)
+    return finish(reverb(st, 1.0, 0.25, 3500, 0.015), -3, max_dur=1.1)
+
+
+def s_fire_auto():
+    d = 1.3
+    x = np.zeros(int(d * SR))
+    for i in range(3):
+        shot = pad(crack(0.05, 1500, 0.006), 0.45) * 0.9
+        shot += body(0.45, 900, 0.045) * 1.0
+        shot += boom(0.45, 150, 55, 0.06) * 1.0
+        place(x, saturate(shot, 2.2) * rng.uniform(0.85, 1.0), i * 0.13)
+    st = echo(stereo(x, 0.5), 0.19, 0.2, 1, 2000)
+    return finish(reverb(st, 1.2, 0.25, 3000, 0.02), -2, max_dur=1.3)
+
+
+def s_fire_cannon():
+    st = echo(stereo(cannon(1.6, 1.0), 0.6), 0.22, 0.25, 1, 1800)
+    return finish(reverb(st, 1.5, 0.26, 2500, 0.02), -1, max_dur=1.8)
+
+
+def s_fire_shell():
+    x = cannon(2.0, 1.4) + boom(2.0, 70, 24, 0.5) * 1.0
+    st = echo(stereo(saturate(x, 1.8), 0.7), 0.38, 0.3, 1, 1200)
+    return finish(reverb(st, 2.0, 0.28, 1800, 0.03), -1, max_dur=2.2)
+
+
+def rocket_launch(dur=0.9):
+    t = t_axis(dur)
+    x = pad(crack(0.04, 1200, 0.008), dur) * 0.7 + pad(boom(0.25, 160, 70, 0.05), dur) * 0.6
+    roar = whoosh(dur, 1200, 2600, 0.9, 1.2) + filt(noise(dur), "lp", 4000) * 0.4
+    x += saturate(roar * np.clip(t / 0.03, 0, 1) * np.exp(-t / 0.28), 1.6)
+    return x
+
+
+def s_fire_rockets():
+    d = 1.6
+    x = np.zeros((2, int(d * SR)))
+    for i in range(4):
+        r = stereo(rocket_launch(), 0.3, rng.uniform(-0.5, 0.5))
+        at = int((i * 0.14 + rng.uniform(0, 0.02)) * SR)
+        n = min(r.shape[1], x.shape[1] - at)
+        x[:, at:at + n] += r[:, :n] * rng.uniform(0.7, 1.0)
+    return finish(reverb(x, 1.4, 0.26, 3500, 0.02), -1, max_dur=1.6)
+
+
+def s_fire_missile():
+    d = 1.6
+    t = t_axis(d)
+    x = pad(crack(0.06, 1000, 0.012), d) * 0.8 + pad(boom(0.4, 140, 60, 0.08), d) * 0.8
+    roar = filt(noise(d), "lp", 5000) * 0.6 + whoosh(d, 900, 2400, 0.9, 1.4)
+    env = np.clip((t - 0.03) / 0.04, 0, 1) * np.exp(-np.clip(t - 0.3, 0, None) / 0.4)
+    st = stereo(x, 0.4, -0.3) + autopan(saturate(roar * env, 1.8), -0.4 + 1.1 * np.clip(t / 1.0, 0, 1))
+    return finish(reverb(st, 1.4, 0.26, 3500, 0.02), -1, max_dur=1.6)
+
+
+def s_fire_bomb():
+    # release clunk, then a falling whistle
+    d = 1.1
+    t = t_axis(d)
+    x = pad(body(0.15, 1500, 0.015) * 0.6 + boom(0.15, 200, 120, 0.03) * 0.5, d)
+    # air rushing over the fins: a narrow band of noise that falls in pitch
+    whistle = whoosh(d, 1500, 800, 0.09, 1.0) * 3.0 + filt(noise(d), "bp", [600, 3000], 2) * 0.15
+    x += whistle * np.clip((t - 0.1) / 0.3, 0, 1) * 0.3 * np.clip((d - t) / 0.1, 0, 1)
+    return finish(reverb(stereo(x, 0.4), 0.8, 0.22, 4000), -4, max_dur=1.1)
+
+
+def s_fire_torpedo():
+    # compressed-air launch thump and a bubbling run
+    d = 1.4
+    t = t_axis(d)
+    x = pad(boom(0.4, 90, 40, 0.1) * 1.2 + body(0.4, 600, 0.06), d)
+    bub = np.zeros_like(t)
+    for _ in range(60):
+        at = rng.uniform(0.05, d - 0.2)
+        tb = t_axis(0.04)
+        f = rng.uniform(300, 1200)
+        place(bub, np.sin(2 * np.pi * f * (1 + 2 * tb / 0.04) * tb) * np.exp(-tb / 0.01) * rng.uniform(0.2, 0.6), at)
+    x += bub * 0.25 + filt(noise(d), "lp", 500) * adsr(d, 0.1, 0.2, 0.6, 0.6) * 0.5
+    x = filt(x, "lp", 2500, 2)
+    return finish(reverb(stereo(x, 0.5), 1.0, 0.2, 2000), -2, max_dur=1.4)
+
+
+def s_impact_small():
+    # rounds striking dirt and metal, one ricochet whining away
+    d = 0.9
+    x = np.zeros(int(d * SR))
+    for i in range(5):
+        at = i * 0.06 + rng.uniform(0, 0.03)
+        thump = filt(noise(0.08), "bp", [200, 2500], 2) * env_exp(0.08, 0.012, 0.0005)
+        place(x, thump * rng.uniform(0.5, 1.0), at)
+    tr = t_axis(0.35)
+    ric = np.sin(2 * np.pi * np.cumsum(3200 - 1600 * tr / 0.35) / SR) * np.exp(-tr / 0.12) * 0.08
+    place(x, ric, 0.12)
+    return finish(reverb(stereo(x, 0.5), 0.6, 0.18, 4000), -4, max_dur=0.9)
+
+
+def s_impact_medium():
+    d = 1.5
+    x = pad(crack(0.06, 1000, 0.012), d) * 0.9
+    x += boom(d, 110, 40, 0.18) * 1.4 + body(d, 1200, 0.08) * 1.0 + body(d, 300, 0.25) * 0.8
+    deb = np.zeros_like(x)
+    for _ in range(30):
+        at = 0.04 + rng.exponential(0.25)
+        if at < d - 0.1:
+            place(deb, filt(noise(0.02), "hp", rng.uniform(1500, 4500)) * env_exp(0.02, 0.003) * rng.uniform(0.1, 0.5), at)
+    st = stereo(saturate(x, 2.2) + deb * 0.6, 0.7)
+    return finish(reverb(st, 1.4, 0.26, 2500, 0.02), -1, max_dur=1.5)
+
+
+def s_impact_large():
+    d = 2.2
+    x = pad(crack(0.1, 800, 0.02), d) * 0.9
+    x += boom(d, 90, 26, 0.45) * 2.0 + body(d, 400, 0.4) * 1.4 + body(d, 1800, 0.1) * 0.9
+    x += filt(brown(d), "lp", 600) * adsr(d, 0.05, 0.3, 0.4, 1.4) * 1.4
+    deb = np.zeros_like(x)
+    for _ in range(60):
+        at = 0.05 + rng.exponential(0.35)
+        if at < d - 0.1:
+            place(deb, filt(noise(0.02), "hp", rng.uniform(1500, 5000)) * env_exp(0.02, 0.003) * rng.uniform(0.2, 1.0) * np.exp(-at / 0.7), at)
+    st = stereo(saturate(x, 2.3) + deb * 0.7, 0.8)
+    return finish(reverb(st, 2.0, 0.28, 2000, 0.03), -1, max_dur=2.2)
+
+
+def s_impact_water():
+    # detonation in water: deep thump then the spray coming down
+    d = 2.0
+    t = t_axis(d)
+    x = boom(d, 80, 30, 0.25) * 1.6 + body(d, 500, 0.1) * 0.8
+    spray = filt(noise(d), "bp", [800, 8000], 2) * adsr(d, 0.15, 0.3, 0.5, 1.2)
+    spray *= 0.6 + 0.4 * filt(np.abs(noise(d)), "lp", 30, 2)
+    x += spray * 0.7
+    return finish(reverb(stereo(x, 0.8), 1.4, 0.24, 3000, 0.02), -2, max_dur=2.0)
+
+
+SOUNDS.update({
+    "fire_small": s_fire_small,
+    "fire_auto": s_fire_auto,
+    "fire_cannon": s_fire_cannon,
+    "fire_shell": s_fire_shell,
+    "fire_rockets": s_fire_rockets,
+    "fire_missile": s_fire_missile,
+    "fire_bomb": s_fire_bomb,
+    "fire_torpedo": s_fire_torpedo,
+    "impact_small": s_impact_small,
+    "impact_medium": s_impact_medium,
+    "impact_large": s_impact_large,
+    "impact_water": s_impact_water,
 })
 
 if __name__ == "__main__":

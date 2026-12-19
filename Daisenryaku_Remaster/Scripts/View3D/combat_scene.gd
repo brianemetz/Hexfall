@@ -249,7 +249,6 @@ func build_stage(info: Dictionary):
 	arena.add_child(camera)
 	camera.current = true
 	set_cam(Vector3(0, 1.7, 2.9), Vector3(0, 0.05, -0.1))
-	clear_camera_paths()
 
 
 # Picks the map cells to show. Returns the tilemap, terrain names,
@@ -434,8 +433,10 @@ func place_formation(unit_name: String, nation: String, role: String, count: int
 		var pos = Vector3(center_x + slot.x * toward, 0, slot.y)
 		pos.y = ground_at(pos)
 		if air > 0:
-			pos.y += 0.3 + air * 0.35 + 0.03 * i
+			# Low enough that the camera keeps air and ground in one shot.
+			pos.y += 0.16 + air * 0.2 + 0.02 * i
 		holder.position = pos
+		holder.set_meta("base_y", pos.y)
 		holder.rotation.y = (-PI / 2.0 if left_side else PI / 2.0) + randf_range(-0.12, 0.12)
 		model.scale *= size
 		holder.add_child(model)
@@ -444,7 +445,20 @@ func place_formation(unit_name: String, nation: String, role: String, count: int
 		holder.set_meta("size", size)
 		models.append(holder)
 	clear_scatter_around(models)
+	if left_side:
+		left_center = formation_center(models)
+	else:
+		right_center = formation_center(models)
 	return models
+
+
+func formation_center(models: Array) -> Vector3:
+	if models.is_empty():
+		return Vector3.ZERO
+	var c = Vector3.ZERO
+	for holder in models:
+		c += holder.position
+	return c / models.size()
 
 
 # Hides scatter between the camera spots and the fight, so no shot starts
@@ -452,8 +466,8 @@ func place_formation(unit_name: String, nation: String, role: String, count: int
 func clear_camera_paths():
 	var spots = []
 	for shot in [wide_shot(), behind_shot(true), behind_shot(false), target_shot(true), target_shot(false)]:
-		for k in 5:
-			var p = shot[0].lerp(shot[1], k * 0.12)
+		for k in 10:
+			var p = shot[0].lerp(shot[1], k * 0.1)
 			spots.append(arena.transform * Vector3(p.x, 0, p.z))
 	for child in board.get_children():
 		if not child is MultiMeshInstance3D:
@@ -462,7 +476,7 @@ func clear_camera_paths():
 		for i in mm.instance_count:
 			var xf = mm.get_instance_transform(i)
 			for s in spots:
-				if Vector2(xf.origin.x - s.x, xf.origin.z - s.z).length() < 0.26:
+				if Vector2(xf.origin.x - s.x, xf.origin.z - s.z).length() < 0.3:
 					mm.set_instance_transform(i, Transform3D(Basis().scaled(Vector3.ONE * 0.0001), xf.origin))
 					break
 
@@ -471,8 +485,8 @@ func clear_camera_paths():
 func clear_scatter_around(models: Array):
 	var spots = []
 	for holder in models:
-		if not holder.get_meta("air", false):
-			spots.append(arena.transform * holder.position)
+		# Aircraft fly low in the close-up, so clear under them too.
+		spots.append(arena.transform * holder.position)
 	if spots.is_empty():
 		return
 	for child in board.get_children():
@@ -566,21 +580,56 @@ func apply_cam():
 func _process(_delta):
 	if playing:
 		apply_cam()
+		bob_aircraft()
+
+
+# Aircraft drift gently up and down while they hover.
+func bob_aircraft():
+	if arena == null:
+		return
+	var t = Time.get_ticks_msec() / 1000.0
+	var i = 0
+	for holder in arena.get_children():
+		i += 1
+		if holder.has_meta("base_y") and holder.get_meta("air", false) and not holder.has_meta("down"):
+			holder.position.y = holder.get_meta("base_y") + sin(t * 1.6 + i * 1.3) * 0.008
+			holder.rotation.z = sin(t * 1.1 + i) * 0.04
 
 
 # Shots, in arena space (attacker at -X, defender at +X, camera on +Z).
+# They follow the two formations, so aircraft stay in frame with the
+# ground units they fight.
+var left_center = Vector3(-0.5, 0, 0)
+var right_center = Vector3(0.5, 0, 0)
+
+
 func wide_shot() -> Array:
-	return [Vector3(0, 0.78, 1.55), Vector3(0, 0.02, -0.05)]
+	var mid = (left_center + right_center) / 2.0
+	var top = max(left_center.y, right_center.y)
+	var look = Vector3(mid.x, mid.y * 0.8 + 0.02, -0.05)
+	return [Vector3(mid.x, 0.78 + top * 0.6, 1.55 + top * 0.9), look]
 
 
 func behind_shot(left_side: bool) -> Array:
 	var s = -1.0 if left_side else 1.0
-	return [Vector3(s * (half_gap + 0.55), 0.36, 0.6), Vector3(-s * half_gap * 0.8, 0.04, -0.08)]
+	var src = left_center if left_side else right_center
+	var dst = right_center if left_side else left_center
+	var lift = max(src.y, dst.y)
+	var pos = Vector3(src.x + s * 0.55, 0.36 + lift * 0.9, src.z + 0.62 + lift * 0.4)
+	var look = src.lerp(dst, 0.62)
+	look.y = (src.y + dst.y) * 0.45 + 0.04
+	return [pos, look]
 
 
 func target_shot(left_side_target: bool) -> Array:
 	var s = -1.0 if left_side_target else 1.0
-	return [Vector3(s * (half_gap - 0.35), 0.36, 0.95), Vector3(s * half_gap, 0.05, -0.02)]
+	var tc = left_center if left_side_target else right_center
+	var other = right_center if left_side_target else left_center
+	# When the shooter flies, back off and look a little up so it stays in shot.
+	var lift = max(other.y, tc.y)
+	var pos = Vector3(tc.x - s * (0.35 + lift * 0.4), 0.36 + tc.y * 0.7 + lift * 0.25, tc.z + 0.95 + lift * 0.6)
+	var look = Vector3(tc.x - s * lift * 0.25, tc.y * 0.8 + 0.05 + lift * 0.2, tc.z - 0.02)
+	return [pos, look]
 
 
 # ------------------------------------------------------------
@@ -612,6 +661,7 @@ func play(info: Dictionary) -> void:
 
 	var attackers = place_formation(a_name, info.get("attacker_nation", ""), a_role, model_count(a_before, a_max, a_subs), true)
 	var defenders = place_formation(d_name, info.get("defender_nation", ""), d_role, model_count(d_before, d_max, d_subs), false)
+	clear_camera_paths()
 
 	show_frame()
 	var wide = wide_shot()
@@ -697,6 +747,7 @@ func volley(shooters: Array, targets: Array, left_side: bool, role: String, weap
 	var style = weapon_style(role, weapon_name)
 	var kind = style["kind"]
 	var to_target = target_shot(not left_side)
+	var heard = { "impact": false }       # one impact sound per volley
 	for i in shooters.size():
 		if _skip:
 			return
@@ -706,13 +757,13 @@ func volley(shooters: Array, targets: Array, left_side: bool, role: String, weap
 		if kind == "cannon" or kind == "shell":
 			recoil(shooter, left_side, style["flash"])
 		if i < 2:
-			SoundHook.fire(self, role)
+			SoundHook.weapon(self, kind, role)
 		for r in style["rounds"]:
 			if _skip:
 				return
 			var target = targets[(i + r) % targets.size()]
 			var to = hit_point(target) + Vector3(randf_range(-0.05, 0.05), randf_range(-0.02, 0.04), randf_range(-0.06, 0.06))
-			fire_round(kind, style, from, to, dir, target)
+			fire_round(kind, style, from, to, dir, target, heard)
 			await pause(0.05 if kind in ["small", "auto"] else 0.12)
 		# Cut to the target once the first rounds are on their way.
 		if i == 0:
@@ -721,11 +772,17 @@ func volley(shooters: Array, targets: Array, left_side: bool, role: String, weap
 	await pause(style["flight"] + 0.45)
 
 
-func fire_round(kind: String, style: Dictionary, from: Vector3, to: Vector3, dir: Vector3, target: Node3D):
+func fire_round(kind: String, style: Dictionary, from: Vector3, to: Vector3, dir: Vector3, target: Node3D, heard := {}):
 	var ground = ground_color_at(to)
 	var wet = is_water_at(to)
 	var blast = float(style["blast"])
-	var hit = func(): fx.impact(to if target.get_meta("air", false) else Vector3(to.x, max(to.y - 0.04, ground_at(to)), to.z), blast, ground, wet)
+	var hit = func():
+		if fx == null:
+			return
+		fx.impact(to if target.get_meta("air", false) else Vector3(to.x, max(to.y - 0.04, ground_at(to)), to.z), blast, ground, wet)
+		if not heard.get("impact", false):
+			heard["impact"] = true
+			SoundHook.impact(self, blast, wet)
 	match kind:
 		"small":
 			fx.muzzle_flash(from, dir, style["flash"])
@@ -745,8 +802,7 @@ func fire_round(kind: String, style: Dictionary, from: Vector3, to: Vector3, dir
 		"missile":
 			fx.missile(from, to, style["arc"], style["flight"], hit)
 		"bomb":
-			var drop = to + Vector3(0, 0.8, 0)
-			fx.tracer(drop, to, 0.0, style["flight"], hit, 0.02, Color(0.6, 0.6, 0.55))
+			fx.tracer(from + Vector3(0, -0.02, 0), to, 0.0, style["flight"], hit, 0.02, Color(0.6, 0.6, 0.55))
 		"torpedo":
 			var timer = get_tree().create_timer(style["flight"])
 			timer.timeout.connect(hit)
@@ -823,6 +879,8 @@ func count_down(plate: Dictionary, from_hp: int, to_hp: int, max_hp: int, damage
 
 
 func knock_out(models: Array, survivors: int):
+	if survivors < models.size():
+		SoundHook.explosion(self)
 	for i in range(survivors, models.size()):
 		var holder = models[i]
 		if not is_instance_valid(holder) or holder.has_meta("down"):
@@ -905,7 +963,21 @@ func _unhandled_input(event):
 
 # Looks up the world's sound player (if any) for gunfire.
 class SoundHook:
-	static func fire(node: Node, role: String):
+	static func weapon(node: Node, kind: String, role: String):
 		var world = node.get_parent()
-		if world != null and world.has_method("play_fire_role"):
+		if world == null:
+			return
+		if world.has_method("play_weapon"):
+			world.play_weapon(kind, role)
+		elif world.has_method("play_fire_role"):
 			world.play_fire_role(role)
+
+	static func impact(node: Node, blast: float, wet: bool):
+		var world = node.get_parent()
+		if world != null and world.has_method("play_impact"):
+			world.play_impact(blast, wet)
+
+	static func explosion(node: Node):
+		var world = node.get_parent()
+		if world != null and world.get("sound") != null and world.sound.has_method("play"):
+			world.sound.play("explosion")

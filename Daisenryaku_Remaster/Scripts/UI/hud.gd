@@ -84,6 +84,42 @@ func adopt_end_turn_button(button: Button):
 
 
 # ------------------------------------------------------------
+# BATTLE INFO
+# ------------------------------------------------------------
+# The attack forecast / unit intel panel by the mouse and the floating
+# numbers over the map (Scripts/UI/combat_forecast.gd, battle_numbers.gd).
+
+const FORECAST_SCRIPT = preload("res://Scripts/UI/combat_forecast.gd")
+const NUMBERS_SCRIPT = preload("res://Scripts/UI/battle_numbers.gd")
+var forecast
+var battle_numbers
+
+
+func setup_battle_info(world):
+	battle_numbers = NUMBERS_SCRIPT.new()
+	battle_numbers.name = "BattleNumbers"
+	add_child(battle_numbers)
+	battle_numbers.setup(world)
+	forecast = FORECAST_SCRIPT.new()
+	forecast.name = "CombatForecast"
+	add_child(forecast)
+	forecast.setup(world)
+
+
+# A number or word floating up from a hex (after any battle close-up).
+func pop_number(cell: Vector2i, text: String, color: Color, font_size := 18, delay := 0.0):
+	if battle_numbers:
+		battle_numbers.pop_later(cell, text, color, font_size, delay)
+
+
+func find_world():
+	var node = get_parent()
+	while node and not node.has_method("rank_of"):
+		node = node.get_parent()
+	return node
+
+
+# ------------------------------------------------------------
 # PUBLIC
 # ------------------------------------------------------------
 
@@ -132,10 +168,16 @@ func show_unit(unit):
 	if unit.get("min_range") != null and unit.min_range != unit.max_range:
 		range_text = str(unit.min_range) + "-" + str(unit.max_range)
 
+	var wm = find_world()
+	var move_text = str(unit.movement)
+	if wm and unit.has_method("is_flying"):
+		var slow = wm.weather_move_penalty(unit)
+		if slow > 0:
+			move_text = str(max(unit.movement - slow, 1)) + " (-" + str(slow) + " wx)"
 	var stats = [
 		["UNITS", str(unit.get_strength()) + "/" + str(unit.max_strength) if unit.get("max_strength") != null and unit.max_strength > 0 else "1 SHIP"],
 		["DEF", str(unit.defense)],
-		["MOV", str(unit.movement)],
+		["MOV", move_text],
 		["RNG", range_text],
 	]
 	if unit.get("attack_vs") != null and not unit.attack_vs.is_empty():
@@ -155,8 +197,14 @@ func show_unit(unit):
 		if world_map:
 			var rank = world_map.rank_of(unit)
 			stats.append(["RANK", world_map.RANKS[rank]["name"].to_upper() + " " + world_map.RANKS[rank]["stars"]])
+			if rank + 1 < world_map.RANKS.size():
+				stats.append(["XP", str(unit.xp) + "/" + str(world_map.RANKS[rank + 1]["xp"])])
+			else:
+				stats.append(["XP", str(unit.xp) + " MAX"])
 	if unit.get("fuel") != null:
 		stats.append(["FUEL", str(unit.fuel) + "/" + str(unit.max_fuel)])
+		if unit.get("fuel_per_turn") != null and int(unit.fuel_per_turn) > 0:
+			stats.append(["BURN", "-" + str(unit.fuel_per_turn) + "/turn"])
 
 	# Weapons line under the stat grid.
 	var weapon_info = unit_stats.get_parent().get_node_or_null("WeaponInfo")
@@ -226,9 +274,22 @@ func show_terrain(info: Dictionary):
 
 	var lines = []
 	var cost = info.get("cost", 0)
-	lines.append("Move cost:  " + ("impassable" if cost >= 99 else str(cost)))
+	lines.append("Move cost:  " + ("impassable" if cost >= 99 else str(cost)) + ("  (" + str(info["move_type"]) + ")" if info.has("move_type") else ""))
+	if info.has("costs") and not info["costs"].is_empty():
+		var short = { "foot": "foot", "wheeled": "wheel", "tracked": "track", "naval": "ship" }
+		var parts = []
+		for kind in info["costs"].keys():
+			var c = int(info["costs"][kind])
+			parts.append(short.get(kind, kind) + " " + ("-" if c >= 99 else str(c)))
+		lines.append("   " + " · ".join(parts))
 	if info.has("defense"):
-		lines.append("Defense:  " + ("+" if int(info["defense"]) >= 0 else "") + str(info["defense"]) + "%")
+		var cover = int(info["defense"])
+		var cover_line = "Cover:  " + ("none" if cover == 0 else ("+" if cover > 0 else "") + str(cover) + "%")
+		if info.get("high_ground", false):
+			cover_line += "  ·  high ground"
+		lines.append(cover_line)
+	terrain_details.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	terrain_details.custom_minimum_size.x = PANEL_WIDTH - 26
 	if info.has("marks"):
 		lines.append("Battle damage:  " + str(info["marks"]))
 
@@ -371,7 +432,7 @@ func build_top_bar():
 	spacer.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	row.add_child(spacer)
 
-	row.add_child(make_label("WASD: scroll   Wheel: zoom   Right-click: cancel   Enter: end turn   Esc: menu", 12, TEXT_DIM))
+	row.add_child(make_label("WASD: scroll   Wheel: zoom   Right-click: cancel   Enter: end turn   I: battle info   Esc: menu", 12, TEXT_DIM))
 
 	var menu_button = Button.new()
 	menu_button.text = "MENU"

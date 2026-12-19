@@ -36,6 +36,8 @@ exec("from gdrt import *", ns)
 exec(gd2py.translate(open(os.path.join(game, "Scripts", "View3D", "vehicle_builder.gd")).read()), ns)
 gdrt.install(ns, looks)
 details.install(ns)
+import aircraft
+aircraft.install(ns)
 
 # Godot (x, y, z) -> Blender (x, -z, y)
 C = Matrix(((1, 0, 0), (0, 0, -1), (0, 1, 0)))
